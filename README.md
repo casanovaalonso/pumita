@@ -3,6 +3,16 @@
 Quantize a GGUF model on an AMD GPU using Vulkan, then serve the result with
 the project's patched llama.cpp. The target platform is Windows x64.
 
+## Credits
+
+We thank the [LookAtMyQuant](https://github.com/ShinMegamiBoson/lookatmyquant)
+team for its work on 4,096-state trellises and the decoding techniques we adapted
+from its CUDA runtime. The [llama.cpp and ggml](https://github.com/ggml-org/llama.cpp)
+contributors provide the GGUF format, inference engine and HTTP server.
+Our work brings these ideas together on AMD GPUs through a Vulkan encoder
+and a patched llama.cpp reader with CPU and Vulkan decoding.
+See the [third-party notices](THIRD_PARTY_NOTICES.md) for source revisions and licenses.
+
 ## First installation
 
 Install Git, Python 3.12, Visual Studio C++ Build Tools with CMake and Ninja,
@@ -28,11 +38,14 @@ From the repository root, run the following command with a single GGUF file.
 .\quantize.cmd model.gguf
 ```
 
-The command writes `model-trellis2.gguf`. It applies a signed Hadamard transform
-and Trellis2 encoding to selected feed-forward weights. Each group of 64 encoded
-weights uses 18 bytes, or 2.25 bits per weight. The file also contains the
-original model metadata and unconverted tensors, so its overall size depends
-on the architecture.
+The command writes `model-trellis2.gguf`. **Trellis2** is our internal name
+for a 2-bit trellis format with 4,096 possible states. An earlier prototype
+used 64 states. The [default encoder](shaders/trellis_encode.comp) keeps four
+candidate paths at each step.
+
+After a signed Hadamard transform, each block of 64 feed-forward weights uses
+16 bytes of symbols and a 2-byte scale. That works out to 2.25 bits per encoded
+weight. The file also contains metadata and unchanged tensors.
 
 Use **the patched llama-server** built above.
 The output uses experimental GGML type 142 and requires a reader that implements
@@ -82,7 +95,14 @@ Run the HTTP smoke test against an exported model with the following command.
 
 ## Qwen3-8B results
 
-These are full-model measurements from a research build. FisherPilot quantized the feed-forward matrices with mixed precision. The standard command above does not reproduce this profile.
+**[FisherPilot](tools/quant_amd/fisher.py)** is our experimental mixed-precision
+configuration for Qwen3-8B. We used squared gradients from the BF16 model
+to estimate how much each matrix's quantization error would affect next-token
+prediction. We assigned Q4_0 to the six feed-forward matrices with the largest
+estimated benefit and Trellis2 to the remaining 102.
+
+The table reports complete-model measurements from that research build.
+The standard command above does not apply FisherPilot.
 
 | Complete model | Perplexity | KL from BF16 (nats per token) |
 |---|---:|---:|
@@ -91,4 +111,4 @@ These are full-model measurements from a research build. FisherPilot quantized t
 
 Both models were evaluated on the same 256 development documents covering English prose, math, code and Spanish prose (32,512 scored tokens). Lower is better for both metrics. KL compares next-token probabilities. The KV cache was reset for each document.
 
-[Raw measurements](docs/validacion-amd/m05-tres-semillas-20261221.json) use the label A0 for FisherPilot. [Evaluation code](tests/qwen3_logits.cpp) and [third-party notices](THIRD_PARTY_NOTICES.md) are included.
+[Raw measurements](docs/validacion-amd/m05-tres-semillas-20261221.json) use the label A0 for FisherPilot. See the [evaluation code](tests/qwen3_logits.cpp).
