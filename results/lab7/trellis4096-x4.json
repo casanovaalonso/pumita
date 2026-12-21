@@ -1,0 +1,3282 @@
+{
+  "input_identity": "0e39644e558f98f90c33006311aa09d4adf9a4197e746af65ead005eedd1b097",
+  "inputs": {
+    "layer": 7,
+    "factor": 4,
+    "control": "3db53c7ba4cad34b11030906872891edccfc14d26700032dc66078f8af0140dd",
+    "traces": {
+      "layer": 7,
+      "factor": 4,
+      "calibration": {
+        "capture": "386c423351028416d64d30484e1448fbd44996881423864f8ab551d4e7383180",
+        "traces": [
+          "9b3082c5d70b067931ea8755b80c7e1ac1868152546066ad3daf84ea733bede7",
+          "4b1cfae6dac8696676721095467cd38101ee53da82fefb685eb93c13c75950b5"
+        ],
+        "corpus": "ebe2e1fe76f7dae4a782cb79c36092ebdb4901a82edc12b886ef008438d0af4b"
+      },
+      "dev": {
+        "alignment": {
+          "aligned_tokens": 2032,
+          "config": "fe79f5c3db8ffdf3b3270fb4c71b891b667e65af06a1759618b43451c53b0229",
+          "scores": [
+            "765f044a9bdc2001beb2bc69a03bfd200c1ab420064c5f188172c9c3e59a90d6",
+            "8a6807a9c0a854a5cf1c12ea9cdce5f80cf039a8c895cf617a1d9b448e11d680",
+            "604ef1ec5bcecf2776c0c4ac816286e4698fa6cc3a9fd4fbf5832307ceeb33bc",
+            "8b090794b94c277e5f6e7fc57ae86d69103ea14189178cbe4b776a12f18b383a",
+            "31dd9e1df26e6f21942f23b515737e197b88b1ef447802859b5844fbf3b724d1",
+            "c711bf02066312e2eda167de93e58b080e6cb6d431cd7a0b93f4f0fc197667ae",
+            "5dc84f8f4068cf7fb397603bf66772bdb7a5ac4e31ac1f5d77f420f6e92bfe3d",
+            "928898f681a72e1a8dd89ad3419bcbe278c959c0ddf2c3472ed370efa61bff0a",
+            "2e6a6ab8a92a62108a83fae3dcaed6e07da69482a3a21058f7e7cb09a34b0343",
+            "37ea48e2faf478c79d02211c37e94cef1c7cddb25e18dcabf2c6e352883d7527",
+            "9b3387edf8f290d7dba77f45fd049157183aa771d8292587c0a26a928a24e9b0",
+            "2c887dde77bd197190447377e674f5cb13697c95a9c31a4b468e8c47b6e5b57a",
+            "18be6e798026e5761b1bfb9c411115b76d6fb277d35f562930f5f9fddd32dde0",
+            "067c6a72713141a3c2235d279add9400f4e7a0cef785877e0aff333c4e2f196b",
+            "f02b7bbdca896777598a91dfe3b1d5390f0f08485e410208499406a5150a8524",
+            "877b7336654111ab0382961afb62601677c74d375a2fa7f576dad2cfdd010e9d"
+          ]
+        },
+        "binding": {
+          "control": "b47d2308d780e47343cc97cbd951491c9a2a21ccb0b960a2c47032b6683a88b6",
+          "corpus": "c069030b051132789f1d24725ea826488fd02d0c6b6504db666917efe178e240",
+          "files": {
+            "activate.spv": "8f5d05da1240e3305a600896b34c8458f640a8320064ce151ba531db0761cd7f",
+            "bench7_128_0.spv": "d7f1f10c468dcbb397a7e7ffd7bd49829ae53d1203a2e1fcbad0c9ed4d91b440",
+            "bench7_128_1.spv": "ac262274266077399b75316dd3f7be444147c0cf52008bb466459e0f632ba962",
+            "bench7_256_0.spv": "a1cd29c9986031724c10e390de1c5a06f368d4cd7b4bcdf57c8cca5ae695ef14",
+            "bench7_256_1.spv": "e15b9433d44ce96d3ca0d0886de8b16664ea6fe42ecd544608b3f63861c50b1f",
+            "bench7_64_0.spv": "63d033ed13d16a46b906694a5f5a79246546aca0af02cae0165de61a745faf97",
+            "bench7_64_1.spv": "0a83402acd99f61e4618345130f566b6cff7e18caef438b90d7c5594ae4bc533",
+            "bench_128_0.spv": "5ac020eb52be7853f7dd7cfda5ac3cbaa67414653ceccde4cd1741e27f2d8639",
+            "bench_128_1.spv": "3bf1a5d63d9594eff0f58f5a9410be1305bb1f96c621adc405335af72b9f2b6b",
+            "bench_256_0.spv": "01b3677303dfac0d12464a9959d043b0063e20c4ec7b490c174efd3071068c2e",
+            "bench_256_1.spv": "5f675fa3923e8c9d64fb782b7fc394b1ea447bc17367c20df155ee5728e4ea4a",
+            "bench_64_0.spv": "5609bda94533bb9ab00aa5012e91eb10ec8aeaa12b56c6d8b305a0ffecde3f0e",
+            "bench_64_1.spv": "c76208a6b5c7984645a4530192d6738e0e0b57a2775093fd7bb18740966f5eb9",
+            "combine.spv": "4d08ecb8e52d6d60ba8cfc6483efe1e871c11a693d9a74998b95e32ecbd2980c",
+            "consolidated.safetensors.index.json": "9e0350894488e0523c593261ce9a952fb89ef2c8b086ad75cba7943c848bd36c",
+            "debug_indices.spv": "809776379de6c66c0ff0fbe3c647d25076177c81dd6f5b40f0ad4302f995e7f8",
+            "debug_indices7.spv": "7a03801946a883d4846efde815b79931642fe546cb2ad5bfdbe96cc4a1e9d0f7",
+            "delay.spv": "e5ede5fe7ac51efe6d9e76fdba620f450ee0ce6c155d4cbae8de7397ab8bd3c6",
+            "dense.spv": "88f82bfe6391fbda4a711058abde4bbe5fe48d11217123913f789b2bae60de68",
+            "engine_attention.spv": "1a4a05546c8851e344ec0cf468d4fb448052b8f11f7e86d98802f1c9f9b511b1",
+            "engine_expert.spv": "bcbc2e601d139dc3404cacac6f30a633cd60d1aaf56095ce3f0ffdd4f6bd4c3f",
+            "engine_gdp.spv": "961759780afcbada0af393f9d4790e01668b84ba35f3825fcfdf0b4c514b19f8",
+            "engine_h64.spv": "ac966186d9d726e19884adb67cb1ceec370874b7598ad1a6a35c1f9e10422248",
+            "engine_index.spv": "3a4b5d820e33574af314e1b2f46daa110ce898a781b4c0991336ff73ec3c98e8",
+            "engine_linear.spv": "eae0bef8c0f3f941874418199ade2d486dadc84c7340df4a53c9c2fa7f46a42d",
+            "engine_q2.spv": "27ecc0330e50c92a6967f1f13ca03e28d7ee81c8593719b7a35399afda0bf34a",
+            "engine_vec.spv": "ba15f006d5bb7a4737213ef627b8c3793686f9caa197eec6c358de27e4ab3688",
+            "fp32.spv": "0016a41de4e931a04b24da8088562bc325e190f2b9e7a723c4baa14200b470a8",
+            "gemv.spv": "4be678e3f323ef2c5ea1d4c1971db5e4b50c8fe6c3cfbbdabcbd9cd875d40821",
+            "lab7_data.py": "fc270d31e941f296e3fbae1ae66f9a4fb5b94c2bc1ab8c37ad88c2dfdc09380d",
+            "nano_vulkan.dll": "c49e8e93b1af4b9a1576765b7281af02c3698f042fd4bcad06bc48a606c74160",
+            "params.json": "71eac6d54e6636845b090254b840e7950992e0be5ff4a0fe0ef5e8fa03b4a297",
+            "probe-t3.spv": "ad8746f9464ae276a190b4bb4f5fb7b721219f5285933a9077a26aaad7ad13a6",
+            "probe.spv": "6d7570b87bfa926da36ae4ea5148d5f3901f4be922d077831b771dca3d202e23",
+            "probe4-activate.spv": "b35d127caa690a6d904899c6101b17f4467f02c5e58d56561774daeb1b192e21",
+            "probe4-gemv.spv": "e75c6bbb2ab3059702c9b607e84dfbedaa6744dac975038bb025b28df7188e0a",
+            "probe4-rotate.spv": "14ef2fa06e5ea8945640dafe38c9750a955ec30a1299e356b46d8db262a437fe",
+            "resident.py": "c08929a8954391a42762f9db7d533a83e86c022fd2996f8502edda401d779d08",
+            "resident.spv": "b3874d882b0e4fc725ef59ce89a1c4f3c1337b5e0c4f72d2cecaa41d95f62dfd",
+            "rotate.spv": "e3a9f9110713a6e9b8909446bcc918a2ff4991889028baa1a239e3f4b1684f71",
+            "router.spv": "dc40246b4c23fc384489f0970ed466c93a3dcc1cd716191e601ee411e10a27eb",
+            "smoke.spv": "6d7570b87bfa926da36ae4ea5148d5f3901f4be922d077831b771dca3d202e23",
+            "tekken.json": "27aeaa4a09f008272de4fb4636d39e11822ac0fe6b6c7431344a191d8f1bb70c",
+            "test-expert.spv": "bcbc2e601d139dc3404cacac6f30a633cd60d1aaf56095ce3f0ffdd4f6bd4c3f",
+            "vk_engine.py": "78dd059c9fe3d219344676bcd9ba8fb6dde49c88faa4ea3d7da5f79413ffb57f"
+          },
+          "gpu": "AMD Radeon RX 9070 XT",
+          "layer": 7,
+          "model": "07279f526a1c14b713eeae09973f65cd62dcaac869b8070d1bd3162212613432",
+          "protocol": "resident-padded-no-bos",
+          "redacted": "e5a4e24c90ed0791303d30bd46547c580b79875d62ce0ef28251fe1ef2e8cbff"
+        },
+        "sha256": "f39662c256bb79da0efc161f4d714df1abdda2549cb06587a3f227e048956e4e"
+      }
+    },
+    "torch": "2.9.1+rocmsdk20260116",
+    "objective": "projected",
+    "projection": [
+      "25219843624086a31e3057453a4fb7bca9e9ef89b8871cc87180df16c53ad1c9",
+      "646a54b1a183fbaf7ac7ef5bc11be023a98e33536a4fa4a54c01fa93b00e9f5a"
+    ],
+    "device": "AMD Radeon RX 9070 XT",
+    "scripts": {
+      "p1.py": "ab715b3575248615397bbda40a887eca0157ed0b91f3325d0996d398b7262a93",
+      "p1_dev.py": "4f95c9bb52b17e3993cdbdb1c32a1ee6d817b9634c027e2c89a49be3a7aa4268",
+      "p1_pairs.py": "745b141f97b1367ed2d9160d2893decf0c77b5a7ae90bb77322ad29432daa22e",
+      "p1_quick.py": "2472f806c6f31877e129b90a85bdd581086c86ba53b59343ddb8065783f8001b",
+      "p1_router.py": "97fdfd504aa4b19cc012faca1878b55ba3d313345c2cd32bddc08fa8711f533c",
+      "p1_scales.py": "1102b720f6b918996357aa13b89cc429770cd1eaeee56cec2712110a69e7d047",
+      "p2.py": "a18398ca4e3c595cea7a464ba5f8d79b9b4e0ef6e6f638a370076fee134e05e1",
+      "p3.py": "60972166f86c15759103ff127c1d57c7d32097dfa3019b76b38fd510bed02ea9",
+      "p4.py": "cd10cc7509cc5fa70f7a94e0521b7515749bb1ce361006aa2bdaa3002dd33559",
+      "p5.py": "c75d24bea198ef269f538206b51c3cdb932378fca7392a623984fce0654499c4",
+      "p6.py": "2a1b4bdf1386406dce58f0165d0d122f9b69a1c5d4364beff4ea245b298ca79e",
+      "p7.py": "55d60c78820b0778c31aabf4cf6185145fc8144bd02b4a8aca67e2de39d51871",
+      "p7_journal.py": "605d420ffe625137570403f54d5f4a707c0e724af02461e48761ee1b39dbadeb",
+      "p7_lab.py": "58fb78e16ecf146569731454c88bfe8b57a274ebb95b14b359007af29342e7fb",
+      "p7_objective.py": "c23f9aa956b18a49517eea0d927bf9bd8694261996b0d086b612bc3f3d5d94a0",
+      "lab7.py": "f69905f0befcee1f3a8182e9e4be840554433eab02a2655cb56384022477cecf",
+      "lab7_bank.py": "8c745e8aeeba5fff1ff6171aa3840b43de65be6541d767eea5d99e4746ec5686",
+      "lab7_data.py": "fc270d31e941f296e3fbae1ae66f9a4fb5b94c2bc1ab8c37ad88c2dfdc09380d",
+      "lab7_score.py": "5fd25eaeb1e34612243d9456512266354b62265ebc2fc591e548fdefa55296ef",
+      "amd_q2.py": "a2a7ab8996d87bc464d2f98195aa6a2a3081d3d85b46872c5a46c4ce23894ca9",
+      "eval28.py": "efc1cf10accbbf9202d699d091c14abbf5e55303e11d1bc9eb8ec11298ff3e15"
+    }
+  },
+  "reference": {
+    "key": "0e39644e558f98f90c33006311aa09d4adf9a4197e746af65ead005eedd1b097",
+    "sha256": "953589b113f48094ec52578f8531327d1bf6a640286461758fc54652e8a73300"
+  },
+  "matrix": "docs/p7-trellis-states.json",
+  "ranking_file": "ranking-ef3ee01c1f0c4da3.json",
+  "ranking_sha256": "d07cc561e9ca560e0f49efeb7f34b1e1fbc3cfebf364cccb43aeeb54ebfe436b",
+  "calibration": {
+    "documents": {
+      "code": 12,
+      "docs": 8,
+      "math": 8,
+      "general": 8
+    },
+    "tokens": 13824
+  },
+  "dev": [
+    {
+      "id": "code-2716",
+      "domain": "code",
+      "tokens": 128,
+      "ref_energy": 499153.86985834513
+    },
+    {
+      "id": "code-3574",
+      "domain": "code",
+      "tokens": 128,
+      "ref_energy": 571261.6343322021
+    },
+    {
+      "id": "code-249",
+      "domain": "code",
+      "tokens": 128,
+      "ref_energy": 576982.0579750742
+    },
+    {
+      "id": "code-1593",
+      "domain": "code",
+      "tokens": 128,
+      "ref_energy": 602516.2019727727
+    },
+    {
+      "id": "docs-13984",
+      "domain": "docs",
+      "tokens": 128,
+      "ref_energy": 302787.86493142426
+    },
+    {
+      "id": "docs-8153",
+      "domain": "docs",
+      "tokens": 128,
+      "ref_energy": 338824.30652875407
+    },
+    {
+      "id": "docs-16026",
+      "domain": "docs",
+      "tokens": 128,
+      "ref_energy": 321312.745064381
+    },
+    {
+      "id": "docs-11478",
+      "domain": "docs",
+      "tokens": 128,
+      "ref_energy": 373030.4519453218
+    },
+    {
+      "id": "math-2690",
+      "domain": "math",
+      "tokens": 128,
+      "ref_energy": 448690.7190197093
+    },
+    {
+      "id": "math-6497",
+      "domain": "math",
+      "tokens": 128,
+      "ref_energy": 722897.512611284
+    },
+    {
+      "id": "math-10273",
+      "domain": "math",
+      "tokens": 128,
+      "ref_energy": 334897.8180627384
+    },
+    {
+      "id": "math-6045",
+      "domain": "math",
+      "tokens": 128,
+      "ref_energy": 239431.8187339831
+    },
+    {
+      "id": "general-56",
+      "domain": "general",
+      "tokens": 128,
+      "ref_energy": 325888.6985767386
+    },
+    {
+      "id": "general-2503",
+      "domain": "general",
+      "tokens": 128,
+      "ref_energy": 233380.81744580218
+    },
+    {
+      "id": "general-2817",
+      "domain": "general",
+      "tokens": 128,
+      "ref_energy": 256668.19022568085
+    },
+    {
+      "id": "general-2939",
+      "domain": "general",
+      "tokens": 128,
+      "ref_energy": 156835.37941188744
+    }
+  ],
+  "projection_ref_energy": [
+    1317854.4849015158,
+    1323080.3219341075,
+    1338103.368128036,
+    1312849.1577743948,
+    1372674.6061956964,
+    1416607.147454137,
+    1357471.5722149336,
+    1313045.2441149205,
+    1362673.8657154986,
+    1374618.0846597352,
+    1434640.249119293,
+    1325174.715936121,
+    1423841.7039011181,
+    1488497.4717549875,
+    1467548.3032267767,
+    1507584.891804274
+  ],
+  "bootstrap": {
+    "seed": 42,
+    "replicates": 20000,
+    "unit": "paired docs, 4 per domain with replacement, pooled relative L2",
+    "interval": "percentile 2.5/97.5; exploratory"
+  },
+  "previous": "29200e7452a8cca8b92048b08e06f9de1d66e8edfa01037865df3d791515f65f",
+  "results": [
+    {
+      "key": "d017c90fff0caab77cc7fa879e8e7cf673c65f18e2ddeaf777f4cea132f0b412",
+      "recipe": {
+        "search": {
+          "steps": 4,
+          "scales": 0,
+          "pairs": 0,
+          "router": false
+        },
+        "w1_bits": 0,
+        "w2_bits": 0,
+        "seed": 7,
+        "beam": 0,
+        "fit_table": false,
+        "gaussian_steps": 0,
+        "rotations": 1,
+        "latent_trials": 0,
+        "permute": false,
+        "random_orders": 0,
+        "swaps": 0,
+        "kernel_budget": 0,
+        "original_w2": false,
+        "cycles": 1,
+        "sweeps": 0,
+        "penalty": 0.1,
+        "margin": 0.1,
+        "reverse": false
+      },
+      "manifest": "3d6c8c7c0c905dd27dde49f439a0f843d37f328efd57431cc94b0e333eab365a",
+      "build_seconds": 34.018272399989655,
+      "prior_compute_seconds": 0.0,
+      "reused_experts": 0,
+      "eval_seconds": 6.206833900010679,
+      "bytes": {
+        "audit.json": 114794,
+        "checksum.json": 88,
+        "experts.bin": 905969664,
+        "manifest.json": 18514,
+        "tables.bin": 0
+      },
+      "metrics": {
+        "relative_l2": 0.23723533324585833,
+        "cosine": 0.9911361994534592,
+        "mse": 0.22559130698792976,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.2174695152910834,
+            "cosine": 0.9933247078764879,
+            "mse": 0.24013752254305942
+          },
+          "code-3574": {
+            "relative_l2": 0.21519971430034193,
+            "cosine": 0.9930495829362566,
+            "mse": 0.26912079012866075
+          },
+          "code-249": {
+            "relative_l2": 0.2144155218961486,
+            "cosine": 0.9930044114018408,
+            "mse": 0.2698382810706295
+          },
+          "code-1593": {
+            "relative_l2": 0.2256108131850504,
+            "cosine": 0.9926694336477644,
+            "mse": 0.31197325335147813
+          },
+          "docs-13984": {
+            "relative_l2": 0.2698901630993555,
+            "cosine": 0.9886359486251788,
+            "mse": 0.22435791091749632
+          },
+          "docs-8153": {
+            "relative_l2": 0.25497714067168087,
+            "cosine": 0.9892124533139185,
+            "mse": 0.2240814270842603
+          },
+          "docs-16026": {
+            "relative_l2": 0.25295706457203776,
+            "cosine": 0.9897933201198326,
+            "mse": 0.20914639757120165
+          },
+          "docs-11478": {
+            "relative_l2": 0.23318698991436132,
+            "cosine": 0.991955459283154,
+            "mse": 0.20633919388009805
+          },
+          "math-2690": {
+            "relative_l2": 0.2413383994874672,
+            "cosine": 0.990850401883067,
+            "mse": 0.2658451571325061
+          },
+          "math-6497": {
+            "relative_l2": 0.2271409686936924,
+            "cosine": 0.9933610111200242,
+            "mse": 0.3793992673713678
+          },
+          "math-10273": {
+            "relative_l2": 0.2482123119922015,
+            "cosine": 0.9883345326779234,
+            "mse": 0.20988807676482465
+          },
+          "math-6045": {
+            "relative_l2": 0.2631893261029093,
+            "cosine": 0.9888989983373664,
+            "mse": 0.16871248369235267
+          },
+          "general-56": {
+            "relative_l2": 0.2343066050282817,
+            "cosine": 0.992504000854963,
+            "mse": 0.18199823364416368
+          },
+          "general-2503": {
+            "relative_l2": 0.2659101079666085,
+            "cosine": 0.986885944947004,
+            "mse": 0.1678663547413137
+          },
+          "general-2817": {
+            "relative_l2": 0.25129353564191226,
+            "cosine": 0.9888239290492893,
+            "mse": 0.16487829672511747
+          },
+          "general-2939": {
+            "relative_l2": 0.26950359810898317,
+            "cosine": 0.9865218720593519,
+            "mse": 0.11587826518834608
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.21833780273555584,
+            "cosine": 0.9929808829872457,
+            "mse": 0.27276746177345695
+          },
+          "docs": {
+            "relative_l2": 0.2521317993527848,
+            "cosine": 0.9899028279713129,
+            "mse": 0.21598123236326408
+          },
+          "math": {
+            "relative_l2": 0.24009924457845902,
+            "cosine": 0.9910992219103957,
+            "mse": 0.2559612462402628
+          },
+          "general": {
+            "relative_l2": 0.25244343903800837,
+            "cosine": 0.9891924447018591,
+            "mse": 0.15765528757473524
+          }
+        }
+      },
+      "projected": {
+        "relative_l2": 0.20176215070145814,
+        "cosine": 0.9795285031168564,
+        "mse": 0.14322953520216034,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.18954186671601406,
+            "cosine": 0.9819305645448972,
+            "mse": 0.1204055719074426
+          },
+          "code-3574": {
+            "relative_l2": 0.17480779218979395,
+            "cosine": 0.9846482985532438,
+            "mse": 0.10281976447782092
+          },
+          "code-249": {
+            "relative_l2": 0.16451444624143302,
+            "cosine": 0.9864018805156756,
+            "mse": 0.09210147019017896
+          },
+          "code-1593": {
+            "relative_l2": 0.15699177694852243,
+            "cosine": 0.987615702616325,
+            "mse": 0.08228818042024018
+          },
+          "docs-13984": {
+            "relative_l2": 0.19730977210246767,
+            "cosine": 0.9804059137706969,
+            "mse": 0.13590442844062592
+          },
+          "docs-8153": {
+            "relative_l2": 0.1894201419857082,
+            "cosine": 0.981966396286254,
+            "mse": 0.1292619083495499
+          },
+          "docs-16026": {
+            "relative_l2": 0.1739204203323744,
+            "cosine": 0.9847791275683379,
+            "mse": 0.10442409381518347
+          },
+          "docs-11478": {
+            "relative_l2": 0.16370276506073214,
+            "cosine": 0.9865382599836179,
+            "mse": 0.08948712181743336
+          },
+          "math-2690": {
+            "relative_l2": 0.1862497657724257,
+            "cosine": 0.9825464945076116,
+            "mse": 0.12021321615095261
+          },
+          "math-6497": {
+            "relative_l2": 0.20980911093581367,
+            "cosine": 0.9778637730045735,
+            "mse": 0.1538861587717365
+          },
+          "math-10273": {
+            "relative_l2": 0.20797871247360614,
+            "cosine": 0.978240317033145,
+            "mse": 0.1578154799704862
+          },
+          "math-6045": {
+            "relative_l2": 0.20612896718775328,
+            "cosine": 0.9786386166217506,
+            "mse": 0.1431924152570494
+          },
+          "general-56": {
+            "relative_l2": 0.2788598782114573,
+            "cosine": 0.9608503921475922,
+            "mse": 0.28158051237458953
+          },
+          "general-2503": {
+            "relative_l2": 0.21762086460412544,
+            "cosine": 0.9761898560265104,
+            "mse": 0.17927427842112423
+          },
+          "general-2817": {
+            "relative_l2": 0.21917377337385563,
+            "cosine": 0.9758602772797352,
+            "mse": 0.17928270366929344
+          },
+          "general-2939": {
+            "relative_l2": 0.23940023777316036,
+            "cosine": 0.9711793932577055,
+            "mse": 0.21973525920085804
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.17188646050609205,
+            "cosine": 0.9851514487669952,
+            "mse": 0.09940374674892066
+          },
+          "docs": {
+            "relative_l2": 0.1818319972431926,
+            "cosine": 0.9833728690343303,
+            "mse": 0.11476938810569816
+          },
+          "math": {
+            "relative_l2": 0.2028256738218747,
+            "cosine": 0.9793083859285737,
+            "mse": 0.1437768175375562
+          },
+          "general": {
+            "relative_l2": 0.23964492893812384,
+            "cosine": 0.9711186250360339,
+            "mse": 0.21496818841646634
+          }
+        }
+      },
+      "improvement_pct": 0.0,
+      "projected_improvement_pct": 0.0,
+      "label": "H64",
+      "bank_sha256": "3db53c7ba4cad34b11030906872891edccfc14d26700032dc66078f8af0140dd",
+      "table_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": {},
+      "vs_h64": {
+        "gain_pct": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "by_domain_pct": {
+          "code": 0.0,
+          "docs": 0.0,
+          "math": 0.0,
+          "general": 0.0
+        }
+      },
+      "vs_p5p6": {
+        "gain_pct": -1.4528991378557787,
+        "ci95": [
+          -1.698287226004585,
+          -1.2224092431215927
+        ],
+        "wins": 0,
+        "losses": 16,
+        "by_domain_pct": {
+          "code": -2.2129832827481044,
+          "docs": -2.217758087138133,
+          "math": -1.5845949812660853,
+          "general": -0.6239211284220225
+        }
+      },
+      "vs_rtr": {
+        "gain_pct": -38.054556146085396,
+        "ci95": [
+          -40.45367198902547,
+          -35.72771623089871
+        ],
+        "wins": 0,
+        "losses": 16,
+        "by_domain_pct": {
+          "code": -34.01900718488595,
+          "docs": -34.227622510223576,
+          "math": -38.25826312319425,
+          "general": -42.178925427681065
+        }
+      },
+      "seconds": 40.225106300000334
+    },
+    {
+      "key": "a1ff2648e9a9fcd95f43bcfef89a367126c3dc527826d789ea352a6e4f33ce3f",
+      "recipe": {
+        "search": {
+          "steps": 4,
+          "scales": 0,
+          "pairs": 0,
+          "router": false
+        },
+        "w1_bits": 12,
+        "w2_bits": 12,
+        "seed": 7,
+        "beam": 0,
+        "fit_table": false,
+        "gaussian_steps": 24,
+        "rotations": 1,
+        "latent_trials": 0,
+        "permute": false,
+        "random_orders": 0,
+        "swaps": 0,
+        "kernel_budget": 0,
+        "original_w2": false,
+        "cycles": 1,
+        "sweeps": 0,
+        "penalty": 0.1,
+        "margin": 0.1,
+        "reverse": false
+      },
+      "manifest": "48d715bb7001fdc2eb7daba60e86f4f09d51ae6ed3465a047afa9aec2f27bd7b",
+      "build_seconds": 1166.1079135000036,
+      "prior_compute_seconds": 0.0,
+      "reused_experts": 0,
+      "eval_seconds": 3.123497100008535,
+      "bytes": {
+        "audit.json": 134287,
+        "checksum.json": 88,
+        "experts.bin": 905969664,
+        "manifest.json": 18517,
+        "tables.bin": 16384
+      },
+      "metrics": {
+        "relative_l2": 0.22334390517896588,
+        "cosine": 0.9915674414509278,
+        "mse": 0.19994558868551404,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.2157719383975778,
+            "cosine": 0.9936339460454243,
+            "mse": 0.23640310639422468
+          },
+          "code-3574": {
+            "relative_l2": 0.218471898118846,
+            "cosine": 0.9926901318047545,
+            "mse": 0.2773671551689246
+          },
+          "code-249": {
+            "relative_l2": 0.21542377976910274,
+            "cosine": 0.9932809909378916,
+            "mse": 0.272381998481432
+          },
+          "code-1593": {
+            "relative_l2": 0.22097469183875448,
+            "cosine": 0.992752980109452,
+            "mse": 0.2992833896417901
+          },
+          "docs-13984": {
+            "relative_l2": 0.23992320370146283,
+            "cosine": 0.9900266124274543,
+            "mse": 0.17730124279687917
+          },
+          "docs-8153": {
+            "relative_l2": 0.2347794789695566,
+            "cosine": 0.98977489941701,
+            "mse": 0.18998689167139116
+          },
+          "docs-16026": {
+            "relative_l2": 0.23408886039499419,
+            "cosine": 0.9906391030552305,
+            "mse": 0.17910934988737592
+          },
+          "docs-11478": {
+            "relative_l2": 0.22405855203089806,
+            "cosine": 0.9917159290530327,
+            "mse": 0.19050051181080532
+          },
+          "math-2690": {
+            "relative_l2": 0.22839821940835192,
+            "cosine": 0.9908477308893099,
+            "mse": 0.23810105756758282
+          },
+          "math-6497": {
+            "relative_l2": 0.20856519339979152,
+            "cosine": 0.993474877587805,
+            "mse": 0.3198815602841237
+          },
+          "math-10273": {
+            "relative_l2": 0.22769993031575517,
+            "cosine": 0.9900462862987999,
+            "mse": 0.1766309983902142
+          },
+          "math-6045": {
+            "relative_l2": 0.2316467139231892,
+            "cosine": 0.989489740521688,
+            "mse": 0.13069620052823436
+          },
+          "general-56": {
+            "relative_l2": 0.21288289175146324,
+            "cosine": 0.9920704476729608,
+            "mse": 0.15023794415864428
+          },
+          "general-2503": {
+            "relative_l2": 0.23557816253289224,
+            "cosine": 0.9877487113104566,
+            "mse": 0.13175406613191978
+          },
+          "general-2817": {
+            "relative_l2": 0.23193272699341247,
+            "cosine": 0.9890684484005355,
+            "mse": 0.14045102964420655
+          },
+          "general-2939": {
+            "relative_l2": 0.2362453468915128,
+            "cosine": 0.9876528560537452,
+            "mse": 0.0890429164104762
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.21777333360057746,
+            "cosine": 0.9930661391731469,
+            "mse": 0.2713589124215928
+          },
+          "docs": {
+            "relative_l2": 0.23285915002056978,
+            "cosine": 0.9905693743556118,
+            "mse": 0.1842244990416129
+          },
+          "math": {
+            "relative_l2": 0.2207290556965093,
+            "cosine": 0.9915838395979174,
+            "mse": 0.21632745419253877
+          },
+          "general": {
+            "relative_l2": 0.22735090050834317,
+            "cosine": 0.9895236452845543,
+            "mse": 0.1278714890863117
+          }
+        }
+      },
+      "projected": {
+        "relative_l2": 0.20492456675543197,
+        "cosine": 0.9788676386925514,
+        "mse": 0.14775467686567942,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.19578476031465333,
+            "cosine": 0.9806994957579807,
+            "mse": 0.12846772854744548
+          },
+          "code-3574": {
+            "relative_l2": 0.18026108607251237,
+            "cosine": 0.9836732563269177,
+            "mse": 0.10933494629880086
+          },
+          "code-249": {
+            "relative_l2": 0.1673523359580428,
+            "cosine": 0.9859093981835456,
+            "mse": 0.09530639453140011
+          },
+          "code-1593": {
+            "relative_l2": 0.15916066521353994,
+            "cosine": 0.987269771172587,
+            "mse": 0.08457755770158586
+          },
+          "docs-13984": {
+            "relative_l2": 0.1991608981650293,
+            "cosine": 0.9800425352682414,
+            "mse": 0.13846645412326644
+          },
+          "docs-8153": {
+            "relative_l2": 0.18745787163482444,
+            "cosine": 0.9823395730825547,
+            "mse": 0.12659764045250146
+          },
+          "docs-16026": {
+            "relative_l2": 0.17188141196798745,
+            "cosine": 0.9851467923908039,
+            "mse": 0.10198995209552998
+          },
+          "docs-11478": {
+            "relative_l2": 0.1693472306453444,
+            "cosine": 0.9855976837001521,
+            "mse": 0.09576453581981821
+          },
+          "math-2690": {
+            "relative_l2": 0.18722798894126294,
+            "cosine": 0.9823647037702646,
+            "mse": 0.12147930280170251
+          },
+          "math-6497": {
+            "relative_l2": 0.2096695073492625,
+            "cosine": 0.9778812845907877,
+            "mse": 0.15368144018397617
+          },
+          "math-10273": {
+            "relative_l2": 0.20960875527450026,
+            "cosine": 0.9778986973122812,
+            "mse": 0.1602989464041272
+          },
+          "math-6045": {
+            "relative_l2": 0.21294077327437932,
+            "cosine": 0.9771645853194121,
+            "mse": 0.15281275787938056
+          },
+          "general-56": {
+            "relative_l2": 0.281115367707835,
+            "cosine": 0.9601088713957109,
+            "mse": 0.2861539226822723
+          },
+          "general-2503": {
+            "relative_l2": 0.2216931912904923,
+            "cosine": 0.9752697722257169,
+            "mse": 0.18604655411209578
+          },
+          "general-2817": {
+            "relative_l2": 0.2209900033332475,
+            "cosine": 0.9754060582689487,
+            "mse": 0.1822663432393085
+          },
+          "general-2939": {
+            "relative_l2": 0.2506284183153548,
+            "cosine": 0.9683450051166235,
+            "mse": 0.24083035297765906
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.17617147127143004,
+            "cosine": 0.984390407800209,
+            "mse": 0.10442165676980808
+          },
+          "docs": {
+            "relative_l2": 0.18257136988726605,
+            "cosine": 0.98324437759515,
+            "mse": 0.11570464562277903
+          },
+          "math": {
+            "relative_l2": 0.20513404910436042,
+            "cosine": 0.9788243911947558,
+            "mse": 0.14706811181729662
+          },
+          "general": {
+            "relative_l2": 0.24453146855970337,
+            "cosine": 0.9698706184613217,
+            "mse": 0.2238242932528339
+          }
+        }
+      },
+      "improvement_pct": 5.855547686269857,
+      "projected_improvement_pct": -1.5673980689535627,
+      "label": "Trellis 4096",
+      "bank_sha256": "5b917c98bef45bfc33f2c273888b4a99f50fc3c4372d9720563baa2ac389d32b",
+      "table_sha256": "ccf5da1fcfc0fc380f2d51db3054ed2da64ea109a046a8523e7c1946a86d039f",
+      "diagnostics": {
+        "projected_sse": {
+          "control": 4914527.053566149,
+          "before_p5": 5624394.1021674685,
+          "final": 5624394.097203822
+        },
+        "cal_gain_pct": -6.9786238261828615,
+        "initial_alternatives": 37
+      },
+      "vs_h64": {
+        "gain_pct": -1.5673980689535627,
+        "ci95": [
+          -2.405465737108911,
+          -0.8509213970144563
+        ],
+        "wins": 3,
+        "losses": 13,
+        "by_domain_pct": {
+          "code": -2.4929309456495075,
+          "docs": -0.40662405697748927,
+          "math": -1.1381080308960234,
+          "general": -2.0390749110494433
+        }
+      },
+      "vs_p5p6": {
+        "gain_pct": -3.043069919839936,
+        "ci95": [
+          -3.9557808504105614,
+          -2.2476743184154078
+        ],
+        "wins": 0,
+        "losses": 16,
+        "by_domain_pct": {
+          "code": -4.761082373475278,
+          "docs": -2.633400082023507,
+          "math": -2.7407374149010844,
+          "general": -2.675718258665838
+        }
+      },
+      "vs_rtr": {
+        "gain_pct": -40.21842059322154,
+        "ci95": [
+          -42.59051859676792,
+          -37.688492058753084
+        ],
+        "wins": 0,
+        "losses": 16,
+        "by_domain_pct": {
+          "code": -37.36000848805021,
+          "docs": -34.77342431445909,
+          "math": -39.83179151917666,
+          "general": -45.078060224876616
+        }
+      },
+      "seconds": 1169.2314106000122
+    },
+    {
+      "key": "0264bdc4a5f5e88240a9b2ff91864d9038173e159bef104b3f14eee28b702b19",
+      "recipe": {
+        "search": {
+          "steps": 4,
+          "scales": 0,
+          "pairs": 0,
+          "router": false
+        },
+        "w1_bits": 6,
+        "w2_bits": 6,
+        "seed": 7,
+        "beam": 0,
+        "fit_table": false,
+        "gaussian_steps": 24,
+        "rotations": 1,
+        "latent_trials": 0,
+        "permute": false,
+        "random_orders": 0,
+        "swaps": 0,
+        "kernel_budget": 0,
+        "original_w2": false,
+        "cycles": 1,
+        "sweeps": 0,
+        "penalty": 0.1,
+        "margin": 0.1,
+        "reverse": false
+      },
+      "manifest": "17657221f158989be92a11563cba12020e6561fce1bb1b0e1a202ef13d667a7a",
+      "build_seconds": 48.63051489999634,
+      "prior_compute_seconds": 0.0,
+      "reused_experts": 0,
+      "eval_seconds": 2.75352529999509,
+      "bytes": {
+        "audit.json": 134319,
+        "checksum.json": 88,
+        "experts.bin": 905969664,
+        "manifest.json": 18514,
+        "tables.bin": 256
+      },
+      "metrics": {
+        "relative_l2": 0.24971936055242644,
+        "cosine": 0.9902048253414888,
+        "mse": 0.24995857736348248,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.244556043401916,
+            "cosine": 0.9924145498995413,
+            "mse": 0.3036826997859294
+          },
+          "code-3574": {
+            "relative_l2": 0.24361327099131724,
+            "cosine": 0.9917196119831758,
+            "mse": 0.3448782090014822
+          },
+          "code-249": {
+            "relative_l2": 0.24654757565975205,
+            "cosine": 0.9922570868294766,
+            "mse": 0.35677350216760556
+          },
+          "code-1593": {
+            "relative_l2": 0.24584064248982415,
+            "cosine": 0.9917853388145409,
+            "mse": 0.37042893638441193
+          },
+          "docs-13984": {
+            "relative_l2": 0.2620065872621297,
+            "cosine": 0.9884274562838441,
+            "mse": 0.21144221348106007
+          },
+          "docs-8153": {
+            "relative_l2": 0.2565609043480768,
+            "cosine": 0.9883900922021774,
+            "mse": 0.22687378887061785
+          },
+          "docs-16026": {
+            "relative_l2": 0.253262222654871,
+            "cosine": 0.9887494282012171,
+            "mse": 0.20965131496109576
+          },
+          "docs-11478": {
+            "relative_l2": 0.24949035654640273,
+            "cosine": 0.9904084364496754,
+            "mse": 0.2362003974637317
+          },
+          "math-2690": {
+            "relative_l2": 0.25537954628689136,
+            "cosine": 0.9892992888865166,
+            "mse": 0.29767894569618036
+          },
+          "math-6497": {
+            "relative_l2": 0.2422873372064475,
+            "cosine": 0.9925588012809075,
+            "mse": 0.43168501630857153
+          },
+          "math-10273": {
+            "relative_l2": 0.2516958521698323,
+            "cosine": 0.9879105365871699,
+            "mse": 0.215820773947718
+          },
+          "math-6045": {
+            "relative_l2": 0.254922941374228,
+            "cosine": 0.9869583372700756,
+            "mse": 0.1582809019836727
+          },
+          "general-56": {
+            "relative_l2": 0.23382330321206424,
+            "cosine": 0.9912469817501967,
+            "mse": 0.1812481962332544
+          },
+          "general-2503": {
+            "relative_l2": 0.2632568925179533,
+            "cosine": 0.9860342207151607,
+            "mse": 0.16453317113176724
+          },
+          "general-2817": {
+            "relative_l2": 0.2637353638795362,
+            "cosine": 0.9874071505859584,
+            "mse": 0.1816090948597997
+          },
+          "general-2939": {
+            "relative_l2": 0.26084267202758304,
+            "cosine": 0.9849451674156435,
+            "mse": 0.10855007553882122
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.24517406402820202,
+            "cosine": 0.9920254788260557,
+            "mse": 0.34394083683485727
+          },
+          "docs": {
+            "relative_l2": 0.25506856944649714,
+            "cosine": 0.9890400259129084,
+            "mse": 0.22104192869412634
+          },
+          "math": {
+            "relative_l2": 0.24926029049719442,
+            "cosine": 0.9900435357181395,
+            "mse": 0.2758664094840357
+          },
+          "general": {
+            "relative_l2": 0.2535059030623269,
+            "cosine": 0.9879232985981817,
+            "mse": 0.15898513444091064
+          }
+        }
+      },
+      "projected": {
+        "relative_l2": 0.22400696034917594,
+        "cosine": 0.9747220796059289,
+        "mse": 0.17655345110829515,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.21687909543643488,
+            "cosine": 0.9762904084792571,
+            "mse": 0.1576419013421352
+          },
+          "code-3574": {
+            "relative_l2": 0.19423195432921136,
+            "cosine": 0.9810285130751003,
+            "mse": 0.1269393848029489
+          },
+          "code-249": {
+            "relative_l2": 0.17817022120090925,
+            "cosine": 0.9840274903350311,
+            "mse": 0.10802610594641059
+          },
+          "code-1593": {
+            "relative_l2": 0.17138347215478636,
+            "cosine": 0.9852321432598241,
+            "mse": 0.0980666914183646
+          },
+          "docs-13984": {
+            "relative_l2": 0.214915707381737,
+            "cosine": 0.9766993721565339,
+            "mse": 0.16123997929854583
+          },
+          "docs-8153": {
+            "relative_l2": 0.204281298893814,
+            "cosine": 0.9789980859666473,
+            "mse": 0.15034031950088936
+          },
+          "docs-16026": {
+            "relative_l2": 0.18670175044885945,
+            "cosine": 0.9824496347014152,
+            "mse": 0.12033621353734099
+          },
+          "docs-11478": {
+            "relative_l2": 0.18424985581563108,
+            "cosine": 0.9829327018275029,
+            "mse": 0.11336077943910554
+          },
+          "math-2690": {
+            "relative_l2": 0.2033307968551681,
+            "cosine": 0.9791775838744312,
+            "mse": 0.1432738961438966
+          },
+          "math-6497": {
+            "relative_l2": 0.22392753125810463,
+            "cosine": 0.9747734193779034,
+            "mse": 0.17529351778475108
+          },
+          "math-10273": {
+            "relative_l2": 0.22810576729882362,
+            "cosine": 0.9737919593288619,
+            "mse": 0.18983852970899381
+          },
+          "math-6045": {
+            "relative_l2": 0.23417788003533554,
+            "cosine": 0.9723922319146601,
+            "mse": 0.18481350359776047
+          },
+          "general-56": {
+            "relative_l2": 0.3140221774489891,
+            "cosine": 0.9500616232438718,
+            "mse": 0.35706819611902657
+          },
+          "general-2503": {
+            "relative_l2": 0.23794415063049348,
+            "cosine": 0.971506442604963,
+            "mse": 0.21432211499474116
+          },
+          "general-2817": {
+            "relative_l2": 0.24670463331047052,
+            "cosine": 0.9693215731333649,
+            "mse": 0.22715161847414703
+          },
+          "general-2939": {
+            "relative_l2": 0.2783922003582566,
+            "cosine": 0.9608995597563582,
+            "mse": 0.29714246562366475
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.19094436918723579,
+            "cosine": 0.9816520992067602,
+            "mse": 0.12266852087746483
+          },
+          "docs": {
+            "relative_l2": 0.19816912242961113,
+            "cosine": 0.9802262232474613,
+            "mse": 0.13631932294397042
+          },
+          "math": {
+            "relative_l2": 0.22268136122997428,
+            "cosine": 0.9750334636349678,
+            "mse": 0.1733048618088505
+          },
+          "general": {
+            "relative_l2": 0.2705165796753474,
+            "cosine": 0.9630778869179207,
+            "mse": 0.2739210988028949
+          }
+        }
+      },
+      "improvement_pct": -5.262296781748921,
+      "projected_improvement_pct": -11.025263940922603,
+      "label": "Trellis 64",
+      "bank_sha256": "f9a5b84f469f511a06665340a8b4c115d0b69f3f2da865d2ef14b6d267e93c1e",
+      "table_sha256": "9df79417596baad5d2873cc8e623cde355eeefb670f1811bb1fe27bd90f4ae9a",
+      "diagnostics": {
+        "projected_sse": {
+          "control": 4914527.053566149,
+          "before_p5": 6799452.162368147,
+          "final": 6799452.160396889
+        },
+        "cal_gain_pct": -17.624041160115667,
+        "initial_alternatives": 45
+      },
+      "vs_h64": {
+        "gain_pct": -11.025263940922603,
+        "ci95": [
+          -12.26243012206677,
+          -9.773517971681537
+        ],
+        "wins": 0,
+        "losses": 16,
+        "by_domain_pct": {
+          "code": -11.087498471392564,
+          "docs": -8.984736148813411,
+          "math": -9.789533560498477,
+          "general": -12.882246611274883
+        }
+      },
+      "vs_p5p6": {
+        "gain_pct": -12.638349043522368,
+        "ci95": [
+          -13.910497627763935,
+          -11.428310441165422
+        ],
+        "wins": 0,
+        "losses": 16,
+        "by_domain_pct": {
+          "code": -13.545846241787519,
+          "docs": -11.40175394849987,
+          "math": -11.52925299925358,
+          "general": -13.586542798120082
+        }
+      },
+      "vs_rtr": {
+        "gain_pct": -53.275435343660504,
+        "ci95": [
+          -56.272076327522235,
+          -49.872171382073276
+        ],
+        "wins": 0,
+        "losses": 16,
+        "by_domain_pct": {
+          "code": -48.878362557885666,
+          "docs": -46.28762023159243,
+          "math": -51.79310219180162,
+          "general": -60.49476523053556
+        }
+      },
+      "seconds": 51.38404019999143
+    },
+    {
+      "key": "5ed1e493649caf9c0b0d5ff490d754270f07c8b778e438a1877d9feb7a846e50",
+      "recipe": {
+        "search": {
+          "steps": 4,
+          "scales": 0,
+          "pairs": 0,
+          "router": false
+        },
+        "w1_bits": 8,
+        "w2_bits": 8,
+        "seed": 7,
+        "beam": 0,
+        "fit_table": false,
+        "gaussian_steps": 24,
+        "rotations": 1,
+        "latent_trials": 0,
+        "permute": false,
+        "random_orders": 0,
+        "swaps": 0,
+        "kernel_budget": 0,
+        "original_w2": false,
+        "cycles": 1,
+        "sweeps": 0,
+        "penalty": 0.1,
+        "margin": 0.1,
+        "reverse": false
+      },
+      "manifest": "94d014e6225f6486da6be6b74044d32f522631055cd8ee1f860d1e20e55bb88f",
+      "build_seconds": 101.83423099998618,
+      "prior_compute_seconds": 0.0,
+      "reused_experts": 0,
+      "eval_seconds": 2.8838567000057083,
+      "bytes": {
+        "audit.json": 134301,
+        "checksum.json": 88,
+        "experts.bin": 905969664,
+        "manifest.json": 18515,
+        "tables.bin": 1024
+      },
+      "metrics": {
+        "relative_l2": 0.23755641591124205,
+        "cosine": 0.9910474407861724,
+        "mse": 0.22620236668246654,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.23158012044473558,
+            "cosine": 0.9927237041203898,
+            "mse": 0.2723113879520447
+          },
+          "code-3574": {
+            "relative_l2": 0.23184474232394353,
+            "cosine": 0.992553208123036,
+            "mse": 0.3123621270627803
+          },
+          "code-249": {
+            "relative_l2": 0.23035792244608422,
+            "cosine": 0.9928763882198909,
+            "mse": 0.31145651860312346
+          },
+          "code-1593": {
+            "relative_l2": 0.23190298296547196,
+            "cosine": 0.9925483440759703,
+            "mse": 0.3296174612887539
+          },
+          "docs-13984": {
+            "relative_l2": 0.24944956336741395,
+            "cosine": 0.9893374683192478,
+            "mse": 0.19166056854907476
+          },
+          "docs-8153": {
+            "relative_l2": 0.24897325442487928,
+            "cosine": 0.9889927195312201,
+            "mse": 0.21365288462411938
+          },
+          "docs-16026": {
+            "relative_l2": 0.24919842603949974,
+            "cosine": 0.9896692438920338,
+            "mse": 0.20297724458658992
+          },
+          "docs-11478": {
+            "relative_l2": 0.239824508645059,
+            "cosine": 0.9910249203455933,
+            "mse": 0.2182530007224087
+          },
+          "math-2690": {
+            "relative_l2": 0.2386860778130292,
+            "cosine": 0.9902094363605741,
+            "mse": 0.26003396178992655
+          },
+          "math-6497": {
+            "relative_l2": 0.22492546060922222,
+            "cosine": 0.9930126654355068,
+            "mse": 0.3720341251563413
+          },
+          "math-10273": {
+            "relative_l2": 0.23710184889524127,
+            "cosine": 0.9895662660280232,
+            "mse": 0.19151862253650767
+          },
+          "math-6045": {
+            "relative_l2": 0.24536023835288306,
+            "cosine": 0.988310411298537,
+            "mse": 0.146628720374946
+          },
+          "general-56": {
+            "relative_l2": 0.2286806284431763,
+            "cosine": 0.9920829539827043,
+            "mse": 0.1733631798707619
+          },
+          "general-2503": {
+            "relative_l2": 0.25349450534750867,
+            "cosine": 0.9874381054119591,
+            "mse": 0.15255662326336786
+          },
+          "general-2817": {
+            "relative_l2": 0.2547826747274175,
+            "cosine": 0.988679443973299,
+            "mse": 0.16948865910733857
+          },
+          "general-2939": {
+            "relative_l2": 0.25200962435106594,
+            "cosine": 0.9866885204132015,
+            "mse": 0.10132278143138002
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.23142121305624663,
+            "cosine": 0.9926725711187873,
+            "mse": 0.3064368737266756
+          },
+          "docs": {
+            "relative_l2": 0.24661672701278375,
+            "cosine": 0.9897982871516802,
+            "mse": 0.20663592462054817
+          },
+          "math": {
+            "relative_l2": 0.23372640468462258,
+            "cosine": 0.9909854285537724,
+            "mse": 0.2425538574644304
+          },
+          "general": {
+            "relative_l2": 0.24556655088267274,
+            "cosine": 0.9891727667205311,
+            "mse": 0.1491828109182121
+          }
+        }
+      },
+      "projected": {
+        "relative_l2": 0.21213355853450538,
+        "cosine": 0.977348807455674,
+        "mse": 0.15833318202617083,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.20258327153829492,
+            "cosine": 0.9793251338224778,
+            "mse": 0.1375445663874968
+          },
+          "code-3574": {
+            "relative_l2": 0.18112293826325931,
+            "cosine": 0.9835139221470439,
+            "mse": 0.11038293540691546
+          },
+          "code-249": {
+            "relative_l2": 0.17312888697148446,
+            "cosine": 0.9849220949235281,
+            "mse": 0.10199938585521351
+          },
+          "code-1593": {
+            "relative_l2": 0.16492625365470265,
+            "cosine": 0.9863299504240064,
+            "mse": 0.09081618137958701
+          },
+          "docs-13984": {
+            "relative_l2": 0.20563997425310065,
+            "cosine": 0.9786963223652195,
+            "mse": 0.14762214114902364
+          },
+          "docs-8153": {
+            "relative_l2": 0.1966845864240045,
+            "cosine": 0.980531444186702,
+            "mse": 0.13936666303006084
+          },
+          "docs-16026": {
+            "relative_l2": 0.1778666907825168,
+            "cosine": 0.9840917584380183,
+            "mse": 0.10921664027341708
+          },
+          "docs-11478": {
+            "relative_l2": 0.1759474728455752,
+            "cosine": 0.9844493595147349,
+            "mse": 0.10337477487656234
+          },
+          "math-2690": {
+            "relative_l2": 0.19520201671565465,
+            "cosine": 0.9808154965102849,
+            "mse": 0.13204724549899913
+          },
+          "math-6497": {
+            "relative_l2": 0.21847225408899348,
+            "cosine": 0.9759885313001087,
+            "mse": 0.16685662362927633
+          },
+          "math-10273": {
+            "relative_l2": 0.2125518762000754,
+            "cosine": 0.9772615819580383,
+            "mse": 0.16483207111629702
+          },
+          "math-6045": {
+            "relative_l2": 0.22214881472260237,
+            "cosine": 0.9751955309412932,
+            "mse": 0.16631444115376912
+          },
+          "general-56": {
+            "relative_l2": 0.2939425406965604,
+            "cosine": 0.9563016193564043,
+            "mse": 0.31286387177336084
+          },
+          "general-2503": {
+            "relative_l2": 0.22872092333598365,
+            "cosine": 0.9737066088369596,
+            "mse": 0.19802896219350838
+          },
+          "general-2817": {
+            "relative_l2": 0.225286160521369,
+            "cosine": 0.9744488419317419,
+            "mse": 0.1894219271332692
+          },
+          "general-2939": {
+            "relative_l2": 0.2617322199758293,
+            "cosine": 0.9654571575059824,
+            "mse": 0.2626424815619765
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.1809685229015056,
+            "cosine": 0.9835271261097358,
+            "mse": 0.11018576725730318
+          },
+          "docs": {
+            "relative_l2": 0.18968364976386515,
+            "cosine": 0.9818997167618642,
+            "mse": 0.12489505483226598
+          },
+          "math": {
+            "relative_l2": 0.21229322667450692,
+            "cosine": 0.9773232668705027,
+            "mse": 0.1575125953495854
+          },
+          "general": {
+            "relative_l2": 0.2536031545872385,
+            "cosine": 0.9675853682594069,
+            "mse": 0.24073931066552876
+          }
+        }
+      },
+      "improvement_pct": -0.13534352619006818,
+      "projected_improvement_pct": -5.140413004614297,
+      "label": "Trellis 256",
+      "bank_sha256": "4b75d011a74cd7d5524c1d4a366123b6c33ddf01d7a8dc296c05fcc7806560a8",
+      "table_sha256": "3e8cd04a41d24ec76b7340699b2661f61ebfb35ac012ceb95c49c784040458cc",
+      "diagnostics": {
+        "projected_sse": {
+          "control": 4914527.053566149,
+          "before_p5": 6104481.28170386,
+          "final": 6104481.282401369
+        },
+        "cal_gain_pct": -11.450884157653075,
+        "initial_alternatives": 40
+      },
+      "vs_h64": {
+        "gain_pct": -5.140413004614297,
+        "ci95": [
+          -6.230919351089777,
+          -4.1185236960039395
+        ],
+        "wins": 0,
+        "losses": 16,
+        "by_domain_pct": {
+          "code": -5.283756712816645,
+          "docs": -4.318080777703437,
+          "math": -4.667827634556154,
+          "general": -5.824544550541533
+        }
+      },
+      "vs_p5p6": {
+        "gain_pct": -6.667997158696348,
+        "ci95": [
+          -7.825695531441886,
+          -5.646088537018019
+        ],
+        "wins": 0,
+        "losses": 16,
+        "by_domain_pct": {
+          "code": -7.6136686483204485,
+          "docs": -6.631603450498247,
+          "math": -6.3263887782536,
+          "general": -6.484806243048746
+        }
+      },
+      "vs_rtr": {
+        "gain_pct": -45.151130503681316,
+        "ci95": [
+          -48.00557917793478,
+          -42.12960984921475
+        ],
+        "wins": 0,
+        "losses": 16,
+        "by_domain_pct": {
+          "code": -41.10024547346758,
+          "docs": -40.02367967620586,
+          "math": -44.71192053631607,
+          "general": -50.46020028069758
+        }
+      },
+      "seconds": 104.71808769999188
+    }
+  ],
+  "margins": [
+    {
+      "candidate": "Trellis 4096",
+      "base": "Trellis 64",
+      "gain_pct": 8.518661011246643,
+      "ci95": [
+        7.784946070897224,
+        9.085689653959788
+      ],
+      "wins": 16,
+      "losses": 0,
+      "by_domain_pct": {
+        "code": 7.736754940031654,
+        "docs": 7.870929815458661,
+        "math": 7.880009367955976,
+        "general": 9.605736974358214
+      }
+    },
+    {
+      "candidate": "Trellis 4096",
+      "base": "Trellis 256",
+      "gain_pct": 3.398326897863646,
+      "ci95": [
+        2.8245247266208358,
+        3.8841648617257913
+      ],
+      "wins": 16,
+      "losses": 0,
+      "by_domain_pct": {
+        "code": 2.6507657537142126,
+        "docs": 3.7495482006240644,
+        "math": 3.3723061645876795,
+        "general": 3.5771187634870194
+      }
+    },
+    {
+      "candidate": "Trellis 256",
+      "base": "Trellis 64",
+      "gain_pct": 5.300461108959564,
+      "ci95": [
+        4.528913502218435,
+        6.0098179714977755
+      ],
+      "wins": 16,
+      "losses": 0,
+      "by_domain_pct": {
+        "code": 5.224477856138332,
+        "docs": 4.281934825017952,
+        "math": 4.66502202882576,
+        "general": 6.252269309484504
+      }
+    }
+  ],
+  "external": {
+    "metrics": {
+      "relative_l2": 0.12831722540785923,
+      "cosine": 0.9953455691996318,
+      "mse": 0.06599841967376173,
+      "per_doc": {
+        "code-2716": {
+          "relative_l2": 0.11844415745461,
+          "cosine": 0.9964597860876605,
+          "mse": 0.07123452598277207
+        },
+        "code-3574": {
+          "relative_l2": 0.12095886888829198,
+          "cosine": 0.9963513348793533,
+          "mse": 0.08502356334619993
+        },
+        "code-249": {
+          "relative_l2": 0.12058848909759941,
+          "cosine": 0.9964118284709094,
+          "mse": 0.08534986258018484
+        },
+        "code-1593": {
+          "relative_l2": 0.12755969569521655,
+          "cosine": 0.99587971785993,
+          "mse": 0.09972969461506102
+        },
+        "docs-13984": {
+          "relative_l2": 0.1442670777009632,
+          "cosine": 0.9946778394522382,
+          "mse": 0.06410645260252686
+        },
+        "docs-8153": {
+          "relative_l2": 0.149370576546408,
+          "cosine": 0.9939640865353049,
+          "mse": 0.07690126485886213
+        },
+        "docs-16026": {
+          "relative_l2": 0.13901339549860114,
+          "cosine": 0.9947692195303247,
+          "mse": 0.06316406409907818
+        },
+        "docs-11478": {
+          "relative_l2": 0.13366146847540383,
+          "cosine": 0.9954170157048299,
+          "mse": 0.06779310931029014
+        },
+        "math-2690": {
+          "relative_l2": 0.12382935474954251,
+          "cosine": 0.9953193995778373,
+          "mse": 0.06998792480754301
+        },
+        "math-6497": {
+          "relative_l2": 0.10024449724288201,
+          "cosine": 0.9966567150613113,
+          "mse": 0.07389696889115586
+        },
+        "math-10273": {
+          "relative_l2": 0.1376252936439208,
+          "cosine": 0.9946401197063318,
+          "mse": 0.06452643113537408
+        },
+        "math-6045": {
+          "relative_l2": 0.14912590707322088,
+          "cosine": 0.9938365383236595,
+          "mse": 0.054164766020392184
+        },
+        "general-56": {
+          "relative_l2": 0.11414708409146652,
+          "cosine": 0.9956328038274727,
+          "mse": 0.04319443065113784
+        },
+        "general-2503": {
+          "relative_l2": 0.14630221732366883,
+          "cosine": 0.9932493884050715,
+          "mse": 0.05081545089303669
+        },
+        "general-2817": {
+          "relative_l2": 0.1405954965955277,
+          "cosine": 0.9943092056127437,
+          "mse": 0.05161116695647292
+        },
+        "general-2939": {
+          "relative_l2": 0.14699953208802174,
+          "cosine": 0.9933193573210316,
+          "mse": 0.03447503803009986
+        }
+      },
+      "per_domain": {
+        "code": {
+          "relative_l2": 0.12212223769074786,
+          "cosine": 0.9962615396230429,
+          "mse": 0.08533441163105447
+        },
+        "docs": {
+          "relative_l2": 0.1414640350223179,
+          "cosine": 0.9947166533310348,
+          "mse": 0.06799122271768933
+        },
+        "math": {
+          "relative_l2": 0.12159095770457651,
+          "cosine": 0.995390505315261,
+          "mse": 0.06564402271361629
+        },
+        "general": {
+          "relative_l2": 0.13490621560751068,
+          "cosine": 0.9942547470552019,
+          "mse": 0.045024021632686824
+        }
+      }
+    },
+    "projected": {
+      "relative_l2": 0.14614668022108532,
+      "cosine": 0.9892830134091192,
+      "mse": 0.07515036504940843,
+      "per_doc": {
+        "code-2716": {
+          "relative_l2": 0.14082530766230966,
+          "cosine": 0.9900468596312605,
+          "mse": 0.06646571719125911
+        },
+        "code-3574": {
+          "relative_l2": 0.12862757125313407,
+          "cosine": 0.9917001324656042,
+          "mse": 0.05567024953459839
+        },
+        "code-249": {
+          "relative_l2": 0.12298791913963178,
+          "cosine": 0.9924107816819926,
+          "mse": 0.05147346332162
+        },
+        "code-1593": {
+          "relative_l2": 0.11961037512864751,
+          "cosine": 0.9928233477652646,
+          "mse": 0.047766272705444535
+        },
+        "docs-13984": {
+          "relative_l2": 0.1409486685046401,
+          "cosine": 0.9900272211704754,
+          "mse": 0.06935190159234966
+        },
+        "docs-8153": {
+          "relative_l2": 0.1446278796248703,
+          "cosine": 0.9895069401286424,
+          "mse": 0.0753567718678078
+        },
+        "docs-16026": {
+          "relative_l2": 0.13064163225356284,
+          "cosine": 0.9914341562295197,
+          "mse": 0.05892000272622838
+        },
+        "docs-11478": {
+          "relative_l2": 0.12379301407324941,
+          "cosine": 0.9923122749336335,
+          "mse": 0.05117298894406766
+        },
+        "math-2690": {
+          "relative_l2": 0.13902649080730897,
+          "cosine": 0.9903011332137996,
+          "mse": 0.06698165398082971
+        },
+        "math-6497": {
+          "relative_l2": 0.1424855282616569,
+          "cosine": 0.9898169837733329,
+          "mse": 0.07097287300678368
+        },
+        "math-10273": {
+          "relative_l2": 0.15065937523124315,
+          "cosine": 0.9886193319303719,
+          "mse": 0.08281407477239085
+        },
+        "math-6045": {
+          "relative_l2": 0.15416156640762763,
+          "cosine": 0.9880812783099937,
+          "mse": 0.08009293136687258
+        },
+        "general-56": {
+          "relative_l2": 0.18848733855227867,
+          "cosine": 0.982174083203177,
+          "mse": 0.12864558688969593
+        },
+        "general-2503": {
+          "relative_l2": 0.15937124056121543,
+          "cosine": 0.9872542665581017,
+          "mse": 0.09614724108376227
+        },
+        "general-2817": {
+          "relative_l2": 0.15781014555345674,
+          "cosine": 0.987508881694249,
+          "mse": 0.09294607706377156
+        },
+        "general-2939": {
+          "relative_l2": 0.167547289864145,
+          "cosine": 0.9859171080645829,
+          "mse": 0.10762803474305276
+        }
+      },
+      "per_domain": {
+        "code": {
+          "relative_l2": 0.1282552856618062,
+          "cosine": 0.9917466712204558,
+          "mse": 0.05534392568823051
+        },
+        "docs": {
+          "relative_l2": 0.1354654085669611,
+          "cosine": 0.9907911511020422,
+          "mse": 0.06370041628261337
+        },
+        "math": {
+          "relative_l2": 0.14670057994374486,
+          "cosine": 0.989205428308583,
+          "mse": 0.0752153832817192
+        },
+        "general": {
+          "relative_l2": 0.16855165293819763,
+          "cosine": 0.9857466351278048,
+          "mse": 0.10634173494507064
+        }
+      }
+    },
+    "bank": "027050c207c096a2a97ea7842baf949ab84334a7bad521cfcfe4beadcf8db79f",
+    "table": "a4d810349624e91043c122b622de8155baa6b96b10817ae0a71ada66c5da72d0",
+    "input_identity": "29200e7452a8cca8b92048b08e06f9de1d66e8edfa01037865df3d791515f65f",
+    "rate": "rtr2p25",
+    "bytes": 910950400,
+    "label": "RTR2p25",
+    "vs_h64": {
+      "gain_pct": 27.564867982927808,
+      "ci95": [
+        26.323080666953494,
+        28.80214622810604
+      ],
+      "wins": 16,
+      "losses": 0,
+      "by_domain_pct": {
+        "code": 25.383718249721866,
+        "docs": 25.499686182414948,
+        "math": 27.671592466849106,
+        "general": 29.66608820597344
+      }
+    },
+    "source": "https://huggingface.co/shinmegamiboson/Mistral-5-Nano-LookAtMyQuant-32GB/resolve/77a3aa6bf6e845567c03c86bc7cb4ae9aa500fee"
+  },
+  "diagnostic": {
+    "scalar0": {
+      "metrics": {
+        "relative_l2": 0.2967761752421153,
+        "cosine": 0.987125692568203,
+        "mse": 0.35303818591374764,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.29109607857632225,
+            "cosine": 0.9899366355658149,
+            "mse": 0.43026494357545975
+          },
+          "code-3574": {
+            "relative_l2": 0.29235915943661767,
+            "cosine": 0.9891150882940731,
+            "mse": 0.496703565468571
+          },
+          "code-249": {
+            "relative_l2": 0.2882939352572296,
+            "cosine": 0.9896527596916304,
+            "mse": 0.4878228413864009
+          },
+          "code-1593": {
+            "relative_l2": 0.29745649111515415,
+            "cosine": 0.9892644128596513,
+            "mse": 0.542306039740401
+          },
+          "docs-13984": {
+            "relative_l2": 0.30429535566492816,
+            "cosine": 0.9850625122776916,
+            "mse": 0.28520551805409017
+          },
+          "docs-8153": {
+            "relative_l2": 0.29866005902949,
+            "cosine": 0.9850917645765069,
+            "mse": 0.3074380817142604
+          },
+          "docs-16026": {
+            "relative_l2": 0.299021588927697,
+            "cosine": 0.9858805391025571,
+            "mse": 0.2922549344506458
+          },
+          "docs-11478": {
+            "relative_l2": 0.2936278324242784,
+            "cosine": 0.9874796879468511,
+            "mse": 0.3271655259907593
+          },
+          "math-2690": {
+            "relative_l2": 0.29094071232949364,
+            "cosine": 0.9865232539279959,
+            "mse": 0.386353536894312
+          },
+          "math-6497": {
+            "relative_l2": 0.3007912558525602,
+            "cosine": 0.9900003673399356,
+            "mse": 0.6653282355091708
+          },
+          "math-10273": {
+            "relative_l2": 0.29485244375442105,
+            "cosine": 0.9845110364076296,
+            "mse": 0.2961764965049601
+          },
+          "math-6045": {
+            "relative_l2": 0.3042772236219527,
+            "cosine": 0.9838434529251574,
+            "mse": 0.22550156722011572
+          },
+          "general-56": {
+            "relative_l2": 0.297384580717345,
+            "cosine": 0.9876451597087278,
+            "mse": 0.2931804477445465
+          },
+          "general-2503": {
+            "relative_l2": 0.30684759357315045,
+            "cosine": 0.9807856494420767,
+            "mse": 0.22353184895989386
+          },
+          "general-2817": {
+            "relative_l2": 0.30219605802449007,
+            "cosine": 0.983248200804632,
+            "mse": 0.23843963510920704
+          },
+          "general-2939": {
+            "relative_l2": 0.3075831358640721,
+            "cosine": 0.9794791762271519,
+            "mse": 0.15093775629716735
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.29242121513421626,
+            "cosine": 0.9894646804200682,
+            "mse": 0.48927434754270815
+          },
+          "docs": {
+            "relative_l2": 0.29864304634377753,
+            "cosine": 0.9859371610105423,
+            "mse": 0.30301601505243897
+          },
+          "math": {
+            "relative_l2": 0.29763754914251406,
+            "cosine": 0.9870818850209266,
+            "mse": 0.39333995903213964
+          },
+          "general": {
+            "relative_l2": 0.3025975557662169,
+            "cosine": 0.983484486757327,
+            "mse": 0.2265224220277037
+          }
+        }
+      },
+      "projected": {
+        "relative_l2": 0.2642369684779483,
+        "cosine": 0.9647393271409036,
+        "mse": 0.2456633340350476,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.244906046373255,
+            "cosine": 0.969724276672083,
+            "mse": 0.201018159630289
+          },
+          "code-3574": {
+            "relative_l2": 0.21991450895799328,
+            "cosine": 0.9756801436418282,
+            "mse": 0.16272819057430163
+          },
+          "code-249": {
+            "relative_l2": 0.20816384812218697,
+            "cosine": 0.9781637539055928,
+            "mse": 0.1474582577080842
+          },
+          "code-1593": {
+            "relative_l2": 0.19957790148360496,
+            "cosine": 0.9799506677424095,
+            "mse": 0.13298680507629318
+          },
+          "docs-13984": {
+            "relative_l2": 0.25368442721002105,
+            "cosine": 0.9674795925063135,
+            "mse": 0.22465911047643783
+          },
+          "docs-8153": {
+            "relative_l2": 0.2349688121121141,
+            "cosine": 0.9721912294734322,
+            "mse": 0.19890178943167758
+          },
+          "docs-16026": {
+            "relative_l2": 0.21616578940587575,
+            "cosine": 0.9764523405503512,
+            "mse": 0.16131453066012272
+          },
+          "docs-11478": {
+            "relative_l2": 0.21952703320263345,
+            "cosine": 0.975763633893557,
+            "mse": 0.16092537370427926
+          },
+          "math-2690": {
+            "relative_l2": 0.23421199804620765,
+            "cosine": 0.9723126207952405,
+            "mse": 0.19009864613410796
+          },
+          "math-6497": {
+            "relative_l2": 0.2770961815803231,
+            "cosine": 0.9612184523366125,
+            "mse": 0.2684181968763047
+          },
+          "math-10273": {
+            "relative_l2": 0.26491418791352767,
+            "cosine": 0.9645436579929946,
+            "mse": 0.25604851795942346
+          },
+          "math-6045": {
+            "relative_l2": 0.26703499694762894,
+            "cosine": 0.9639802178263551,
+            "mse": 0.24031358668741087
+          },
+          "general-56": {
+            "relative_l2": 0.3800934499471332,
+            "cosine": 0.9263761050815008,
+            "mse": 0.5231320152431855
+          },
+          "general-2503": {
+            "relative_l2": 0.29169132634905703,
+            "cosine": 0.956968027297021,
+            "mse": 0.3220801433427582
+          },
+          "general-2817": {
+            "relative_l2": 0.28522362329332046,
+            "cosine": 0.9588710192448161,
+            "mse": 0.30362128135452543
+          },
+          "general-2939": {
+            "relative_l2": 0.33757483832824037,
+            "cosine": 0.9421882589564655,
+            "mse": 0.4369087397015597
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.21878510999316056,
+            "cosine": 0.9758865763461069,
+            "mse": 0.161047853247242
+          },
+          "docs": {
+            "relative_l2": 0.2317601183480685,
+            "cosine": 0.9729290561216061,
+            "mse": 0.18645020106812935
+          },
+          "math": {
+            "relative_l2": 0.2613500923201056,
+            "cosine": 0.9655022957449673,
+            "mse": 0.23871973691431173
+          },
+          "general": {
+            "relative_l2": 0.32543738280344237,
+            "cosine": 0.9463003894122022,
+            "mse": 0.39643554491050725
+          }
+        }
+      },
+      "weight_rel_l2": 0.3357329747178445,
+      "first_vs_rest_mse": 1.0004852310714676,
+      "first_sse_share": 0.015632463214290508,
+      "sse_position": [
+        2223.4278734045006,
+        2221.976701118599,
+        2223.7529699224992,
+        2222.0722787921886,
+        2222.0036758677106,
+        2223.0966989849076,
+        2221.4754530657056,
+        2221.9609772321373,
+        2222.369973327515,
+        2222.027995609028,
+        2222.03475828825,
+        2223.1458293058636,
+        2223.465446363803,
+        2223.375365425754,
+        2221.861103965884,
+        2222.2959991059897,
+        2222.666146860349,
+        2221.846404300346,
+        2221.5871680837113,
+        2223.9195067854143,
+        2222.586470307123,
+        2221.924290083369,
+        2222.671626206456,
+        2222.4043903298198,
+        2223.097748338578,
+        2222.0514834334317,
+        2222.1395075346422,
+        2221.8064876875737,
+        2221.8763273098107,
+        2223.2629575599553,
+        2221.5462679701222,
+        2222.8217092969303,
+        2222.5840253507854,
+        2222.1284353057376,
+        2221.921310337639,
+        2222.1443112675092,
+        2222.605557517367,
+        2221.5428310311454,
+        2222.880320891202,
+        2222.875789040403,
+        2223.020930678485,
+        2222.2349887984915,
+        2222.9845926103276,
+        2222.2777963556996,
+        2221.8183504474614,
+        2221.2656170808373,
+        2221.504789879218,
+        2222.333923487885,
+        2222.2086412432573,
+        2221.75184370173,
+        2222.017710589382,
+        2221.5536643954215,
+        2221.734776615043,
+        2222.0286091118905,
+        2222.782509102116,
+        2222.7381135978535,
+        2221.2602586794055,
+        2222.628621476917,
+        2221.423155517916,
+        2223.574003950005,
+        2222.657107744736,
+        2222.947598892745,
+        2222.6636373675365,
+        2222.802242500528
+      ]
+    },
+    "scalar4": {
+      "metrics": {
+        "relative_l2": 0.23723533324585833,
+        "cosine": 0.9911361994534592,
+        "mse": 0.22559130698792976,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.2174695152910834,
+            "cosine": 0.9933247078764879,
+            "mse": 0.24013752254305942
+          },
+          "code-3574": {
+            "relative_l2": 0.21519971430034193,
+            "cosine": 0.9930495829362566,
+            "mse": 0.26912079012866075
+          },
+          "code-249": {
+            "relative_l2": 0.2144155218961486,
+            "cosine": 0.9930044114018408,
+            "mse": 0.2698382810706295
+          },
+          "code-1593": {
+            "relative_l2": 0.2256108131850504,
+            "cosine": 0.9926694336477644,
+            "mse": 0.31197325335147813
+          },
+          "docs-13984": {
+            "relative_l2": 0.2698901630993555,
+            "cosine": 0.9886359486251788,
+            "mse": 0.22435791091749632
+          },
+          "docs-8153": {
+            "relative_l2": 0.25497714067168087,
+            "cosine": 0.9892124533139185,
+            "mse": 0.2240814270842603
+          },
+          "docs-16026": {
+            "relative_l2": 0.25295706457203776,
+            "cosine": 0.9897933201198326,
+            "mse": 0.20914639757120165
+          },
+          "docs-11478": {
+            "relative_l2": 0.23318698991436132,
+            "cosine": 0.991955459283154,
+            "mse": 0.20633919388009805
+          },
+          "math-2690": {
+            "relative_l2": 0.2413383994874672,
+            "cosine": 0.990850401883067,
+            "mse": 0.2658451571325061
+          },
+          "math-6497": {
+            "relative_l2": 0.2271409686936924,
+            "cosine": 0.9933610111200242,
+            "mse": 0.3793992673713678
+          },
+          "math-10273": {
+            "relative_l2": 0.2482123119922015,
+            "cosine": 0.9883345326779234,
+            "mse": 0.20988807676482465
+          },
+          "math-6045": {
+            "relative_l2": 0.2631893261029093,
+            "cosine": 0.9888989983373664,
+            "mse": 0.16871248369235267
+          },
+          "general-56": {
+            "relative_l2": 0.2343066050282817,
+            "cosine": 0.992504000854963,
+            "mse": 0.18199823364416368
+          },
+          "general-2503": {
+            "relative_l2": 0.2659101079666085,
+            "cosine": 0.986885944947004,
+            "mse": 0.1678663547413137
+          },
+          "general-2817": {
+            "relative_l2": 0.25129353564191226,
+            "cosine": 0.9888239290492893,
+            "mse": 0.16487829672511747
+          },
+          "general-2939": {
+            "relative_l2": 0.26950359810898317,
+            "cosine": 0.9865218720593519,
+            "mse": 0.11587826518834608
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.21833780273555584,
+            "cosine": 0.9929808829872457,
+            "mse": 0.27276746177345695
+          },
+          "docs": {
+            "relative_l2": 0.2521317993527848,
+            "cosine": 0.9899028279713129,
+            "mse": 0.21598123236326408
+          },
+          "math": {
+            "relative_l2": 0.24009924457845902,
+            "cosine": 0.9910992219103957,
+            "mse": 0.2559612462402628
+          },
+          "general": {
+            "relative_l2": 0.25244343903800837,
+            "cosine": 0.9891924447018591,
+            "mse": 0.15765528757473524
+          }
+        }
+      },
+      "projected": {
+        "relative_l2": 0.20176215070145814,
+        "cosine": 0.9795285031168564,
+        "mse": 0.14322953520216034,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.18954186671601403,
+            "cosine": 0.9819305645448974,
+            "mse": 0.12040557190744257
+          },
+          "code-3574": {
+            "relative_l2": 0.17480779218979395,
+            "cosine": 0.9846482985532438,
+            "mse": 0.10281976447782092
+          },
+          "code-249": {
+            "relative_l2": 0.16451444624143302,
+            "cosine": 0.9864018805156752,
+            "mse": 0.09210147019017896
+          },
+          "code-1593": {
+            "relative_l2": 0.15699177694852245,
+            "cosine": 0.987615702616325,
+            "mse": 0.08228818042024018
+          },
+          "docs-13984": {
+            "relative_l2": 0.1973097721024677,
+            "cosine": 0.9804059137706969,
+            "mse": 0.13590442844062592
+          },
+          "docs-8153": {
+            "relative_l2": 0.1894201419857082,
+            "cosine": 0.981966396286254,
+            "mse": 0.1292619083495499
+          },
+          "docs-16026": {
+            "relative_l2": 0.17392042033237443,
+            "cosine": 0.9847791275683379,
+            "mse": 0.10442409381518349
+          },
+          "docs-11478": {
+            "relative_l2": 0.16370276506073214,
+            "cosine": 0.9865382599836181,
+            "mse": 0.08948712181743336
+          },
+          "math-2690": {
+            "relative_l2": 0.1862497657724257,
+            "cosine": 0.9825464945076112,
+            "mse": 0.12021321615095261
+          },
+          "math-6497": {
+            "relative_l2": 0.2098091109358137,
+            "cosine": 0.9778637730045735,
+            "mse": 0.1538861587717365
+          },
+          "math-10273": {
+            "relative_l2": 0.2079787124736061,
+            "cosine": 0.9782403170331446,
+            "mse": 0.1578154799704862
+          },
+          "math-6045": {
+            "relative_l2": 0.20612896718775328,
+            "cosine": 0.9786386166217504,
+            "mse": 0.1431924152570494
+          },
+          "general-56": {
+            "relative_l2": 0.2788598782114573,
+            "cosine": 0.9608503921475918,
+            "mse": 0.28158051237458953
+          },
+          "general-2503": {
+            "relative_l2": 0.2176208646041255,
+            "cosine": 0.9761898560265102,
+            "mse": 0.17927427842112428
+          },
+          "general-2817": {
+            "relative_l2": 0.21917377337385563,
+            "cosine": 0.9758602772797352,
+            "mse": 0.17928270366929344
+          },
+          "general-2939": {
+            "relative_l2": 0.23940023777316038,
+            "cosine": 0.9711793932577054,
+            "mse": 0.21973525920085804
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.17188646050609205,
+            "cosine": 0.9851514487669952,
+            "mse": 0.09940374674892066
+          },
+          "docs": {
+            "relative_l2": 0.18183199724319263,
+            "cosine": 0.9833728690343303,
+            "mse": 0.11476938810569819
+          },
+          "math": {
+            "relative_l2": 0.2028256738218747,
+            "cosine": 0.9793083859285737,
+            "mse": 0.1437768175375562
+          },
+          "general": {
+            "relative_l2": 0.23964492893812384,
+            "cosine": 0.9711186250360336,
+            "mse": 0.21496818841646634
+          }
+        }
+      },
+      "weight_rel_l2": 0.3399260018241605,
+      "first_vs_rest_mse": 0.9943231060213951,
+      "first_sse_share": 0.015537676746327464,
+      "sse_position": [
+        2265.491763987839,
+        2248.948115424421,
+        2256.887201340878,
+        2255.0657817590427,
+        2311.7901113840003,
+        2257.2124793014987,
+        2276.5788265694473,
+        2263.762135584733,
+        2248.3154751889647,
+        2265.437737022743,
+        2263.9610267200883,
+        2362.0161277431985,
+        2251.631112000287,
+        2260.9189827484424,
+        2294.18603862214,
+        2264.2107598611665,
+        2262.8362771336124,
+        2248.628483378054,
+        2257.482436907396,
+        2247.5864396414263,
+        2250.5637552052826,
+        2246.7876245803022,
+        2251.674158076638,
+        2250.8485059246636,
+        2258.8561200649506,
+        2256.206846127981,
+        2248.2970882150194,
+        2258.84900223988,
+        2252.1048370357753,
+        2252.102123015542,
+        2355.7818771396524,
+        2257.016549512399,
+        2257.6557608043204,
+        2511.637479064292,
+        2270.641036339322,
+        2554.9715804592574,
+        2290.7403738093167,
+        2244.9905540743603,
+        2254.4210609587344,
+        2256.1641295494783,
+        2344.4793841847086,
+        2267.1384372137404,
+        2262.374647959825,
+        2253.2463850238173,
+        2250.193958229703,
+        2266.7573680668734,
+        2248.451282249682,
+        2261.9530667530944,
+        2453.8017847682186,
+        2247.0182594106413,
+        2267.662542298043,
+        2332.50114254517,
+        2252.8522532509237,
+        2258.850843648165,
+        2333.357727894832,
+        2263.994381586167,
+        2249.1828836389345,
+        2268.5178062434115,
+        2254.3815358472348,
+        2253.6768581994284,
+        2252.5753134353754,
+        2290.7652016426314,
+        2247.959011172538,
+        2281.389217180071
+      ]
+    },
+    "raw6": {
+      "metrics": {
+        "relative_l2": 0.298510138755255,
+        "cosine": 0.9872046964614922,
+        "mse": 0.3571756045702243,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.2992902932988251,
+            "cosine": 0.9901865856722755,
+            "mse": 0.4548293863429415
+          },
+          "code-3574": {
+            "relative_l2": 0.29582671133379235,
+            "cosine": 0.988889335699673,
+            "mse": 0.5085558324521481
+          },
+          "code-249": {
+            "relative_l2": 0.2880563259084745,
+            "cosine": 0.9900008314460225,
+            "mse": 0.48701905409189505
+          },
+          "code-1593": {
+            "relative_l2": 0.28918877851582614,
+            "cosine": 0.9894185695479818,
+            "mse": 0.5125785331130079
+          },
+          "docs-13984": {
+            "relative_l2": 0.3032311280877397,
+            "cosine": 0.9844077251641142,
+            "mse": 0.283214079094279
+          },
+          "docs-8153": {
+            "relative_l2": 0.3050195895628511,
+            "cosine": 0.9842681668858413,
+            "mse": 0.32067037018932004
+          },
+          "docs-16026": {
+            "relative_l2": 0.30435724662976454,
+            "cosine": 0.9858824779535189,
+            "mse": 0.30277781876409443
+          },
+          "docs-11478": {
+            "relative_l2": 0.30188937362269513,
+            "cosine": 0.986919370297168,
+            "mse": 0.3458348452951734
+          },
+          "math-2690": {
+            "relative_l2": 0.3018072789312265,
+            "cosine": 0.9860723147590781,
+            "mse": 0.4157529278656929
+          },
+          "math-6497": {
+            "relative_l2": 0.29457282801349666,
+            "cosine": 0.9902880090351792,
+            "mse": 0.6381031801568634
+          },
+          "math-10273": {
+            "relative_l2": 0.3097342472439973,
+            "cosine": 0.9843919369959858,
+            "mse": 0.32682824662871285
+          },
+          "math-6045": {
+            "relative_l2": 0.29788759065594966,
+            "cosine": 0.9842512545917068,
+            "mse": 0.21613022145142904
+          },
+          "general-56": {
+            "relative_l2": 0.28483238202214595,
+            "cosine": 0.9883185921241117,
+            "mse": 0.2689532731052467
+          },
+          "general-2503": {
+            "relative_l2": 0.31144276165862106,
+            "cosine": 0.981687618558681,
+            "mse": 0.23027694038964108
+          },
+          "general-2817": {
+            "relative_l2": 0.3100294227135819,
+            "cosine": 0.9838549902332248,
+            "mse": 0.25096125758021515
+          },
+          "general-2939": {
+            "relative_l2": 0.3089920637250684,
+            "cosine": 0.9800926400489226,
+            "mse": 0.1523237066029275
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.29286057204319405,
+            "cosine": 0.9895761204876491,
+            "mse": 0.49074570149999813
+          },
+          "docs": {
+            "relative_l2": 0.3035833764666998,
+            "cosine": 0.9854194103458033,
+            "mse": 0.3131242783357167
+          },
+          "math": {
+            "relative_l2": 0.29984784651923796,
+            "cosine": 0.9872160152703242,
+            "mse": 0.39920364402567454
+          },
+          "general": {
+            "relative_l2": 0.3020000944965376,
+            "cosine": 0.984195592804557,
+            "mse": 0.2256287944195076
+          }
+        }
+      },
+      "projected": {
+        "relative_l2": 0.2536231832124922,
+        "cosine": 0.9675037232107184,
+        "mse": 0.22632424662467857,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.23722139118727648,
+            "cosine": 0.9715905166532613,
+            "mse": 0.18860099295239338
+          },
+          "code-3574": {
+            "relative_l2": 0.22131649405519604,
+            "cosine": 0.9752956529915582,
+            "mse": 0.164809633213002
+          },
+          "code-249": {
+            "relative_l2": 0.20318377120889156,
+            "cosine": 0.9791664530407898,
+            "mse": 0.14048712225875531
+          },
+          "code-1593": {
+            "relative_l2": 0.20294293960939946,
+            "cosine": 0.9792440638433973,
+            "mse": 0.13750913257040343
+          },
+          "docs-13984": {
+            "relative_l2": 0.2489964848461389,
+            "cosine": 0.9686309358858485,
+            "mse": 0.21643268672893382
+          },
+          "docs-8153": {
+            "relative_l2": 0.23415174411243067,
+            "cosine": 0.9723276743881906,
+            "mse": 0.19752089361800126
+          },
+          "docs-16026": {
+            "relative_l2": 0.2107523214049594,
+            "cosine": 0.9775862073164368,
+            "mse": 0.15333605884090065
+          },
+          "docs-11478": {
+            "relative_l2": 0.2082663592397667,
+            "cosine": 0.978141893217164,
+            "mse": 0.1448394143657907
+          },
+          "math-2690": {
+            "relative_l2": 0.2271194540752877,
+            "cosine": 0.9739606113787646,
+            "mse": 0.17875961762633322
+          },
+          "math-6497": {
+            "relative_l2": 0.25727264510018444,
+            "cosine": 0.9666031040484256,
+            "mse": 0.23138654189938246
+          },
+          "math-10273": {
+            "relative_l2": 0.2564252076965787,
+            "cosine": 0.9667856667997868,
+            "mse": 0.23990166481093297
+          },
+          "math-6045": {
+            "relative_l2": 0.265006826296689,
+            "cosine": 0.9645330982637014,
+            "mse": 0.23667701438223818
+          },
+          "general-56": {
+            "relative_l2": 0.34382751254096927,
+            "cosine": 0.9398942426507608,
+            "mse": 0.428067029283207
+          },
+          "general-2503": {
+            "relative_l2": 0.26833722661373377,
+            "cosine": 0.9636557686526946,
+            "mse": 0.27257045176577627
+          },
+          "general-2817": {
+            "relative_l2": 0.2784378800825678,
+            "cosine": 0.9607900449233331,
+            "mse": 0.2893462517001106
+          },
+          "general-2939": {
+            "relative_l2": 0.32338230950743685,
+            "cosine": 0.9470949054702487,
+            "mse": 0.40094343997869597
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.2166032412499872,
+            "cosine": 0.9763304229348548,
+            "mse": 0.15785172024863853
+          },
+          "docs": {
+            "relative_l2": 0.22646788935619042,
+            "cosine": 0.9741081620645752,
+            "mse": 0.1780322633884066
+          },
+          "math": {
+            "relative_l2": 0.2518505685378389,
+            "cosine": 0.9679742506300988,
+            "mse": 0.2216812096797217
+          },
+          "general": {
+            "relative_l2": 0.30479184665167075,
+            "cosine": 0.9529752933122363,
+            "mse": 0.34773179318194747
+          }
+        }
+      },
+      "weight_rel_l2": 0.3455744531445812,
+      "first_vs_rest_mse": 2.5576817722506515,
+      "first_sse_share": 0.039014219281519345,
+      "sse_position": [
+        5879.14014546953,
+        5855.336870893397,
+        3630.32745791412,
+        3438.1215512958615,
+        2662.892748896307,
+        2606.049358831604,
+        2487.2539317791525,
+        2145.5586788033334,
+        2288.1821256846774,
+        2400.257079049236,
+        2111.07847111276,
+        2100.76403451472,
+        2293.095371891732,
+        2204.233819606934,
+        2347.40242229409,
+        2182.9641861054574,
+        2104.864929977556,
+        2254.3236072047375,
+        2308.427341461491,
+        2318.699761227192,
+        2136.6670271882995,
+        2263.933918916669,
+        2349.090672016481,
+        1999.0474537098985,
+        2188.9421066934165,
+        2189.3245572201536,
+        2271.0467972072256,
+        2225.2120577117303,
+        2302.8131212805474,
+        2201.667793240855,
+        2110.098887046475,
+        2311.0430887069842,
+        2284.8579056394,
+        2086.928362742334,
+        2294.4990736909685,
+        2180.305349747189,
+        2151.15733704887,
+        2502.9281629870306,
+        2335.41892206604,
+        2148.2836507800976,
+        2158.3934243448757,
+        2220.3632728790567,
+        2221.553858591598,
+        2327.1706873562784,
+        2172.4155400871737,
+        2151.325682137535,
+        2092.4764476645655,
+        2354.994857153906,
+        2276.037278136165,
+        2341.922947228578,
+        2179.456438642571,
+        2102.2578967948507,
+        2318.8082034598606,
+        2434.587784412292,
+        1873.3441526312113,
+        2322.498352399635,
+        2084.3450380127138,
+        2171.8858296500407,
+        2159.3905567346783,
+        2277.5494460738055,
+        2091.8111419458214,
+        1737.381400820421,
+        1530.5940557339795,
+        939.4368512469924
+      ]
+    },
+    "fit6": {
+      "metrics": {
+        "relative_l2": 0.24812737091384612,
+        "cosine": 0.990170059120693,
+        "mse": 0.24678170685624531,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.2428190306529447,
+            "cosine": 0.9924006032352014,
+            "mse": 0.29938407465872746
+          },
+          "code-3574": {
+            "relative_l2": 0.24246964645778774,
+            "cosine": 0.9917144654790759,
+            "mse": 0.3416477986696253
+          },
+          "code-249": {
+            "relative_l2": 0.2455691449466452,
+            "cosine": 0.9922939002188388,
+            "mse": 0.3539473905080313
+          },
+          "code-1593": {
+            "relative_l2": 0.24504184990096,
+            "cosine": 0.9917832182609406,
+            "mse": 0.3680256301669007
+          },
+          "docs-13984": {
+            "relative_l2": 0.2600117400758138,
+            "cosine": 0.9884446399398993,
+            "mse": 0.20823474306632517
+          },
+          "docs-8153": {
+            "relative_l2": 0.25597672985363806,
+            "cosine": 0.988547424009782,
+            "mse": 0.22584180782720228
+          },
+          "docs-16026": {
+            "relative_l2": 0.25380043672307306,
+            "cosine": 0.9886443990433474,
+            "mse": 0.21054333259133406
+          },
+          "docs-11478": {
+            "relative_l2": 0.24720792318510873,
+            "cosine": 0.9904354490825082,
+            "mse": 0.23189846231466546
+          },
+          "math-2690": {
+            "relative_l2": 0.25585130187275157,
+            "cosine": 0.9892843417741998,
+            "mse": 0.29877974969771603
+          },
+          "math-6497": {
+            "relative_l2": 0.2396029849405304,
+            "cosine": 0.9925095503848188,
+            "mse": 0.4221725473501316
+          },
+          "math-10273": {
+            "relative_l2": 0.24835474752967046,
+            "cosine": 0.9880584658225742,
+            "mse": 0.21012903256986562
+          },
+          "math-6045": {
+            "relative_l2": 0.25340934780192137,
+            "cosine": 0.987107027972926,
+            "mse": 0.15640691035534696
+          },
+          "general-56": {
+            "relative_l2": 0.22955418975972416,
+            "cosine": 0.9911852713665821,
+            "mse": 0.17469020635262647
+          },
+          "general-2503": {
+            "relative_l2": 0.2618955120064274,
+            "cosine": 0.9856378199112671,
+            "mse": 0.16283587018049941
+          },
+          "general-2817": {
+            "relative_l2": 0.26295857460633754,
+            "cosine": 0.9869995119494618,
+            "mse": 0.18054087069363667
+          },
+          "general-2939": {
+            "relative_l2": 0.2546152969779354,
+            "cosine": 0.9848260694145323,
+            "mse": 0.10342888269729045
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.24403457741665624,
+            "cosine": 0.9920296835200477,
+            "mse": 0.3407512235008212
+          },
+          "docs": {
+            "relative_l2": 0.2539628109270095,
+            "cosine": 0.9890693487807432,
+            "mse": 0.21912958644988176
+          },
+          "math": {
+            "relative_l2": 0.247449154701297,
+            "cosine": 0.9900623157390535,
+            "mse": 0.2718720599932651
+          },
+          "general": {
+            "relative_l2": 0.25061030857105,
+            "cosine": 0.9876598229546103,
+            "mse": 0.15537395748101326
+          }
+        }
+      },
+      "projected": {
+        "relative_l2": 0.22303042922998303,
+        "cosine": 0.9749410405990018,
+        "mse": 0.17501747973622858,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.21397384100853628,
+            "cosine": 0.9769221887140364,
+            "mse": 0.1534467318975363
+          },
+          "code-3574": {
+            "relative_l2": 0.19541376200973223,
+            "cosine": 0.9807934502181866,
+            "mse": 0.1284888140285727
+          },
+          "code-249": {
+            "relative_l2": 0.17741947754276793,
+            "cosine": 0.9841644974285116,
+            "mse": 0.10711765950871688
+          },
+          "code-1593": {
+            "relative_l2": 0.17128986653854725,
+            "cosine": 0.9852483183748673,
+            "mse": 0.09795959723794463
+          },
+          "docs-13984": {
+            "relative_l2": 0.21364057638125644,
+            "cosine": 0.9769745816580633,
+            "mse": 0.1593323275710127
+          },
+          "docs-8153": {
+            "relative_l2": 0.20334473465289224,
+            "cosine": 0.979190090625462,
+            "mse": 0.1489649552474507
+          },
+          "docs-16026": {
+            "relative_l2": 0.18708835092086404,
+            "cosine": 0.9823750555617369,
+            "mse": 0.12083508623754456
+          },
+          "docs-11478": {
+            "relative_l2": 0.18376285192131853,
+            "cosine": 0.9830216917338297,
+            "mse": 0.11276230754510942
+          },
+          "math-2690": {
+            "relative_l2": 0.20327873755310566,
+            "cosine": 0.9791910366521713,
+            "mse": 0.14320053997441928
+          },
+          "math-6497": {
+            "relative_l2": 0.22877540678169808,
+            "cosine": 0.973656849599742,
+            "mse": 0.18296564234995513
+          },
+          "math-10273": {
+            "relative_l2": 0.2237828589611819,
+            "cosine": 0.9747778883131745,
+            "mse": 0.18271132443406599
+          },
+          "math-6045": {
+            "relative_l2": 0.23332389106668885,
+            "cosine": 0.9725926241118203,
+            "mse": 0.18346802287048128
+          },
+          "general-56": {
+            "relative_l2": 0.3087682100856024,
+            "cosine": 0.9517256177777627,
+            "mse": 0.34521979360368854
+          },
+          "general-2503": {
+            "relative_l2": 0.2382516352892105,
+            "cosine": 0.9714198157859498,
+            "mse": 0.21487639079874152
+          },
+          "general-2817": {
+            "relative_l2": 0.24543938924685121,
+            "cosine": 0.9696327549122825,
+            "mse": 0.22482766330142515
+          },
+          "general-2939": {
+            "relative_l2": 0.27696462064829697,
+            "cosine": 0.9613063758915461,
+            "mse": 0.29410281917299236
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.19023064698490325,
+            "cosine": 0.9817892990334597,
+            "mse": 0.12175320066819262
+          },
+          "docs": {
+            "relative_l2": 0.19755349738713995,
+            "cosine": 0.9803479020716837,
+            "mse": 0.13547366915027934
+          },
+          "math": {
+            "relative_l2": 0.22254095364716053,
+            "cosine": 0.9750634333401801,
+            "mse": 0.1730863824072304
+          },
+          "general": {
+            "relative_l2": 0.2684523675250005,
+            "cosine": 0.963637070714567,
+            "mse": 0.2697566667192119
+          }
+        }
+      },
+      "weight_rel_l2": 0.31092760305226075,
+      "first_vs_rest_mse": 2.210888695581552,
+      "first_sse_share": 0.033903673754585,
+      "sse_position": [
+        4135.927825767889,
+        4266.511308769221,
+        2981.1304078590015,
+        2925.9333007910827,
+        2339.1931501595614,
+        2274.916898418962,
+        2157.5217916189868,
+        1841.8471083103584,
+        1926.0864193413097,
+        1996.1816628799684,
+        1753.564520596302,
+        1728.345904631474,
+        1869.2952329725501,
+        1800.4381454198124,
+        1908.5200385328483,
+        1784.7492874658676,
+        1733.6604157935046,
+        1846.1000912768545,
+        1904.4098844194564,
+        1916.131150029944,
+        1773.446351808461,
+        1862.079445062935,
+        1923.1366660264243,
+        1641.7324293518614,
+        1782.6272253209793,
+        1778.5105253623976,
+        1846.1674910443676,
+        1813.043567180631,
+        1870.8405853162576,
+        1787.3148187225552,
+        1718.56828537628,
+        1862.5967500016113,
+        1838.2214770403207,
+        1687.1922126459929,
+        1846.763957924931,
+        1779.7105333444363,
+        1749.3130658433909,
+        2040.2333651210997,
+        1911.7343462420265,
+        1752.9637096883055,
+        1749.0627164288424,
+        1791.4106334231576,
+        1806.161239485154,
+        1889.0479236240108,
+        1769.048329594616,
+        1758.8349791078126,
+        1712.5231028066596,
+        1921.2908850964438,
+        1862.7964939112176,
+        1905.5898678670396,
+        1770.9227933753946,
+        1704.897441045878,
+        1863.9614425925324,
+        1939.0358813405453,
+        1504.3729309938903,
+        1819.4545166813623,
+        1648.2262292027494,
+        1698.4289263999474,
+        1686.533420500098,
+        1761.9425480206585,
+        1605.582504470241,
+        1352.8619614889299,
+        1230.207175310904,
+        881.6952177225198
+      ]
+    },
+    "fit8": {
+      "metrics": {
+        "relative_l2": 0.23878878484808047,
+        "cosine": 0.9910406850269547,
+        "mse": 0.22855538957691868,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.23170540957480268,
+            "cosine": 0.9927113747750309,
+            "mse": 0.272606118656737
+          },
+          "code-3574": {
+            "relative_l2": 0.23209890039261966,
+            "cosine": 0.9925782037763714,
+            "mse": 0.31304735174494996
+          },
+          "code-249": {
+            "relative_l2": 0.2301188252096888,
+            "cosine": 0.9928641610045321,
+            "mse": 0.3108103090412519
+          },
+          "code-1593": {
+            "relative_l2": 0.2324944013748646,
+            "cosine": 0.9925666786377187,
+            "mse": 0.33130084121482595
+          },
+          "docs-13984": {
+            "relative_l2": 0.24987569369247759,
+            "cosine": 0.98928684784985,
+            "mse": 0.19231594865095603
+          },
+          "docs-8153": {
+            "relative_l2": 0.2496797077910856,
+            "cosine": 0.9891825385373514,
+            "mse": 0.21486707076277511
+          },
+          "docs-16026": {
+            "relative_l2": 0.2505976857165629,
+            "cosine": 0.9897508468631153,
+            "mse": 0.20526309578084034
+          },
+          "docs-11478": {
+            "relative_l2": 0.23886255986187305,
+            "cosine": 0.9909473849126965,
+            "mse": 0.21650566344671887
+          },
+          "math-2690": {
+            "relative_l2": 0.23857658779805033,
+            "cosine": 0.9902802550250406,
+            "mse": 0.2597954510858309
+          },
+          "math-6497": {
+            "relative_l2": 0.22970533932121617,
+            "cosine": 0.9929315414914126,
+            "mse": 0.3880142906254493
+          },
+          "math-10273": {
+            "relative_l2": 0.23885865514781204,
+            "cosine": 0.9894543128585201,
+            "mse": 0.19436725167637361
+          },
+          "math-6045": {
+            "relative_l2": 0.25067439850943835,
+            "cosine": 0.9885481509631826,
+            "mse": 0.1530490498707536
+          },
+          "general-56": {
+            "relative_l2": 0.2296084462480913,
+            "cosine": 0.9919876946161907,
+            "mse": 0.1747727942353264
+          },
+          "general-2503": {
+            "relative_l2": 0.25178565019521926,
+            "cosine": 0.9874242899781513,
+            "mse": 0.15050672899470485
+          },
+          "general-2817": {
+            "relative_l2": 0.25899681137058367,
+            "cosine": 0.9884626984319539,
+            "mse": 0.1751417534353881
+          },
+          "general-2939": {
+            "relative_l2": 0.2559578767318393,
+            "cosine": 0.9866541795647604,
+            "mse": 0.10452251400781708
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.2316115515234828,
+            "cosine": 0.9926777908573555,
+            "mse": 0.3069411551644412
+          },
+          "docs": {
+            "relative_l2": 0.24697571645580987,
+            "cosine": 0.9898279492715397,
+            "mse": 0.2072379446603226
+          },
+          "math": {
+            "relative_l2": 0.23671978410535177,
+            "cosine": 0.9909759880323051,
+            "mse": 0.24880651081460184
+          },
+          "general": {
+            "relative_l2": 0.24725058818965678,
+            "cosine": 0.9890612549857016,
+            "mse": 0.1512359476683091
+          }
+        }
+      },
+      "projected": {
+        "relative_l2": 0.21211127327099746,
+        "cosine": 0.9773536323290508,
+        "mse": 0.15829991702681553,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.2028891393559744,
+            "cosine": 0.9792644121218538,
+            "mse": 0.13796021982038859
+          },
+          "code-3574": {
+            "relative_l2": 0.18158041982384915,
+            "cosine": 0.9834308601506436,
+            "mse": 0.11094125156867536
+          },
+          "code-249": {
+            "relative_l2": 0.17351643875838452,
+            "cosine": 0.9848537808499896,
+            "mse": 0.10245655148784495
+          },
+          "code-1593": {
+            "relative_l2": 0.16542837630131402,
+            "cosine": 0.9862452423331559,
+            "mse": 0.09137000803718522
+          },
+          "docs-13984": {
+            "relative_l2": 0.2055398765036552,
+            "cosine": 0.9787138898773718,
+            "mse": 0.14747846239399845
+          },
+          "docs-8153": {
+            "relative_l2": 0.1964036162677326,
+            "cosine": 0.9805856750550943,
+            "mse": 0.1389687680585066
+          },
+          "docs-16026": {
+            "relative_l2": 0.1778300462063379,
+            "cosine": 0.984097849568514,
+            "mse": 0.10917164269455476
+          },
+          "docs-11478": {
+            "relative_l2": 0.17672672202902592,
+            "cosine": 0.9843138815033445,
+            "mse": 0.10429247026522816
+          },
+          "math-2690": {
+            "relative_l2": 0.19453949341404703,
+            "cosine": 0.9809501767773686,
+            "mse": 0.1311524195558867
+          },
+          "math-6497": {
+            "relative_l2": 0.2186612404540659,
+            "cosine": 0.9759543197142818,
+            "mse": 0.16714542245895578
+          },
+          "math-10273": {
+            "relative_l2": 0.21249732393131368,
+            "cosine": 0.9772719927180817,
+            "mse": 0.16474747238497967
+          },
+          "math-6045": {
+            "relative_l2": 0.22217355525187943,
+            "cosine": 0.9751926781434288,
+            "mse": 0.16635148781937006
+          },
+          "general-56": {
+            "relative_l2": 0.29269053182923216,
+            "cosine": 0.9566771937764984,
+            "mse": 0.31020434432828975
+          },
+          "general-2503": {
+            "relative_l2": 0.22880669547495955,
+            "cosine": 0.9736838555664535,
+            "mse": 0.19817751486846033
+          },
+          "general-2817": {
+            "relative_l2": 0.22568114994113198,
+            "cosine": 0.974357434965428,
+            "mse": 0.1900867282623742
+          },
+          "general-2939": {
+            "relative_l2": 0.2615584797811201,
+            "cosine": 0.9654932849800898,
+            "mse": 0.2622939084243499
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.18137557647360336,
+            "cosine": 0.9834526965900914,
+            "mse": 0.11068200772852353
+          },
+          "docs": {
+            "relative_l2": 0.1897465009518762,
+            "cosine": 0.9818871468774593,
+            "mse": 0.124977835853072
+          },
+          "math": {
+            "relative_l2": 0.2121830875185005,
+            "cosine": 0.9773502624159142,
+            "mse": 0.15734920055479804
+          },
+          "general": {
+            "relative_l2": 0.25331398691299645,
+            "cosine": 0.967656211757856,
+            "mse": 0.24019062397086854
+          }
+        }
+      },
+      "weight_rel_l2": 0.2998921062790491,
+      "first_vs_rest_mse": 2.3001023754380485,
+      "first_sse_share": 0.035223564615776276,
+      "sse_position": [
+        3997.3392385192233,
+        4184.818174469588,
+        2985.6346472728696,
+        3086.2151618063426,
+        2452.2894705583417,
+        2378.8094616528297,
+        2221.988928712697,
+        1857.5530080542258,
+        1912.7876611472589,
+        1955.8564710831822,
+        1691.3743223705003,
+        1644.8563982678284,
+        1765.7556802477895,
+        1693.0226233805608,
+        1795.2804414410264,
+        1669.2524199824563,
+        1620.4994346968344,
+        1730.0527660126243,
+        1794.5065865042611,
+        1804.6260889719993,
+        1665.030677426998,
+        1739.7090336251604,
+        1793.809792321919,
+        1507.8390743774771,
+        1639.3768668137313,
+        1628.771509676182,
+        1694.1863829945435,
+        1660.6177668184482,
+        1713.0360282173165,
+        1629.3981411824554,
+        1557.8141487877579,
+        1689.1191074070289,
+        1661.5367841592285,
+        1522.6620460040485,
+        1671.1548531752564,
+        1624.7779943161056,
+        1589.2443221430894,
+        1878.8161202536387,
+        1751.6793014435127,
+        1598.930821227226,
+        1584.845051974388,
+        1619.793802726203,
+        1644.8108096640651,
+        1724.7420609690705,
+        1608.2462324259754,
+        1599.7384664420308,
+        1554.837560863636,
+        1755.2047248061672,
+        1698.7627933566969,
+        1733.4350932043612,
+        1592.0290769843075,
+        1524.7448740972934,
+        1661.6507192050458,
+        1719.5809961927678,
+        1306.0022689778752,
+        1579.6156824808807,
+        1421.6598188733453,
+        1461.1323514893068,
+        1447.3756098870351,
+        1511.4127820039387,
+        1363.4186217403703,
+        1140.4886263536491,
+        1027.4069182421604,
+        743.8367988182754
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+#version 460
+layout(local_size_x = 64) in;
+layout(set = 0, binding = 0, std430) buffer Data { uint words[]; };
+layout(push_constant) uniform Params { uint count; };
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= count || (i % 4) != 0 || count - i < 4) return;
+    precise float sum = uintBitsToFloat(words[i]);
+    for (uint j = 1; j < 4; ++j) sum += uintBitsToFloat(words[i+j]);
+    words[i] = floatBitsToUint(sum);
+}

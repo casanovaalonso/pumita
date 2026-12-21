@@ -1,0 +1,171 @@
+{
+  "prompt": "Los tres primeros números primos son",
+  "median_tps": {
+    "Q8_0": 72.88964520134256,
+    "scalar": 61.63523721838594,
+    "T2": 71.1203712762134,
+    "Q2_K": 132.1231602402258
+  },
+  "samples": [
+    {
+      "mode": "Q8_0",
+      "rep": 0,
+      "bytes": 8709518368,
+      "weights_mib": 8300.36,
+      "runs": 127,
+      "ms": 1742.13,
+      "tps": 72.89926698926027,
+      "output_sha256": "a0e2da3006ec509201aea8acfe7cb8b873da9bebf75501dd34ce207e4b8bff26"
+    },
+    {
+      "mode": "scalar",
+      "rep": 0,
+      "bytes": 4462785600,
+      "weights_mib": 4250.36,
+      "runs": 127,
+      "ms": 2056.03,
+      "tps": 61.769526709240616,
+      "output_sha256": "824179b9af88d3295e24b786634b5b6359238f697906d49fab849d2160a4f1d9"
+    },
+    {
+      "mode": "T2",
+      "rep": 0,
+      "bytes": 4462785600,
+      "weights_mib": 4250.36,
+      "runs": 127,
+      "ms": 1785.96,
+      "tps": 71.11021523438374,
+      "output_sha256": "824179b9af88d3295e24b786634b5b6359238f697906d49fab849d2160a4f1d9"
+    },
+    {
+      "mode": "Q2_K",
+      "rep": 0,
+      "bytes": 4717589536,
+      "weights_mib": 4493.36,
+      "runs": 127,
+      "ms": 960.44,
+      "tps": 132.23106076381657,
+      "output_sha256": "5dcf44910e54d3ebb6ea2ab5395ac4040f65299ef9d3248cf966a29e02115149"
+    },
+    {
+      "mode": "Q2_K",
+      "rep": 1,
+      "bytes": 4717589536,
+      "weights_mib": 4493.36,
+      "runs": 127,
+      "ms": 962.8,
+      "tps": 131.90693809721645,
+      "output_sha256": "5dcf44910e54d3ebb6ea2ab5395ac4040f65299ef9d3248cf966a29e02115149"
+    },
+    {
+      "mode": "T2",
+      "rep": 1,
+      "bytes": 4462785600,
+      "weights_mib": 4250.36,
+      "runs": 127,
+      "ms": 1789.37,
+      "tps": 70.97470059294612,
+      "output_sha256": "824179b9af88d3295e24b786634b5b6359238f697906d49fab849d2160a4f1d9"
+    },
+    {
+      "mode": "scalar",
+      "rep": 1,
+      "bytes": 4462785600,
+      "weights_mib": 4250.36,
+      "runs": 127,
+      "ms": 2061.38,
+      "tps": 61.60921324549573,
+      "output_sha256": "824179b9af88d3295e24b786634b5b6359238f697906d49fab849d2160a4f1d9"
+    },
+    {
+      "mode": "Q8_0",
+      "rep": 1,
+      "bytes": 8709518368,
+      "weights_mib": 8300.36,
+      "runs": 127,
+      "ms": 1750.84,
+      "tps": 72.53661099814946,
+      "output_sha256": "a0e2da3006ec509201aea8acfe7cb8b873da9bebf75501dd34ce207e4b8bff26"
+    },
+    {
+      "mode": "Q8_0",
+      "rep": 2,
+      "bytes": 8709518368,
+      "weights_mib": 8300.36,
+      "runs": 127,
+      "ms": 1742.59,
+      "tps": 72.88002341342485,
+      "output_sha256": "a0e2da3006ec509201aea8acfe7cb8b873da9bebf75501dd34ce207e4b8bff26"
+    },
+    {
+      "mode": "scalar",
+      "rep": 2,
+      "bytes": 4462785600,
+      "weights_mib": 4250.36,
+      "runs": 127,
+      "ms": 2064.44,
+      "tps": 61.51789347232179,
+      "output_sha256": "824179b9af88d3295e24b786634b5b6359238f697906d49fab849d2160a4f1d9"
+    },
+    {
+      "mode": "T2",
+      "rep": 2,
+      "bytes": 4462785600,
+      "weights_mib": 4250.36,
+      "runs": 127,
+      "ms": 1785.3,
+      "tps": 71.13650366885118,
+      "output_sha256": "824179b9af88d3295e24b786634b5b6359238f697906d49fab849d2160a4f1d9"
+    },
+    {
+      "mode": "Q2_K",
+      "rep": 2,
+      "bytes": 4717589536,
+      "weights_mib": 4493.36,
+      "runs": 127,
+      "ms": 962.01,
+      "tps": 132.01525971663497,
+      "output_sha256": "5dcf44910e54d3ebb6ea2ab5395ac4040f65299ef9d3248cf966a29e02115149"
+    },
+    {
+      "mode": "Q2_K",
+      "rep": 3,
+      "bytes": 4717589536,
+      "weights_mib": 4493.36,
+      "runs": 127,
+      "ms": 960.07,
+      "tps": 132.28202110262794,
+      "output_sha256": "5dcf44910e54d3ebb6ea2ab5395ac4040f65299ef9d3248cf966a29e02115149"
+    },
+    {
+      "mode": "T2",
+      "rep": 3,
+      "bytes": 4462785600,
+      "weights_mib": 4250.36,
+      "runs": 127,
+      "ms": 1785.45,
+      "tps": 71.13052731804306,
+      "output_sha256": "824179b9af88d3295e24b786634b5b6359238f697906d49fab849d2160a4f1d9"
+    },
+    {
+      "mode": "scalar",
+      "rep": 3,
+      "bytes": 4462785600,
+      "weights_mib": 4250.36,
+      "runs": 127,
+      "ms": 2059.64,
+      "tps": 61.66126119127615,
+      "output_sha256": "824179b9af88d3295e24b786634b5b6359238f697906d49fab849d2160a4f1d9"
+    },
+    {
+      "mode": "Q8_0",
+      "rep": 3,
+      "bytes": 8709518368,
+      "weights_mib": 8300.36,
+      "runs": 127,
+      "ms": 1741.66,
+      "tps": 72.91893940263886,
+      "output_sha256": "a0e2da3006ec509201aea8acfe7cb8b873da9bebf75501dd34ce207e4b8bff26"
+    }
+  ]
+}

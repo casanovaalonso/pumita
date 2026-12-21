@@ -1,0 +1,203 @@
+{
+  "scope": "First four approved development documents. No confirmation.",
+  "scores_sha256": "77dd37015e451c904145e8559b4c77ca9ace9040c3336276cb82074b9cfd4c7e",
+  "scores": {
+    "chunks": [
+      {
+        "folder": "0000",
+        "manifests": {
+          "a0": "f78ca90a1456fa822bc21568e51501d06ab4ed61c6b9a8fae125c5c521c201fb",
+          "a0_repeat": "c8ada911d698106dc8d4ba024fd1353f877bcb846f09c759dd147e6af0fcb8f1",
+          "bf16": "7533edfd5acfba2e5e17813a960789bb90beecb50486947a21426d4dc3ba1ce8",
+          "bf16_repeat": "499f92bbcd268d15d772ee789e278f4ca5ba6a18368881f57a971c0c30ab392c",
+          "common": "dd7f07e27391631bffd767aa14bb23e448c7dc2e1a622eb82429877a68498b03"
+        },
+        "records_sha256": "4f330addaf3d3cba2b044993aa27ace40da105246d64d5c5fab5a7fb290b48a4"
+      }
+    ],
+    "pairs": {
+      "a0_to_a0_repeat": {
+        "candidate_accuracy": 0.6023622047244095,
+        "candidate_mean_nll": 1.9442520575125277,
+        "candidate_ppl": 6.988402976320886,
+        "count": 508,
+        "documents": 4,
+        "log_candidate_ppl": 1.9442520575125277,
+        "log_ppl_ratio": 0.0,
+        "log_teacher_ppl": 1.9442520575125277,
+        "max_logit_delta": 0.0,
+        "mean_kl": 0.0,
+        "ppl_errors": {},
+        "ppl_ratio": 1.0,
+        "teacher_accuracy": 0.6023622047244095,
+        "teacher_mean_nll": 1.9442520575125277,
+        "teacher_ppl": 6.988402976320886,
+        "top1_agreement": 1.0
+      },
+      "a0_to_common": {
+        "candidate_accuracy": 0.6062992125984252,
+        "candidate_mean_nll": 1.94092120452281,
+        "candidate_ppl": 6.965164357071283,
+        "count": 508,
+        "documents": 4,
+        "log_candidate_ppl": 1.94092120452281,
+        "log_ppl_ratio": -0.003330852989717803,
+        "log_teacher_ppl": 1.9442520575125277,
+        "max_logit_delta": 1.0887044668197632,
+        "mean_kl": 0.00026778060341165686,
+        "ppl_errors": {},
+        "ppl_ratio": 0.996674688147157,
+        "teacher_accuracy": 0.6023622047244095,
+        "teacher_mean_nll": 1.9442520575125277,
+        "teacher_ppl": 6.988402976320886,
+        "top1_agreement": 0.9901574803149606
+      },
+      "bf16_to_a0": {
+        "candidate_accuracy": 0.6023622047244095,
+        "candidate_mean_nll": 1.9442520575125277,
+        "candidate_ppl": 6.988402976320886,
+        "count": 508,
+        "documents": 4,
+        "log_candidate_ppl": 1.9442520575125277,
+        "log_ppl_ratio": 0.30752070500247153,
+        "log_teacher_ppl": 1.6367313525100562,
+        "max_logit_delta": 33.365837812423706,
+        "mean_kl": 0.5301687641486383,
+        "ppl_errors": {},
+        "ppl_ratio": 1.3600489680276826,
+        "teacher_accuracy": 0.6673228346456693,
+        "teacher_mean_nll": 1.6367313525100562,
+        "teacher_ppl": 5.138346589428568,
+        "top1_agreement": 0.765748031496063
+      },
+      "bf16_to_bf16_repeat": {
+        "candidate_accuracy": 0.6673228346456693,
+        "candidate_mean_nll": 1.6367313525100562,
+        "candidate_ppl": 5.138346589428568,
+        "count": 508,
+        "documents": 4,
+        "log_candidate_ppl": 1.6367313525100562,
+        "log_ppl_ratio": 0.0,
+        "log_teacher_ppl": 1.6367313525100562,
+        "max_logit_delta": 0.0,
+        "mean_kl": 0.0,
+        "ppl_errors": {},
+        "ppl_ratio": 1.0,
+        "teacher_accuracy": 0.6673228346456693,
+        "teacher_mean_nll": 1.6367313525100562,
+        "teacher_ppl": 5.138346589428568,
+        "top1_agreement": 1.0
+      },
+      "bf16_to_common": {
+        "candidate_accuracy": 0.6062992125984252,
+        "candidate_mean_nll": 1.94092120452281,
+        "candidate_ppl": 6.965164357071283,
+        "count": 508,
+        "documents": 4,
+        "log_candidate_ppl": 1.94092120452281,
+        "log_ppl_ratio": 0.3041898520127537,
+        "log_teacher_ppl": 1.6367313525100562,
+        "max_logit_delta": 33.55642127990723,
+        "mean_kl": 0.5257779906026525,
+        "ppl_errors": {},
+        "ppl_ratio": 1.3555263810738534,
+        "teacher_accuracy": 0.6673228346456693,
+        "teacher_mean_nll": 1.6367313525100562,
+        "teacher_ppl": 5.138346589428568,
+        "top1_agreement": 0.7677165354330708
+      }
+    },
+    "runtime_sha256": "c6424c4e8b4834afc805eb6b9f92e56c0b7ded8be28084c807184bfa823172d2"
+  },
+  "execution": {
+    "a0": {
+      "offloaded": [
+        37,
+        37,
+        37,
+        37
+      ],
+      "gpu_products": [
+        253,
+        253,
+        253,
+        253
+      ]
+    },
+    "a0_repeat": {
+      "offloaded": [
+        37,
+        37,
+        37,
+        37
+      ],
+      "gpu_products": [
+        253,
+        253,
+        253,
+        253
+      ]
+    },
+    "bf16": {
+      "offloaded": [
+        34,
+        34,
+        34,
+        34
+      ],
+      "gpu_products": [
+        253,
+        253,
+        253,
+        253
+      ]
+    },
+    "bf16_repeat": {
+      "offloaded": [
+        34,
+        34,
+        34,
+        34
+      ],
+      "gpu_products": [
+        253,
+        253,
+        253,
+        253
+      ]
+    },
+    "common": {
+      "offloaded": [
+        34,
+        34,
+        34,
+        34
+      ],
+      "gpu_products": [
+        253,
+        253,
+        253,
+        253
+      ]
+    }
+  },
+  "inputs": {
+    "a0": "62d62dcbfe12522c094c1e0c07e04936b92e4b56666ce730171c42c00c4bc408",
+    "bf16": "2b7fc0362396a31971f733ed7798e677116deccb60b3329c21a0f623878e73ef",
+    "ggml-base.dll": "9d63c21c1886408fdf412bd724428c0ad5ea2752ca2113f180c6c76d5b7aac92",
+    "ggml-cpu.dll": "7d11a954ee0721f05b9259d6b46b9e1f93aedb595bf2be055b2d86cd829bc1c8",
+    "ggml-vulkan.dll": "72af23b24d606bcb0660d51a30193d433ca28a3669c3983c9f85e9a2c3619fab",
+    "ggml.dll": "d7a1b3d928a815a5e55eff81ae12fa84e6fd474c785d59c24aad7d6db9efbfb7",
+    "llama.dll": "33c792f85efd5a09157a9ce775fdca858baf246ea02f79f370fbd7cae3cd3344",
+    "reader": "3ca0925476277d27d1daf36a13e05e957b4bc6ba7e13cc21b6b8810b4996b522",
+    "source_lock": "469eb554769cdcb4b5bbd44b4b0af1c0da6f96017fb2d103453a812dabcfd3e6",
+    "tokenizer": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+  },
+  "view": "93eb574e28694e96a03af276c8bc35c4a702c292a2113d18be22e4eadb7a5210",
+  "adapter": {
+    "name": "AMD Radeon RX 9070 XT",
+    "driver": "AMD proprietary driver 26.12.1 (LLPC) 8389032",
+    "luid": "3c00010000000000",
+    "uuid": "00000000030000000000000000000000"
+  }
+}

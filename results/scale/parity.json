@@ -1,0 +1,117 @@
+{
+  "manifest": "2334f050b7ab091cd391b6a86e6e7d352396cf3d4ead57972866af73a2350026",
+  "layers": {
+    "5": {
+      "maximum": 1.1321955313996364e-07,
+      "comparisons": 20
+    },
+    "7": {
+      "maximum": 1.135963532689045e-07,
+      "comparisons": 20
+    },
+    "9": {
+      "maximum": 1.1448565085646283e-07,
+      "comparisons": 20
+    },
+    "12": {
+      "maximum": 1.1339025532385995e-07,
+      "comparisons": 20
+    },
+    "14": {
+      "maximum": 1.1268718816207048e-07,
+      "comparisons": 20
+    },
+    "16": {
+      "maximum": 1.1540522381473478e-07,
+      "comparisons": 20
+    },
+    "18": {
+      "maximum": 1.1328191121270951e-07,
+      "comparisons": 20
+    },
+    "21": {
+      "maximum": 1.2418119912000884e-07,
+      "comparisons": 20
+    },
+    "23": {
+      "maximum": 1.1550541451126974e-07,
+      "comparisons": 20
+    },
+    "25": {
+      "maximum": 1.1153376859085602e-07,
+      "comparisons": 20
+    },
+    "27": {
+      "maximum": 1.1752043785027186e-07,
+      "comparisons": 20
+    },
+    "30": {
+      "maximum": 1.1015541217239924e-07,
+      "comparisons": 20
+    },
+    "32": {
+      "maximum": 1.1058044055072115e-07,
+      "comparisons": 20
+    },
+    "34": {
+      "maximum": 1.1792540602866895e-07,
+      "comparisons": 20
+    },
+    "36": {
+      "maximum": 1.1486840048580589e-07,
+      "comparisons": 20
+    },
+    "39": {
+      "maximum": 1.0923543422908527e-07,
+      "comparisons": 20
+    },
+    "41": {
+      "maximum": 1.1883731316473402e-07,
+      "comparisons": 20
+    },
+    "43": {
+      "maximum": 1.2096549277750852e-07,
+      "comparisons": 20
+    },
+    "45": {
+      "maximum": 1.1083373796265829e-07,
+      "comparisons": 20
+    },
+    "48": {
+      "maximum": 1.1520017078728046e-07,
+      "comparisons": 20
+    },
+    "50": {
+      "maximum": 1.127211444744402e-07,
+      "comparisons": 20
+    },
+    "52": {
+      "maximum": 1.126727872926094e-07,
+      "comparisons": 20
+    },
+    "54": {
+      "maximum": 1.1800199642390578e-07,
+      "comparisons": 20
+    },
+    "57": {
+      "maximum": 1.1571231603161743e-07,
+      "comparisons": 20
+    },
+    "59": {
+      "maximum": 1.1472223356547618e-07,
+      "comparisons": 20
+    },
+    "61": {
+      "maximum": 1.148137576974437e-07,
+      "comparisons": 20
+    },
+    "64": {
+      "maximum": 1.1635226866756933e-07,
+      "comparisons": 20
+    },
+    "66": {
+      "maximum": 1.1560341536493856e-07,
+      "comparisons": 20
+    }
+  }
+}

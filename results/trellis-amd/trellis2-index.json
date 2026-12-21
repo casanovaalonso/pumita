@@ -1,0 +1,30 @@
+[
+  {
+    "layer": 7,
+    "block": 4,
+    "file": "experts-blk4-f5a1fb5f5f53.gguf",
+    "sha256": "5c13c76c24084d34c32b34eb7fa9344d8ab91a3bc0e9ee08bf5acf62488cfbfc",
+    "source": "f5a1fb5f5f539a109acd590dec2885b3504eacc656f7bf1d70e8d61d30d46184"
+  },
+  {
+    "layer": 5,
+    "block": 3,
+    "file": "experts-blk3-7b0c2d83488c.gguf",
+    "sha256": "de9f886ec1abd7b57989eb3e65d002c66b3a283ab4b62498f732db51b5e82fd5",
+    "source": "7b0c2d83488c01f5e9ccc230ae6969042797b9412824a1f47bf9f064817f267d"
+  },
+  {
+    "layer": 9,
+    "block": 5,
+    "file": "experts-blk5-eeea8e822d2a.gguf",
+    "sha256": "4b72809babcf672c59959ee047dabe57c494a5d956de8cc6a0e54d1dcfdd7917",
+    "source": "eeea8e822d2a885c90705cd871fcf8afd503ec8cbcc476c54a3baabd3a3b83c1"
+  },
+  {
+    "layer": 12,
+    "block": 7,
+    "file": "experts-blk7-11ab6c70f14a.gguf",
+    "sha256": "d53f7f9fd22671c182656bff068b944845755fbb73a1b80645c36fba82ca51ed",
+    "source": "11ab6c70f14a30748d2aa68e864b370a33002652d70301dfb922a72074e1e547"
+  }
+]

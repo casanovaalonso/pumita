@@ -1,0 +1,17 @@
+#version 450
+
+layout(local_size_x = 64) in;
+layout(std430, binding = 0) buffer Arena { uint words[]; };
+layout(push_constant) uniform Params {
+    uint dst, iterations;
+} pc;
+
+void main()
+{
+    uint lane = gl_GlobalInvocationID.x;
+    float value = float(lane + 1u) * (1.0 / 16384.0);
+    for (uint iteration = 0u; iteration < pc.iterations; ++iteration) {
+        value = fma(value, -0.75, float(iteration & 255u) * (1.0 / 256.0));
+    }
+    words[pc.dst + lane] = floatBitsToUint(value);
+}

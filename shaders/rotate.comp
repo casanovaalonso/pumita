@@ -1,0 +1,40 @@
+#version 450
+
+layout(local_size_x = 64) in;
+layout(std430, binding = 0) buffer Arena { uint words[]; };
+layout(push_constant) uniform Params {
+    uint src, tmp, dst, a, b, signs, m, n, passIndex;
+} pc;
+
+float loadFloat(uint address)
+{
+    return uintBitsToFloat(words[address]);
+}
+
+void main()
+{
+    uint index = gl_GlobalInvocationID.x;
+    uint size = pc.m * pc.n;
+    if (index >= size) {
+        return;
+    }
+    uint batchOffset = gl_WorkGroupID.y * size;
+    uint row = index / pc.n;
+    uint col = index % pc.n;
+    float sum = 0.0;
+    if (pc.passIndex == 0u) {
+        for (uint k = 0u; k < pc.m; ++k) {
+            uint inputIndex = k * pc.n + col;
+            float inputValue = loadFloat(pc.src + batchOffset + inputIndex);
+            float signValue = loadFloat(pc.signs + inputIndex);
+            sum += loadFloat(pc.a + row * pc.m + k) * (inputValue * signValue);
+        }
+        words[pc.tmp + batchOffset + index] = floatBitsToUint(sum);
+    } else {
+        for (uint k = 0u; k < pc.n; ++k) {
+            sum += loadFloat(pc.tmp + batchOffset + row * pc.n + k)
+                 * loadFloat(pc.b + col * pc.n + k);
+        }
+        words[pc.dst + batchOffset + index] = floatBitsToUint(sum);
+    }
+}

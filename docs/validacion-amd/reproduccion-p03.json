@@ -1,0 +1,313 @@
+{
+  "date": "2026-12-21",
+  "project_commit": "e52fff432ee52a0db9216cd1b688065674cb0b4a",
+  "project_tree": "0455e943b2a43f482fca23cdef00c0880c592c12",
+  "source_lock_sha256": "50a8d751290ef706395b89f3c29c5bc4ba7ce5e7f7628f42ea080b49b4db6f99",
+  "reader_base": "3b72f5d9390999bf31b2484505f71a2c08d704c5",
+  "reader_patched_tree": "1c4dda3e2f928c54bcf9af7b0fe61f8e0c622771",
+  "reader_combined_patch_sha256": "b9caccd7a20c957ea6df114ab49560b8541b3b01219a18d5c8f4a4ee2e47cdd2",
+  "device": {
+    "name": "AMD Radeon RX 9070 XT",
+    "driver": "AMD proprietary driver 26.12.1 (LLPC) 8389032",
+    "uuid": "00000000030000000000000000000000",
+    "luid": "3c00010000000000",
+    "pci": null,
+    "api": "1.4.367",
+    "shaders": {
+      "engine_h64": {
+        "invocations": 64,
+        "shared_bytes": 256,
+        "supported": true
+      },
+      "engine_ldlq": {
+        "invocations": 128,
+        "shared_bytes": 512,
+        "supported": true
+      },
+      "trellis_encode": {
+        "invocations": 64,
+        "shared_bytes": 16384,
+        "supported": true
+      },
+      "trellis_viterbi": {
+        "invocations": 256,
+        "shared_bytes": 25600,
+        "supported": true
+      }
+    },
+    "limits": {
+      "invocations": 1024,
+      "shared_bytes": 32768,
+      "group_size_x": 1024,
+      "storage_range": 4294967295,
+      "storage_per_stage": 4294967295,
+      "storage_per_set": 4294967295,
+      "push_bytes": 256
+    }
+  },
+  "validation_environment": {
+    "VK_INSTANCE_LAYERS": "VK_LAYER_KHRONOS_validation",
+    "GGML_VK_DISABLE_COOPMAT_MAINTENANCE1": "1"
+  },
+  "windows_tests": {
+    "passed": 256,
+    "seconds": 69.534
+  },
+  "clean_checkout_tests": {
+    "source_lock": {
+      "passed": 22,
+      "seconds": 16.605
+    },
+    "device_identity": {
+      "passed": 11,
+      "seconds": 0.042
+    },
+    "qwen3_paths": {
+      "passed": 2,
+      "seconds": 0.404
+    },
+    "recipe": {
+      "passed": 8,
+      "seconds": 0.01
+    },
+    "eval_data": {
+      "passed": 13,
+      "seconds": 7.196
+    },
+    "fisher_math": {
+      "passed": 10,
+      "seconds": 1.89
+    }
+  },
+  "ctest_clean": {
+    "seconds": 13.36,
+    "device": "uuid:00000000030000000000000000000000 HIP 0 {'luid': '3c00010000000000', 'pci': '0000:03:00.0'} Vulkan0 {'luid': '3c00010000000000'}",
+    "max_abs_matmul": 1.02856603e-08,
+    "matmul_cases": 22,
+    "sse": [
+      808.3473,
+      564.06116
+    ]
+  },
+  "ctest_reversed_ggml_order": {
+    "seconds": 10.82,
+    "device": "uuid:00000000030000000000000000000000 HIP 0 {'luid': '3c00010000000000', 'pci': '0000:03:00.0'} Vulkan1 {'luid': '3c00010000000000'}",
+    "max_abs_matmul": 1.02856603e-08,
+    "matmul_cases": 22,
+    "sse": [
+      808.3473,
+      564.06116
+    ]
+  },
+  "clean_checkout_timings": [
+    {
+      "operation": "reference CPU",
+      "ms": 254.926
+    },
+    {
+      "operation": "reader matmul force_scalar=False",
+      "ms": 366.025
+    },
+    {
+      "operation": "reader matmul force_scalar=True",
+      "ms": 307.386
+    },
+    {
+      "operation": "beam 129",
+      "ms": 217.642
+    },
+    {
+      "operation": "beam + Viterbi 129",
+      "ms": 3.999
+    },
+    {
+      "operation": "CPU DP 129",
+      "ms": 571.126
+    },
+    {
+      "operation": "terminal tie",
+      "ms": 1.236
+    },
+    {
+      "operation": "LDLQ nonuniform factor + encode rows=11 blocks=22",
+      "ms": 269.473
+    },
+    {
+      "operation": "LDLQ factor",
+      "ms": 1.548
+    },
+    {
+      "operation": "H64 groups=1x1",
+      "ms": 0.846
+    },
+    {
+      "operation": "Viterbi blocks=1 tiles=[1]",
+      "ms": 0.324
+    },
+    {
+      "operation": "LDLQ rows=1 blocks=2x1 beam_groups=1 per column",
+      "ms": 4.181
+    },
+    {
+      "operation": "unpack blocks=2",
+      "ms": 0.51
+    },
+    {
+      "operation": "H64 groups=1x63",
+      "ms": 0.275
+    },
+    {
+      "operation": "Viterbi blocks=63 tiles=[63]",
+      "ms": 0.308
+    },
+    {
+      "operation": "LDLQ rows=63 blocks=2x63 beam_groups=1 per column",
+      "ms": 3.94
+    },
+    {
+      "operation": "unpack blocks=126",
+      "ms": 0.654
+    },
+    {
+      "operation": "H64 groups=1x64",
+      "ms": 0.452
+    },
+    {
+      "operation": "Viterbi blocks=64 tiles=[64]",
+      "ms": 0.372
+    },
+    {
+      "operation": "LDLQ rows=64 blocks=2x64 beam_groups=1 per column",
+      "ms": 4.576
+    },
+    {
+      "operation": "unpack blocks=128",
+      "ms": 1.008
+    },
+    {
+      "operation": "H64 groups=1x65",
+      "ms": 0.333
+    },
+    {
+      "operation": "Viterbi blocks=65 tiles=[65]",
+      "ms": 0.254
+    },
+    {
+      "operation": "LDLQ rows=65 blocks=2x65 beam_groups=2 per column",
+      "ms": 4.813
+    },
+    {
+      "operation": "unpack blocks=130",
+      "ms": 0.61
+    },
+    {
+      "operation": "H64 groups=1x129",
+      "ms": 0.338
+    },
+    {
+      "operation": "H64 groups=2x129",
+      "ms": 1.043
+    },
+    {
+      "operation": "Viterbi blocks=129 tiles=[129]",
+      "ms": 0.435
+    },
+    {
+      "operation": "LDLQ rows=129 blocks=2x129 beam_groups=3 per column",
+      "ms": 4.493
+    },
+    {
+      "operation": "unpack blocks=258",
+      "ms": 0.713
+    },
+    {
+      "operation": "H64 groups=1x4095",
+      "ms": 3.355
+    },
+    {
+      "operation": "Viterbi blocks=4095 tiles=[4095]",
+      "ms": 2.882
+    },
+    {
+      "operation": "LDLQ rows=4095 blocks=2x4095 beam_groups=64 per column",
+      "ms": 11.386
+    },
+    {
+      "operation": "unpack blocks=8190",
+      "ms": 1.13
+    },
+    {
+      "operation": "H64 groups=1x4096",
+      "ms": 4.379
+    },
+    {
+      "operation": "Viterbi blocks=4096 tiles=[4096]",
+      "ms": 2.698
+    },
+    {
+      "operation": "LDLQ rows=4096 blocks=2x4096 beam_groups=64 per column",
+      "ms": 10.076
+    },
+    {
+      "operation": "unpack blocks=8192",
+      "ms": 1.108
+    },
+    {
+      "operation": "H64 groups=1x4097",
+      "ms": 3.733
+    },
+    {
+      "operation": "Viterbi blocks=4097 tiles=[4096, 1]",
+      "ms": 2.732
+    },
+    {
+      "operation": "LDLQ rows=4097 blocks=2x4097 beam_groups=65 per column",
+      "ms": 11.734
+    },
+    {
+      "operation": "unpack blocks=8194",
+      "ms": 1.334
+    }
+  ],
+  "seqpilot_replay": {
+    "parent": "6d2854ee5b10af19505aeed89e243a887ebe1d887907e8bd2e5cfc954521a50b",
+    "gguf": "20543047b76982416d730a84c1e1e868414af24918f33bd3bd853f454e1d518c",
+    "seconds": 32.28,
+    "identical_metrics": true
+  },
+  "mmlu_development_recheck": {
+    "parent": "FisherPilot",
+    "first_rows": 8,
+    "saved_logit_differences": 0
+  },
+  "local_log_sha256": {
+    "p03-integration-20261221/e-coverage.log": "2b14eb2796b97545a09d793d77a651ec49475ff7e74719319de73610e1ae653a",
+    "p03-integration-20261221/e-strict.log": "a61296300770926a8ac5fcc84a3ca05258c9027742cca82ca54f5bd6d2f232f3",
+    "p03-integration-20261221/e-build.log": "6e6112251aafcd8997e58e86b222bece0c90eaa77d30694a4232e6fa0f711853",
+    "p03-integration-20261221/e-ctest.log": "8215d97c65b35567048d94bf3a1d2d09286ba9cf119b5129e2b277a92bff69e2",
+    "p03-integration-20261221/e-10000.log": "26e52c8e35dfad432da0bdbc0206e4374d7c659a7b72db3e65b78d035844b914",
+    "p03-integration-20261221/global3-p03.log": "64c34b2af9979768978b23383638b2ce126b0f7f0c2c4a31e55afecae23c87f8",
+    "p03-integration-20261221/full-ctest.log": "563aaa5ceacd4a4a24b642287045369aa47127f7f636280ba422027c770ec38b",
+    "p03-integration-20261221/validated-ctest.log": "b7a17f488cfe38ce0fc23b419ee9f0bdedce6de3d96be781a204b7cce5ef20ab",
+    "p03-integration-20261221/matmul-1-ctest.log": "86b48daaea23516eeb0930a36a530d24dfa3e20750479ff94a18064b2b596680",
+    "p03-integration-20261221/beam.log": "54cb9c5c8f9d7c95d5624b1d4507843f4b3b5b73ed0da05af7958df27b492873",
+    "p03-integration-20261221/matmul-generic.log": "d395a00b0cd2f20948f8e348437b0161cc0e448c110390a5cac395810a447821",
+    "p03-integration-20261221/duplicate-red.log": "9a0e66618f0119561f7243cc9b9aa728246ff79b0c41a0552d30e88200344d97",
+    "p03-integration-20261221/duplicate-green.log": "9bf27710e1daeb0eda13d3c873c994500f57782805ddf0d214386ec164fe6be3",
+    "p03-integration-20261221/recheck-3-ctest.log": "52d9c44960feea6d63a624a99ec81f77a8a1ba3d89619858e610f9d5a5c9b662",
+    "p03-replay-e-e52fff4/checksums.log": "7f3c5c720fad5cb0ce1554ea468dd5e304022c7130bb668e938adf37f79ef86e",
+    "p03-replay-e-e52fff4/seq.log": "21b32b311bec258fe187d3747cff8cd0af467c9c932355bcf3a25bd070f4d100",
+    "p03-replay-e-e52fff4/output.txt": "94025af9af84b309eb6bcc157fcc9f23e1b827607acc2c423812a44ae997f2ac",
+    "p03-replay-e-e52fff4/scorer-result.log": "eacadc8be48c8a32f252fceb78c6f0f754eea9b1d92621ebc8e32ab71a3edce9",
+    "m02-a-fp64-20261221/red.log": "8a3bd21728414ff2e7af1c5bdf7ebd83c5b4665809acf3751e33180d31744d1e",
+    "m02-a-fp64-20261221/shift-red.log": "f9a7153b61c6e06cef0def06f7aacc17e82478aee388514505456c41b07d156f",
+    "m02-a-fp64-20261221/shift-green.log": "134566fc0cdaca133d454425ea412e7b4f9174d6139d670dcfa365d0bb2c6f46",
+    "m02-a-fp64-20261221/shift-recheck.log": "f66bdd866e7ae518ac690c692a084a345af57fdf32a7efc0cce560279eceede6",
+    "p02-core-69628bb0/red.log": "a10a5585c4ca79a92c560f46fa6a3bdb3d089fa5225e8c685110551fbe98c632",
+    "p02-core-69628bb0/Debug-final.log": "8a407d1d617e81cd3637721803e65312fa35c83e4ddff105931d6305155a8cc3",
+    "p02-core-69628bb0/Release-final.log": "d86f16f41c1417033b833658ebada1417dc8319c2091b71091dc2c7277226e2d",
+    "p02-core-69628bb0/analysis-final.log": "0e19e912abf9c6abce2dbd467a8a3444096d378379ea7db74bbd6897d9d1e570",
+    "p01-integration-20261221/p02-analyze-test.log": "db564a4bcf143e31d3cf966571035f43b4987fca5dfd8771eb868d295b6e029d",
+    "p01-integration-20261221/p02-asan-test.log": "66b9b58bba5a963b39894c6601468c6b3aecc24c24b06a0770f0915e6193c4bc"
+  }
+}

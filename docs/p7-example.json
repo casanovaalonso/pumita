@@ -1,0 +1,15 @@
+[
+  {},
+  {"search":{"router":true}},
+  {"w1_bits":6,"w2_bits":6},
+  {"w2_bits":6},
+  {"rotations":4},
+  {"permute":true,"random_orders":1,"swaps":1},
+  {"sweeps":1},
+  {"kernel_budget":2},
+  {"rotations":4,"permute":true,"random_orders":1,"swaps":1},
+  {"search":{"router":true},"kernel_budget":2},
+  {"kernel_budget":2,"sweeps":1},
+  {"w1_bits":6,"w2_bits":6,"rotations":4},
+  {"search":{"router":true},"w2_bits":6,"rotations":4,"permute":true,"random_orders":1,"swaps":1,"kernel_budget":2,"sweeps":1}
+]

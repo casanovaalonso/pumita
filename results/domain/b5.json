@@ -1,0 +1,1838 @@
+[
+  {
+    "id": "d04-code",
+    "variant": "C",
+    "steps": 24,
+    "wall": 4.591647000001103,
+    "hits": [
+      0,
+      0,
+      0
+    ],
+    "routes": "97fe4061baca5ccadc591a8c4bd1fff81a9767890f7567dcce87029a1a49a89d",
+    "nll": 2.610692152413748,
+    "tokens": 24,
+    "repo": "python-poetry/poetry",
+    "lang": "python",
+    "domain": "code"
+  },
+  {
+    "id": "d04-code",
+    "variant": "Cg",
+    "steps": 24,
+    "wall": 3.737427200001548,
+    "hits": [
+      0,
+      0,
+      0
+    ],
+    "routes": "97fe4061baca5ccadc591a8c4bd1fff81a9767890f7567dcce87029a1a49a89d",
+    "nll": 2.610692152413748,
+    "tokens": 24,
+    "repo": "python-poetry/poetry",
+    "lang": "python",
+    "domain": "code"
+  },
+  {
+    "id": "d04-code",
+    "variant": "Gg",
+    "steps": 24,
+    "wall": 3.693932499998482,
+    "hits": [
+      0,
+      0,
+      0
+    ],
+    "routes": "97fe4061baca5ccadc591a8c4bd1fff81a9767890f7567dcce87029a1a49a89d",
+    "nll": 2.610692152413748,
+    "tokens": 24,
+    "repo": "python-poetry/poetry",
+    "lang": "python",
+    "domain": "code"
+  },
+  {
+    "id": "d04-code",
+    "variant": "R",
+    "steps": 24,
+    "wall": 3.70720170000277,
+    "hits": [
+      0,
+      0,
+      0
+    ],
+    "routes": "97fe4061baca5ccadc591a8c4bd1fff81a9767890f7567dcce87029a1a49a89d",
+    "nll": 2.610692152413748,
+    "tokens": 24,
+    "repo": "python-poetry/poetry",
+    "lang": "python",
+    "domain": "code"
+  },
+  {
+    "id": "d04-general",
+    "variant": "C",
+    "steps": 24,
+    "wall": 4.711082100002386,
+    "hits": [
+      3,
+      0,
+      0
+    ],
+    "routes": "16a558b08a64b48a70b08405ed7da6a3e3bc3dc88136f1d0ebe92cfd5b598dce",
+    "nll": 4.254811496217995,
+    "tokens": 24,
+    "repo": "python-poetry/poetry",
+    "lang": "python",
+    "domain": "general"
+  },
+  {
+    "id": "d04-general",
+    "variant": "Cg",
+    "steps": 24,
+    "wall": 3.7470965000029537,
+    "hits": [
+      3,
+      0,
+      0
+    ],
+    "routes": "16a558b08a64b48a70b08405ed7da6a3e3bc3dc88136f1d0ebe92cfd5b598dce",
+    "nll": 4.252155521130907,
+    "tokens": 24,
+    "repo": "python-poetry/poetry",
+    "lang": "python",
+    "domain": "general"
+  },
+  {
+    "id": "d04-general",
+    "variant": "R",
+    "steps": 24,
+    "wall": 3.7028425999997125,
+    "hits": [
+      3,
+      0,
+      0
+    ],
+    "routes": "16a558b08a64b48a70b08405ed7da6a3e3bc3dc88136f1d0ebe92cfd5b598dce",
+    "nll": 4.252298671941608,
+    "tokens": 24,
+    "repo": "python-poetry/poetry",
+    "lang": "python",
+    "domain": "general"
+  },
+  {
+    "id": "d04-general",
+    "variant": "Gg",
+    "steps": 24,
+    "wall": 3.7709438000019873,
+    "hits": [
+      3,
+      0,
+      0
+    ],
+    "routes": "16a558b08a64b48a70b08405ed7da6a3e3bc3dc88136f1d0ebe92cfd5b598dce",
+    "nll": 4.252614538044706,
+    "tokens": 24,
+    "repo": "python-poetry/poetry",
+    "lang": "python",
+    "domain": "general"
+  },
+  {
+    "id": "d05-code",
+    "variant": "R",
+    "steps": 24,
+    "wall": 4.2021571999976,
+    "hits": [
+      2,
+      0,
+      1
+    ],
+    "routes": "48c38c96043a808526d00e076ca77e821521e3e408f9a4875327b3f0e604b665",
+    "nll": 2.913249395334455,
+    "tokens": 24,
+    "repo": "yt-dlp/yt-dlp",
+    "lang": "python",
+    "domain": "code"
+  },
+  {
+    "id": "d05-code",
+    "variant": "C",
+    "steps": 24,
+    "wall": 3.7995764999977837,
+    "hits": [
+      2,
+      0,
+      1
+    ],
+    "routes": "48c38c96043a808526d00e076ca77e821521e3e408f9a4875327b3f0e604b665",
+    "nll": 2.9129487470232522,
+    "tokens": 24,
+    "repo": "yt-dlp/yt-dlp",
+    "lang": "python",
+    "domain": "code"
+  },
+  {
+    "id": "d05-code",
+    "variant": "Cg",
+    "steps": 24,
+    "wall": 3.7947595000005094,
+    "hits": [
+      2,
+      0,
+      1
+    ],
+    "routes": "48c38c96043a808526d00e076ca77e821521e3e408f9a4875327b3f0e604b665",
+    "nll": 2.9105943660972584,
+    "tokens": 24,
+    "repo": "yt-dlp/yt-dlp",
+    "lang": "python",
+    "domain": "code"
+  },
+  {
+    "id": "d05-code",
+    "variant": "Gg",
+    "steps": 24,
+    "wall": 3.6718603000008443,
+    "hits": [
+      2,
+      0,
+      1
+    ],
+    "routes": "48c38c96043a808526d00e076ca77e821521e3e408f9a4875327b3f0e604b665",
+    "nll": 2.9102880919248535,
+    "tokens": 24,
+    "repo": "yt-dlp/yt-dlp",
+    "lang": "python",
+    "domain": "code"
+  },
+  {
+    "id": "d05-general",
+    "variant": "Cg",
+    "steps": 24,
+    "wall": 4.132923000001028,
+    "hits": [
+      0,
+      0,
+      2
+    ],
+    "routes": "24db653b7c340e96a4b39f4526bfdb5eb95aae4667e0671a3f95b854a107430d",
+    "nll": 1.7896413247689178,
+    "tokens": 24,
+    "repo": "yt-dlp/yt-dlp",
+    "lang": "python",
+    "domain": "general"
+  },
+  {
+    "id": "d05-general",
+    "variant": "C",
+    "steps": 24,
+    "wall": 3.7060070000006817,
+    "hits": [
+      0,
+      0,
+      2
+    ],
+    "routes": "24db653b7c340e96a4b39f4526bfdb5eb95aae4667e0671a3f95b854a107430d",
+    "nll": 1.7896715628657656,
+    "tokens": 24,
+    "repo": "yt-dlp/yt-dlp",
+    "lang": "python",
+    "domain": "general"
+  },
+  {
+    "id": "d05-general",
+    "variant": "R",
+    "steps": 24,
+    "wall": 3.6716345000022557,
+    "hits": [
+      0,
+      0,
+      2
+    ],
+    "routes": "24db653b7c340e96a4b39f4526bfdb5eb95aae4667e0671a3f95b854a107430d",
+    "nll": 1.789513024510257,
+    "tokens": 24,
+    "repo": "yt-dlp/yt-dlp",
+    "lang": "python",
+    "domain": "general"
+  },
+  {
+    "id": "d05-general",
+    "variant": "Gg",
+    "steps": 24,
+    "wall": 3.6608954000002996,
+    "hits": [
+      0,
+      0,
+      2
+    ],
+    "routes": "24db653b7c340e96a4b39f4526bfdb5eb95aae4667e0671a3f95b854a107430d",
+    "nll": 1.78793459527062,
+    "tokens": 24,
+    "repo": "yt-dlp/yt-dlp",
+    "lang": "python",
+    "domain": "general"
+  },
+  {
+    "id": "d10-code",
+    "variant": "Cg",
+    "steps": 24,
+    "wall": 4.1498782000016945,
+    "hits": [
+      2,
+      5,
+      0
+    ],
+    "routes": "b75779dac2e4a95675de961497bc80a49f463055b281b11a657a5e17739c39a7",
+    "nll": 3.465693550025282,
+    "tokens": 24,
+    "repo": "ocornut/imgui",
+    "lang": "cpp",
+    "domain": "code"
+  },
+  {
+    "id": "d10-code",
+    "variant": "C",
+    "steps": 24,
+    "wall": 3.872467000001052,
+    "hits": [
+      2,
+      5,
+      0
+    ],
+    "routes": "b75779dac2e4a95675de961497bc80a49f463055b281b11a657a5e17739c39a7",
+    "nll": 3.4553534244969426,
+    "tokens": 24,
+    "repo": "ocornut/imgui",
+    "lang": "cpp",
+    "domain": "code"
+  },
+  {
+    "id": "d10-code",
+    "variant": "R",
+    "steps": 24,
+    "wall": 4.6782229999989795,
+    "hits": [
+      2,
+      5,
+      0
+    ],
+    "routes": "b75779dac2e4a95675de961497bc80a49f463055b281b11a657a5e17739c39a7",
+    "nll": 3.4708491607311145,
+    "tokens": 24,
+    "repo": "ocornut/imgui",
+    "lang": "cpp",
+    "domain": "code"
+  },
+  {
+    "id": "d10-code",
+    "variant": "Gg",
+    "steps": 24,
+    "wall": 4.88296370000171,
+    "hits": [
+      2,
+      5,
+      0
+    ],
+    "routes": "b75779dac2e4a95675de961497bc80a49f463055b281b11a657a5e17739c39a7",
+    "nll": 3.4698795541954914,
+    "tokens": 24,
+    "repo": "ocornut/imgui",
+    "lang": "cpp",
+    "domain": "code"
+  },
+  {
+    "id": "d10-general",
+    "variant": "Gg",
+    "steps": 24,
+    "wall": 5.069821499997488,
+    "hits": [
+      0,
+      0,
+      3
+    ],
+    "routes": "54dfb76708d756bc03384460999600f2f9d9e2df196beba8382ac64836f658e3",
+    "nll": 4.309660273814292,
+    "tokens": 24,
+    "repo": "ocornut/imgui",
+    "lang": "cpp",
+    "domain": "general"
+  },
+  {
+    "id": "d10-general",
+    "variant": "R",
+    "steps": 24,
+    "wall": 5.134711099999549,
+    "hits": [
+      0,
+      0,
+      3
+    ],
+    "routes": "54dfb76708d756bc03384460999600f2f9d9e2df196beba8382ac64836f658e3",
+    "nll": 4.305656728479203,
+    "tokens": 24,
+    "repo": "ocornut/imgui",
+    "lang": "cpp",
+    "domain": "general"
+  },
+  {
+    "id": "d10-general",
+    "variant": "Cg",
+    "steps": 24,
+    "wall": 4.573236000000179,
+    "hits": [
+      0,
+      0,
+      3
+    ],
+    "routes": "54dfb76708d756bc03384460999600f2f9d9e2df196beba8382ac64836f658e3",
+    "nll": 4.305667700360595,
+    "tokens": 24,
+    "repo": "ocornut/imgui",
+    "lang": "cpp",
+    "domain": "general"
+  },
+  {
+    "id": "d10-general",
+    "variant": "C",
+    "steps": 24,
+    "wall": 4.90259800000058,
+    "hits": [
+      0,
+      0,
+      3
+    ],
+    "routes": "54dfb76708d756bc03384460999600f2f9d9e2df196beba8382ac64836f658e3",
+    "nll": 4.305736439459923,
+    "tokens": 24,
+    "repo": "ocornut/imgui",
+    "lang": "cpp",
+    "domain": "general"
+  },
+  {
+    "id": "d11-code",
+    "variant": "R",
+    "steps": 24,
+    "wall": 5.387689700000919,
+    "hits": [
+      3,
+      1,
+      2
+    ],
+    "routes": "b27103949afaaff84837b089a7a861da2b7ed7300022cb2370157d54d9425b9b",
+    "nll": 2.858642652707347,
+    "tokens": 24,
+    "repo": "godotengine/godot",
+    "lang": "cpp",
+    "domain": "code"
+  },
+  {
+    "id": "d11-code",
+    "variant": "Cg",
+    "steps": 24,
+    "wall": 4.973284199997579,
+    "hits": [
+      3,
+      1,
+      2
+    ],
+    "routes": "b27103949afaaff84837b089a7a861da2b7ed7300022cb2370157d54d9425b9b",
+    "nll": 2.8560836688779765,
+    "tokens": 24,
+    "repo": "godotengine/godot",
+    "lang": "cpp",
+    "domain": "code"
+  },
+  {
+    "id": "d11-code",
+    "variant": "C",
+    "steps": 24,
+    "wall": 5.227656600000046,
+    "hits": [
+      3,
+      1,
+      2
+    ],
+    "routes": "b27103949afaaff84837b089a7a861da2b7ed7300022cb2370157d54d9425b9b",
+    "nll": 2.8488379628385485,
+    "tokens": 24,
+    "repo": "godotengine/godot",
+    "lang": "cpp",
+    "domain": "code"
+  },
+  {
+    "id": "d11-code",
+    "variant": "Gg",
+    "steps": 24,
+    "wall": 4.438617499999964,
+    "hits": [
+      3,
+      1,
+      2
+    ],
+    "routes": "b27103949afaaff84837b089a7a861da2b7ed7300022cb2370157d54d9425b9b",
+    "nll": 2.8526523065175238,
+    "tokens": 24,
+    "repo": "godotengine/godot",
+    "lang": "cpp",
+    "domain": "code"
+  },
+  {
+    "id": "d11-general",
+    "variant": "Gg",
+    "steps": 24,
+    "wall": 5.4661269999996875,
+    "hits": [
+      0,
+      1,
+      1
+    ],
+    "routes": "157208502f911a387837d6f4f41e09bbdedaefe1ce0927555e5f8160b1e5a208",
+    "nll": 3.611682000474478,
+    "tokens": 24,
+    "repo": "godotengine/godot",
+    "lang": "cpp",
+    "domain": "general"
+  },
+  {
+    "id": "d11-general",
+    "variant": "R",
+    "steps": 24,
+    "wall": 4.555726700000378,
+    "hits": [
+      0,
+      1,
+      1
+    ],
+    "routes": "157208502f911a387837d6f4f41e09bbdedaefe1ce0927555e5f8160b1e5a208",
+    "nll": 3.6118225182918064,
+    "tokens": 24,
+    "repo": "godotengine/godot",
+    "lang": "cpp",
+    "domain": "general"
+  },
+  {
+    "id": "d11-general",
+    "variant": "Cg",
+    "steps": 24,
+    "wall": 4.555100699999457,
+    "hits": [
+      0,
+      1,
+      1
+    ],
+    "routes": "157208502f911a387837d6f4f41e09bbdedaefe1ce0927555e5f8160b1e5a208",
+    "nll": 3.611605493316232,
+    "tokens": 24,
+    "repo": "godotengine/godot",
+    "lang": "cpp",
+    "domain": "general"
+  },
+  {
+    "id": "d11-general",
+    "variant": "C",
+    "steps": 24,
+    "wall": 5.045661799998925,
+    "hits": [
+      0,
+      1,
+      1
+    ],
+    "routes": "157208502f911a387837d6f4f41e09bbdedaefe1ce0927555e5f8160b1e5a208",
+    "nll": 3.611773555188839,
+    "tokens": 24,
+    "repo": "godotengine/godot",
+    "lang": "cpp",
+    "domain": "general"
+  },
+  {
+    "id": "d16-code",
+    "variant": "R",
+    "steps": 24,
+    "wall": 5.497549199997593,
+    "hits": [
+      3,
+      0,
+      2
+    ],
+    "routes": "07ce72bb73bd03c434ac05c7ebac0e5365749bb336246cc7e67581039e479825",
+    "nll": 2.691347405997076,
+    "tokens": 24,
+    "repo": "rust-lang/rust-clippy",
+    "lang": "rust",
+    "domain": "code"
+  },
+  {
+    "id": "d16-code",
+    "variant": "C",
+    "steps": 24,
+    "wall": 5.097197599996434,
+    "hits": [
+      3,
+      0,
+      2
+    ],
+    "routes": "07ce72bb73bd03c434ac05c7ebac0e5365749bb336246cc7e67581039e479825",
+    "nll": 2.6989525697393346,
+    "tokens": 24,
+    "repo": "rust-lang/rust-clippy",
+    "lang": "rust",
+    "domain": "code"
+  },
+  {
+    "id": "d16-code",
+    "variant": "Cg",
+    "steps": 24,
+    "wall": 6.6639673999998195,
+    "hits": [
+      3,
+      0,
+      2
+    ],
+    "routes": "07ce72bb73bd03c434ac05c7ebac0e5365749bb336246cc7e67581039e479825",
+    "nll": 2.694938153087653,
+    "tokens": 24,
+    "repo": "rust-lang/rust-clippy",
+    "lang": "rust",
+    "domain": "code"
+  },
+  {
+    "id": "d16-code",
+    "variant": "Gg",
+    "steps": 24,
+    "wall": 4.845125200001348,
+    "hits": [
+      3,
+      0,
+      2
+    ],
+    "routes": "07ce72bb73bd03c434ac05c7ebac0e5365749bb336246cc7e67581039e479825",
+    "nll": 2.6908694105702473,
+    "tokens": 24,
+    "repo": "rust-lang/rust-clippy",
+    "lang": "rust",
+    "domain": "code"
+  },
+  {
+    "id": "d16-general",
+    "variant": "Gg",
+    "steps": 24,
+    "wall": 6.622616799999378,
+    "hits": [
+      2,
+      3,
+      4
+    ],
+    "routes": "028565be445d0942c8f122a7c846dc01a3738f5552bedf137b83ec109f89dea3",
+    "nll": 3.0873264079172102,
+    "tokens": 24,
+    "repo": "rust-lang/rust-clippy",
+    "lang": "rust",
+    "domain": "general"
+  },
+  {
+    "id": "d16-general",
+    "variant": "R",
+    "steps": 24,
+    "wall": 4.722616999999445,
+    "hits": [
+      2,
+      3,
+      4
+    ],
+    "routes": "028565be445d0942c8f122a7c846dc01a3738f5552bedf137b83ec109f89dea3",
+    "nll": 3.0858285315911727,
+    "tokens": 24,
+    "repo": "rust-lang/rust-clippy",
+    "lang": "rust",
+    "domain": "general"
+  },
+  {
+    "id": "d16-general",
+    "variant": "Cg",
+    "steps": 24,
+    "wall": 5.01491729999907,
+    "hits": [
+      2,
+      3,
+      4
+    ],
+    "routes": "028565be445d0942c8f122a7c846dc01a3738f5552bedf137b83ec109f89dea3",
+    "nll": 3.0888273646902484,
+    "tokens": 24,
+    "repo": "rust-lang/rust-clippy",
+    "lang": "rust",
+    "domain": "general"
+  },
+  {
+    "id": "d16-general",
+    "variant": "C",
+    "steps": 24,
+    "wall": 4.10159990000102,
+    "hits": [
+      2,
+      3,
+      4
+    ],
+    "routes": "028565be445d0942c8f122a7c846dc01a3738f5552bedf137b83ec109f89dea3",
+    "nll": 3.090438879633656,
+    "tokens": 24,
+    "repo": "rust-lang/rust-clippy",
+    "lang": "rust",
+    "domain": "general"
+  },
+  {
+    "id": "d17-code",
+    "variant": "R",
+    "steps": 24,
+    "wall": 4.291568100001314,
+    "hits": [
+      0,
+      1,
+      0
+    ],
+    "routes": "388b41a90baf0cc838e9d629f5fd273ef09a4e1c5ad7d9549444802cf89199e9",
+    "nll": 3.290059507952442,
+    "tokens": 24,
+    "repo": "nushell/nushell",
+    "lang": "rust",
+    "domain": "code"
+  },
+  {
+    "id": "d17-code",
+    "variant": "Gg",
+    "steps": 24,
+    "wall": 3.6837075000003097,
+    "hits": [
+      0,
+      1,
+      0
+    ],
+    "routes": "388b41a90baf0cc838e9d629f5fd273ef09a4e1c5ad7d9549444802cf89199e9",
+    "nll": 3.2919767602883225,
+    "tokens": 24,
+    "repo": "nushell/nushell",
+    "lang": "rust",
+    "domain": "code"
+  },
+  {
+    "id": "d17-code",
+    "variant": "C",
+    "steps": 24,
+    "wall": 3.8226842999974906,
+    "hits": [
+      0,
+      1,
+      0
+    ],
+    "routes": "388b41a90baf0cc838e9d629f5fd273ef09a4e1c5ad7d9549444802cf89199e9",
+    "nll": 3.2851177139010304,
+    "tokens": 24,
+    "repo": "nushell/nushell",
+    "lang": "rust",
+    "domain": "code"
+  },
+  {
+    "id": "d17-code",
+    "variant": "Cg",
+    "steps": 24,
+    "wall": 3.996043200000713,
+    "hits": [
+      0,
+      1,
+      0
+    ],
+    "routes": "388b41a90baf0cc838e9d629f5fd273ef09a4e1c5ad7d9549444802cf89199e9",
+    "nll": 3.2904900475629293,
+    "tokens": 24,
+    "repo": "nushell/nushell",
+    "lang": "rust",
+    "domain": "code"
+  },
+  {
+    "id": "d17-general",
+    "variant": "Gg",
+    "steps": 24,
+    "wall": 4.128571900000679,
+    "hits": [
+      0,
+      0,
+      1
+    ],
+    "routes": "ea10d1bbce3b4b9a30abe538b90d267883889d8f3ff77d79ee5ba555eae1ae7f",
+    "nll": 3.1788912697026324,
+    "tokens": 24,
+    "repo": "nushell/nushell",
+    "lang": "rust",
+    "domain": "general"
+  },
+  {
+    "id": "d17-general",
+    "variant": "R",
+    "steps": 24,
+    "wall": 3.7549574000004213,
+    "hits": [
+      0,
+      0,
+      1
+    ],
+    "routes": "ea10d1bbce3b4b9a30abe538b90d267883889d8f3ff77d79ee5ba555eae1ae7f",
+    "nll": 3.1781126453687754,
+    "tokens": 24,
+    "repo": "nushell/nushell",
+    "lang": "rust",
+    "domain": "general"
+  },
+  {
+    "id": "d17-general",
+    "variant": "Cg",
+    "steps": 24,
+    "wall": 3.7178837999999814,
+    "hits": [
+      0,
+      0,
+      1
+    ],
+    "routes": "ea10d1bbce3b4b9a30abe538b90d267883889d8f3ff77d79ee5ba555eae1ae7f",
+    "nll": 3.1776410530311865,
+    "tokens": 24,
+    "repo": "nushell/nushell",
+    "lang": "rust",
+    "domain": "general"
+  },
+  {
+    "id": "d17-general",
+    "variant": "C",
+    "steps": 24,
+    "wall": 3.7017847999995865,
+    "hits": [
+      0,
+      0,
+      1
+    ],
+    "routes": "ea10d1bbce3b4b9a30abe538b90d267883889d8f3ff77d79ee5ba555eae1ae7f",
+    "nll": 3.1785312897945452,
+    "tokens": 24,
+    "repo": "nushell/nushell",
+    "lang": "rust",
+    "domain": "general"
+  },
+  {
+    "id": "sum_pair",
+    "variant": "Cg",
+    "steps": 23,
+    "wall": 3.89180000000124,
+    "hits": [
+      2,
+      2,
+      0
+    ],
+    "routes": "082df2e710dbd5ca8aca0054bd8cf8c2d2144e27fe8bc15041d24864e0e009be",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " a + b",
+    "generated_ids": [
+      1263,
+      1677,
+      1308,
+      1266
+    ]
+  },
+  {
+    "id": "sum_pair",
+    "variant": "Gg",
+    "steps": 23,
+    "wall": 3.4511209999982384,
+    "hits": [
+      2,
+      2,
+      0
+    ],
+    "routes": "082df2e710dbd5ca8aca0054bd8cf8c2d2144e27fe8bc15041d24864e0e009be",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " a + b",
+    "generated_ids": [
+      1263,
+      1677,
+      1308,
+      1266
+    ]
+  },
+  {
+    "id": "sum_pair",
+    "variant": "C",
+    "steps": 23,
+    "wall": 3.3761873000003106,
+    "hits": [
+      2,
+      2,
+      0
+    ],
+    "routes": "082df2e710dbd5ca8aca0054bd8cf8c2d2144e27fe8bc15041d24864e0e009be",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " a + b",
+    "generated_ids": [
+      1263,
+      1677,
+      1308,
+      1266
+    ]
+  },
+  {
+    "id": "sum_pair",
+    "variant": "R",
+    "steps": 23,
+    "wall": 3.3799699999981385,
+    "hits": [
+      2,
+      2,
+      0
+    ],
+    "routes": "082df2e710dbd5ca8aca0054bd8cf8c2d2144e27fe8bc15041d24864e0e009be",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " a + b",
+    "generated_ids": [
+      1263,
+      1677,
+      1308,
+      1266
+    ]
+  },
+  {
+    "id": "rectangle_perimeter",
+    "variant": "R",
+    "steps": 26,
+    "wall": 4.140668000000005,
+    "hits": [
+      1,
+      3,
+      4
+    ],
+    "routes": "6e5be32018fd0ebd22c523c14a11478545e2d96e4145260a067833ac6c87ec3a",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " 2 * (width + height)",
+    "generated_ids": [
+      1032,
+      1050,
+      1549,
+      1338,
+      9639,
+      1677,
+      6926,
+      1933
+    ]
+  },
+  {
+    "id": "rectangle_perimeter",
+    "variant": "Gg",
+    "steps": 26,
+    "wall": 3.839488800000254,
+    "hits": [
+      1,
+      3,
+      4
+    ],
+    "routes": "6e5be32018fd0ebd22c523c14a11478545e2d96e4145260a067833ac6c87ec3a",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " 2 * (width + height)",
+    "generated_ids": [
+      1032,
+      1050,
+      1549,
+      1338,
+      9639,
+      1677,
+      6926,
+      1933
+    ]
+  },
+  {
+    "id": "rectangle_perimeter",
+    "variant": "Cg",
+    "steps": 26,
+    "wall": 3.832954699999391,
+    "hits": [
+      1,
+      3,
+      4
+    ],
+    "routes": "6e5be32018fd0ebd22c523c14a11478545e2d96e4145260a067833ac6c87ec3a",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " 2 * (width + height)",
+    "generated_ids": [
+      1032,
+      1050,
+      1549,
+      1338,
+      9639,
+      1677,
+      6926,
+      1933
+    ]
+  },
+  {
+    "id": "rectangle_perimeter",
+    "variant": "C",
+    "steps": 26,
+    "wall": 3.817683400000533,
+    "hits": [
+      1,
+      3,
+      4
+    ],
+    "routes": "6e5be32018fd0ebd22c523c14a11478545e2d96e4145260a067833ac6c87ec3a",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " 2 * (width + height)",
+    "generated_ids": [
+      1032,
+      1050,
+      1549,
+      1338,
+      9639,
+      1677,
+      6926,
+      1933
+    ]
+  },
+  {
+    "id": "remaining_minutes",
+    "variant": "Cg",
+    "steps": 24,
+    "wall": 3.8545728999997664,
+    "hits": [
+      0,
+      3,
+      2
+    ],
+    "routes": "1f27301e15831f6f13a979535312ff14a1e9f266f43ed4f3580bd092153a4787",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " minutes % 60",
+    "generated_ids": [
+      11685,
+      3005,
+      1032,
+      2385,
+      1266
+    ]
+  },
+  {
+    "id": "remaining_minutes",
+    "variant": "C",
+    "steps": 24,
+    "wall": 3.5636707000012393,
+    "hits": [
+      0,
+      3,
+      2
+    ],
+    "routes": "1f27301e15831f6f13a979535312ff14a1e9f266f43ed4f3580bd092153a4787",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " minutes % 60",
+    "generated_ids": [
+      11685,
+      3005,
+      1032,
+      2385,
+      1266
+    ]
+  },
+  {
+    "id": "remaining_minutes",
+    "variant": "R",
+    "steps": 24,
+    "wall": 3.550051899997925,
+    "hits": [
+      0,
+      3,
+      2
+    ],
+    "routes": "1f27301e15831f6f13a979535312ff14a1e9f266f43ed4f3580bd092153a4787",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " minutes % 60",
+    "generated_ids": [
+      11685,
+      3005,
+      1032,
+      2385,
+      1266
+    ]
+  },
+  {
+    "id": "remaining_minutes",
+    "variant": "Gg",
+    "steps": 24,
+    "wall": 3.527683500000421,
+    "hits": [
+      0,
+      3,
+      2
+    ],
+    "routes": "1f27301e15831f6f13a979535312ff14a1e9f266f43ed4f3580bd092153a4787",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " minutes % 60",
+    "generated_ids": [
+      11685,
+      3005,
+      1032,
+      2385,
+      1266
+    ]
+  },
+  {
+    "id": "full_boxes",
+    "variant": "Gg",
+    "steps": 32,
+    "wall": 5.127228400000604,
+    "hits": [
+      1,
+      2,
+      2
+    ],
+    "routes": "65edab0366eb1398c0b61e25aebd1324b6934a6d15b31fc7e0e581f69ceb6d42",
+    "compiled": true,
+    "passed": false,
+    "reason": "unsupported",
+    "completion": " sum(1 for item in items if item <= capacity)",
+    "generated_ids": [
+      4592,
+      1040,
+      1049,
+      1476,
+      4147,
+      1320,
+      7744,
+      1784,
+      4147,
+      9076,
+      14948,
+      1933
+    ]
+  },
+  {
+    "id": "full_boxes",
+    "variant": "Cg",
+    "steps": 32,
+    "wall": 4.903260700000828,
+    "hits": [
+      1,
+      2,
+      2
+    ],
+    "routes": "65edab0366eb1398c0b61e25aebd1324b6934a6d15b31fc7e0e581f69ceb6d42",
+    "compiled": true,
+    "passed": false,
+    "reason": "unsupported",
+    "completion": " sum(1 for item in items if item <= capacity)",
+    "generated_ids": [
+      4592,
+      1040,
+      1049,
+      1476,
+      4147,
+      1320,
+      7744,
+      1784,
+      4147,
+      9076,
+      14948,
+      1933
+    ]
+  },
+  {
+    "id": "full_boxes",
+    "variant": "C",
+    "steps": 32,
+    "wall": 4.8882378000016615,
+    "hits": [
+      1,
+      2,
+      2
+    ],
+    "routes": "65edab0366eb1398c0b61e25aebd1324b6934a6d15b31fc7e0e581f69ceb6d42",
+    "compiled": true,
+    "passed": false,
+    "reason": "unsupported",
+    "completion": " sum(1 for item in items if item <= capacity)",
+    "generated_ids": [
+      4592,
+      1040,
+      1049,
+      1476,
+      4147,
+      1320,
+      7744,
+      1784,
+      4147,
+      9076,
+      14948,
+      1933
+    ]
+  },
+  {
+    "id": "full_boxes",
+    "variant": "R",
+    "steps": 32,
+    "wall": 4.865280999998504,
+    "hits": [
+      1,
+      2,
+      2
+    ],
+    "routes": "65edab0366eb1398c0b61e25aebd1324b6934a6d15b31fc7e0e581f69ceb6d42",
+    "compiled": true,
+    "passed": false,
+    "reason": "unsupported",
+    "completion": " sum(1 for item in items if item <= capacity)",
+    "generated_ids": [
+      4592,
+      1040,
+      1049,
+      1476,
+      4147,
+      1320,
+      7744,
+      1784,
+      4147,
+      9076,
+      14948,
+      1933
+    ]
+  },
+  {
+    "id": "midpoint",
+    "variant": "R",
+    "steps": 29,
+    "wall": 5.370855800003483,
+    "hits": [
+      3,
+      2,
+      1
+    ],
+    "routes": "cceab7fa6e51893786f5d9d94cea9cad9332f2feed71d5c1910858ee859cd2fd",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " (a + b) / 2",
+    "generated_ids": [
+      1338,
+      1097,
+      1677,
+      1308,
+      1041,
+      1726,
+      1032,
+      1050,
+      1266
+    ]
+  },
+  {
+    "id": "midpoint",
+    "variant": "Cg",
+    "steps": 29,
+    "wall": 4.368367899998702,
+    "hits": [
+      3,
+      2,
+      1
+    ],
+    "routes": "cceab7fa6e51893786f5d9d94cea9cad9332f2feed71d5c1910858ee859cd2fd",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " (a + b) / 2",
+    "generated_ids": [
+      1338,
+      1097,
+      1677,
+      1308,
+      1041,
+      1726,
+      1032,
+      1050,
+      1266
+    ]
+  },
+  {
+    "id": "midpoint",
+    "variant": "Gg",
+    "steps": 29,
+    "wall": 4.3906315000022005,
+    "hits": [
+      3,
+      2,
+      1
+    ],
+    "routes": "cceab7fa6e51893786f5d9d94cea9cad9332f2feed71d5c1910858ee859cd2fd",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " (a + b) / 2",
+    "generated_ids": [
+      1338,
+      1097,
+      1677,
+      1308,
+      1041,
+      1726,
+      1032,
+      1050,
+      1266
+    ]
+  },
+  {
+    "id": "midpoint",
+    "variant": "C",
+    "steps": 29,
+    "wall": 4.422175299998344,
+    "hits": [
+      3,
+      2,
+      1
+    ],
+    "routes": "cceab7fa6e51893786f5d9d94cea9cad9332f2feed71d5c1910858ee859cd2fd",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " (a + b) / 2",
+    "generated_ids": [
+      1338,
+      1097,
+      1677,
+      1308,
+      1041,
+      1726,
+      1032,
+      1050,
+      1266
+    ]
+  },
+  {
+    "id": "squared_distance",
+    "variant": "C",
+    "steps": 31,
+    "wall": 5.651472500001546,
+    "hits": [
+      3,
+      2,
+      2
+    ],
+    "routes": "c4b9dca00997434b82bcfcaae0c4eaa464ae81ebd9219e4d9ec86f6e30bc2a92",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " (x - y) ** 2",
+    "generated_ids": [
+      1338,
+      1120,
+      1389,
+      1431,
+      1041,
+      2142,
+      1032,
+      1050,
+      1266
+    ]
+  },
+  {
+    "id": "squared_distance",
+    "variant": "Gg",
+    "steps": 31,
+    "wall": 5.805279600001086,
+    "hits": [
+      3,
+      2,
+      2
+    ],
+    "routes": "c4b9dca00997434b82bcfcaae0c4eaa464ae81ebd9219e4d9ec86f6e30bc2a92",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " (x - y) ** 2",
+    "generated_ids": [
+      1338,
+      1120,
+      1389,
+      1431,
+      1041,
+      2142,
+      1032,
+      1050,
+      1266
+    ]
+  },
+  {
+    "id": "squared_distance",
+    "variant": "Cg",
+    "steps": 31,
+    "wall": 4.620195799998328,
+    "hits": [
+      3,
+      2,
+      2
+    ],
+    "routes": "c4b9dca00997434b82bcfcaae0c4eaa464ae81ebd9219e4d9ec86f6e30bc2a92",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " (x - y) ** 2",
+    "generated_ids": [
+      1338,
+      1120,
+      1389,
+      1431,
+      1041,
+      2142,
+      1032,
+      1050,
+      1266
+    ]
+  },
+  {
+    "id": "squared_distance",
+    "variant": "R",
+    "steps": 31,
+    "wall": 4.578106100001605,
+    "hits": [
+      3,
+      2,
+      2
+    ],
+    "routes": "c4b9dca00997434b82bcfcaae0c4eaa464ae81ebd9219e4d9ec86f6e30bc2a92",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " (x - y) ** 2",
+    "generated_ids": [
+      1338,
+      1120,
+      1389,
+      1431,
+      1041,
+      2142,
+      1032,
+      1050,
+      1266
+    ]
+  },
+  {
+    "id": "undo_offset",
+    "variant": "Gg",
+    "steps": 19,
+    "wall": 3.124021499999799,
+    "hits": [
+      0,
+      3,
+      1
+    ],
+    "routes": "2ce22555d635f6d83a9a8c32b1e8b77ccfcdfd139054e0876dbe2c8bf8b9f720",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " -offset",
+    "generated_ids": [
+      1389,
+      10852,
+      1266
+    ]
+  },
+  {
+    "id": "undo_offset",
+    "variant": "Cg",
+    "steps": 19,
+    "wall": 2.823603400000138,
+    "hits": [
+      0,
+      3,
+      1
+    ],
+    "routes": "2ce22555d635f6d83a9a8c32b1e8b77ccfcdfd139054e0876dbe2c8bf8b9f720",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " -offset",
+    "generated_ids": [
+      1389,
+      10852,
+      1266
+    ]
+  },
+  {
+    "id": "undo_offset",
+    "variant": "R",
+    "steps": 19,
+    "wall": 2.8095390999988012,
+    "hits": [
+      0,
+      3,
+      1
+    ],
+    "routes": "2ce22555d635f6d83a9a8c32b1e8b77ccfcdfd139054e0876dbe2c8bf8b9f720",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " -offset",
+    "generated_ids": [
+      1389,
+      10852,
+      1266
+    ]
+  },
+  {
+    "id": "undo_offset",
+    "variant": "C",
+    "steps": 19,
+    "wall": 2.8183199999984936,
+    "hits": [
+      0,
+      3,
+      1
+    ],
+    "routes": "2ce22555d635f6d83a9a8c32b1e8b77ccfcdfd139054e0876dbe2c8bf8b9f720",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " -offset",
+    "generated_ids": [
+      1389,
+      10852,
+      1266
+    ]
+  },
+  {
+    "id": "seconds",
+    "variant": "R",
+    "steps": 29,
+    "wall": 4.74601039999834,
+    "hits": [
+      2,
+      2,
+      2
+    ],
+    "routes": "e71fcfcdb82ea805e124137e8f509e0b298be09cac92b0a5be78f48d2b2e40d7",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " hours * 3600 + minutes * 60",
+    "generated_ids": [
+      11936,
+      1549,
+      1032,
+      1051,
+      5530,
+      1677,
+      11685,
+      1549,
+      1032,
+      2385,
+      1266
+    ]
+  },
+  {
+    "id": "seconds",
+    "variant": "Gg",
+    "steps": 29,
+    "wall": 4.3088064000003214,
+    "hits": [
+      2,
+      2,
+      2
+    ],
+    "routes": "e71fcfcdb82ea805e124137e8f509e0b298be09cac92b0a5be78f48d2b2e40d7",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " hours * 3600 + minutes * 60",
+    "generated_ids": [
+      11936,
+      1549,
+      1032,
+      1051,
+      5530,
+      1677,
+      11685,
+      1549,
+      1032,
+      2385,
+      1266
+    ]
+  },
+  {
+    "id": "seconds",
+    "variant": "Cg",
+    "steps": 29,
+    "wall": 4.310961700000917,
+    "hits": [
+      2,
+      2,
+      2
+    ],
+    "routes": "e71fcfcdb82ea805e124137e8f509e0b298be09cac92b0a5be78f48d2b2e40d7",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " hours * 3600 + minutes * 60",
+    "generated_ids": [
+      11936,
+      1549,
+      1032,
+      1051,
+      5530,
+      1677,
+      11685,
+      1549,
+      1032,
+      2385,
+      1266
+    ]
+  },
+  {
+    "id": "seconds",
+    "variant": "C",
+    "steps": 29,
+    "wall": 4.328362500000367,
+    "hits": [
+      2,
+      2,
+      2
+    ],
+    "routes": "e71fcfcdb82ea805e124137e8f509e0b298be09cac92b0a5be78f48d2b2e40d7",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " hours * 3600 + minutes * 60",
+    "generated_ids": [
+      11936,
+      1549,
+      1032,
+      1051,
+      5530,
+      1677,
+      11685,
+      1549,
+      1032,
+      2385,
+      1266
+    ]
+  },
+  {
+    "id": "triangle_area",
+    "variant": "R",
+    "steps": 27,
+    "wall": 4.241517999998905,
+    "hits": [
+      1,
+      3,
+      5
+    ],
+    "routes": "b8f8444644dd89a6e4d31e2ef5febace040ced0e79182f61c37f393573e3c57a",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " 0.5 * base * height",
+    "generated_ids": [
+      1032,
+      1048,
+      1046,
+      1053,
+      1549,
+      4767,
+      1549,
+      6926,
+      1266
+    ]
+  },
+  {
+    "id": "triangle_area",
+    "variant": "C",
+    "steps": 27,
+    "wall": 4.010817499998666,
+    "hits": [
+      1,
+      3,
+      5
+    ],
+    "routes": "b8f8444644dd89a6e4d31e2ef5febace040ced0e79182f61c37f393573e3c57a",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " 0.5 * base * height",
+    "generated_ids": [
+      1032,
+      1048,
+      1046,
+      1053,
+      1549,
+      4767,
+      1549,
+      6926,
+      1266
+    ]
+  },
+  {
+    "id": "triangle_area",
+    "variant": "Gg",
+    "steps": 27,
+    "wall": 3.9941885999978695,
+    "hits": [
+      1,
+      3,
+      5
+    ],
+    "routes": "b8f8444644dd89a6e4d31e2ef5febace040ced0e79182f61c37f393573e3c57a",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " 0.5 * base * height",
+    "generated_ids": [
+      1032,
+      1048,
+      1046,
+      1053,
+      1549,
+      4767,
+      1549,
+      6926,
+      1266
+    ]
+  },
+  {
+    "id": "triangle_area",
+    "variant": "Cg",
+    "steps": 27,
+    "wall": 3.978693299999577,
+    "hits": [
+      1,
+      3,
+      5
+    ],
+    "routes": "b8f8444644dd89a6e4d31e2ef5febace040ced0e79182f61c37f393573e3c57a",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " 0.5 * base * height",
+    "generated_ids": [
+      1032,
+      1048,
+      1046,
+      1053,
+      1549,
+      4767,
+      1549,
+      6926,
+      1266
+    ]
+  },
+  {
+    "id": "last_digit_removed",
+    "variant": "C",
+    "steps": 27,
+    "wall": 4.2193816999970295,
+    "hits": [
+      0,
+      2,
+      4
+    ],
+    "routes": "10801e0c6f1fbc3d25d4210077141fcbc64a1e46b16484b076756cd0595afffa",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " n // 10",
+    "generated_ids": [
+      1309,
+      1923,
+      1032,
+      1585,
+      1266
+    ]
+  },
+  {
+    "id": "last_digit_removed",
+    "variant": "Cg",
+    "steps": 27,
+    "wall": 3.967902200001845,
+    "hits": [
+      0,
+      2,
+      4
+    ],
+    "routes": "10801e0c6f1fbc3d25d4210077141fcbc64a1e46b16484b076756cd0595afffa",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " n // 10",
+    "generated_ids": [
+      1309,
+      1923,
+      1032,
+      1585,
+      1266
+    ]
+  },
+  {
+    "id": "last_digit_removed",
+    "variant": "R",
+    "steps": 27,
+    "wall": 4.036502200000541,
+    "hits": [
+      0,
+      2,
+      4
+    ],
+    "routes": "10801e0c6f1fbc3d25d4210077141fcbc64a1e46b16484b076756cd0595afffa",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " n // 10",
+    "generated_ids": [
+      1309,
+      1923,
+      1032,
+      1585,
+      1266
+    ]
+  },
+  {
+    "id": "last_digit_removed",
+    "variant": "Gg",
+    "steps": 27,
+    "wall": 3.965219600002456,
+    "hits": [
+      0,
+      2,
+      4
+    ],
+    "routes": "10801e0c6f1fbc3d25d4210077141fcbc64a1e46b16484b076756cd0595afffa",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " n // 10",
+    "generated_ids": [
+      1309,
+      1923,
+      1032,
+      1585,
+      1266
+    ]
+  }
+]

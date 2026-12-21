@@ -1,0 +1,148 @@
+{
+  "v04-es-21": {
+    "by_model": {
+      "a0": {
+        "content_tokens": 51200,
+        "distinct_1": {
+          "max": 0.3046875,
+          "median": 0.0419921875,
+          "min": 0.013671875
+        },
+        "distinct_4": {
+          "max": 0.8231827111984283,
+          "median": 0.05599214145383104,
+          "min": 0.0137524557956778
+        },
+        "distinct_tokens": {
+          "max": 156,
+          "median": 21.5,
+          "min": 7
+        },
+        "eos": 0,
+        "nonperiodic_with_disjoint_repeat_32": 28,
+        "observations": 100,
+        "periodic": 68,
+        "periodic_tokens": 33160,
+        "periods": {
+          "10": 2,
+          "11": 4,
+          "12": 4,
+          "14": 4,
+          "15": 2,
+          "17": 2,
+          "18": 6,
+          "19": 2,
+          "21": 4,
+          "22": 2,
+          "23": 2,
+          "24": 2,
+          "25": 2,
+          "29": 2,
+          "3": 2,
+          "39": 2,
+          "4": 4,
+          "48": 2,
+          "63": 2,
+          "7": 8,
+          "8": 4,
+          "9": 4
+        },
+        "tail_at_least_128": 68,
+        "tail_length_if_periodic": {
+          "max": 512,
+          "median": 510.0,
+          "min": 281
+        },
+        "truncated": 100,
+        "unique_sequences": 50
+      }
+    },
+    "comparison_sha256": "71d02025cba67b3f62e8d2d47c7437342f032fcdc288850ea7b9d4e55ef30c50",
+    "observations": 100,
+    "order_changes": 0,
+    "unique_model_prompts": 50
+  },
+  "v04-smoke-21": {
+    "by_model": {
+      "a0": {
+        "content_tokens": 10240,
+        "distinct_1": {
+          "max": 0.244140625,
+          "median": 0.19140625,
+          "min": 0.029296875
+        },
+        "distinct_4": {
+          "max": 0.7406679764243614,
+          "median": 0.6394891944990178,
+          "min": 0.03143418467583497
+        },
+        "distinct_tokens": {
+          "max": 125,
+          "median": 98.0,
+          "min": 15
+        },
+        "eos": 0,
+        "nonperiodic_with_disjoint_repeat_32": 2,
+        "observations": 20,
+        "periodic": 8,
+        "periodic_tokens": 2956,
+        "periods": {
+          "16": 2,
+          "43": 2,
+          "7": 4
+        },
+        "tail_at_least_128": 6,
+        "tail_length_if_periodic": {
+          "max": 512,
+          "median": 442.5,
+          "min": 81
+        },
+        "truncated": 20,
+        "unique_sequences": 10
+      },
+      "bf16": {
+        "content_tokens": 10240,
+        "distinct_1": {
+          "max": 0.29296875,
+          "median": 0.1181640625,
+          "min": 0.05859375
+        },
+        "distinct_4": {
+          "max": 0.8447937131630648,
+          "median": 0.21512770137524556,
+          "min": 0.09233791748526522
+        },
+        "distinct_tokens": {
+          "max": 150,
+          "median": 60.5,
+          "min": 30
+        },
+        "eos": 0,
+        "nonperiodic_with_disjoint_repeat_32": 2,
+        "observations": 20,
+        "periodic": 16,
+        "periodic_tokens": 5890,
+        "periods": {
+          "1": 2,
+          "13": 2,
+          "36": 2,
+          "4": 2,
+          "5": 6,
+          "7": 2
+        },
+        "tail_at_least_128": 14,
+        "tail_length_if_periodic": {
+          "max": 469,
+          "median": 428.0,
+          "min": 22
+        },
+        "truncated": 20,
+        "unique_sequences": 10
+      }
+    },
+    "comparison_sha256": "590319e607b9295e90baac4d6b15868081cdec4af0cd52572148cfaf7e389ac4",
+    "observations": 40,
+    "order_changes": 0,
+    "unique_model_prompts": 20
+  }
+}

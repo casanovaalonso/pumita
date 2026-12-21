@@ -1,0 +1,174 @@
+{
+  "protocol_id": "amd-qwen3-8b-near-null-v0",
+  "status": "proposal_not_frozen",
+  "scope": {
+    "model": "Qwen3-8B",
+    "host": "Windows x64",
+    "gpu": "AMD Radeon RX 9070 XT",
+    "ram_gib": 32,
+    "vram_gib": 16,
+    "ffn_bpw": 2.375
+  },
+  "local_reference": {
+    "bf16_sha256": "2b7fc0362396a31971f733ed7798e677116deccb60b3329c21a0f623878e73ef",
+    "control_sha256": "62d62dcbfe12522c094c1e0c07e04936b92e4b56666ce730171c42c00c4bc408",
+    "control_bytes": 4547720224,
+    "ffn_bytes": 1613758464,
+    "fixed_q4_0": [
+      "blk.6.ffn_down.weight",
+      "blk.35.ffn_down.weight",
+      "blk.35.ffn_gate.weight",
+      "blk.35.ffn_up.weight",
+      "blk.2.ffn_up.weight",
+      "blk.6.ffn_up.weight"
+    ],
+    "old_mmlu_inputs_sha256": "93eb069d6bbc11cdf196823bec20c7c2d06e6355f7fdbadacc31c10d2b103446"
+  },
+  "method": {
+    "arms": [
+      "A0",
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "RND",
+      "PERM",
+      "X"
+    ],
+    "same_bank": [
+      [
+        "A",
+        "B",
+        "C"
+      ],
+      [
+        "D",
+        "E",
+        "PERM"
+      ]
+    ],
+    "block_weights": 64,
+    "projections": [
+      "gate",
+      "up",
+      "down"
+    ],
+    "candidates_per_block": 4,
+    "tuples_per_unit": 64,
+    "pilot_layers": [
+      0,
+      1,
+      3,
+      18,
+      33
+    ],
+    "pilot_units_per_layer": 32,
+    "proposal_alphas": [
+      -0.5,
+      0.25,
+      0.5
+    ],
+    "ranks": [
+      8,
+      16,
+      32
+    ],
+    "n_fit_documents": [
+      16,
+      64,
+      256,
+      512
+    ],
+    "development_seeds": [
+      11,
+      29,
+      47
+    ],
+    "confirmation_seed": 11
+  },
+  "evaluation": {
+    "domains": [
+      "prose_en",
+      "math_en",
+      "code",
+      "prose_es"
+    ],
+    "dev_documents": 256,
+    "test_documents_min": 1024,
+    "context": 256,
+    "first_logit_index_zero_based": 128,
+    "last_logit_index_zero_based": 254,
+    "scored_targets_per_context": 127,
+    "mmlu_new_min": 2048,
+    "gsm8k_new_min": 1024,
+    "gsm8k_max_new_tokens": 512,
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261221,
+    "alpha": 0.05,
+    "kl_direction": "BF16_to_candidate",
+    "confirmatory_order": ["primary_pair", "product_pair_and_guardrails", "secondary_pairs"],
+    "text_arms": ["BF16", "A0", "C", "D", "E", "RND", "X"],
+    "task_arms": ["BF16", "A0", "E"],
+    "primary_pair": [
+      "E",
+      "D"
+    ],
+    "product_pair": [
+      "E",
+      "A0"
+    ],
+    "secondary_pairs": [
+      [
+        "D",
+        "C"
+      ],
+      [
+        "D",
+        "RND"
+      ],
+      [
+        "D",
+        "X"
+      ]
+    ],
+    "secondary_correction": "Holm",
+    "kl_ratio_point_max": 0.98,
+    "kl_ratio_ci_upper_exclusive": 1,
+    "ppl_ratio_ci_upper_max": 1.01,
+    "domain_ppl_ratio_point_max": 1.03,
+    "mmlu_ci_lower_min_pp": -2,
+    "gsm8k_ci_lower_min_pp": -3
+  },
+  "package": {
+    "zip_core_max_mib": 50,
+    "installed_core_max_mib": 150,
+    "peak_process_ram_max_gib": 26,
+    "peak_device_local_max_gib": 15,
+    "peak_shared_increment_max_gib": 1,
+    "core_inference_ratio_min": 0.95,
+    "fit_time_ratio_max_vs_D": 1.5,
+    "repeat_processes": 20
+  },
+  "required_before_freeze": [
+    "method_commit",
+    "fork_commit",
+    "source_lock_sha256",
+    "calibration_manifest_sha256",
+    "dev_manifest_sha256",
+    "test_manifest_sha256",
+    "metrics_version",
+    "candidate_sha256",
+    "arm_manifests",
+    "task_manifests_sha256",
+    "prompt_and_parser_sha256",
+    "runtime_manifest_sha256",
+    "n_fit_documents",
+    "rank",
+    "eligible_units_sha256",
+    "bank_hashes",
+    "power_review",
+    "budget_review",
+    "reviewer_signoff"
+  ]
+}

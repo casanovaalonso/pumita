@@ -1,0 +1,48 @@
+layer 7 block 4
+ggml_vulkan: Found 2 Vulkan devices:
+ggml_vulkan: 0 = AMD Radeon RX 9070 XT (AMD proprietary driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp8: 1 | fp4: 0 | warp size: 64 | shared memory: 65536 | int dot: 1 | matrix cores: KHR_coopmat_m1
+ggml_vulkan: 1 = AMD Radeon(TM) Graphics (AMD proprietary driver) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp8: 0 | fp4: 0 | warp size: 32 | shared memory: 32768 | int dot: 1 | matrix cores: none
+ggml_vulkan: codegen: on (shaderc)
+AMD Radeon RX 9070 XT
+up 1 tokens max_abs 4.3304376395880695e-07 median_us 188.45
+up 3 tokens max_abs 5.18750151778935e-07 median_us 378.85
+down 1 tokens max_abs 8.074814541458863e-07 median_us 177.75
+down 3 tokens max_abs 9.646713827748954e-07 median_us 381.5
+slots 512 hits 0 misses 0 MiB transferred after preload 0.0 seconds 0.08775220000825357
+full graph relative L2 1.330602018122064e-06
+slots 10 hits 23 misses 617 MiB transferred after preload 1041.1875 seconds 0.08437780001258943
+slots 64 hits 137 misses 503 MiB transferred after preload 848.8125 seconds 0.08789419999811798
+Cache parity: exact 491520
+layer 5 block 3
+AMD Radeon RX 9070 XT
+up 1 tokens max_abs 4.862653599779776e-07 median_us 181.0
+up 3 tokens max_abs 4.785415956831685e-07 median_us 401.20000000000005
+down 1 tokens max_abs 8.577706114287764e-07 median_us 197.35
+down 3 tokens max_abs 1.0615084686804721e-06 median_us 381.7
+slots 512 hits 0 misses 0 MiB transferred after preload 0.0 seconds 0.029329600001801737
+full graph relative L2 2.5529537772016018e-06
+slots 10 hits 52 misses 588 MiB transferred after preload 992.25 seconds 0.08311649999814108
+slots 64 hits 184 misses 456 MiB transferred after preload 769.5 seconds 0.07102210000448395
+Cache parity: exact 491520
+layer 9 block 5
+AMD Radeon RX 9070 XT
+up 1 tokens max_abs 3.5715642648925794e-07 median_us 193.95
+up 3 tokens max_abs 4.06303525934959e-07 median_us 386.15
+down 1 tokens max_abs 7.885958484554756e-07 median_us 326.25
+down 3 tokens max_abs 1.198380865652382e-06 median_us 385.05
+slots 512 hits 0 misses 0 MiB transferred after preload 0.0 seconds 0.028094599998439662
+full graph relative L2 2.0269574020378485e-06
+slots 10 hits 47 misses 593 MiB transferred after preload 1000.6875 seconds 0.08344980000401847
+slots 64 hits 188 misses 452 MiB transferred after preload 762.75 seconds 0.0710562000022037
+Cache parity: exact 491520
+layer 12 block 7
+AMD Radeon RX 9070 XT
+up 1 tokens max_abs 3.7790967344353277e-07 median_us 317.04999999999995
+up 3 tokens max_abs 3.800444328128094e-07 median_us 381.5
+down 1 tokens max_abs 9.324602652238667e-07 median_us 179.9
+down 3 tokens max_abs 8.463104420597389e-07 median_us 742.55
+slots 512 hits 0 misses 0 MiB transferred after preload 0.0 seconds 0.028628899992327206
+full graph relative L2 2.688312997690391e-06
+slots 10 hits 88 misses 552 MiB transferred after preload 931.5 seconds 0.07775740000943188
+slots 64 hits 247 misses 393 MiB transferred after preload 663.1875 seconds 0.06615379999857396
+Cache parity: exact 491520

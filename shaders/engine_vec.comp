@@ -1,0 +1,63 @@
+#version 450
+layout(local_size_x=128) in;
+layout(std430,binding=0) buffer Arena {uint w[];};
+layout(push_constant) uniform Args {uint op,src,dst,a,b,c,n;} p;
+shared float temp[128];
+float f(uint i){return uintBitsToFloat(w[i]);}
+void put(uint i,float v){w[i]=floatBitsToUint(v);}
+float sigmoid(float v){return 1./(1.+exp(-v));}
+float reduce(float v,bool maximum){
+    uint i=gl_LocalInvocationID.x;
+    temp[i]=v;
+    barrier();
+    for(uint j=64;j>0;j>>=1){
+        if(i<j) temp[i]=maximum?max(temp[i],temp[i+j]):temp[i]+temp[i+j];
+        barrier();
+    }
+    float result=temp[0];
+    barrier();
+    return result;
+}
+void main(){
+    uint t=gl_GlobalInvocationID.x, i=gl_LocalInvocationID.x;
+    if(p.op==0){ // seed all three streams from one embedding
+        if(t<3072) for(uint s=0;s<3;s++) w[p.dst+3072*s+t]=w[p.src+t];
+    }else if(p.op==1){ // residual read and weighted RMS norm
+        float ss=0.;
+        float factors[3];
+        for(uint s=0;s<3;s++) factors[s]=sigmoid(f(p.a+s));
+        for(uint j=i;j<3072;j+=128){
+            float v=0.;
+            for(uint s=0;s<3;s++) v+=factors[s]*f(p.src+s*3072+j);
+            put(p.dst+j,v);
+            ss+=v*v;
+        }
+        float inv=inversesqrt(reduce(ss,false)/3072.+1e-5);
+        for(uint j=i;j<3072;j+=128) put(p.dst+j,f(p.dst+j)*inv*f(p.b+j));
+    }else if(p.op==2){ // write update back to the residual streams
+        if(t>=3072) return;
+        for(uint s=0;s<3;s++) {
+            uint idx=p.dst+s*3072+t;
+            put(idx,f(idx)*(1.-0.1*sigmoid(-f(p.b+s)))+2.*sigmoid(f(p.a+s))*f(p.src+t));
+        }
+    }else if(p.op==3){ // FP8 E4M3FN round trip. One group per block of 32 or 128.
+        uint j=gl_WorkGroupID.x*p.n+i;
+        float v=i<p.n?f(p.src+j):0.;
+        float mag=reduce(abs(v),true);
+        float scale=uintBitsToFloat((floatBitsToUint(mag/448.)+0x7fffffu)&0x7f800000u);
+        if(scale==0.) scale=1.;
+        if(i<p.n){
+            float z=clamp(v/scale,-448.,448.);
+            float step=exp2(max(-9.,floor(log2(max(abs(z),0.015625)))-3.));
+            put(p.dst+j,scale*step*roundEven(z/step));
+        }
+    }else if(p.op==4){ // weighted layer norm with bias for the sparse indexer
+        float sum=0.;
+        for(uint j=i;j<p.n;j+=128) sum+=f(p.src+j);
+        float mean=reduce(sum,false)/float(p.n);
+        float ss=0.;
+        for(uint j=i;j<p.n;j+=128){float z=f(p.src+j)-mean;ss+=z*z;}
+        float inv=inversesqrt(reduce(ss,false)/float(p.n)+1e-6);
+        for(uint j=i;j<p.n;j+=128) put(p.dst+j,(f(p.src+j)-mean)*inv*f(p.a+j)+f(p.b+j));
+    }
+}

@@ -1,0 +1,10 @@
+# Ensure CPU and GPU cannot agree on a substituted or damaged local corpus.
+function(check_input name expected)
+    file(SHA256 "${DATA}/${name}" actual)
+    if(NOT actual STREQUAL expected)
+        message(FATAL_ERROR "${name}: expected SHA256 ${expected}, got ${actual}")
+    endif()
+endfunction()
+check_input("experts_layer_05.bin" "5a97d67807d3fa86d70afb7f54b3310da0fef6dcff7c449a82965c276058491d")
+check_input("codebooks/rtr2.f16.bin" "a4d810349624e91043c122b622de8155baa6b96b10817ae0a71ada66c5da72d0")
+check_input("codebooks/lm8.f16.bin" "514e0e6e7e140cddd6eb3b4d149b82381a88917568397983ba39c54c92fd6172")

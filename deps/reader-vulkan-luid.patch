@@ -1,0 +1,42 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 4ed6c355e..4da4cd68f 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -20828,8 +20828,37 @@ static ggml_backend_feature * ggml_backend_vk_get_features(ggml_backend_reg_t re
+     return features + 1;
+ }
+ 
++// The visible backend ordinal can differ from the physical Vulkan index.
++// Return the raw Windows LUID only if the driver advertises a valid one.
++static bool quant_amd_vk_luid(size_t index, uint8_t * out) {
++    if (!out || index >= vk_instance.device_indices.size()) {
++        return false;
++    }
++    try {
++        const auto devices = vk_instance.instance.enumeratePhysicalDevices();
++        const auto physical = vk_instance.device_indices[index];
++        if (physical >= devices.size()) {
++            return false;
++        }
++        vk::PhysicalDeviceIDProperties id = {};
++        vk::PhysicalDeviceProperties2 props = {};
++        props.pNext = &id;
++        devices[physical].getProperties2(&props);
++        if (!id.deviceLUIDValid) {
++            return false;
++        }
++        std::copy_n(id.deviceLUID.begin(), VK_LUID_SIZE, out);
++        return true;
++    } catch (...) {
++        return false;
++    }
++}
++
+ static void * ggml_backend_vk_reg_get_proc_address(ggml_backend_reg_t reg, const char * name) {
+     UNUSED(reg);
++    if (strcmp(name, "quant_amd_vk_luid_v1") == 0) {
++        return (void *) quant_amd_vk_luid;
++    }
+     if (strcmp(name, "ggml_backend_get_features") == 0) {
+         return (void *) ggml_backend_vk_get_features;
+     }

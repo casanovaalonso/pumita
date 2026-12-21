@@ -1,0 +1,142 @@
+#version 450
+
+layout(local_size_x = 64) in;
+
+layout(set = 0, binding = 0, std430) buffer Arena { uint w[]; };
+layout(push_constant) uniform Push {
+    uint op;
+    uint qkv;
+    uint window;
+    uint conv;
+    uint y;
+    uint decay;
+    uint alog;
+    uint dtbias;
+    uint beta;
+    uint state;
+    uint gate;
+    uint norm;
+    uint dst;
+} pc;
+
+const uint HEADS = 24;
+const uint KEY_DIM = 128;
+const uint VALUE_DIM = 64;
+const uint STEPS = 3;
+const uint Q_SIZE = HEADS * KEY_DIM;
+const uint K_SIZE = HEADS * STEPS * KEY_DIM;
+const uint QKV_SIZE = Q_SIZE + K_SIZE + HEADS * STEPS * VALUE_DIM;
+
+shared vec4 qk_squares[64];
+shared float output_squares[64];
+shared vec4 qk[128];
+
+float load_fp32(uint index) {
+    return uintBitsToFloat(w[index]);
+}
+
+void store_fp32(uint index, float value) {
+    w[index] = floatBitsToUint(value);
+}
+
+float sigmoid(float x) {
+    return 1.0 / (1.0 + exp(-x));
+}
+
+float silu(float x) {
+    return x * sigmoid(x);
+}
+
+void convolve() {
+    uint channel = gl_GlobalInvocationID.x;
+    if (channel >= QKV_SIZE) return;
+
+    uint slot = pc.window + channel;
+    uint tap = pc.conv + 4 * channel;
+    float oldest = load_fp32(slot);
+    float middle = load_fp32(slot + QKV_SIZE);
+    float newest = load_fp32(slot + 2 * QKV_SIZE);
+    float current = load_fp32(pc.qkv + channel);
+    float y = oldest * load_fp32(tap)
+            + middle * load_fp32(tap + 1)
+            + newest * load_fp32(tap + 2)
+            + current * load_fp32(tap + 3);
+    store_fp32(pc.y + channel, silu(y));
+    store_fp32(slot, middle);
+    store_fp32(slot + QKV_SIZE, newest);
+    store_fp32(slot + 2 * QKV_SIZE, current);
+}
+
+vec4 load_qk(uint head, uint key) {
+    uint q = pc.y + head * KEY_DIM + key;
+    uint k = pc.y + Q_SIZE + head * STEPS * KEY_DIM + key;
+    return vec4(load_fp32(q), load_fp32(k),
+                load_fp32(k + KEY_DIM), load_fp32(k + 2 * KEY_DIM));
+}
+
+void recur() {
+    uint head = gl_WorkGroupID.x;
+    if (head >= HEADS) return;
+    uint lane = gl_LocalInvocationID.x;
+
+    vec4 lo = load_qk(head, lane);
+    vec4 hi = load_qk(head, lane + VALUE_DIM);
+    qk_squares[lane] = lo * lo + hi * hi;
+    barrier();
+    for (uint stride = VALUE_DIM / 2; stride > 0; stride >>= 1) {
+        if (lane < stride) qk_squares[lane] += qk_squares[lane + stride];
+        barrier();
+    }
+    vec4 inv_norm = inversesqrt(qk_squares[0] + vec4(1e-6));
+    inv_norm.x *= inversesqrt(float(KEY_DIM));
+    qk[lane] = lo * inv_norm;
+    qk[lane + VALUE_DIM] = hi * inv_norm;
+    barrier();
+
+    float dt = load_fp32(pc.decay + head) + load_fp32(pc.dtbias + head);
+    float softplus_dt = dt > 20.0 ? dt : log(1.0 + exp(dt));
+    // Keep the negative tail when 1 + exp(dt) would round to 1.
+    if (dt < -15.0) softplus_dt = exp(dt);
+    float retention = exp(-exp(load_fp32(pc.alog + head)) * softplus_dt);
+
+    // Each lane owns one column of the recurrent matrix.
+    uint column = pc.state + (head * KEY_DIM) * VALUE_DIM + lane;
+    for (uint key = 0; key < KEY_DIM; ++key) {
+        uint index = column + key * VALUE_DIM;
+        store_fp32(index, load_fp32(index) * retention);
+    }
+
+    uint values = pc.y + Q_SIZE + K_SIZE + head * STEPS * VALUE_DIM + lane;
+    for (uint step = 0; step < STEPS; ++step) {
+        float projected = 0.0;
+        for (uint key = 0; key < KEY_DIM; ++key) {
+            projected += load_fp32(column + key * VALUE_DIM) * qk[key][step + 1];
+        }
+        float update = (load_fp32(values + step * VALUE_DIM) - projected)
+                     * sigmoid(load_fp32(pc.beta + head * STEPS + step));
+        for (uint key = 0; key < KEY_DIM; ++key) {
+            uint index = column + key * VALUE_DIM;
+            store_fp32(index, load_fp32(index) + qk[key][step + 1] * update);
+        }
+    }
+
+    float output_value = 0.0;
+    for (uint key = 0; key < KEY_DIM; ++key) {
+        output_value += load_fp32(column + key * VALUE_DIM) * qk[key].x;
+    }
+    uint feature = head * VALUE_DIM + lane;
+    output_value *= silu(load_fp32(pc.gate + feature));
+    output_squares[lane] = output_value * output_value;
+    barrier();
+    for (uint stride = VALUE_DIM / 2; stride > 0; stride >>= 1) {
+        if (lane < stride) output_squares[lane] += output_squares[lane + stride];
+        barrier();
+    }
+    float inv_rms = inversesqrt(output_squares[0] / float(VALUE_DIM) + 1e-5);
+    store_fp32(pc.dst + feature, output_value * inv_rms * load_fp32(pc.norm + feature));
+}
+
+void main() {
+    if (pc.op == 0) convolve();
+    else if (pc.op == 1) recur();
+}

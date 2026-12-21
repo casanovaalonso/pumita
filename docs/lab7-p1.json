@@ -1,0 +1,12 @@
+[
+  {},
+  {"router": true},
+  {"steps": 5},
+  {"pairs": 1},
+  {"steps": 8},
+  {"scales": 1},
+  {"scales": 1, "router": true},
+  {"pairs": 1, "router": true},
+  {"scales": 1, "pairs": 1},
+  {"scales": 1, "pairs": 1, "router": true}
+]

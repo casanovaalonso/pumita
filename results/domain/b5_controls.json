@@ -1,0 +1,920 @@
+[
+  {
+    "id": "d04-code",
+    "variant": "G",
+    "steps": 24,
+    "wall": 4.582094899997173,
+    "hits": [
+      0,
+      0,
+      0
+    ],
+    "routes": "97fe4061baca5ccadc591a8c4bd1fff81a9767890f7567dcce87029a1a49a89d",
+    "nll": 2.610692152413748,
+    "tokens": 24,
+    "repo": "python-poetry/poetry",
+    "lang": "python",
+    "domain": "code"
+  },
+  {
+    "id": "d04-code",
+    "variant": "P",
+    "steps": 24,
+    "wall": 3.7544551999999385,
+    "hits": [
+      0,
+      0,
+      0
+    ],
+    "routes": "97fe4061baca5ccadc591a8c4bd1fff81a9767890f7567dcce87029a1a49a89d",
+    "nll": 2.610692152413748,
+    "tokens": 24,
+    "repo": "python-poetry/poetry",
+    "lang": "python",
+    "domain": "code"
+  },
+  {
+    "id": "d04-general",
+    "variant": "P",
+    "steps": 24,
+    "wall": 4.634961300002033,
+    "hits": [
+      3,
+      0,
+      0
+    ],
+    "routes": "16a558b08a64b48a70b08405ed7da6a3e3bc3dc88136f1d0ebe92cfd5b598dce",
+    "nll": 4.258505017183818,
+    "tokens": 24,
+    "repo": "python-poetry/poetry",
+    "lang": "python",
+    "domain": "general"
+  },
+  {
+    "id": "d04-general",
+    "variant": "G",
+    "steps": 24,
+    "wall": 3.7607637000000977,
+    "hits": [
+      3,
+      0,
+      0
+    ],
+    "routes": "16a558b08a64b48a70b08405ed7da6a3e3bc3dc88136f1d0ebe92cfd5b598dce",
+    "nll": 4.2636073262981204,
+    "tokens": 24,
+    "repo": "python-poetry/poetry",
+    "lang": "python",
+    "domain": "general"
+  },
+  {
+    "id": "d05-code",
+    "variant": "P",
+    "steps": 24,
+    "wall": 4.225457699998515,
+    "hits": [
+      2,
+      0,
+      1
+    ],
+    "routes": "48c38c96043a808526d00e076ca77e821521e3e408f9a4875327b3f0e604b665",
+    "nll": 2.9122231448680673,
+    "tokens": 24,
+    "repo": "yt-dlp/yt-dlp",
+    "lang": "python",
+    "domain": "code"
+  },
+  {
+    "id": "d05-code",
+    "variant": "G",
+    "steps": 24,
+    "wall": 3.7189612000001944,
+    "hits": [
+      2,
+      0,
+      1
+    ],
+    "routes": "48c38c96043a808526d00e076ca77e821521e3e408f9a4875327b3f0e604b665",
+    "nll": 2.910010918197402,
+    "tokens": 24,
+    "repo": "yt-dlp/yt-dlp",
+    "lang": "python",
+    "domain": "code"
+  },
+  {
+    "id": "d05-general",
+    "variant": "P",
+    "steps": 24,
+    "wall": 4.164651099999901,
+    "hits": [
+      0,
+      0,
+      2
+    ],
+    "routes": "24db653b7c340e96a4b39f4526bfdb5eb95aae4667e0671a3f95b854a107430d",
+    "nll": 1.7893236523807294,
+    "tokens": 24,
+    "repo": "yt-dlp/yt-dlp",
+    "lang": "python",
+    "domain": "general"
+  },
+  {
+    "id": "d05-general",
+    "variant": "G",
+    "steps": 24,
+    "wall": 3.700652600000467,
+    "hits": [
+      0,
+      0,
+      2
+    ],
+    "routes": "24db653b7c340e96a4b39f4526bfdb5eb95aae4667e0671a3f95b854a107430d",
+    "nll": 1.7895079370868203,
+    "tokens": 24,
+    "repo": "yt-dlp/yt-dlp",
+    "lang": "python",
+    "domain": "general"
+  },
+  {
+    "id": "d10-code",
+    "variant": "G",
+    "steps": 24,
+    "wall": 4.046247999998741,
+    "hits": [
+      2,
+      5,
+      0
+    ],
+    "routes": "b75779dac2e4a95675de961497bc80a49f463055b281b11a657a5e17739c39a7",
+    "nll": 3.455624601724351,
+    "tokens": 24,
+    "repo": "ocornut/imgui",
+    "lang": "cpp",
+    "domain": "code"
+  },
+  {
+    "id": "d10-code",
+    "variant": "P",
+    "steps": 24,
+    "wall": 3.758656099998916,
+    "hits": [
+      2,
+      5,
+      0
+    ],
+    "routes": "b75779dac2e4a95675de961497bc80a49f463055b281b11a657a5e17739c39a7",
+    "nll": 3.4715753151588924,
+    "tokens": 24,
+    "repo": "ocornut/imgui",
+    "lang": "cpp",
+    "domain": "code"
+  },
+  {
+    "id": "d10-general",
+    "variant": "G",
+    "steps": 24,
+    "wall": 3.9668185000009544,
+    "hits": [
+      0,
+      0,
+      3
+    ],
+    "routes": "54dfb76708d756bc03384460999600f2f9d9e2df196beba8382ac64836f658e3",
+    "nll": 4.3059949234641035,
+    "tokens": 24,
+    "repo": "ocornut/imgui",
+    "lang": "cpp",
+    "domain": "general"
+  },
+  {
+    "id": "d10-general",
+    "variant": "P",
+    "steps": 24,
+    "wall": 3.783992299999227,
+    "hits": [
+      0,
+      0,
+      3
+    ],
+    "routes": "54dfb76708d756bc03384460999600f2f9d9e2df196beba8382ac64836f658e3",
+    "nll": 4.301262935083479,
+    "tokens": 24,
+    "repo": "ocornut/imgui",
+    "lang": "cpp",
+    "domain": "general"
+  },
+  {
+    "id": "d11-code",
+    "variant": "P",
+    "steps": 24,
+    "wall": 3.9921178000004147,
+    "hits": [
+      3,
+      1,
+      2
+    ],
+    "routes": "b27103949afaaff84837b089a7a861da2b7ed7300022cb2370157d54d9425b9b",
+    "nll": 2.843430614751408,
+    "tokens": 24,
+    "repo": "godotengine/godot",
+    "lang": "cpp",
+    "domain": "code"
+  },
+  {
+    "id": "d11-code",
+    "variant": "G",
+    "steps": 24,
+    "wall": 3.713529999997263,
+    "hits": [
+      3,
+      1,
+      2
+    ],
+    "routes": "b27103949afaaff84837b089a7a861da2b7ed7300022cb2370157d54d9425b9b",
+    "nll": 2.845009753909375,
+    "tokens": 24,
+    "repo": "godotengine/godot",
+    "lang": "cpp",
+    "domain": "code"
+  },
+  {
+    "id": "d11-general",
+    "variant": "G",
+    "steps": 24,
+    "wall": 4.0346073000000615,
+    "hits": [
+      0,
+      1,
+      1
+    ],
+    "routes": "157208502f911a387837d6f4f41e09bbdedaefe1ce0927555e5f8160b1e5a208",
+    "nll": 3.6118590153247907,
+    "tokens": 24,
+    "repo": "godotengine/godot",
+    "lang": "cpp",
+    "domain": "general"
+  },
+  {
+    "id": "d11-general",
+    "variant": "P",
+    "steps": 24,
+    "wall": 3.7048923000002105,
+    "hits": [
+      0,
+      1,
+      1
+    ],
+    "routes": "157208502f911a387837d6f4f41e09bbdedaefe1ce0927555e5f8160b1e5a208",
+    "nll": 3.611802219492335,
+    "tokens": 24,
+    "repo": "godotengine/godot",
+    "lang": "cpp",
+    "domain": "general"
+  },
+  {
+    "id": "d16-code",
+    "variant": "P",
+    "steps": 24,
+    "wall": 3.893062099999952,
+    "hits": [
+      3,
+      0,
+      2
+    ],
+    "routes": "07ce72bb73bd03c434ac05c7ebac0e5365749bb336246cc7e67581039e479825",
+    "nll": 2.6914182055464866,
+    "tokens": 24,
+    "repo": "rust-lang/rust-clippy",
+    "lang": "rust",
+    "domain": "code"
+  },
+  {
+    "id": "d16-code",
+    "variant": "G",
+    "steps": 24,
+    "wall": 3.802676800001791,
+    "hits": [
+      3,
+      0,
+      2
+    ],
+    "routes": "07ce72bb73bd03c434ac05c7ebac0e5365749bb336246cc7e67581039e479825",
+    "nll": 2.6925685731393556,
+    "tokens": 24,
+    "repo": "rust-lang/rust-clippy",
+    "lang": "rust",
+    "domain": "code"
+  },
+  {
+    "id": "d16-general",
+    "variant": "P",
+    "steps": 24,
+    "wall": 3.961267200000293,
+    "hits": [
+      2,
+      3,
+      4
+    ],
+    "routes": "028565be445d0942c8f122a7c846dc01a3738f5552bedf137b83ec109f89dea3",
+    "nll": 3.069304144510614,
+    "tokens": 24,
+    "repo": "rust-lang/rust-clippy",
+    "lang": "rust",
+    "domain": "general"
+  },
+  {
+    "id": "d16-general",
+    "variant": "G",
+    "steps": 24,
+    "wall": 3.72806959999798,
+    "hits": [
+      2,
+      3,
+      4
+    ],
+    "routes": "028565be445d0942c8f122a7c846dc01a3738f5552bedf137b83ec109f89dea3",
+    "nll": 3.0885723054647767,
+    "tokens": 24,
+    "repo": "rust-lang/rust-clippy",
+    "lang": "rust",
+    "domain": "general"
+  },
+  {
+    "id": "d17-code",
+    "variant": "G",
+    "steps": 24,
+    "wall": 3.8283234000009543,
+    "hits": [
+      0,
+      1,
+      0
+    ],
+    "routes": "388b41a90baf0cc838e9d629f5fd273ef09a4e1c5ad7d9549444802cf89199e9",
+    "nll": 3.28721812819202,
+    "tokens": 24,
+    "repo": "nushell/nushell",
+    "lang": "rust",
+    "domain": "code"
+  },
+  {
+    "id": "d17-code",
+    "variant": "P",
+    "steps": 24,
+    "wall": 3.734757800000807,
+    "hits": [
+      0,
+      1,
+      0
+    ],
+    "routes": "388b41a90baf0cc838e9d629f5fd273ef09a4e1c5ad7d9549444802cf89199e9",
+    "nll": 3.2878784003092925,
+    "tokens": 24,
+    "repo": "nushell/nushell",
+    "lang": "rust",
+    "domain": "code"
+  },
+  {
+    "id": "d17-general",
+    "variant": "P",
+    "steps": 24,
+    "wall": 4.002488900001481,
+    "hits": [
+      0,
+      0,
+      1
+    ],
+    "routes": "ea10d1bbce3b4b9a30abe538b90d267883889d8f3ff77d79ee5ba555eae1ae7f",
+    "nll": 3.179032728900402,
+    "tokens": 24,
+    "repo": "nushell/nushell",
+    "lang": "rust",
+    "domain": "general"
+  },
+  {
+    "id": "d17-general",
+    "variant": "G",
+    "steps": 24,
+    "wall": 3.7417657999976655,
+    "hits": [
+      0,
+      0,
+      1
+    ],
+    "routes": "ea10d1bbce3b4b9a30abe538b90d267883889d8f3ff77d79ee5ba555eae1ae7f",
+    "nll": 3.1764532777449723,
+    "tokens": 24,
+    "repo": "nushell/nushell",
+    "lang": "rust",
+    "domain": "general"
+  },
+  {
+    "id": "sum_pair",
+    "variant": "P",
+    "steps": 23,
+    "wall": 3.735868000003393,
+    "hits": [
+      2,
+      2,
+      0
+    ],
+    "routes": "082df2e710dbd5ca8aca0054bd8cf8c2d2144e27fe8bc15041d24864e0e009be",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " a + b",
+    "generated_ids": [
+      1263,
+      1677,
+      1308,
+      1266
+    ]
+  },
+  {
+    "id": "sum_pair",
+    "variant": "G",
+    "steps": 23,
+    "wall": 3.399007799998799,
+    "hits": [
+      2,
+      2,
+      0
+    ],
+    "routes": "082df2e710dbd5ca8aca0054bd8cf8c2d2144e27fe8bc15041d24864e0e009be",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " a + b",
+    "generated_ids": [
+      1263,
+      1677,
+      1308,
+      1266
+    ]
+  },
+  {
+    "id": "rectangle_perimeter",
+    "variant": "P",
+    "steps": 26,
+    "wall": 4.106660600002215,
+    "hits": [
+      1,
+      3,
+      4
+    ],
+    "routes": "6e5be32018fd0ebd22c523c14a11478545e2d96e4145260a067833ac6c87ec3a",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " 2 * (width + height)",
+    "generated_ids": [
+      1032,
+      1050,
+      1549,
+      1338,
+      9639,
+      1677,
+      6926,
+      1933
+    ]
+  },
+  {
+    "id": "rectangle_perimeter",
+    "variant": "G",
+    "steps": 26,
+    "wall": 3.874218799999653,
+    "hits": [
+      1,
+      3,
+      4
+    ],
+    "routes": "6e5be32018fd0ebd22c523c14a11478545e2d96e4145260a067833ac6c87ec3a",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " 2 * (width + height)",
+    "generated_ids": [
+      1032,
+      1050,
+      1549,
+      1338,
+      9639,
+      1677,
+      6926,
+      1933
+    ]
+  },
+  {
+    "id": "remaining_minutes",
+    "variant": "G",
+    "steps": 24,
+    "wall": 3.814073899997311,
+    "hits": [
+      0,
+      3,
+      2
+    ],
+    "routes": "1f27301e15831f6f13a979535312ff14a1e9f266f43ed4f3580bd092153a4787",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " minutes % 60",
+    "generated_ids": [
+      11685,
+      3005,
+      1032,
+      2385,
+      1266
+    ]
+  },
+  {
+    "id": "remaining_minutes",
+    "variant": "P",
+    "steps": 24,
+    "wall": 3.595456799997919,
+    "hits": [
+      0,
+      3,
+      2
+    ],
+    "routes": "1f27301e15831f6f13a979535312ff14a1e9f266f43ed4f3580bd092153a4787",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " minutes % 60",
+    "generated_ids": [
+      11685,
+      3005,
+      1032,
+      2385,
+      1266
+    ]
+  },
+  {
+    "id": "full_boxes",
+    "variant": "P",
+    "steps": 32,
+    "wall": 5.083759699999064,
+    "hits": [
+      1,
+      2,
+      2
+    ],
+    "routes": "65edab0366eb1398c0b61e25aebd1324b6934a6d15b31fc7e0e581f69ceb6d42",
+    "compiled": true,
+    "passed": false,
+    "reason": "unsupported",
+    "completion": " sum(1 for item in items if item <= capacity)",
+    "generated_ids": [
+      4592,
+      1040,
+      1049,
+      1476,
+      4147,
+      1320,
+      7744,
+      1784,
+      4147,
+      9076,
+      14948,
+      1933
+    ]
+  },
+  {
+    "id": "full_boxes",
+    "variant": "G",
+    "steps": 32,
+    "wall": 4.816908900000271,
+    "hits": [
+      1,
+      2,
+      2
+    ],
+    "routes": "65edab0366eb1398c0b61e25aebd1324b6934a6d15b31fc7e0e581f69ceb6d42",
+    "compiled": true,
+    "passed": false,
+    "reason": "unsupported",
+    "completion": " sum(1 for item in items if item <= capacity)",
+    "generated_ids": [
+      4592,
+      1040,
+      1049,
+      1476,
+      4147,
+      1320,
+      7744,
+      1784,
+      4147,
+      9076,
+      14948,
+      1933
+    ]
+  },
+  {
+    "id": "midpoint",
+    "variant": "P",
+    "steps": 29,
+    "wall": 4.492426699998759,
+    "hits": [
+      3,
+      2,
+      1
+    ],
+    "routes": "cceab7fa6e51893786f5d9d94cea9cad9332f2feed71d5c1910858ee859cd2fd",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " (a + b) / 2",
+    "generated_ids": [
+      1338,
+      1097,
+      1677,
+      1308,
+      1041,
+      1726,
+      1032,
+      1050,
+      1266
+    ]
+  },
+  {
+    "id": "midpoint",
+    "variant": "G",
+    "steps": 29,
+    "wall": 4.298407199999929,
+    "hits": [
+      3,
+      2,
+      1
+    ],
+    "routes": "cceab7fa6e51893786f5d9d94cea9cad9332f2feed71d5c1910858ee859cd2fd",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " (a + b) / 2",
+    "generated_ids": [
+      1338,
+      1097,
+      1677,
+      1308,
+      1041,
+      1726,
+      1032,
+      1050,
+      1266
+    ]
+  },
+  {
+    "id": "squared_distance",
+    "variant": "G",
+    "steps": 31,
+    "wall": 4.722951799998555,
+    "hits": [
+      3,
+      2,
+      2
+    ],
+    "routes": "c4b9dca00997434b82bcfcaae0c4eaa464ae81ebd9219e4d9ec86f6e30bc2a92",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " (x - y) ** 2",
+    "generated_ids": [
+      1338,
+      1120,
+      1389,
+      1431,
+      1041,
+      2142,
+      1032,
+      1050,
+      1266
+    ]
+  },
+  {
+    "id": "squared_distance",
+    "variant": "P",
+    "steps": 31,
+    "wall": 4.624030300001323,
+    "hits": [
+      3,
+      2,
+      2
+    ],
+    "routes": "c4b9dca00997434b82bcfcaae0c4eaa464ae81ebd9219e4d9ec86f6e30bc2a92",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " (x - y) ** 2",
+    "generated_ids": [
+      1338,
+      1120,
+      1389,
+      1431,
+      1041,
+      2142,
+      1032,
+      1050,
+      1266
+    ]
+  },
+  {
+    "id": "undo_offset",
+    "variant": "G",
+    "steps": 19,
+    "wall": 2.8991037999985565,
+    "hits": [
+      0,
+      3,
+      1
+    ],
+    "routes": "2ce22555d635f6d83a9a8c32b1e8b77ccfcdfd139054e0876dbe2c8bf8b9f720",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " -offset",
+    "generated_ids": [
+      1389,
+      10852,
+      1266
+    ]
+  },
+  {
+    "id": "undo_offset",
+    "variant": "P",
+    "steps": 19,
+    "wall": 2.8056911999992735,
+    "hits": [
+      0,
+      3,
+      1
+    ],
+    "routes": "2ce22555d635f6d83a9a8c32b1e8b77ccfcdfd139054e0876dbe2c8bf8b9f720",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " -offset",
+    "generated_ids": [
+      1389,
+      10852,
+      1266
+    ]
+  },
+  {
+    "id": "seconds",
+    "variant": "P",
+    "steps": 29,
+    "wall": 4.461255499998515,
+    "hits": [
+      2,
+      2,
+      2
+    ],
+    "routes": "e71fcfcdb82ea805e124137e8f509e0b298be09cac92b0a5be78f48d2b2e40d7",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " hours * 3600 + minutes * 60",
+    "generated_ids": [
+      11936,
+      1549,
+      1032,
+      1051,
+      5530,
+      1677,
+      11685,
+      1549,
+      1032,
+      2385,
+      1266
+    ]
+  },
+  {
+    "id": "seconds",
+    "variant": "G",
+    "steps": 29,
+    "wall": 4.338233599999512,
+    "hits": [
+      2,
+      2,
+      2
+    ],
+    "routes": "e71fcfcdb82ea805e124137e8f509e0b298be09cac92b0a5be78f48d2b2e40d7",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " hours * 3600 + minutes * 60",
+    "generated_ids": [
+      11936,
+      1549,
+      1032,
+      1051,
+      5530,
+      1677,
+      11685,
+      1549,
+      1032,
+      2385,
+      1266
+    ]
+  },
+  {
+    "id": "triangle_area",
+    "variant": "P",
+    "steps": 27,
+    "wall": 4.100723700001254,
+    "hits": [
+      1,
+      3,
+      5
+    ],
+    "routes": "b8f8444644dd89a6e4d31e2ef5febace040ced0e79182f61c37f393573e3c57a",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " 0.5 * base * height",
+    "generated_ids": [
+      1032,
+      1048,
+      1046,
+      1053,
+      1549,
+      4767,
+      1549,
+      6926,
+      1266
+    ]
+  },
+  {
+    "id": "triangle_area",
+    "variant": "G",
+    "steps": 27,
+    "wall": 3.999488899997232,
+    "hits": [
+      1,
+      3,
+      5
+    ],
+    "routes": "b8f8444644dd89a6e4d31e2ef5febace040ced0e79182f61c37f393573e3c57a",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " 0.5 * base * height",
+    "generated_ids": [
+      1032,
+      1048,
+      1046,
+      1053,
+      1549,
+      4767,
+      1549,
+      6926,
+      1266
+    ]
+  },
+  {
+    "id": "last_digit_removed",
+    "variant": "P",
+    "steps": 27,
+    "wall": 4.089977999999974,
+    "hits": [
+      0,
+      2,
+      4
+    ],
+    "routes": "10801e0c6f1fbc3d25d4210077141fcbc64a1e46b16484b076756cd0595afffa",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " n // 10",
+    "generated_ids": [
+      1309,
+      1923,
+      1032,
+      1585,
+      1266
+    ]
+  },
+  {
+    "id": "last_digit_removed",
+    "variant": "G",
+    "steps": 27,
+    "wall": 4.069596499997715,
+    "hits": [
+      0,
+      2,
+      4
+    ],
+    "routes": "10801e0c6f1fbc3d25d4210077141fcbc64a1e46b16484b076756cd0595afffa",
+    "compiled": true,
+    "passed": true,
+    "reason": "ok",
+    "completion": " n // 10",
+    "generated_ids": [
+      1309,
+      1923,
+      1032,
+      1585,
+      1266
+    ]
+  }
+]

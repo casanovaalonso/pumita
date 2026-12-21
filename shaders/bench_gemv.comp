@@ -1,0 +1,100 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+#ifndef WG
+#define WG 128
+#endif
+#ifndef USE_SUBGROUP
+#define USE_SUBGROUP 0
+#endif
+
+#if USE_SUBGROUP
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#endif
+
+layout(local_size_x = WG) in;
+layout(std430, binding = 0) buffer Arena { uint words[]; };
+layout(std430, binding = 1) readonly buffer Segment { uint data[]; } bank[8];
+layout(push_constant) uniform Params {
+    uint tableOffset, src, dst, second, resident, ids;
+    uint slots[10];
+} pc;
+
+#define RTR2_READ_CODE(segment, address) bank[segment].data[address]
+#include "rtr2.glsl"
+
+#ifdef RTR2P25
+const uint codeWords = 884736u / 4u;
+#else
+const uint codeWords = 786432u / 4u;
+#endif
+const uint w2Offset = codeWords + 8192u / 4u;
+const uint w2ScalesOffset = w2Offset + codeWords;
+const uint recordWords = w2ScalesOffset + 1536u / 4u;
+shared float partial[WG];
+
+float unpackHalf(uint packed, uint index)
+{
+    return unpackHalf2x16(packed)[index % 2u];
+}
+
+void main()
+{
+    uint row = gl_WorkGroupID.x;
+    uint expert = gl_WorkGroupID.y;
+    uint lane = gl_LocalInvocationID.x;
+    bool second = pc.second != 0u;
+    uint rows = second ? 768u : 4096u;
+    uint cols = second ? 4096u : 768u;
+
+    uint segment = 0u;
+    uint slot = pc.slots[expert];
+    if (pc.resident != 0u) {
+        uint id = words[pc.ids + expert];
+        segment = id / 64u;
+        slot = id % 64u;
+    }
+
+    uint record = slot * recordWords;
+    uint rowWords = rtr2RowWords(cols);
+    uint rowOffset = record + (second ? w2Offset : 0u) + row * rowWords;
+    uint inputOffset = pc.src + (second ? expert * cols : 0u);
+
+    float sum = 0.0;
+    for (uint col = lane; col < cols; col += uint(WG)) {
+        uint state = rtr2RowIndex(segment, rowOffset, rowWords, cols, col);
+        float weight = unpackHalf(words[pc.tableOffset + state / 2u], state);
+        sum += weight * uintBitsToFloat(words[inputOffset + col]);
+    }
+
+#if USE_SUBGROUP
+    float subgroupSum = subgroupAdd(sum);
+    if (subgroupElect()) {
+        partial[gl_SubgroupID] = subgroupSum;
+    }
+    barrier();
+    if (lane == 0u) {
+        sum = partial[0];
+        for (uint index = 1u; index < gl_NumSubgroups; ++index) {
+            sum += partial[index];
+        }
+    }
+#else
+    partial[lane] = sum;
+    barrier();
+    for (uint step = uint(WG) / 2u; step != 0u; step /= 2u) {
+        if (lane < step) {
+            partial[lane] += partial[lane + step];
+        }
+        barrier();
+    }
+    sum = partial[0];
+#endif
+
+    if (lane == 0u) {
+        uint scalesOffset = record + (second ? w2ScalesOffset : codeWords);
+        float scale = unpackHalf(bank[segment].data[scalesOffset + row / 2u], row);
+        words[pc.dst + expert * rows + row] = floatBitsToUint(sum * scale);
+    }
+}

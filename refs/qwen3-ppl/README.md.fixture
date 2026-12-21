@@ -1,0 +1,109 @@
+# Quantízame esta · Mistral Nano en AMD
+
+**Objetivo.** Reducir la memoria y el tráfico de los expertos de Mistral Nano 95B A7B conservando su utilidad en código y lenguaje general. Partimos siempre de los [pesos publicados por Mistral](results/domain/model_sha256.json), revisión `8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07`. Los expertos disponibles ya son MXFP4. LookAtMyQuant es el competidor externo y nunca la fuente de códigos de nuestro cuantizador.
+
+**Estado actual.** H64 funciona en las 28 capas MoE. La [calibración mixta en inglés](results/english/report.md) redujo la perplejidad un 5,66 % frente al control de código. [Cuadruplicar los datos](results/scale/report.md) redujo la PPL otro 0,40 % y la KL un 6,85 %. La serie inicial se detuvo en ×4 según el [protocolo](docs/scale.md). Una [extensión exploratoria a ×16](results/scale/x16-comparison.json) redujo la PPL otro 0,85 % y la KL un 2,46 % frente a ×4. Ambos intervalos del 95 % incluyen cero. El [banco de capa 7](docs/lab7.md) incluye el [laboratorio P1–P7](docs/p7-lab.md) para cribar variantes antes de repetir las 28 capas. El [control histórico de P7](results/lab7/p7-control.json), anterior a la [revisión de caché y reanudación](docs/p7-lab.md), reproduce los bytes originales de H64 ×4. Usar `--h64-english` para ×1 y `--h64-scale 4` para ×4. La [primera comparación](results/h64-28/report.md) y la tabla histórica siguiente usan otros textos. Quedan pendientes COMPLETA y FINAL.
+
+## Qué funciona hoy
+
+El [motor Vulkan](results/engine.md) ejecuta 40 bloques, 4 FFN densas y 28 MoE. Cada MoE activa 10 de 512 expertos y suma una rama compartida. En este proyecto **28/28** significa que sustituimos W1 y W2 de los 14 336 expertos enrutados. Se conservan el resto de los pesos de texto y la política numérica de referencia salvo cambios declarados. Visión y MTP quedan fuera.
+
+| Ruta en [infer.py](tools/infer.py) | Expertos | Bits efectivos por peso de experto | Generación |
+|---|---|---:|---:|
+| Por defecto | Mistral MXFP4, 28/28 | 4,25 | 3,79 t/s |
+| `--rtr28` | LookAtMyQuant, tasas mixtas, 28/28 | ≈2,51 | 5,84 t/s |
+| `--amd-q2-h64` | H64 en capa 5, otras 27 MXFP4 | 2,25 solo en la capa 5 | Piloto histórico |
+| `--h64-28` | H64 directo desde Mistral, 28/28 | 2,25 | 6,70 t/s |
+
+La tabla usa 64 pasos por variante en la misma prueba DEV con orden fijo. Los [tiempos históricos](results/rtr28.md) corresponden a 128 pasos por configuración, dos entradas cortas, orden ABBA y RX 9070 XT de 16 GB. El motor lee expertos desde disco con caché del sistema. Con 32 GB de RAM no se debe asumir residencia completa. Un banco H64 ocupa 864 MiB frente a 1 632 MiB originales. Los 28 archivos suman **23,625 GiB medidos** de expertos H64, sin contar el resto del modelo ni el estado de ejecución.
+
+El [piloto B1–B5](results/domain/report.md) modificaba códigos RTR de tres expertos. Queda como antecedente. El [cuantizador directo](tools/amd_q2.py) ya genera los 512 expertos de la capa 5 desde Mistral. Usa signos, intercalado y Hadamard normalizada de 64, cuatro niveles ±1 y ±3, y una escala FP16 por 64 pesos. Tras redondear permite cuatro cambios individuales por fila guiados por activaciones. El [informe de reproducción](results/amd-q2/report.md) incluye las pruebas CPU/Vulkan y las órdenes locales.
+
+| Error cuadrático relativo del bloque 5 | Código | Prosa técnica |
+|---|---:|---:|
+| Q2 simple | 42,53 % | 51,93 % |
+| Q2 ajustada | 27,08 % | 40,58 % |
+| H64 simple | 8,50 % | 12,85 % |
+| H64 ajustada | 4,50 % | 7,18 % |
+| RTR2, medición anterior de esa capa | 3,27 % | 4,26 % |
+
+La salida incluye mezcla, normalización, proyección y rama compartida. Se fijaron las rutas originales. Son 2 304 posiciones por dominio y seis repositorios. H64 se eligió después de consultar esos datos. Los reutilizaremos solo para desarrollo. En prosa el error de la mezcla antes de normalizar subió de 12,61 % a 13,22 % al ajustar H64. Hay que medir ambas etapas. El [informe 28/28](results/h64-28/report.md) recoge las métricas globales disponibles. Falta medir pass@1.
+
+## Siete propuestas de investigación
+
+Cada ficha propone un experimento independiente. Empezar por P1 para fijar un control fuerte y por P6 para probar la hipótesis del [espacio nulo](docs/Cuantizacion_espacio_nulo.md). Leer P7 antes de combinar cambios.
+
+| Ficha | Pregunta que decide la prueba |
+|---|---|
+| [P1 · Mejorar el optimizador](docs/bateria/01-optimizador.md) | ¿Cuánto ganamos buscando mejores códigos en el formato actual? |
+| [P2 · Trellis](docs/bateria/02-trellis.md) | ¿Una secuencia de códigos dependientes aprovecha mejor los mismos bits? |
+| [P3 · Rotaciones óptimas](docs/bateria/03-rotaciones.md) | ¿Se puede elegir una base que reduzca el daño del redondeo? |
+| [P4 · Simetrías y permutaciones](docs/bateria/04-permutaciones.md) | ¿Qué reordenamientos exactos mejoran los grupos de cuantización? |
+| [P5 · Compensación entre expertos](docs/bateria/05-compensacion.md) | ¿Podemos reducir el error de la suma aprovechando qué expertos coinciden? |
+| [P6 · Espacio nulo estructural](docs/bateria/06-nucleo.md) | ¿Puede W2 ocultar parte del error introducido en W1? |
+| [P7 · Cuantizador integrado](docs/bateria/07-integracion.md) | ¿Qué combinación aporta mejoras medibles a igual presupuesto? |
+
+## Batería de validación
+
+### 1. Congelar el experimento antes de cuantizar
+
+1. Crear un manifiesto con identificador de ejecución, commit, cambios locales, hashes de pesos y bancos, versión del tokenizador, plantilla, hardware, controlador, compilador, configuración Vulkan, parámetros, semillas, precisión y presupuesto de bytes. Guardar cada ejecución en una carpeta nueva bajo `results/runs/`. Versionar después el informe y manifiesto depurados fuera de esa carpeta.
+2. Separar **calibración**, **desarrollo** y **confirmación** por repositorio o fuente completa. Deduplicar fragmentos entre particiones y contra los [datos anteriores](results/domain/sources.json). Reservar además una prueba final ciega para publicar. No ajustar hiperparámetros con resultados de confirmación. Si una prueba influye en el diseño, pasa a desarrollo y se sustituye para la siguiente confirmación independiente.
+3. Congelar IDs tokenizados, procedencia, licencias, hashes, orden, ventanas, máscaras y posiciones puntuadas. Usar código Python/C++/Rust, documentación técnica, prosa general, matemáticas y español. Propuesta inicial de confirmación de 10 000 posiciones puntuadas por dominio, repartidas en documentos independientes. Declarar faltantes y longitud efectiva.
+4. Ejecutar Mistral y RTR28 con el mismo motor y datos. Congelar referencias por hash de configuración. Recalcular si cambia el camino numérico, tokenización o contexto. Para rendimiento, repetir siempre las referencias en la misma sesión de pruebas.
+
+### 2. Filtrar ideas y validar cada modelo
+
+| Fase propuesta | Alcance mínimo | Decisión |
+|---|---|---|
+| QUICK | Expertos frecuentes, medios, raros y sin muestras. Bloque 5 entero y después capas temprana, media y tardía | Descartar errores de implementación e ideas sin señal local. |
+| DEV | 2 048 posiciones de desarrollo repartidas entre dominios, modelo 28/28 | Detectar pronto regresiones globales. No certifica calidad. |
+| COMPLETA | Cada candidato 28/28 válido. 50 000 posiciones independientes, rendimiento y tareas funcionales del apartado 5 | Comparar contra ambas referencias y el mejor candidato anterior. |
+| FINAL | Ganador congelado. Nuevas fuentes, hasta 100 000 posiciones y ampliación de tareas | Confirmar antes de declarar una mejora general. |
+
+Una variante que falla integridad queda **inválida**. Si se detiene por coste o por una regresión temprana, registrar **incompleta**, motivo y pruebas pendientes. No asignarle resultados de otra variante. Para cada modelo completo ejecutar los apartados 3 a 6 y conservar también los resultados negativos.
+
+### 3. Integridad y error local
+
+- Verificar 28 índices de capa reales, 512 expertos únicos por capa, ambas matrices, offsets, tamaños, escalas finitas, hashes y metadatos. Rechazar cualquier sustitución silenciosa por MXFP4 o RTR. Inspeccionar qué banco abrió realmente el motor.
+- Comparar desempaquetado CPU independiente y shader en cada capa con extremos, fronteras y expertos aleatorios reproducibles. Exigir códigos idénticos. Fijar tolerancias numéricas por operación antes de correr, usando el control FP32. Probar secuencias cortas, reinicio de estado, límite de contexto y ausencia de NaN/Inf. Repetir dos veces la ruta determinista.
+- Reproducir entradas originales y rutas fijas para aislar el error local. Informar por capa de W1 tras activación, W2, mezcla ponderada, salida normalizada y bloque completo. Usar Σ‖salida candidata − original‖² / Σ‖original‖². Agregar energías antes de dividir, indicar denominadores cero y cobertura. Publicar mediana, p95 y peores capas.
+- Repetir la inferencia global con **rutas propias**. Medir solapamiento de los diez expertos por posición y capa, |A ∩ B|/10, y diferencia L1 entre vectores de coeficientes con ceros fuera de la selección. Separar cambios de ruta del error con rutas fijas.
+
+### 4. Perplejidad y fidelidad global
+
+Usar [step](tools/vk_engine.py) con `head=True` para cada prefijo puntuado. Dar siempre el token real siguiente, aunque el modelo hubiera elegido otro. Reiniciar estado recurrente y KV entre documentos. Añadir BOS una vez según tokenizador, excluirlo del denominador y fijar política EOS. Para textos largos usar ventanas causales dentro de las 8 192 posiciones disponibles, mismo prefijo de calentamiento y sin puntuar dos veces el solapamiento. Verificar a mano la alineación con tres tokens.
+
+| Medida | Cálculo por posición y agregación |
+|---|---|
+| NLL y PPL | Calcular log-softmax estable, acumular en FP64 el negativo del logaritmo natural del token real. PPL = exp(suma NLL / número de objetivos). Informar también ΔNLL y razón de PPL. |
+| KL original → candidato | Sumar pᵢ(log pᵢ − log qᵢ) en los 262 144 tokens y promediar posiciones. p es Mistral. Comprobar que original contra sí mismo da aproximadamente cero. |
+| Coincidencia | Fracción de máximos iguales y media de la intersección de los cinco mejores dividida por cinco. Resolver empates por ID. |
+| Sensibilidad al contexto | Desglosar por dominio y longitud. Añadir secuencias largas para detectar deriva tardía. |
+
+Guardar la NLL por documento y los IDs de máximos. Para KL completa, 50 000 vectores FP32 de referencia ocupan unos 48,83 GiB. Procesar por fragmentos y guardar solo una referencia completa. Si se usa FP16 medir primero el error que introduce y etiquetar la aproximación. Un top-k aislado no permite recuperar la KL exacta. Para PPL bastan las probabilidades del objetivo. Guardar puntos de reanudación entre documentos.
+
+### 5. Utilidad y rendimiento
+
+- **Código.** Ejecutar los 164 problemas de HumanEval con una respuesta determinista por caso. Fijar versión, plantilla, parada, límite de generación y extracción. Medir pass@1, sintaxis, pruebas fallidas, truncamientos y tiempos agotados. Ejecutar código generado únicamente en un entorno aislado sin red, credenciales ni escritura sobre el proyecto, con límites de CPU, RAM y tiempo. Sin aislamiento dejar la corrección pendiente.
+- **Razonamiento.** Congelar 200 preguntas de GSM8K por ID para cada modelo completo. Usar idéntico extractor de respuesta numérica y registrar inválidos. En FINAL ampliar a GSM8K completo y MBPP. Reportar cualquier subconjunto como tal. Guardar diferencias por problema entre referencias y candidato.
+- **Rendimiento.** Misma GPU, Release, temperatura 0, contexto y política de caché documentados. Alternar referencia y candidato en orden ABBA por pareja con tres repeticiones del ciclo. Medir carga, primer token, prefill, generación, mediana y p95 por paso, pico de RAM/VRAM, bytes en disco y transferidos. Separar reproducción de IDs fijos de generación libre. Comparar entradas cortas y largas, informar pasos efectivos y EOS. Registrar tiempo y memoria de cuantización aparte.
+- **Coste local.** A 4 pasos/s hipotéticos, 50 000 posiciones llevan 3 h 28 min por modelo, sin carga ni instrumentación. Medir antes 1 024 posiciones y extrapolar por fase. Reutilizar referencias de calidad y mantener el proceso cargado si el reinicio entre ejemplos está verificado. Evitar ejecuciones simultáneas en la misma GPU.
+
+### 6. Informe y decisión
+
+Publicar una fila por modelo y dominio, con diferencias emparejadas frente a MXFP4 y RTR28. Incluir bytes reales con tablas, relleno, transformaciones y excepciones. Calcular bits efectivos como 8 × bytes atribuibles / pesos enrutados. Comparar también a igual tamaño cuando sea posible.
+
+| Modelo y hash | Cobertura | GiB / bits | PPL / ΔNLL | KL / top-1 / top-5 | Rutas | pass@1 / GSM8K | t/s / p95 | RAM / VRAM | Decisión |
+|---|---|---|---|---|---|---|---|---|---|
+| Plantilla | — | — | — | — | — | — | — | — | — |
+
+Antes de ver los resultados fijar por escrito el objetivo principal, márgenes tolerables por dominio y tarea, y límites de memoria y tiempo. Usar intervalos del 95 % con 10 000 remuestreos emparejados de documentos o problemas, conservando juntos los fragmentos de una misma fuente. Recalcular las razones en cada remuestreo. Si el intervalo cruza el margen, declarar **inconcluso**. Si faltan márgenes, presentar la frontera de calidad, tamaño y velocidad sin proclamar ganador. Una reducción del error local por sí sola no acredita una mejora funcional.
+
+## Orden de trabajo y Git
+
+1. Conservar los controles H64 y comparar el optimizador P1 con datos y formato constantes.
+2. Reservar fuentes nuevas y ejecutar la batería COMPLETA con los controles y candidatos seleccionados.
+3. Abrir una rama por hipótesis desde un control común, por ejemplo `experimentos/p1-optimizador`. Separar cambios de formato, pruebas y resultados. Integrar solo variantes reproducibles mediante P7.
+
+El repositorio guarda código, documentación, pequeñas referencias de pruebas y resultados históricos. Los modelos, bancos de datos, compilaciones, entornos locales y ejecuciones voluminosas quedan fuera. Un clon requiere preparar esos recursos según los informes enlazados. El motor verifica el hash de la configuración del checkpoint original.

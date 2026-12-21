@@ -1,0 +1,37 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+layout(local_size_x = 64) in;
+layout(std430, binding = 0) buffer Arena { uint words[]; };
+layout(push_constant) uniform Params {
+    uint src, dst, count, bf16;
+} pc;
+
+#include "bf16.glsl"
+
+void main()
+{
+    uint index = gl_GlobalInvocationID.x;
+    if (index >= pc.count) {
+        return;
+    }
+    uint inputBits = words[pc.src + index];
+    float value = uintBitsToFloat(inputBits);
+    // Preserve a broken upstream value until host validation. Saturating
+    // infinity here would conceal an overflow in the previous GEMV.
+    if (isnan(value) || isinf(value)) {
+        words[pc.dst + index] = inputBits;
+        return;
+    }
+
+    value = 16.0 * tanh(value / 16.0);
+    if (pc.bf16 == 1u) {
+        value = roundBf16(value);
+    }
+    value = max(0.0, value);
+    value *= value;
+    if (pc.bf16 != 0u) {
+        value = roundBf16(value);
+    }
+    words[pc.dst + index] = floatBitsToUint(value);
+}

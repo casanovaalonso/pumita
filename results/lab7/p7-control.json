@@ -1,0 +1,172 @@
+{
+  "control": "3db53c7ba4cad34b11030906872891edccfc14d26700032dc66078f8af0140dd",
+  "inputs": "b6ed284062fb993c55f096c6092a7787de5331bafc25a224be71aa67e86b4d60",
+  "scripts": {
+    "p1.py": "ab715b3575248615397bbda40a887eca0157ed0b91f3325d0996d398b7262a93",
+    "p1_dev.py": "4f95c9bb52b17e3993cdbdb1c32a1ee6d817b9634c027e2c89a49be3a7aa4268",
+    "p1_pairs.py": "745b141f97b1367ed2d9160d2893decf0c77b5a7ae90bb77322ad29432daa22e",
+    "p1_quick.py": "2472f806c6f31877e129b90a85bdd581086c86ba53b59343ddb8065783f8001b",
+    "p1_router.py": "97fdfd504aa4b19cc012faca1878b55ba3d313345c2cd32bddc08fa8711f533c",
+    "p1_scales.py": "1102b720f6b918996357aa13b89cc429770cd1eaeee56cec2712110a69e7d047",
+    "p2.py": "43d684c81adc89e521a4a91c8fe21f0423989d2dc7b3494c968dfd95960b2de9",
+    "p3.py": "60972166f86c15759103ff127c1d57c7d32097dfa3019b76b38fd510bed02ea9",
+    "p4.py": "cd10cc7509cc5fa70f7a94e0521b7515749bb1ce361006aa2bdaa3002dd33559",
+    "p5.py": "7b0b396bde4a3759c28bdba8ae6d043632b3de634f68d7b6b7b6735a78209149",
+    "p6.py": "f811bf7d5042c575d10eff1829cd774a994cdded81fb9cd843bfd3b12f213a8f",
+    "p7.py": "5132b4d083117532eece838be4735d92fc3c9023c033e8227e0c9485fcc60de6",
+    "p7_lab.py": "d4ffd8b26449f4b492dd0d30049ce4e27955a8b3e200ebece6797d85c98502c6",
+    "lab7.py": "f69905f0befcee1f3a8182e9e4be840554433eab02a2655cb56384022477cecf",
+    "lab7_bank.py": "8c745e8aeeba5fff1ff6171aa3840b43de65be6541d767eea5d99e4746ec5686",
+    "lab7_data.py": "373d80282a47f0769557b52e86bacf7297d4bbc8c6ac745c43f58e6a374ad17a",
+    "lab7_score.py": "5fd25eaeb1e34612243d9456512266354b62265ebc2fc591e548fdefa55296ef",
+    "amd_q2.py": "a2a7ab8996d87bc464d2f98195aa6a2a3081d3d85b46872c5a46c4ce23894ca9"
+  },
+  "result": {
+    "key": "5bfe2b378a469c5f6959c0b6a7a381a693c80cef68997c2170123d222e7fb228",
+    "recipe": {
+      "search": {
+        "steps": 4,
+        "scales": 0,
+        "pairs": 0,
+        "router": false
+      },
+      "w1_bits": 0,
+      "w2_bits": 0,
+      "seed": 7,
+      "beam": 0,
+      "fit_table": false,
+      "rotations": 1,
+      "latent_trials": 0,
+      "permute": false,
+      "random_orders": 0,
+      "swaps": 0,
+      "kernel_budget": 0,
+      "original_w2": false,
+      "cycles": 1,
+      "sweeps": 0,
+      "penalty": 0.1,
+      "margin": 0.1,
+      "reverse": false
+    },
+    "manifest": "681dc43b64a971b4f21d95b8839b0956bb8a4fa6bf656a7a5503fd7ef2a076d9",
+    "build_seconds": 24.533323499999824,
+    "eval_seconds": 5.149765699999989,
+    "bytes": {
+      "audit.json": 81325,
+      "checksum.json": 88,
+      "experts.bin": 905969664,
+      "manifest.json": 18431,
+      "tables.bin": 0
+    },
+    "metrics": {
+      "relative_l2": 0.23723533324585833,
+      "cosine": 0.9911361994534592,
+      "mse": 0.22559130698792976,
+      "per_doc": {
+        "code-2716": {
+          "relative_l2": 0.2174695152910834,
+          "cosine": 0.9933247078764879,
+          "mse": 0.24013752254305942
+        },
+        "code-3574": {
+          "relative_l2": 0.21519971430034193,
+          "cosine": 0.9930495829362566,
+          "mse": 0.26912079012866075
+        },
+        "code-249": {
+          "relative_l2": 0.2144155218961486,
+          "cosine": 0.9930044114018408,
+          "mse": 0.2698382810706295
+        },
+        "code-1593": {
+          "relative_l2": 0.2256108131850504,
+          "cosine": 0.9926694336477644,
+          "mse": 0.31197325335147813
+        },
+        "docs-13984": {
+          "relative_l2": 0.2698901630993555,
+          "cosine": 0.9886359486251788,
+          "mse": 0.22435791091749632
+        },
+        "docs-8153": {
+          "relative_l2": 0.25497714067168087,
+          "cosine": 0.9892124533139185,
+          "mse": 0.2240814270842603
+        },
+        "docs-16026": {
+          "relative_l2": 0.25295706457203776,
+          "cosine": 0.9897933201198326,
+          "mse": 0.20914639757120165
+        },
+        "docs-11478": {
+          "relative_l2": 0.23318698991436132,
+          "cosine": 0.991955459283154,
+          "mse": 0.20633919388009805
+        },
+        "math-2690": {
+          "relative_l2": 0.2413383994874672,
+          "cosine": 0.990850401883067,
+          "mse": 0.2658451571325061
+        },
+        "math-6497": {
+          "relative_l2": 0.2271409686936924,
+          "cosine": 0.9933610111200242,
+          "mse": 0.3793992673713678
+        },
+        "math-10273": {
+          "relative_l2": 0.2482123119922015,
+          "cosine": 0.9883345326779234,
+          "mse": 0.20988807676482465
+        },
+        "math-6045": {
+          "relative_l2": 0.2631893261029093,
+          "cosine": 0.9888989983373664,
+          "mse": 0.16871248369235267
+        },
+        "general-56": {
+          "relative_l2": 0.2343066050282817,
+          "cosine": 0.992504000854963,
+          "mse": 0.18199823364416368
+        },
+        "general-2503": {
+          "relative_l2": 0.2659101079666085,
+          "cosine": 0.986885944947004,
+          "mse": 0.1678663547413137
+        },
+        "general-2817": {
+          "relative_l2": 0.25129353564191226,
+          "cosine": 0.9888239290492893,
+          "mse": 0.16487829672511747
+        },
+        "general-2939": {
+          "relative_l2": 0.26950359810898317,
+          "cosine": 0.9865218720593519,
+          "mse": 0.11587826518834608
+        }
+      },
+      "per_domain": {
+        "code": {
+          "relative_l2": 0.21833780273555584,
+          "cosine": 0.9929808829872457,
+          "mse": 0.27276746177345695
+        },
+        "docs": {
+          "relative_l2": 0.2521317993527848,
+          "cosine": 0.9899028279713129,
+          "mse": 0.21598123236326408
+        },
+        "math": {
+          "relative_l2": 0.24009924457845902,
+          "cosine": 0.9910992219103957,
+          "mse": 0.2559612462402628
+        },
+        "general": {
+          "relative_l2": 0.25244343903800837,
+          "cosine": 0.9891924447018591,
+          "mse": 0.15765528757473524
+        }
+      }
+    },
+    "improvement_pct": 0.0
+  }
+}

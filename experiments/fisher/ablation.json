@@ -1,0 +1,22 @@
+{
+  "schema": "m05-dev-v1",
+  "recipe_sha256": "f97151a7a84511b020ec8f9a5466500cb2f1e7ededdbe702c36410a077a0f76d",
+  "scope": "pilot_only",
+  "activation": "last_causal_token_H64",
+  "diagonal": "pow2_normalized_sum_squared_G_per_block_f32",
+  "rank_policy": "omit_if_r_reaches_joint_or_any_projected_block_rank_except_whole_zero_signal_keep_Q",
+  "local_kl": {
+    "unit_index": 128,
+    "dev_indices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "bank": "predictive",
+    "tuples": 64,
+    "seed": 11,
+    "n": 16,
+    "rank": 8
+  }
+}

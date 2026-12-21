@@ -1,0 +1,85 @@
+#version 450
+
+layout(local_size_x = 128) in;
+layout(std430, binding = 0) buffer Arena { uint words[]; };
+layout(push_constant) uniform Params {
+    uint logits, bias, ids, g, margin;
+} pc;
+
+shared float scores[512];
+shared float ranks[512];
+shared uint invalid[128];
+
+void reject(uint marginBits)
+{
+    words[pc.margin] = marginBits;
+    for (uint i = 0u; i < 10u; ++i) {
+        words[pc.ids + i] = i;
+        words[pc.g + i] = 0u;
+    }
+}
+
+void main()
+{
+    uint lane = gl_LocalInvocationID.x;
+    uint bad = 0u;
+    for (uint id = lane; id < 512u; id += 128u) {
+        uint logitBits = words[pc.logits + id];
+        uint biasBits = words[pc.bias + id];
+        // Check the raw exponents before sigmoid saturation or ranking can mask invalid input.
+        if ((logitBits & 0x7f800000u) == 0x7f800000u ||
+            (biasBits & 0x7f800000u) == 0x7f800000u) {
+            bad = 1u;
+            continue;
+        }
+        float logit = uintBitsToFloat(logitBits);
+        float e = exp(-abs(logit));
+        scores[id] = logit >= 0.0 ? 1.0 / (1.0 + e) : e / (1.0 + e);
+        ranks[id] = scores[id] + uintBitsToFloat(biasBits);
+    }
+    invalid[lane] = bad;
+    barrier();
+
+    if (lane == 0u) {
+        for (uint i = 0u; i < 128u; ++i) {
+            if (invalid[i] != 0u) {
+                reject(0x7fc00000u);
+                return;
+            }
+        }
+        uint selected[10];
+        float sum = 0.0;
+        float cutoff = 0.0;
+        uint bestId = 0u;
+        for (uint pos = 0u; pos < 11u; ++pos) {
+            bool found = false;
+            for (uint id = 0u; id < 512u; ++id) {
+                if (!isnan(ranks[id]) && (!found || ranks[id] > ranks[bestId])) {
+                    bestId = id;
+                    found = true;
+                }
+            }
+            if (!found) {
+                reject(0x7fc00000u);
+                return;
+            }
+            if (pos == 10u) {
+                words[pc.margin] = floatBitsToUint(cutoff - ranks[bestId]);
+                break;
+            }
+            cutoff = ranks[bestId];
+            selected[pos] = bestId;
+            sum += scores[bestId];
+            ranks[bestId] = uintBitsToFloat(0x7fc00000u);
+        }
+        if (sum == 0.0) {
+            reject(floatBitsToUint(-1.0));
+            return;
+        }
+        for (uint pos = 0u; pos < 10u; ++pos) {
+            uint id = selected[pos];
+            words[pc.ids + pos] = id;
+            words[pc.g + pos] = floatBitsToUint((scores[id] / sum) * 3.16);
+        }
+    }
+}

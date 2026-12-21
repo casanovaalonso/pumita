@@ -1,0 +1,35 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 0) buffer Payload {
+    uint words[];
+};
+
+layout(push_constant) uniform Parameters {
+    uint count;
+};
+
+#include "rtr2.glsl"
+
+void main()
+{
+    uint k = gl_GlobalInvocationID.x;
+    if (k >= count) {
+        return;
+    }
+
+    uint cols = words[0];
+    uint row = k / cols;
+    uint col = k % cols;
+    const uint codesOffset = 1u;
+    uint scalesOffset = codesOffset + rtr2RowWords(cols) * (count / cols);
+    uint tableOffset = scalesOffset + (count / cols) / 2u;
+    uint outputOffset = tableOffset + 2048u;
+
+    uint state = rtr2Index(codesOffset, cols, row, col);
+    words[outputOffset + k] = state;
+    words[outputOffset + count + k] =
+        floatBitsToUint(rtr2Weight(scalesOffset, tableOffset, row, state));
+}

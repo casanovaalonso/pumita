@@ -1,0 +1,79 @@
+#version 450
+// One invocation per rotated group. Optional LDLQ costs for a single column block.
+layout(local_size_x=64) in;
+layout(std430,binding=0) buffer Arena { uint w[]; };
+layout(push_constant) uniform Args { uint src, dst, lut, groups, diagonal; } p;
+shared float levels[4096];
+
+float importance(uint j) {
+    return p.diagonal == 0 ? 1.0 : uintBitsToFloat(w[p.diagonal+j]);
+}
+
+void main() {
+    for (uint i = gl_LocalInvocationID.x; i < 4096; i += 64)
+        levels[i] = uintBitsToFloat(w[p.lut+i]);
+    barrier();
+    uint g = gl_GlobalInvocationID.x;
+    if (g >= p.groups) return;
+    uint start = p.src + 64*g;
+    float energy = 0;
+    for (uint j = 0; j < 64; ++j) {
+        float x = uintBitsToFloat(w[start+j]);
+        energy += x*x;
+    }
+    float best = 1e30;
+    uint outidx = p.dst+5*g;
+    for (int trial = 0; trial < 3; ++trial) {
+        float scale = sqrt(energy/64.) * (.8 + .2*trial);
+        uvec4 history[4];
+        for (int i=0; i<4; ++i) history[i] = uvec4(0);
+        uvec4 state = uvec4(0);
+        vec4 cost = vec4(0,1e30,1e30,1e30);
+        for (uint j=0; j<64; ++j) {
+            float x = uintBitsToFloat(w[start+j]);
+            vec4 errors[4];
+            uvec4 base = (state << 2) & 4095u;
+            for (int i=0; i<4; ++i) {
+                uint b = base[i];
+                vec4 d = x - scale*vec4(levels[b],levels[b+1],levels[b+2],levels[b+3]);
+                errors[i] = cost[i]+d*d*importance(j);
+            }
+            uvec4 nextPath[4];
+            for (int k=0; k<4; ++k) {
+                float winner = 1e31;
+                int parent=0, code=0;
+                for (int i=0; i<4; ++i) {
+                    for (int c=0; c<4; ++c) {
+                        if (errors[i][c] < winner) {
+                            winner = errors[i][c];
+                            parent = i;
+                            code = c;
+                        }
+                    }
+                }
+                errors[parent][code] = 1e30;
+                state[k] = base[parent]+uint(code);
+                cost[k] = winner;
+                nextPath[k] = history[parent];
+                nextPath[k][j/16] |= uint(code) << (2*(j%16));
+            }
+            history = nextPath;
+        }
+        float xy=0, yy=0;
+        uint s=0;
+        for (uint j=0; j<64; ++j) {
+            uint symbol = (history[0][j/16] >> (2*(j%16))) & 3u;
+            s = ((s<<2)|symbol) & 4095u;
+            xy += levels[s]*uintBitsToFloat(w[start+j])*importance(j);
+            yy += levels[s]*levels[s]*importance(j);
+        }
+        uint halfScale = packHalf2x16(vec2(max(0.,xy/max(yy,1e-20)),0.));
+        float d = unpackHalf2x16(halfScale).x;
+        float error = energy + d*(d*yy-2*xy);
+        if (error < best) {
+            best = error;
+            w[outidx] = halfScale;
+            for (int i=0; i<4; ++i) w[outidx+1+i] = history[0][i];
+        }
+    }
+}

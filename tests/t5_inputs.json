@@ -1,0 +1,34 @@
+{
+  "model": "Mistral-5-Nano-LookAtMyQuant-32GB",
+  "layer": 5,
+  "revision": "77a3aa6bf6e845567c03c86bc7cb4ae9aa500fee",
+  "reference_revision": "2de6663dd2d704337b6eecae820d210734825814",
+  "data": {
+    "layers.5.gate.weight": "ddb4e762c3acced3fdec43cdf2f92a5f61f8e9ef1850b0c3bb56fe759de19207",
+    "layers.5.router_biases": "0f5b678334374278f1da0c3eec32dba987ce610e84b3e2a84e0970804a1b5b63",
+    "layers.5.routed_expert_down_proj.weight": "c90b34cc6f9c2c51104332eaf110f67a45368ff1108d8ef99433ae2c60bfd1a8",
+    "layers.5.routed_expert_norm.weight": "c3f61ceaa92c5ab13e9d205ce362f6e90ee6f7beb6d105539bac7cf1bba169b6",
+    "layers.5.routed_expert_up_proj.weight": "f3c47c9135eb8586980e2647c3a1c21f45964d11982288b8b5685ebf63a3329c",
+    "layers.5.shared_experts.w1.weight.codes": "f35672e19c7e29091fc015b360b439377c32275e41282cf5689ef13dfcee376f",
+    "layers.5.shared_experts.w1.weight.scales": "c28d0f3d61392c623cc8dd1b49e33b1011767ffc584087174b436e94571bdddc",
+    "layers.5.shared_experts.w2.weight.codes": "497ad5ced2cc080454f2ca22733b5b596c88e46baf0db347000656dc2646222a",
+    "layers.5.shared_experts.w2.weight.scales": "d51176ee0cc8f144428c10b7069be3d8c20fbe1aec2b783854798d5205cb596e",
+    "experts_layer_05.bin": "5a97d67807d3fa86d70afb7f54b3310da0fef6dcff7c449a82965c276058491d",
+    "codebooks/rtr2.f16.bin": "a4d810349624e91043c122b622de8155baa6b96b10817ae0a71ada66c5da72d0",
+    "codebooks/lm8.f16.bin": "514e0e6e7e140cddd6eb3b4d149b82381a88917568397983ba39c54c92fd6172"
+  },
+  "factors": {
+    "rotations/3072_4189132692/A.f32.bin": "8ebcfba177a4c27d397d0e9ff011e4dce2fbcc40601feb81c4f8e2d63febbc91",
+    "rotations/3072_4189132692/B.f32.bin": "01756042c33b5aa1fd8e483a56bcecfefc7d03f98a6f3ad43b5232e1a5d47246",
+    "rotations/3072_4189132692/signs.f32.bin": "144c47a4bee5872ba4b3200a0ad91c23e2c001920622a0ed1180334d70d64fde",
+    "rotations/4096_0/A.f32.bin": "9b7022816c16ecc5d3f63964740e8656f578b50df576f26d97ded9ce195edb75",
+    "rotations/4096_0/B.f32.bin": "a21c8a9a0f3af1a8dedaaa2690a10dbd962c21bc9a6730de6aebc441f5160657",
+    "rotations/4096_0/signs.f32.bin": "882d44aed333c7d2bdef0da58feeda3abe8b53055996f8f2bcce22fd5ef9f5fb",
+    "rotations/4096_970585288/A.f32.bin": "9b7022816c16ecc5d3f63964740e8656f578b50df576f26d97ded9ce195edb75",
+    "rotations/4096_970585288/B.f32.bin": "a21c8a9a0f3af1a8dedaaa2690a10dbd962c21bc9a6730de6aebc441f5160657",
+    "rotations/4096_970585288/signs.f32.bin": "b104908b7d3ca6764dcd8277e185d123826bd2b4f28e5373ad4ef822ffd1e6ac",
+    "rotations/768_0/A.f32.bin": "083049159e1e9e6bd5ccd75f6ac1bada4df53e956c1a3129de5fa697a3e95fc4",
+    "rotations/768_0/B.f32.bin": "01756042c33b5aa1fd8e483a56bcecfefc7d03f98a6f3ad43b5232e1a5d47246",
+    "rotations/768_0/signs.f32.bin": "9032afee939d9d2493fa97d78323a1b7206fd1fe68695dea86f0c6503f63ab51"
+  }
+}

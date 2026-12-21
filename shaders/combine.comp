@@ -1,0 +1,58 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+layout(local_size_x = 128) in;
+layout(std430, binding = 0) buffer Arena { uint words[]; };
+layout(push_constant) uniform Params {
+    uint op, src, other, dst, bf16;
+} pc;
+
+#include "bf16.glsl"
+
+shared float partial[128];
+const uint latent = 768u;
+
+void main()
+{
+    uint index = gl_GlobalInvocationID.x;
+    if (pc.op == 0u && index < latent) {
+        float sum = 0.0;
+        for (uint i = 0u; i < 10u; ++i) {
+            float value = uintBitsToFloat(words[pc.src + i * latent + index]);
+            float coefficient = uintBitsToFloat(words[pc.other + i]);
+            sum += value * coefficient;
+        }
+        words[pc.dst + index] = floatBitsToUint(pc.bf16 != 0u ? roundBf16(sum) : sum);
+    }
+
+    if (pc.op == 1u) {
+        uint lane = gl_LocalInvocationID.x;
+        float sum = 0.0;
+        for (uint i = lane; i < latent; i += 128u) {
+            float value = uintBitsToFloat(words[pc.src + i]);
+            sum += value * value;
+        }
+        partial[lane] = sum;
+        barrier();
+        for (uint step = 64u; step != 0u; step /= 2u) {
+            if (lane < step) {
+                partial[lane] += partial[lane + step];
+            }
+            barrier();
+        }
+        float factor = inversesqrt(partial[0] / float(latent) + 1e-5);
+        for (uint i = lane; i < latent; i += 128u) {
+            uint packed = words[pc.other + i / 2u];
+            float weight = uintBitsToFloat((packed >> (16u * (i % 2u))) << 16u);
+            float value = uintBitsToFloat(words[pc.src + i]) * factor;
+            value *= weight;
+            words[pc.dst + i] = floatBitsToUint(pc.bf16 != 0u ? roundBf16(value) : value);
+        }
+    }
+
+    if (pc.op == 2u && index < 3072u) {
+        float a = uintBitsToFloat(words[pc.src + index]);
+        float b = uintBitsToFloat(words[pc.other + index]);
+        words[pc.dst + index] = floatBitsToUint(a + b);
+    }
+}

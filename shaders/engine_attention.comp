@@ -1,0 +1,96 @@
+#version 450
+
+layout(local_size_x = 128) in;
+
+layout(set = 0, binding = 0, std430) buffer Arena { uint w[]; };
+layout(push_constant) uniform Push {
+    uint q;
+    uint keys;
+    uint values;
+    uint dst;
+    uint n;
+    uint indices;
+} pc;
+
+const uint LANES = 128;
+const uint DIM = 256;
+const uint TOP_K = 2048;
+
+shared vec2 query[LANES];
+shared uint positions[LANES];
+shared float weights[LANES];
+shared float maxima[LANES];
+
+float load_fp32(uint index) {
+    return uintBitsToFloat(w[index]);
+}
+
+void main() {
+    uint lane = gl_LocalInvocationID.x;
+    // Dispatch one workgroup per query head. The K and V banks are shared.
+    uint head = gl_WorkGroupID.x * DIM;
+    query[lane] = vec2(load_fp32(pc.q + head + lane),
+                       load_fp32(pc.q + head + lane + LANES));
+    barrier();
+
+    bool sparse = pc.n > TOP_K && pc.indices != 0;
+    uint count = sparse ? TOP_K : pc.n;
+    float neg_inf = uintBitsToFloat(0xff800000u);
+    float running_max = neg_inf;
+    float denominator = 0.0;
+    vec2 numerator = vec2(0.0);
+
+    for (uint base = 0; base < count; base += LANES) {
+        uint entry = base + lane;
+        uint position = pc.n;
+        if (entry < count) {
+            position = sparse ? w[pc.indices + entry] : entry;
+        }
+        bool valid = position < pc.n;
+        float score = neg_inf;
+        if (valid) {
+            uint key = pc.keys + position * DIM;
+            vec2 dot_parts = vec2(0.0);
+            for (uint j = 0; j < LANES; ++j) {
+                vec2 kv = vec2(load_fp32(key + j), load_fp32(key + j + LANES));
+                dot_parts = fma(query[j], kv, dot_parts);
+            }
+            score = (dot_parts.x + dot_parts.y) * 0.0625;
+        }
+
+        positions[lane] = position;
+        maxima[lane] = score;
+        barrier();
+        for (uint stride = LANES / 2; stride > 0; stride >>= 1) {
+            if (lane < stride) {
+                maxima[lane] = max(maxima[lane], maxima[lane + stride]);
+            }
+            barrier();
+        }
+
+        // Rescale the accumulated softmax whenever the running maximum rises.
+        float next_max = max(running_max, maxima[0]);
+        weights[lane] = valid ? exp(score - next_max) : 0.0;
+        barrier();
+        if (next_max > neg_inf) {
+            float scale = exp(running_max - next_max);
+            denominator *= scale;
+            numerator *= scale;
+            for (uint j = 0; j < LANES; ++j) {
+                float weight = weights[j];
+                if (weight != 0.0) {
+                    uint value = pc.values + positions[j] * DIM + lane;
+                    vec2 vv = vec2(load_fp32(value), load_fp32(value + LANES));
+                    numerator = fma(vec2(weight), vv, numerator);
+                    denominator += weight;
+                }
+            }
+            running_max = next_max;
+        }
+        barrier();
+    }
+
+    vec2 result = denominator > 0.0 ? numerator / denominator : vec2(0.0);
+    w[pc.dst + head + lane] = floatBitsToUint(result.x);
+    w[pc.dst + head + lane + LANES] = floatBitsToUint(result.y);
+}

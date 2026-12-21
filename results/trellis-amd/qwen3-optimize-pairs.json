@@ -1,0 +1,84 @@
+{
+  "mmlu": {
+    "FisherPilot": {
+      "BF16": {
+        "changed": 77,
+        "lost": 42,
+        "gained": 23,
+        "p_exact": 0.024811974571552164
+      },
+      "Joint": {
+        "changed": 30,
+        "lost": 10,
+        "gained": 14,
+        "p_exact": 0.5412561893463135
+      }
+    },
+    "JointPilot": {
+      "BF16": {
+        "changed": 77,
+        "lost": 42,
+        "gained": 24,
+        "p_exact": 0.03558272445223169
+      },
+      "Joint": {
+        "changed": 32,
+        "lost": 10,
+        "gained": 15,
+        "p_exact": 0.42435622215270996
+      },
+      "FisherPilot": {
+        "changed": 2,
+        "lost": 0,
+        "gained": 1,
+        "p_exact": 1.0
+      }
+    }
+  },
+  "ppl": {
+    "heldout.txt": {
+      "KLpilot vs Joint": {
+        "change_pct": -0.21558830243233462,
+        "blocks_improved": 13
+      },
+      "SeqPilot vs KLpilot": {
+        "change_pct": -0.08133801026892762,
+        "blocks_improved": 10
+      },
+      "FisherPilot vs SeqPilot": {
+        "change_pct": -8.004324599338586,
+        "blocks_improved": 16
+      },
+      "FisherPilot vs RandomPilot": {
+        "change_pct": -5.670687968699051,
+        "blocks_improved": 15
+      },
+      "JointPilot vs FisherPilot": {
+        "change_pct": 0.18388706845300362,
+        "blocks_improved": 5
+      }
+    },
+    "README.md": {
+      "KLpilot vs Joint": {
+        "change_pct": -0.39864175725764506,
+        "blocks_improved": 4
+      },
+      "SeqPilot vs KLpilot": {
+        "change_pct": 0.7030689020011804,
+        "blocks_improved": 1
+      },
+      "FisherPilot vs SeqPilot": {
+        "change_pct": -5.8500381322040385,
+        "blocks_improved": 4
+      },
+      "FisherPilot vs RandomPilot": {
+        "change_pct": -5.701528315127269,
+        "blocks_improved": 4
+      },
+      "JointPilot vs FisherPilot": {
+        "change_pct": 0.06980756819410239,
+        "blocks_improved": 1
+      }
+    }
+  }
+}

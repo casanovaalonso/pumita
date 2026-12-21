@@ -1,0 +1,114 @@
+{
+  "docs/validacion-amd/protocolo-v0.json": {
+    "crlf_lines": [],
+    "sha256": "abff04202c0de6da4b9d7193c9ef1ce2d4fe991abd6c4715df45cb384aea9509"
+  },
+  "tools/amd_q2.py": {
+    "crlf_lines": "all",
+    "sha256": "a2a7ab8996d87bc464d2f98195aa6a2a3081d3d85b46872c5a46c4ce23894ca9"
+  },
+  "tools/quant_amd/ablation.py": {
+    "crlf_lines": [
+      60,
+      273
+    ],
+    "sha256": "e6e4e77c58528efc54e40e302218fc6c547b64823b7d457e909ba3adbdcb2333"
+  },
+  "tools/quant_amd/batch_capture.py": {
+    "crlf_lines": [
+      107
+    ],
+    "sha256": "95d501d917c17725602cfe6721f4e049b18753faa14c2d1734ffcfd902057cfb"
+  },
+  "tools/quant_amd/candidates.py": {
+    "crlf_lines": [
+      34
+    ],
+    "sha256": "313dc5eb6440fed4daa1b8d8fc6a09ddb6d384d4f10183ae451d066152f5ab4a"
+  },
+  "tools/quant_amd/curvature.py": {
+    "crlf_lines": [
+      32
+    ],
+    "sha256": "e15fe012ad4188ec7b52e6c97814cbb482c6ea97270fe20f382cdb89b4d56803"
+  },
+  "tools/quant_amd/diagonal.py": {
+    "crlf_lines": [
+      121,
+      158
+    ],
+    "sha256": "052fcd51f0a58926a4f1cc437f34a58edb6c37710080b0f93e6ff64a0eba2c3f"
+  },
+  "tools/quant_amd/finetune.py": {
+    "crlf_lines": [],
+    "sha256": "5054447c2c893d76bdf2aa2867877c3f8e97f0c11d15eb43a20a59e52d3e352d"
+  },
+  "tools/quant_amd/model.py": {
+    "crlf_lines": [],
+    "sha256": "10459072b03e93dfda76ebd4ae3d9591cd81fcb8da9c479869d8cf508e3e4d48"
+  },
+  "tools/quant_amd/pilot_capture.py": {
+    "crlf_lines": [
+      277
+    ],
+    "sha256": "8e6efc9c4c359bf625cec7a450b539aa4a9b2f5f475c2aa6593d1dd95903d811"
+  },
+  "tools/quant_amd/pilot_weights.py": {
+    "crlf_lines": [],
+    "sha256": "0579acabdb2ff6a83984c1562239ff7b41e667c03a2d9fe4d583cd218259f75b"
+  },
+  "tools/quant_amd/recipe.py": {
+    "crlf_lines": [
+      99
+    ],
+    "sha256": "08180c22733031c3e24b95d3b16a73a7548a0a372d60f9e6e8fbc3bfc9b7b391"
+  },
+  "tools/quant_amd/rerank.py": {
+    "crlf_lines": [
+      38
+    ],
+    "sha256": "b9674d2d57b21e36c89f452e89ac63eff23e1f1cccc3dd135cbc20948ba77b5d"
+  },
+  "tools/quant_amd/resources.py": {
+    "crlf_lines": [],
+    "sha256": "704cc109baffd3b965533dabe88ba53cf3087cebe302807ac030e791beb83a7d"
+  },
+  "tools/quant_amd/sensitivity.py": {
+    "crlf_lines": [
+      177
+    ],
+    "sha256": "f5eaf1ffa81d4bf05594d8a877403b1154cb10846a611265628e37122d292e48"
+  },
+  "tools/quant_amd/study.py": {
+    "crlf_lines": [
+      205
+    ],
+    "sha256": "885fe4b3ea7c3e13066dc499619b795093aa048f5e193911f47146845e4fc21f"
+  },
+  "tools/quant_amd/units.py": {
+    "crlf_lines": [
+      150
+    ],
+    "sha256": "922b99477e0ee6f2e4b5acb261e021bedb0692df4e88b96d4ac01ce64b486848"
+  },
+  "tools/qwen3_calibrate.py": {
+    "crlf_lines": [],
+    "sha256": "20e284823d819071e080c3cf7bf49e1e718faeb6d38984007bbf8f70a39569fc"
+  },
+  "tools/qwen3_calibration_mask.py": {
+    "crlf_lines": [
+      114
+    ],
+    "sha256": "a2b65b83c5b91d43f762f178143e3ecf7859dc4931cb51c664a2e1d650cbd8a2"
+  },
+  "tools/qwen3_fisher_study.py": {
+    "crlf_lines": [],
+    "sha256": "ba26eb5022f1be1b07a26a3b5d07265ed799af57c45483983c3bc9a9a7f86379"
+  },
+  "tools/qwen3_transfer.py": {
+    "crlf_lines": [
+      166
+    ],
+    "sha256": "56f59fc151689e5255f4332100f0bfa9ccc15cb22643ec3f1d611be613a61a9d"
+  }
+}

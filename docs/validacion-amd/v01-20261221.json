@@ -1,0 +1,127 @@
+{
+  "scope": "V01 text only. No final inference or task labels.",
+  "custodian": "c_history",
+  "reviewer": "f_v01",
+  "counts": {
+    "dev": 256,
+    "fit": 512,
+    "tasks": 0,
+    "test": 1024
+  },
+  "audit": {
+    "code_name_pairs": 0,
+    "code_name_same_path": 0,
+    "code_name_same_root": 0,
+    "code_name_share10pct_vocabulary": 0,
+    "code_name_share1_identifier": 0,
+    "code_name_share3_identifiers": 0,
+    "cross_shared_entities": 0,
+    "cross_title": 0,
+    "en_full_title_same": 0,
+    "en_pairs": 1,
+    "en_share25pct_vocabulary": 0,
+    "en_share5_entities": 0,
+    "es_full_title_same": 0,
+    "es_pairs": 7,
+    "es_share25pct_vocabulary": 0,
+    "es_share5_entities": 0,
+    "global_shared_blob": 0,
+    "global_shared_head": 0,
+    "history_en_titles": 0,
+    "history_es_titles": 0,
+    "history_normalized_repo": 0,
+    "history_project_name": 0,
+    "history_repo_duplicates": 0,
+    "history_repos": 22,
+    "history_wiki_titles": 9,
+    "repo_duplicates": 0,
+    "same_blob": 0,
+    "same_head": 0,
+    "same_name_in_global_shared_blob": 0,
+    "same_normalized_repo": 0,
+    "same_project_name": 0,
+    "same_root_distinctive": 0,
+    "same_root_distinctive_first2": 0,
+    "same_root_same_license": 0,
+    "same_root_same_project_exact": 0,
+    "same_root_same_project_module": 0,
+    "same_root_with_vocab": 0,
+    "within_en_title_collisions": 1,
+    "within_es_title_collisions": 4
+  },
+  "summary": {
+    "documents_sha256": "c4508e6cc4bba7c10485c237335e1b8c3c6355da7fe41f7f6b474769d372f8d7",
+    "hashes": {
+      "dev": "ce8a0f09f2bbdc808a78562feec1be6d42f52546ad99a9d0fcc53b81a50bb43d",
+      "fit": "8ce5da7c4b960605fb28e850ad24aabac7806974c4ae9c2321caeae9638f284d",
+      "sources": "7298dffc69fa49e6e1ffab433cfbb242670902ade8bf91b8cfb2d5fdebdbae48",
+      "tasks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "test": "36166ab7773519db3cd8ec3718b0a356475b1fa512c576cdc808da71c31d5f59"
+    },
+    "pending_conflicts": 0,
+    "rejected": {
+      "length": 1298,
+      "overlap": 235,
+      "quota": 814
+    },
+    "runtime_sha256": "9cb99359c4edf9f06557080b097d606edb22109a874eb2372625814fb22397fc",
+    "scanned": 4139,
+    "selected": {
+      "code": 448,
+      "math_en": 448,
+      "prose_en": 448,
+      "prose_es": 448
+    },
+    "view_sha256": "93eb574e28694e96a03af276c8bc35c4a702c292a2113d18be22e4eadb7a5210"
+  },
+  "runtime": {
+    "commands": [
+      "python -B -m evaluation.custodian --corpus <pinned-shards> --out <new-directory>"
+    ],
+    "compilers": {
+      "compiler": "MSC v.1935 64 bit (AMD64)",
+      "numpy": "2.4.1",
+      "pyarrow": "26.0.1",
+      "python": "3.12.0",
+      "tokenizers": "0.22.2"
+    },
+    "driver": "not applicable",
+    "gpu": "unused (CPU selection)",
+    "inputs": {
+      "manifest": "a80cfe0f25339eab2da31020132837da6ff5b1f0709736d24bf262b25437ed4e",
+      "sources": "7298dffc69fa49e6e1ffab433cfbb242670902ade8bf91b8cfb2d5fdebdbae48",
+      "tokenizer": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+    },
+    "models": {
+      "reference_only_a0": "62d62dcbfe12522c094c1e0c07e04936b92e4b56666ce730171c42c00c4bc408",
+      "reference_only_bf16": "2b7fc0362396a31971f733ed7798e677116deccb60b3329c21a0f623878e73ef"
+    },
+    "parents": {
+      "historical_replay": "2a8c224dd2263486356f9856b2da1ca92a41fc9819fab20a8b8567c3e53566a4",
+      "protocol": "abff04202c0de6da4b9d7193c9ef1ce2d4fe991abd6c4715df45cb384aea9509"
+    },
+    "recipes": {
+      "evaluation/corpus.py": "e6e143026ce8905077620abe04d78a6f7ceb52f760de3daf752105114168b26c",
+      "evaluation/custodian.py": "c2c47af810cb91175f0b084974dee0f7af3464becea848f6cb7c1a4a0d674fb2",
+      "evaluation/data.py": "063c45b2257a432125808a33d0b8e8d7cc09d5ce3879785afa7698683b38c5e0",
+      "evaluation/development.py": "bc66f96ced13d088be47975674f0962dec03ff9f92bc2896ef47533b7c772189",
+      "evaluation/history.py": "d3359dd7f39fe137c947b87a471975727e0e66b02050bfe990d665b217dd4817",
+      "evaluation/manifest.py": "4bfaaf94070230bba0ab0899242e9c5d60b1e0304adcd5edc29f875ab3a72fc7",
+      "evaluation/selection.py": "715e584e9d909b91b1e79376904946ca94817bf206a18ee2dbcd43a2877a6050",
+      "experiments/fisher/corpus.json": "7efd3b410f30e5be33bbe3a964be8b8eb5099f0e597dda2ac8f215717a62219f",
+      "experiments/fisher/sources.json": "9d918f45ca86bd8bb15a9951e69aa80036f06639c67f6a37508ed4e0bb1787d8"
+    },
+    "seeds": [
+      20261221
+    ]
+  },
+  "seconds": [
+    38.19,
+    34.52
+  ],
+  "file_sha256": {
+    "runtime.json": "9cb99359c4edf9f06557080b097d606edb22109a874eb2372625814fb22397fc",
+    "summary.json": "5fefca95f608b696cea2009b4e66365ead3061bf8831f3bc4244fdba9d5c0a6d",
+    "view.json": "93eb574e28694e96a03af276c8bc35c4a702c292a2113d18be22e4eadb7a5210"
+  }
+}

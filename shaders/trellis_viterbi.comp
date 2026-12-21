@@ -1,0 +1,78 @@
+#version 450
+// Exact 4096-state DP for one reset H64 block, conditional on its FP16 scale.
+// States with the same low ten bits have identical outgoing transitions.
+// Keep the least costly of their four incoming paths and two traceback bits.
+layout(local_size_x = 256) in;
+layout(std430, binding = 0) buffer Arena { uint words[]; };
+layout(push_constant) uniform Args { uint src, dst, lut, diag, scales; } p;
+shared float cost[2048];
+shared uint history[4096]; // 64 steps * 1024 survivors * 2 bits
+shared uint winner[256];
+
+void main() {
+    uint lane = gl_LocalInvocationID.x;
+    uint row = gl_WorkGroupID.x;
+    uint base = row * 64u + p.src;
+    uint halfScale = words[p.scales + row] & 65535u;
+    float scale = unpackHalf2x16(halfScale).x;
+    const float inf = uintBitsToFloat(0x7f800000u);
+    for (uint k = 0; k < 4; ++k)
+        cost[4*lane+k] = (lane == 0 && k == 0) ? 0.0 : inf;
+    barrier();
+
+    uint packed = 0;
+    for (uint j = 0; j < 64; ++j) {
+        uint prev = 1024u * (j & 1u);
+        uint next = 1024u - prev;
+        float x = uintBitsToFloat(words[base+j]);
+        float weight = uintBitsToFloat(words[p.diag+j]);
+        vec4 best = vec4(inf);
+        uvec4 parent = uvec4(0);
+        for (uint hi = 0; hi < 4; ++hi) {
+            uint state = 4*lane + 1024*hi;
+            uint t = p.lut + state;
+            vec4 value = uintBitsToFloat(uvec4(words[t], words[t+1], words[t+2], words[t+3]));
+            vec4 err = x - scale * value;
+            vec4 cand = cost[prev+(state>>2)] + weight * (err * err);
+            bvec4 take = lessThan(cand, best);
+            parent = mix(parent, uvec4(hi), take);
+            best = min(best, cand);
+        }
+        for (uint c = 0; c < 4; ++c) {
+            cost[next+4*lane+c] = best[c];
+            packed |= parent[c] << (8*(j%4)+2*c);
+        }
+        if (j%4 == 3) {
+            history[256*(j/4)+lane] = packed;
+            packed = 0;
+        }
+        barrier();
+    }
+
+    uint low = 4*lane;
+    for (uint c = 1; c < 4; ++c)
+        if (cost[4*lane+c] < cost[low]) low = 4*lane+c;
+    winner[lane] = low;
+    barrier();
+    for (uint span = 128; span > 0; span >>= 1) {
+        if (lane < span) {
+            uint a = winner[lane], b = winner[lane+span];
+            if (cost[b] < cost[a] || (cost[b] == cost[a] && b < a))
+                winner[lane] = b;
+        }
+        barrier();
+    }
+    if (lane != 0) return;
+    low = winner[0];
+    uvec4 path = uvec4(0);
+    for (int j = 63; j >= 0; --j) {
+        uint bits = history[256*(j/4)+(low>>2)];
+        uint hi = (bits >> (8*(j%4)+2*(low%4))) & 3u;
+        uint state = low | (hi << 10);
+        path[j/16] |= (state & 3u) << (2*(j%16));
+        low = state >> 2;
+    }
+    uint outidx = p.dst+5*row;
+    words[outidx] = halfScale;
+    for (uint k = 0; k < 4; ++k) words[outidx+1+k] = path[k];
+}

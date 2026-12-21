@@ -1,0 +1,71 @@
+# P01 fit Qwen3-8B | CPython 3.12.0, Windows x64, ROCm 7.2.
+# Resolve with --no-index --find-links against the AMD cache and PyPI wheelhouse.
+# rocm is the AMD sdist; use --no-build-isolation with verified setuptools 80.10.1
+# already installed in the target environment (see docs/build-windows.md).
+# The gguf module is loaded from the compatible llama.cpp source tree.
+--require-hashes
+
+# AMD ROCm 7.2, verified against original AMD Install Manager archives.
+# https://repo.radeon.com/rocm/windows/rocm-rel-7.2/
+# torch-2.9.1+rocmsdk20260116-cp312-cp312-win_amd64.whl
+torch==2.9.1+rocmsdk20260116 --hash=sha256:acd7a029ad3e9f86c36b6a1c9baf191231487be85b35675a17c08d68dd8c9475
+# rocm-7.2.0.dev0.tar.gz
+rocm[libraries,devel]==7.2.0.dev0 --hash=sha256:18cec156ac620c1a2ad84266fbb9a376d98f2a80b35f73bf98ac12032b0fd3d2
+# rocm_sdk_core-7.2.0.dev0-py3-none-win_amd64.whl
+rocm-sdk-core==7.2.0.dev0 --hash=sha256:f8dac46ea54d570dd73a694e9f6793e80889a8168dd484be57b0d2f65079dde3
+# rocm_sdk_devel-7.2.0.dev0-py3-none-win_amd64.whl
+rocm-sdk-devel==7.2.0.dev0 --hash=sha256:c1cfaf90dc1405f4ace20a74ba21e3160e630bcbf3b464c29a66865a9e0b1625
+# rocm_sdk_libraries_custom-7.2.0.dev0-py3-none-win_amd64.whl
+rocm-sdk-libraries-custom==7.2.0.dev0 --hash=sha256:29a155b8f0da7b4ea05481ba665dc08749462a66bfc7cee27a6976bdea41f0cc
+
+# PyPI project release file checksums for the named wheels.
+# certifi-2026.1.4-py3-none-any.whl
+certifi==2026.1.4 --hash=sha256:9943707519e4add1115f44c2bc244f782c0249876bf51b6599fee1ffbedd685c
+# charset_normalizer-3.4.4-cp312-cp312-win_amd64.whl
+charset-normalizer==3.4.4 --hash=sha256:a79cfe37875f822425b89a82333404539ae63dbdddf97f84dcbc3d339aae9525
+# colorama-0.4.6-py2.py3-none-any.whl
+colorama==0.4.6 --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6
+# filelock-3.20.3-py3-none-any.whl
+filelock==3.20.3 --hash=sha256:4b0dda527ee31078689fc205ec4f1c1bf7d56cf88b6dc9426c4f230e46c2dce1
+# fsspec-2026.1.0-py3-none-any.whl
+fsspec==2026.1.0 --hash=sha256:cb76aa913c2285a3b49bdd5fc55b1d7c708d7208126b60f2eb8194fe1b4cbdcc
+# idna-3.22-py3-none-any.whl
+idna==3.22 --hash=sha256:31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4
+# jinja2-3.1.6-py3-none-any.whl
+jinja2==3.1.6 --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67
+# markupsafe-3.0.3-cp312-cp312-win_amd64.whl
+markupsafe==3.0.3 --hash=sha256:26a5784ded40c9e318cfc2bdb30fe164bdb8665ded9cd64d500a34fb42067b1c
+# mpmath-1.3.0-py3-none-any.whl
+mpmath==1.3.0 --hash=sha256:a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c
+# networkx-3.6.1-py3-none-any.whl
+networkx==3.6.1 --hash=sha256:d47fbf302e7d9cbbb9e2555a0d267983d2aa476bac30e90dfbe5669bd57f3762
+# numpy-2.4.1-cp312-cp312-win_amd64.whl
+numpy==2.4.1 --hash=sha256:e1a27bb1b2dee45a2a53f5ca6ff2d1a7f135287883a1689e930d44d1ff296c87
+# pyyaml-6.0.3-cp312-cp312-win_amd64.whl
+pyyaml==6.0.3 --hash=sha256:5fcd34e47f6e0b794d17de1b4ff496c00986e1c83f7ab2fb8fcfe9616ff7477b
+# requests-2.32.5-py3-none-any.whl
+requests==2.32.5 --hash=sha256:2462f94637a34fd532264295e186976db0f5d453d1cdd31473c85a6a161affb6
+# safetensors-0.7.0-cp38-abi3-win_amd64.whl
+safetensors==0.7.0 --hash=sha256:d1239932053f56f3456f32eb9625590cc7582e905021f94636202a864d470755
+# setuptools-80.10.1-py3-none-any.whl
+setuptools==80.10.1 --hash=sha256:fc30c51cbcb8199a219c12cc9c281b5925a4978d212f84229c909636d9f6984e
+# sympy-1.14.0-py3-none-any.whl
+sympy==1.14.0 --hash=sha256:e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5
+# tqdm-4.67.1-py3-none-any.whl
+tqdm==4.67.1 --hash=sha256:26445eca388f82e72884e0d580d5464cd801a3ea01e63e5601bdff9ba6a48de2
+# typing_extensions-4.16.0-py3-none-any.whl
+typing-extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
+# urllib3-2.6.3-py3-none-any.whl
+urllib3==2.6.3 --hash=sha256:bf272323e553dfb2e87d9bfd225ca7b0f467b919d7bbd355436d3fd37cb0acd4
+
+# Calibration parquet and tokenizer, including Hugging Face Hub transitives.
+# pyarrow-26.0.1-cp312-cp312-win_amd64.whl
+pyarrow==26.0.1 --hash=sha256:9379f0d1056cad6866c4697aec83a15830202ec7e0bd52f8bd508b316260fa61
+# tokenizers-0.22.2-cp39-abi3-win_amd64.whl
+tokenizers==0.22.2 --hash=sha256:c9ea31edff2968b44a88f97d784c2f16dc0729b8b143ed004699ebca91f05c48
+# huggingface_hub-0.36.2-py3-none-any.whl
+huggingface-hub==0.36.2 --hash=sha256:48f0c8eac16145dfce371e9d2d7772854a4f591bcb56c9cf548accf531d54270
+# hf_xet-1.8.2-cp38-abi3-win_amd64.whl
+hf-xet==1.8.2 --hash=sha256:314b8ad7f03acfa754cbe42f4e3776da9b5f5e53ee833a5de529ed098cceaaa2
+# packaging-26.0-py3-none-any.whl
+packaging==26.0 --hash=sha256:b36f1fef9334a5588b4166f8bcd26a14e521f2b55e6b9de3aaa80d3ff7a37529

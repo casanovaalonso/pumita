@@ -1,0 +1,30 @@
+#version 450
+layout(local_size_x = 64) in;
+layout(std430, binding = 0) buffer Arena { uint words[]; };
+layout(push_constant) uniform Args {
+    uint packed, table, x, y, cols, rows, mask;
+} p;
+
+// Matrix stores all packed symbols before the FP16 scale stream.
+void main() {
+    uint row = gl_GlobalInvocationID.x;
+    if (row >= p.rows) return;
+    uint scales = p.packed + p.rows * p.cols / 16u;
+    float sum = 0.0;
+    for (uint col = 0u; col < p.cols; col += 64u) {
+        uint index = row * p.cols + col;
+        uint group = index / 64u;
+        float scale = unpackHalf2x16(words[scales + group / 2u])[group % 2u];
+        uint state = 0u;
+        for (uint block = 0u; block < 64u; block += 16u) {
+            uint packedSymbols = words[p.packed + (index + block) / 16u];
+            for (uint pos = 0u; pos < 16u; ++pos) {
+                uint symbol = (packedSymbols >> (2u * pos)) & 3u;
+                state = ((state << 2u) | symbol) & p.mask;
+                float weight = uintBitsToFloat(words[p.table + state]) * scale;
+                sum += weight * uintBitsToFloat(words[p.x + col + block + pos]);
+            }
+        }
+    }
+    words[p.y + row] = floatBitsToUint(sum);
+}

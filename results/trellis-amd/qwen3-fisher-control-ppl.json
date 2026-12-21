@@ -1,0 +1,24 @@
+{
+  "README.md": {
+    "sha256": "d0e184a8b4a08bf7aa6f2fea7336aea75e71ac1d27cebe89d409b9e2f68d1d21",
+    "chunks": 4,
+    "ub": 1,
+    "results": {
+      "RandomPilot": {
+        "ppl": 32.2054,
+        "uncertainty": 4.99979
+      }
+    }
+  },
+  "heldout.txt": {
+    "sha256": "0b12bee55543ea436e7a6538bb36d1b22a3eb143d469694e04e5f8f98158de7a",
+    "chunks": 16,
+    "ub": 256,
+    "results": {
+      "RandomPilot": {
+        "ppl": 7.6675,
+        "uncertainty": 0.51485
+      }
+    }
+  }
+}

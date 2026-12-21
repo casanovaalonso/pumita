@@ -1,0 +1,27 @@
+#version 450
+layout(local_size_x=64) in;
+layout(std430,binding=0) buffer Arena {uint w[];};
+layout(push_constant) uniform Args {uint src,dst,cols,seed;} p;
+shared float values[64];
+void main(){
+    uint lane=gl_LocalInvocationID.x, batch=gl_WorkGroupID.y*p.cols;
+    uint group=gl_WorkGroupID.x;
+    uint idx=lane*(p.cols/64)+group;
+    uint j=idx+1;
+    uint bit=((j*2654435761u)^(j*j*2246822519u))>>31;
+    if (p.seed != 0u) {
+        uint z = j + p.seed * 0x9e3779b9u;
+        z = (z ^ (z >> 16u)) * 0x7feb352du;
+        z = (z ^ (z >> 15u)) * 0x846ca68bu;
+        bit ^= (z ^ (z >> 16u)) >> 31u;
+    }
+    float v=uintBitsToFloat(w[p.src+batch+idx])*(1.-2.*float(bit));
+    for(uint k=1;k<64;k*=2){
+        values[lane]=v;
+        barrier();
+        float other=values[lane^k];
+        barrier();
+        v=(lane&k)==0?v+other:other-v;
+    }
+    w[p.dst+batch+group*64+lane]=floatBitsToUint(v*.125);
+}

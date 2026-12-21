@@ -1,0 +1,242 @@
+{
+  "scope": "historical development replay",
+  "date": "2026-12-21",
+  "project": "8093304b2f522cc529b5b945ed94d0f08e4fe924",
+  "inventory_revision": "75371712efb962995e1633baac13213f3138bb7a",
+  "inventory_sha256": "7090614e5cd63b63347f4f66fbae0497e21606ce2891507629610c9210d61b31",
+  "reader": {
+    "repository": "https://github.com/casanovaalonso/llama.cpp.git",
+    "commit": "3b72f5d9390999bf31b2484505f71a2c08d704c5",
+    "reference": {
+      "repository": "https://github.com/ShinMegamiBoson/lookatmyquant",
+      "commit": "2de6663dd2d704337b6eecae820d210734825814",
+      "path": "runtime_cuda/mistral5",
+      "license": "MIT",
+      "adaptation": "trellis2_id.comp direct state windows in GLSL"
+    },
+    "patch": {
+      "origin": "Local llama.cpp working files relative to reader.commit, 13 edits and 4 additions",
+      "license": "MIT upstream notices in LICENSE and ggml/src/ggml-vulkan/vulkan-shaders/LICENSE.lookatmyquant",
+      "changes": "Trellis2 type, CPU decoder, Vulkan pipelines and shaders, gguf-py constants and SDK shaderc option",
+      "sha256": "eb9cc1a6dbbd9986e9742386df6e4a4acd1a1b81bd436022947a6b86b260c9cd",
+      "path": "results/trellis-amd/trellis2-decode.patch"
+    }
+  },
+  "joint_export_A_input_sha256": {
+    "Qwen3-8B-LDLQ98k.gguf": "7fb659a1c28a0e5dbea61f5da67dd2bf398595c917d407dd06d4afb58e573f19",
+    "Joint-0.npy": "06a3467da96c72f8109193a59e92525a589f7c19c76e9d7aee5a96a32d9c99ee",
+    "Joint-1.npy": "fee55fadbeac02e8cdf43790f7c34abb43f0c55417aa8e6c127692f0ed111ed2",
+    "Joint-2.npy": "aa27042e4758d44b5b679635050e545959451b14cd00f8e63805b2cbfd2b86c5",
+    "Joint-3.npy": "2322aa92fb98f4027c1a9ca3776de4517cee470231dd3610c6f6f62e610d6ff1",
+    "Joint-4.npy": "c558759d8ecd289b96ecb055c4fb63a69f1d6891d0d1acc5e6401940cac1c0e7",
+    "Joint-5.npy": "e63143a6442b151f16f5655f32ac22b5ca0f0eb3084ba30b38666b2ba4d782cc",
+    "Joint-6.npy": "373cbc0303983f66f1a15d6c2ec064d8399cee773ab961e521acc6ec2e0d1bf4",
+    "Joint-7.npy": "1a10b332be77b6f499119f5787904c9b64e1f97e28621083daa2e6f7e5d52f87",
+    "Joint-8.npy": "49c125b89b90a4f8f579dc2befe6832ea87d18cedfe50a9ac91c94a2ae598469",
+    "Joint-9.npy": "6ce10b84cb15690d377c0afbb114493cd2622174d956b5041d08d65c15d24e69",
+    "Joint-10.npy": "b54714620f8d4d92eec0755d1da826654fa1db467c77fd8c0564f58819a5483f",
+    "Joint-11.npy": "d0fcabf1d9fa082fb9d18e5326cf92d6a0a3125a07c7fab17064ceaf705da15e",
+    "Joint-12.npy": "4f84db57348cc517aced954274e10159adce0b39313ab51ff6d58b4d3ab4e28a",
+    "Joint-13.npy": "fc0c51c4121297bcd62d828bd96380543c5632b785eab4f050dc9e468ab84d9d",
+    "Joint-14.npy": "d06af4eb96921c45882de23e16d899ccdeda89ac2cfffc0fa4529eb3b0fe8b5d",
+    "Joint-15.npy": "2d92c99ace83d182f363317a6f4b5c1e555b34d118adeee9354a87afbc017ba2",
+    "Joint-16.npy": "31b729db76ed2e979bf2b5924f60aba069c0d4dde18f484b6f3b63a2bd46c6c6",
+    "Joint-17.npy": "6a634174c17b2e2c0241b4a89dccbafa4c2ad4aae25e402052b2ddb56d8f580e",
+    "Joint-18.npy": "6353237ee7765fede56df83580641bf56f4964164d41b15723766bc6693c3bc1",
+    "Joint-19.npy": "fe086387abeed33d0a4fbc11052f30fc4caa3c5e5ce0fb90561ed0569cbb9b3a",
+    "Joint-20.npy": "687b6bd6e11eeb82f9bd5b1b3c2a43d54112d2e9769fd02254614db6e50736f2",
+    "Joint-21.npy": "840e208361c9e1fda88d2daa561f19b5def3e4e7256f645b6176e37cf5fed3f7",
+    "Joint-22.npy": "68078c96f50bd3827a25ee12c81fbdc23804f567ebe0ef8fdd89c39f6bbede76",
+    "Joint-23.npy": "24dd57beef72c84ed1ff85bd9f8b91bbe69edd0f46003a0f031bd8052c0b8e58",
+    "Joint-24.npy": "16df674a0553b051d24ae75dbb8202f2229b53c25612113231e0b0698fbf1004",
+    "Joint-25.npy": "b190ff98c445645d6416d6631cac6b309d77fc22d0f9858510e6eb00c6efe3c8",
+    "Joint-26.npy": "311d3ce026226ecb80ad6917579a32b22c4cb929ce1a6c8feb49968e4d97372a",
+    "Joint-27.npy": "3896ef6b6bbd0fa72736e60023e08ff0d4f0d3023bb17790e0ff176f2a2cefe2",
+    "Joint-28.npy": "1f5ffdff670b92a93e46c0b1a340d72a43ac996355103e940906c6bb0f246efc",
+    "Joint-29.npy": "efa32a33d3bb025066deff898bcc10aa4951fc6cb81400ad29a5e176192c9d79",
+    "Joint-30.npy": "063a75adfcae5cd978de19a93ad033da786b21ab80b1a5727933b9b72864bbe3",
+    "Joint-31.npy": "10e06332cd63a0764e6c6090e3f95a09f823004c12eec41efc0454fa360e0c2a",
+    "Joint-32.npy": "d5b2e41ab78a0d85af20099756d44e56f1cc7483583199d651d55dc0bbfec90c",
+    "Joint-33.npy": "d879a7a39162e893b00ac5a67257d534796515aa2af81d365c571a07110c3c46",
+    "Joint-34.npy": "071a3bc8b1cfe05949306549dde5c85670bec022aa6fe6f15dce635cae6f83ac",
+    "Joint-35.npy": "4b7857e13571fe6b2a1a08dbaf16970c1128c3bbdf74627858c8e52fe0e25e6b"
+  },
+  "replay_B_inputs_and_outputs": {
+    "BF16": {
+      "bytes": 16388043808,
+      "sha256": "2b7fc0362396a31971f733ed7798e677116deccb60b3329c21a0f623878e73ef"
+    },
+    "Joint": {
+      "bytes": 4462785568,
+      "sha256": "d9fe87fb36cfb7172b4e9f156c9b3e1266822bab2271f9b2d38954d0fdfcd585"
+    },
+    "ids": {
+      "bytes": 131200,
+      "sha256": "4ddffc68837ea34303fb25d9a8e06a35fedf4036c0d7e948b47ccd729ae28f0b"
+    },
+    "KLpilot": {
+      "bytes": 4462785568,
+      "sha256": "6d2854ee5b10af19505aeed89e243a887ebe1d887907e8bd2e5cfc954521a50b",
+      "seconds": 79.36,
+      "tensors_checked": 399,
+      "tensors_changed": 108,
+      "settings": {
+        "stage": "distill",
+        "windows": 2,
+        "length": 128,
+        "dev": 1,
+        "steps": 2,
+        "lr": 0.001
+      }
+    },
+    "SeqPilot": {
+      "bytes": 4462785568,
+      "sha256": "20543047b76982416d730a84c1e1e868414af24918f33bd3bd853f454e1d518c",
+      "seconds": 40.01,
+      "tensors_checked": 399,
+      "tensors_changed": 6,
+      "settings": {
+        "stage": "sequential",
+        "windows": 4,
+        "length": 128,
+        "layers": [
+          0,
+          1
+        ],
+        "rows": 128,
+        "viterbi": true,
+        "carry": 0.1
+      }
+    },
+    "FisherPilot": {
+      "bytes": 4547720224,
+      "sha256": "62d62dcbfe12522c094c1e0c07e04936b92e4b56666ce730171c42c00c4bc408",
+      "seconds": 68.78,
+      "tensors_checked": 399,
+      "tensors_changed": 6,
+      "settings": {
+        "stage": "fisher",
+        "windows": 4,
+        "length": 128,
+        "ffn_bpw": 2.375
+      }
+    },
+    "JointPilot": {
+      "bytes": 4547720224,
+      "sha256": "798add0eb630d6fd7f9e7b04d2776fe63de016619752aa1ab146ff534f8763d1",
+      "seconds": 60.95,
+      "tensors_checked": 399,
+      "tensors_changed": 15,
+      "settings": {
+        "stage": "joint",
+        "windows": 4,
+        "length": 128,
+        "dev": 2,
+        "steps": 4,
+        "lr": 0.002,
+        "layers": [
+          0,
+          1,
+          2,
+          6,
+          35
+        ],
+        "rows": 128
+      }
+    }
+  },
+  "reader_B_FisherPilot": {
+    "ppl": {
+      "README.md": {
+        "sha256": "d0e184a8b4a08bf7aa6f2fea7336aea75e71ac1d27cebe89d409b9e2f68d1d21",
+        "chunks": 4,
+        "ub": 1,
+        "ppl": 30.3692,
+        "uncertainty": 4.45994
+      },
+      "heldout.txt": {
+        "sha256": "0b12bee55543ea436e7a6538bb36d1b22a3eb143d469694e04e5f8f98158de7a",
+        "chunks": 16,
+        "ub": 256,
+        "ppl": 7.2327,
+        "uncertainty": 0.467
+      }
+    },
+    "mmlu_development": {
+      "n": 256,
+      "answer_changes": 0,
+      "correct": 163,
+      "max_abs": 0.0,
+      "inputs_sha256": "93eb069d6bbc11cdf196823bec20c7c2d06e6355f7fdbadacc31c10d2b103446",
+      "saved_output_sha256": "50e65f0358e3f42aa7d209e71de34652016c0ccfef387f43833ee2194e7e5652",
+      "historical_output_sha256": "50e65f0358e3f42aa7d209e71de34652016c0ccfef387f43833ee2194e7e5652"
+    }
+  },
+  "identical_spirv_sha256": {
+    "activate.spv": "8f5d05da1240e3305a600896b34c8458f640a8320064ce151ba531db0761cd7f",
+    "combine.spv": "4d08ecb8e52d6d60ba8cfc6483efe1e871c11a693d9a74998b95e32ecbd2980c",
+    "engine_attention.spv": "1a4a05546c8851e344ec0cf468d4fb448052b8f11f7e86d98802f1c9f9b511b1",
+    "engine_expert.spv": "bcbc2e601d139dc3404cacac6f30a633cd60d1aaf56095ce3f0ffdd4f6bd4c3f",
+    "engine_gdp.spv": "961759780afcbada0af393f9d4790e01668b84ba35f3825fcfdf0b4c514b19f8",
+    "engine_h64.spv": "ac966186d9d726e19884adb67cb1ceec370874b7598ad1a6a35c1f9e10422248",
+    "engine_index.spv": "3a4b5d820e33574af314e1b2f46daa110ce898a781b4c0991336ff73ec3c98e8",
+    "engine_ldlq.spv": "40891e497cb6e06eecf09c2a8ef47482a813b349f8351549dacd24899c952d1c",
+    "engine_linear.spv": "eae0bef8c0f3f941874418199ade2d486dadc84c7340df4a53c9c2fa7f46a42d",
+    "engine_q2.spv": "27ecc0330e50c92a6967f1f13ca03e28d7ee81c8593719b7a35399afda0bf34a",
+    "engine_vec.spv": "ba15f006d5bb7a4737213ef627b8c3793686f9caa197eec6c358de27e4ab3688",
+    "resident.spv": "b3874d882b0e4fc725ef59ce89a1c4f3c1337b5e0c4f72d2cecaa41d95f62dfd",
+    "rotate.spv": "e3a9f9110713a6e9b8909446bcc918a2ff4991889028baa1a239e3f4b1684f71",
+    "router.spv": "dc40246b4c23fc384489f0970ed466c93a3dcc1cd716191e601ee411e10a27eb",
+    "trellis_encode.spv": "822dbb548521b0b1902c21c75e8044a4e4de12b97c5c4b332e070e035d03a836",
+    "trellis_viterbi.spv": "18580069190993e069baa67fa0fa950e203e278ddb0ffbd2155bd7df1b891b85"
+  },
+  "native_sha256": {
+    "ggml-base.dll": {
+      "A": "18882a650bd2014f833b05489cff144b7d93629e0c20342cc917d8a6dc62bbdf",
+      "B": "8ea2c01fb1c5dd32cfa29df7d8dc006a3e0548fc9de3b669bb79b0ed40a098d8"
+    },
+    "ggml-cpu.dll": {
+      "A": "b4b1c28751b1c6672118fe97a9a569c135f9492e25c855d2c4b4d49b4e1b27c1",
+      "B": "1edc695662e1d4acc444b5a2a2e7a6c644e6b91f9eccd1734f3b1f4400068ff5"
+    },
+    "ggml-vulkan.dll": {
+      "A": "1e027c6d23e5c34806548ab917f9b419bbe5ff09c6b22d35d6954cbdf45a0f15",
+      "B": "f7075a89a7915d2994f729e8c5034c3299a2833835b2c5bf0c43d3d558c812aa"
+    },
+    "ggml.dll": {
+      "A": "7579fe4ff1aed33dbd1be1fa106104469dda9880892196b4d178bfcc84065bc3",
+      "B": "ce72f1d62c2f3e044b9fe69aeda32fc44181cc296680eb8456e9b0f83553ac66"
+    },
+    "llama-common.dll": {
+      "B": "ae5e6682e083c2d9f93227d3385cd5ea68f5e2ade4b3c5b4f267fd640b603596"
+    },
+    "llama-perplexity-impl.dll": {
+      "B": "264cebc6170f2f2b258a32d5b4c7a0b186b2a6324e8ff36ae647ec4dbf7ae207"
+    },
+    "llama.dll": {
+      "A": "51ba154ba5bfd6e2d69cf1dc62cb9b4d0f9c525f0417729c905d04a15e8c9e82",
+      "B": "098c05cdebaad194530e167fc8fb1e0861edb50ebdcf782dda16701fb7845da8"
+    },
+    "nano_vulkan.dll": {
+      "A": "e66c78ddf19b009975c170f7a45b40fefdc72e7c2d0e3f86890d81e242e1e7c3",
+      "B": "ccbf1f28a74540b0dec05c5782f6934d5868b504cf10c6f8dd9074d179ec011c"
+    },
+    "qwen3_choices.exe": {
+      "A": "ddbcd784436d88e6cad34c6daa76d6b5ff5ecfd8ec2643f5c82a60cf4611cbde",
+      "B": "3303ea53788706ead2912835503a0430c9008a6319c056fc2b8d4e2c50e8a101"
+    }
+  },
+  "local_log_sha256": {
+    "p01-integration-20261221/a-locked-strict.log": "a61296300770926a8ac5fcc84a3ca05258c9027742cca82ca54f5bd6d2f232f3",
+    "p01-integration-20261221/b-locked-strict.log": "a61296300770926a8ac5fcc84a3ca05258c9027742cca82ca54f5bd6d2f232f3",
+    "p01-integration-20261221/a-ctest.log": "54a25906031d6b4fbbdc583190475479f02d8520722f8ad05374ff938b480dd2",
+    "p01-integration-20261221/b-ctest.log": "e7e203c875ac01f51f3db594f65f50bb23354541b59afe377c6abdb85dbb70d2",
+    "p01-integration-20261221/binary-sections.txt": "a8e65214673d815dc0b5e810b44b9003e94018820dfe9f108ca8571925ae48c3",
+    "p01-integration-20261221/global-native.log": "318b937c16ede44edd7b8c5b856e64eb42b757f72ee3755afaacf2db07b0a5c2",
+    "p01-replay-b-8093304/checksums.log": "bcef70114b46940304915398e67f3f42ec09bcb8b2a8c41b1efdc93ea3424eb9",
+    "p01-replay-b-8093304/reader/compare.log": "1a4d4c3fccf3a64a940a55a71876b9d1ac41887438ef302268a21a7cc3793b62",
+    "p01-replay-b-8093304/reader/mmlu.log": "d4a1b6c9774da20ecad274b720453d8336b37d04e564407d6df5cd1478622f83",
+    "p01-replay-b-8093304/reader/heldout.txt.log": "5a4b8b2719780f9849e6b5bc6c1fad74053622c02326e11b06ad13dd9d994d26",
+    "p01-replay-b-8093304/reader/README.md.log": "af1ca4ff0aa61af1961cfc1791780276d7ac2a5f21417230b4b3430d4318574f"
+  }
+}

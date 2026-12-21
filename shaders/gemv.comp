@@ -1,0 +1,64 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+layout(local_size_x = 128) in;
+layout(std430, binding = 0) buffer Arena { uint words[]; };
+layout(push_constant) uniform Params {
+    uint records, tableOffset, src, dst, second, bf16;
+} pc;
+
+#include "rtr2.glsl"
+#include "bf16.glsl"
+
+shared float partial[128];
+
+void main()
+{
+    uint row = gl_WorkGroupID.x;
+    uint expert = gl_WorkGroupID.y;
+    uint lane = gl_LocalInvocationID.x;
+
+    bool lm8 = pc.second >= 2u;
+    bool second = (pc.second & 1u) != 0u;
+    uint width = lm8 ? 3072u : 768u;
+    uint rows = second ? width : 4096u;
+    uint cols = second ? 4096u : width;
+    uint record = pc.records + expert * (1582592u / 4u);
+    uint codesOffset = record + (second ? 794624u / 4u : 0u);
+    uint scalesOffset = record + (second ? 1581056u / 4u : 786432u / 4u);
+    uint inputOffset = pc.src + (second ? expert * cols : 0u);
+    if (lm8) {
+        codesOffset = pc.records;
+        scalesOffset = codesOffset + rows * cols / 4u;
+    }
+
+    float sum = 0.0;
+    for (uint col = lane; col < cols; col += 128u) {
+        uint state;
+        if (lm8) {
+            uint index = row * cols + col;
+            state = (words[codesOffset + index / 4u] >> (8u * (index % 4u))) & 255u;
+        } else {
+            state = rtr2Index(codesOffset, cols, row, col);
+        }
+        float inputValue = uintBitsToFloat(words[inputOffset + col]);
+        sum += rtr2Half(pc.tableOffset, state) * inputValue;
+    }
+
+    partial[lane] = sum;
+    barrier();
+    for (uint step = 64u; step != 0u; step /= 2u) {
+        if (lane < step) {
+            partial[lane] += partial[lane + step];
+        }
+        barrier();
+    }
+
+    if (lane == 0u) {
+        float value = partial[0] * rtr2Half(scalesOffset, row);
+        if (pc.bf16 != 0u) {
+            value = roundBf16(value);
+        }
+        words[pc.dst + expert * rows + row] = floatBitsToUint(value);
+    }
+}

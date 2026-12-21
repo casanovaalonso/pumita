@@ -1,0 +1,23 @@
+# Preserve the exact bytes of references, measurements and third-party code.
+refs/** -text
+results/** -text
+tools/vendor/** -text
+deps/sources.lock.json text eol=lf
+deps/*.patch text eol=lf whitespace=-blank-at-eol
+requirements/fit-win.lock text eol=lf
+# Hash these files byte for byte in the N16 development report and card.
+evaluation/pilot_report.py text eol=lf
+evaluation/seed_report.py text eol=lf
+evaluation/report.py text eol=lf
+docs/validacion-amd/m05-tres-semillas-*.json -text
+docs/modelos/qwen3-8b-trellis2.md text eol=lf
+# Use the same protocol and Python inputs for new pilot captures on Windows and Unix.
+docs/validacion-amd/protocolo-v0.json text eol=lf
+docs/validacion-amd/m05-fuentes-20261221.json text eol=lf
+tools/quant_amd/*.py text eol=lf
+tools/amd_q2.py text eol=lf
+tools/qwen3_*.py text eol=lf
+tests/reference/fit_grid.py text eol=lf
+*.bin binary
+*.pt binary
+*.xor.z binary

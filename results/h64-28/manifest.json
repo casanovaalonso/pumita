@@ -1,0 +1,197 @@
+{
+  "format": "h64-v1",
+  "revision": "8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07",
+  "steps": 4,
+  "traces": {
+    "d00-code": "7ede26c44d0aac7d65c1f06730c3b59c231281d38b243f08188aa87ad67d2958",
+    "d01-code": "d2b4adc8cd3456d2cb65ecaffca442af0740fe0dcb8c6c3adf3a166a4f6ab563",
+    "d02-code": "af14795a58f7d32e8dce8179bf4f62c6451959fd9da3ae642f09fc8e9eec8af4",
+    "d06-code": "b2de04b6d5b92801ee4e9b4d2a2725d33ac7630ebff4772d546f33980b8c690c",
+    "d07-code": "80c2902729cf9dd5d7ef70defeecc9e41a75f904ad31796cc0d23611b5351b24",
+    "d08-code": "d5270d8509741aa1ccf5be1878a2daedb8d94e8d1f8e25afec73ddaadb82da85",
+    "d12-code": "4bb1d919498ca3e6d1ee38d4e4a44b79a9ca78c12f0363b9420dbfec89260b7f",
+    "d13-code": "beb7960639c3c621f94e49a9a691507902d5b23c51103b517299133e7637f0ea",
+    "d14-code": "4e77351b4d24d866703febb71362adf5ee94d7b247330c82b1f4761e7f05348f"
+  },
+  "quantizer": "a720467d8f6359494fad0757131d6dead159205104818369371d14a3bc93c338",
+  "builder": "59addc62782593ab5ccc7b23a36c281ce6ae7957319260c7d6e0f4da0d84893a",
+  "device": "AMD Radeon RX 9070 XT",
+  "torch": "2.9.1+rocmsdk20260116",
+  "banks": [
+    {
+      "layer": 5,
+      "sha256": "28d7aa7536c3de5a3859bf701a307833325f3c5e0a393d9bbf21ab50b7126f8f",
+      "seconds": 16.110603699999047,
+      "uncalibrated": 3
+    },
+    {
+      "layer": 7,
+      "sha256": "4991363da6d74ec99e4184186d632d09d76fd7cece88874fd12925e36d2c8a83",
+      "seconds": 13.779586100004963,
+      "uncalibrated": 6
+    },
+    {
+      "layer": 9,
+      "sha256": "0b46cdda3a96dd27d347e565f2cf78f619c64986af0a87ece4a4214d6ad849b4",
+      "seconds": 13.805804299998272,
+      "uncalibrated": 6
+    },
+    {
+      "layer": 12,
+      "sha256": "e2cbf8c07050d23106e8bbbc8d64e3a2b6f5d25504f65a8eea049d1e4a4ff091",
+      "seconds": 14.487981400001445,
+      "uncalibrated": 9
+    },
+    {
+      "layer": 14,
+      "sha256": "77ae95943dc004f5b254af81b27fee6cb8af695eca46635c39dd3fa1975d8214",
+      "seconds": 14.465097399996012,
+      "uncalibrated": 7
+    },
+    {
+      "layer": 16,
+      "sha256": "8e2cf15fbff288b18f8e7f61a8113d3a6057b008898140eb04bdc02dea3b15f3",
+      "seconds": 14.382635199996002,
+      "uncalibrated": 16
+    },
+    {
+      "layer": 18,
+      "sha256": "c54befc6d473d71095357a8dcb583be08432582002d2dcbc3b078c97de6fafdb",
+      "seconds": 14.166903700002877,
+      "uncalibrated": 82
+    },
+    {
+      "layer": 21,
+      "sha256": "074686c97ece6f9cd95b4e188ea3a67f0cf288da016425c70fe2bd23fe7f113e",
+      "seconds": 14.12262660000124,
+      "uncalibrated": 99
+    },
+    {
+      "layer": 23,
+      "sha256": "6cbfc48cffd3def7e11b62f1b5ffc5527d0876f70a7aa7a7ff58e5e0c9310c94",
+      "seconds": 14.129578199994285,
+      "uncalibrated": 59
+    },
+    {
+      "layer": 25,
+      "sha256": "338f2bc34080d667bfb3af0e11cb9dc271b7f5651c009a530d08d3e471f7a5c9",
+      "seconds": 14.306878600000346,
+      "uncalibrated": 112
+    },
+    {
+      "layer": 27,
+      "sha256": "f3a2a6cb0847740ac43fa36187eaf776cd1d117f322dd6afe6a09c7183e7cc19",
+      "seconds": 14.478352999998606,
+      "uncalibrated": 141
+    },
+    {
+      "layer": 30,
+      "sha256": "4dde8c49edbc2265a190dc6925d6fef41c24b61e311dfaccb8337798dd8d761b",
+      "seconds": 13.919933999997738,
+      "uncalibrated": 143
+    },
+    {
+      "layer": 32,
+      "sha256": "e8b535684af209604a53aa64c84d425cad0305f84c2c16021ddde3fee72bfbbc",
+      "seconds": 14.144030700001167,
+      "uncalibrated": 111
+    },
+    {
+      "layer": 34,
+      "sha256": "872f870f325594068346b2b3738eb1dda48cbaa9ef197e2d0fb1c680accecffa",
+      "seconds": 14.114384500004235,
+      "uncalibrated": 120
+    },
+    {
+      "layer": 36,
+      "sha256": "71cbd3a7678665041a568c18cf840a1e1bdc8063fd5142d2a77fe5975dfba0fb",
+      "seconds": 14.286003499997605,
+      "uncalibrated": 82
+    },
+    {
+      "layer": 39,
+      "sha256": "c32165f5f8a19b1ba52bf71ea8fb517488edeaaa12cc23c17a29458e14ce579a",
+      "seconds": 13.683808300003875,
+      "uncalibrated": 201
+    },
+    {
+      "layer": 41,
+      "sha256": "f96e5de8ee1e3208d4b4ef2732b098e63d1fcb0f32af9aa7a3e9aee3a19075a5",
+      "seconds": 14.296458999997412,
+      "uncalibrated": 89
+    },
+    {
+      "layer": 43,
+      "sha256": "849e6ada96f7a61115a18e643187a086a85228d99bb2f8ebdb36fa3da500b0ad",
+      "seconds": 13.971121399998083,
+      "uncalibrated": 152
+    },
+    {
+      "layer": 45,
+      "sha256": "959090b9d4f344c24639f5b4f7e417816d7887d7428debc0d4772aaf3ba8e13c",
+      "seconds": 14.237253300001612,
+      "uncalibrated": 87
+    },
+    {
+      "layer": 48,
+      "sha256": "1d2e559165398e76d8a4ae91a79493fe3ff95e6d425183289825e30fb8df9ffc",
+      "seconds": 14.023618699997314,
+      "uncalibrated": 143
+    },
+    {
+      "layer": 50,
+      "sha256": "ee8355fe14d365eee255c206b54545121cb6d7fe6dc8d67e1c9ba6bc9643a362",
+      "seconds": 14.023536900000181,
+      "uncalibrated": 135
+    },
+    {
+      "layer": 52,
+      "sha256": "bc2bc25576bb8012f0b40bd6330d637d7c61ec75a5b32ef85edd633f958f8144",
+      "seconds": 14.016415599995526,
+      "uncalibrated": 191
+    },
+    {
+      "layer": 54,
+      "sha256": "94c2776fa7d9979a602223e392d061dd71d2c59cd3a909e8b79d603e48f17ee6",
+      "seconds": 13.978908900004171,
+      "uncalibrated": 169
+    },
+    {
+      "layer": 57,
+      "sha256": "57f8750201212867638ad7af5daa5ca1edd299ab7ea801d0e2661ee11d3bc44a",
+      "seconds": 14.026059899995744,
+      "uncalibrated": 177
+    },
+    {
+      "layer": 59,
+      "sha256": "51dd14f8e009fee4ace91d3a3025977835df0d4289bea11ee91c64739008d75a",
+      "seconds": 14.48171580000053,
+      "uncalibrated": 158
+    },
+    {
+      "layer": 61,
+      "sha256": "3534d951c6bbc27e5e4865b683cd863ce8e994f6416e111076137df57b974f42",
+      "seconds": 14.458833500000765,
+      "uncalibrated": 139
+    },
+    {
+      "layer": 64,
+      "sha256": "5ed4f0508ab9572d0cc1df143b6ea64c401e510890176555c97226b11eb2ff0c",
+      "seconds": 14.368010500002129,
+      "uncalibrated": 160
+    },
+    {
+      "layer": 66,
+      "sha256": "0ef5fcc3ae57e899e9ace0993073f75b798a7cb4c4bfa474cf92aba56cd856bf",
+      "seconds": 14.556618399998115,
+      "uncalibrated": 103
+    }
+  ],
+  "positions": 3456,
+  "shards": {
+    "consolidated-00001-of-00004.safetensors": "f7a6ffbcbe96242076b318ede8d13e9e38564722a32408d8518a8120ba25ba3e",
+    "consolidated-00002-of-00004.safetensors": "6b7d762f3d42c0814af95b8072eeb80cf6fdf84bce5a11872cc76d8d7b5f156e",
+    "consolidated-00003-of-00004.safetensors": "c223213ae9037270e62d21d140c9df7dea0811c7f7cd5586b2cb1eeb59e3e1c5",
+    "consolidated-00004-of-00004.safetensors": "259048d286b6ba23b26c9664336be73976a7d9f296ac975420152c9a26b5bf54"
+  }
+}

@@ -1,0 +1,132 @@
+#version 450
+
+layout(local_size_x = 128) in;
+
+layout(set = 0, binding = 0, std430) buffer Arena { uint w[]; };
+layout(push_constant) uniform Push {
+    uint op;
+    uint q;
+    uint keys;
+    uint weights;
+    uint indices;
+    uint n;
+    uint scratch;
+} pc;
+
+// All offsets are in uint words. Inputs are row-major FP32. Scratch holds
+// 2 * nextPow2(n) words and indices holds 2048 uints. Insert compute storage
+// barriers between dispatches.
+// op 0: n groups; op 1: padded/128 groups. Then for logK = 8..log2(padded),
+// run (logK<<8)|logJ for logJ = logK-1..7 (padded/256 groups), followed by
+// (logK<<8) (padded/128 groups). The last local merge writes the output.
+
+shared vec4 dots[128];
+shared uvec2 local_pairs[128];
+
+float load_fp32(uint index) {
+    return uintBitsToFloat(w[index]);
+}
+
+uvec2 load_pair(uint i) {
+    uint base = pc.scratch + 2 * i;
+    return uvec2(w[base], w[base + 1]);
+}
+
+void store_pair(uint i, uvec2 pair) {
+    uint base = pc.scratch + 2 * i;
+    w[base] = pair.x;
+    w[base + 1] = pair.y;
+}
+
+bool comes_first(uvec2 a, uvec2 b) {
+    float x = uintBitsToFloat(a.x);
+    float y = uintBitsToFloat(b.x);
+    // PyTorch descending sort places NaNs ahead of numerical values.
+    if (isnan(x) != isnan(y)) return isnan(x);
+    if (x != y && !isnan(x)) return x > y;
+    return a.y < b.y;
+}
+
+void compute_score(uint lane) {
+    uint row = gl_WorkGroupID.x;
+    float key = load_fp32(pc.keys + row * 128 + lane);
+    dots[lane] = key * vec4(load_fp32(pc.q + lane),
+                            load_fp32(pc.q + 128 + lane),
+                            load_fp32(pc.q + 256 + lane),
+                            load_fp32(pc.q + 384 + lane));
+    barrier();
+    for (uint stride = 64; stride > 0; stride >>= 1) {
+        if (lane < stride) dots[lane] += dots[lane + stride];
+        barrier();
+    }
+    if (lane == 0) {
+        vec4 weights = vec4(load_fp32(pc.weights), load_fp32(pc.weights + 1),
+                            load_fp32(pc.weights + 2), load_fp32(pc.weights + 3));
+        weights *= inversesqrt(512.0);
+        float score = dot(max(dots[0], vec4(0.0)), weights);
+        store_pair(row, uvec2(floatBitsToUint(score), row));
+    }
+}
+
+void local_merge(uint lane, uint index, uint k, uint stride) {
+    for (; stride > 0; stride >>= 1) {
+        uint partner = lane ^ stride;
+        if (lane < partner) {
+            uvec2 a = local_pairs[lane];
+            uvec2 b = local_pairs[partner];
+            if (comes_first(b, a) == ((index & k) == 0)) {
+                local_pairs[lane] = b;
+                local_pairs[partner] = a;
+            }
+        }
+        barrier();
+    }
+}
+
+void main() {
+    uint lane = gl_LocalInvocationID.x;
+    uint index = gl_GlobalInvocationID.x;
+    if (pc.op == 0) {
+        compute_score(lane);
+        return;
+    }
+
+    uint k = 1u << (pc.op >> 8);
+    uint log_j = pc.op & 255u;
+    if (pc.op != 1 && log_j != 0) {
+        uint stride = 1u << log_j;
+        uint a_idx = (index / stride) * (2 * stride) + (index % stride);
+        uint b_idx = a_idx + stride;
+        uvec2 a = load_pair(a_idx);
+        uvec2 b = load_pair(b_idx);
+        if (comes_first(b, a) == ((a_idx & k) == 0)) {
+            store_pair(a_idx, b);
+            store_pair(b_idx, a);
+        }
+        return;
+    }
+
+    // Negative infinity plus the original index puts padding after all
+    // valid scores, including valid rows with a negative-infinite score.
+    if (pc.op == 1 && index >= pc.n) {
+        local_pairs[lane] = uvec2(0xff800000u, index);
+    } else {
+        local_pairs[lane] = load_pair(index);
+    }
+    barrier();
+
+    if (pc.op == 1) {
+        for (uint size = 2; size <= 128; size <<= 1) {
+            local_merge(lane, index, size, size >> 1);
+        }
+    } else {
+        local_merge(lane, index, k, 64);
+    }
+
+    uint padded = 1u << (findMSB(pc.n - 1) + 1);
+    if (k == padded) {
+        if (index < 2048) w[pc.indices + index] = local_pairs[lane].y;
+    } else {
+        store_pair(index, local_pairs[lane]);
+    }
+}

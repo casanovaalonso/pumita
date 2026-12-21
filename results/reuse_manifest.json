@@ -1,0 +1,113 @@
+{
+  "runtime": "2de6663dd2d704337b6eecae820d210734825814",
+  "torch": "2.9.1+rocmsdk20260116",
+  "checkpoint": "NemoChonk-Nano-95B-A7B-Preview",
+  "tokenizer_sha256": "27aeaa4a09f008272de4fb4636d39e11822ac0fe6b6c7431344a191d8f1bb70c",
+  "docs": [
+    {
+      "source": "src/cache.cpp",
+      "group": "code",
+      "text_sha256": "8b397255304fff9d1282561063a1e0e31ab67ba3d1fef4f04dee2297e12f0c58",
+      "tokens": 385,
+      "files": {
+        "l5.shared.f32": "cec547ebe2f92057bfeb4b2142a3958382b64a623cd7250146b00b120c52d1ab",
+        "l5.shortcut.f32": "eab3913216b82ea9830c2cdef7fde32a5b3d53f87aa5ccb164027f7db9b5e94d",
+        "l7.shared.f32": "cb3942b04036503e904256f9b8c68e7a57ae039c38e792fc6ea8646b10cbc0f0",
+        "l7.shortcut.f32": "dae32dcb35761a99dffa17fce4bb951f116de942ecea96716f07e5eac99e9795",
+        "tokens.i32": "54cfb8552ff0cc51d3b3ae9aa35abdfa94b476cdbf65c928212f3c13db62b6a0"
+      }
+    },
+    {
+      "source": "src/vk_context.cpp",
+      "group": "code",
+      "text_sha256": "9ef2c6e3876bbe10d4e4b2203f92afc5b0ca47c243e643a793e863581ebc9e53",
+      "tokens": 385,
+      "files": {
+        "l5.shared.f32": "d79d510281b1aaa2165fb899c0e761ae7864004c0a98faa27552d40ec9b043c6",
+        "l5.shortcut.f32": "e11dba662fdadb38b994f95b9028337395e962ae225e5351dafe80be9ce3b07a",
+        "l7.shared.f32": "2da1dc1ee2940320e85092afa995b770830aa3fb4b7a429bac261a3b80796e1b",
+        "l7.shortcut.f32": "6bd39f774d5610038e226e7481bb3a886d8da9e77146af55f5374e28db3dc8c6",
+        "tokens.i32": "5004b8b5bb0a81c41613bef1bcf05e453994af255aef5487632368af2663797e"
+      }
+    },
+    {
+      "source": "tools/reference.py",
+      "group": "code",
+      "text_sha256": "6db26a25ee79b96e354be9fdac4ce94a2a4d3bc87324a114a949563c5939de87",
+      "tokens": 385,
+      "files": {
+        "l5.shared.f32": "de1fcf2ef4b5b45bb2f22ef467697f7038acc90be5f0f5aa8614e30fbc6eac78",
+        "l5.shortcut.f32": "4c5a48277469805ea51064853d8223c02981a8c8eca76e79f51382b93d92ffdb",
+        "l7.shared.f32": "f511764b06ed50109c7da5bb2dea17970b04b8007467a079db529953e4dafb31",
+        "l7.shortcut.f32": "ce718fa04118dc295c7c8feb0a0804eb9ede51abc5025386cbeb9b3cb7cc582a",
+        "tokens.i32": "e453762a94e74dca69ba1d1da249d27a5efb846a3ce61550c3e1f8ae8800d9ff"
+      }
+    },
+    {
+      "source": "tools/audit_codec.py",
+      "group": "code",
+      "text_sha256": "3e2a659199fbefb47a08f1aef5308c8ef52a9c14a24c8e5e341b924bcb0a52de",
+      "tokens": 385,
+      "files": {
+        "l5.shared.f32": "b259c394a7ef986329e68d0468dc41347470342d92a6b04b3e7cdaaa4aa3fd94",
+        "l5.shortcut.f32": "48ddbaaad99c7edb5276f9eba0f6cd0a192d644861703fb4277d8005c2f54e5e",
+        "l7.shared.f32": "b81c1a38eb3411bb440f118fdce2945d615d487440a049662ed84bfb7decd90c",
+        "l7.shortcut.f32": "eab833ae286c6dd9e7724e5c25f4ae4bff71b708afa4169f6c7f660f3d2a80dc",
+        "tokens.i32": "bf2034d93b2f36e38dcac95ac140b8796160637ceb83f2fb8c3de5edf0f8eaa5"
+      }
+    },
+    {
+      "source": "docs/Cuantizacion_espacio_nulo.md",
+      "group": "docs",
+      "text_sha256": "09b4a20748ee72239a959bda8a042091cee7fc54b7401cf9f92234ebd29780d2",
+      "tokens": 385,
+      "files": {
+        "l5.shared.f32": "96f3c2de642cb9fd7dc31b375b9faecd748a95d0a42075b35581b8f98c752d96",
+        "l5.shortcut.f32": "70f1cfa346911e48bc87e08bf0ce554974ff6341c7a21f7041d1d771df6bf160",
+        "l7.shared.f32": "1f0c5a3f4626f62e2bbafaf4a06d73656c834d3c0b24ba69bd4b8c89c5352456",
+        "l7.shortcut.f32": "8cb18297c279d9e8b6688f600b4760fd4d58b6a1a1a49c64a8563495a4d9364e",
+        "tokens.i32": "5c0dc2aed93e7c82b207c594995a493ebc0cdb48b78e7f2c53a495c4e932a63e"
+      }
+    },
+    {
+      "source": "docs/Correcciones_T1.md",
+      "group": "docs",
+      "text_sha256": "3c47c5738f2614edb2a1709c69f1d55524a30685c5fd1849d9e73b7f4bdef2ba",
+      "tokens": 385,
+      "files": {
+        "l5.shared.f32": "23f3ea68e146329de641551a6b1c28362c397cb488cd488d0ba11454377bfcd9",
+        "l5.shortcut.f32": "a1cb44a667ed9ad610a3668d56aa7df4ba1316a26e2c5e1b1ab9737576e2d219",
+        "l7.shared.f32": "755f45a5f13bc2382fc7345743f16e92cbcc0040956ab8fba1b8be925e3163f0",
+        "l7.shortcut.f32": "0c11a42f5219e7f8d99de958361d4ccba3764085f301c4844291f3f01517fb14",
+        "tokens.i32": "277e23865a9f507a8c216b6a9cc5a9d95cc67c0d26f0a992a9ae530aa23171ce"
+      }
+    },
+    {
+      "source": "docs/Informe_T2.md",
+      "group": "docs",
+      "text_sha256": "45a2ea42c54fa978954918cb46cb0b642eae2b5b957cc5e76ab9bf4a15899ec4",
+      "tokens": 385,
+      "files": {
+        "l5.shared.f32": "c58d40262cf4d47a28003e80ce2991b653dc2e7d82daad0dc17c45981c9c4420",
+        "l5.shortcut.f32": "712155fd2d2028be19a0e57c05edb7440c067a6533cb5024c4df11aa7f02159b",
+        "l7.shared.f32": "e8ee386b54fe1d37a2fc5c4761f029d737b82b0d574a550d97944de63b78725c",
+        "l7.shortcut.f32": "21ed0cb2735ca315202dac7ae54a269218668995da09d7e8b351116844656daf",
+        "tokens.i32": "746246b67a7824652eff7821eaea3d20fd4a15e336f7129222acaad5770dfd82"
+      }
+    },
+    {
+      "source": "docs/Informe_T4.md",
+      "group": "docs",
+      "text_sha256": "2ea72ddaa060b0de80979433daf90314ec4f35008bd03742f008e8a1d69956cf",
+      "tokens": 385,
+      "files": {
+        "l5.shared.f32": "9173b9be06825e83e91c3a42cd18b2484927032fe07b6df913a75aa933a4aa65",
+        "l5.shortcut.f32": "4ce692d833727283260e67f1b1d08ea727c84c6db14e146ad52d5427dfe7c8e3",
+        "l7.shared.f32": "bcd39729c5967c05bc5517f375003319f368c16357e74a8e478366bea81923e8",
+        "l7.shortcut.f32": "428c80caae7b1764a3d18a85da9f3f5075b09619403bf3925c6a0a1448d16179",
+        "tokens.i32": "d5748863d37e515428161305c27b812e14938fe63a67a6501efb4067ab9431c1"
+      }
+    }
+  ],
+  "revision": "8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07"
+}

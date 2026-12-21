@@ -1,0 +1,43 @@
+#version 450
+// 16 two-bit codes per uint, 4 consecutive uints per FP16 scale.
+layout(local_size_x=128) in;
+layout(std430,binding=0) buffer Arena {uint w[];};
+layout(push_constant) uniform Args {uint base,src,dst,second,recordWords,tableBase,inspect;} p;
+shared float partial[128];
+void main(){
+    uint row=gl_WorkGroupID.x, slot=gl_WorkGroupID.y, i=gl_LocalInvocationID.x;
+    uint cols=p.second!=0?4096u:768u;
+    uint inputOff=p.src+(p.second!=0?slot*cols:0u);
+    uint base=p.base+slot*p.recordWords+p.second*(p.recordWords/2);
+    float s=0.;
+    for(uint col=i*16;col<cols;col+=2048){
+        uint idx=row*cols+col;
+        uint packed=w[base+idx/16];
+        uint group=idx/64;
+        float scale=unpackHalf2x16(w[base+196608+group/2])[group%2];
+        // The last five symbols of the previous word start this lane.
+        // Each group of 64 starts with history set to zero.
+        uint state=0u;
+        if(col%64u!=0u){
+            uint prev=w[base+idx/16-1]>>22;
+            // Increasing position goes from low bits to high in the stream,
+            // while the newest symbol occupies the low bits of the state.
+            for(uint k=0;k<5;++k) state=(state<<2u)|((prev>>(2*k))&3u);
+        }
+        float v=0.;
+        for(uint j=0;j<16;++j){
+            state=((state<<2u)|((packed>>(2*j))&3u))&4095u;
+            if(p.inspect!=0u) w[p.inspect+idx+j]=state;
+            float level=uintBitsToFloat(w[p.tableBase+state]);
+            v+=level*uintBitsToFloat(w[inputOff+col+j]);
+        }
+        s+=v*scale;
+    }
+    partial[i]=s;
+    barrier();
+    for(uint j=64;j>0;j>>=1){
+        if(i<j) partial[i]+=partial[i+j];
+        barrier();
+    }
+    if(i==0) w[p.dst+slot*(p.second!=0?768:4096)+row]=floatBitsToUint(partial[0]);
+}

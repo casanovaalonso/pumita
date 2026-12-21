@@ -1,0 +1,24 @@
+{
+  "profile": "qwen3-8b-base",
+  "source_sha256": "2b7fc0362396a31971f733ed7798e677116deccb60b3329c21a0f623878e73ef",
+  "source_bytes": 16388043808,
+  "encoder": "h64-beam4-q4",
+  "calibration_at_conversion": false,
+  "mask_origin": "FisherPilot",
+  "fixed_q4_0": [
+    "blk.2.ffn_up.weight",
+    "blk.6.ffn_down.weight",
+    "blk.6.ffn_up.weight",
+    "blk.35.ffn_down.weight",
+    "blk.35.ffn_gate.weight",
+    "blk.35.ffn_up.weight"
+  ],
+  "trellis2_count": 102,
+  "ffn_bytes": 1613758464,
+  "table_sha256": "ccf5da1fcfc0fc380f2d51db3054ed2da64ea109a046a8523e7c1946a86d039f",
+  "block_size": 64,
+  "beam": 4,
+  "invalid_trellis_scale": "reject",
+  "q8_0_count": 146,
+  "f32_count": 145
+}

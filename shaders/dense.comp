@@ -1,0 +1,38 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+layout(local_size_x = 128) in;
+layout(std430, binding = 0) buffer Arena { uint words[]; };
+layout(push_constant) uniform Params {
+    uint matrix, src, dst, cols, bf16;
+} pc;
+
+#include "bf16.glsl"
+
+shared float partial[128];
+
+void main()
+{
+    uint row = gl_WorkGroupID.x;
+    uint lane = gl_LocalInvocationID.x;
+    float sum = 0.0;
+    for (uint col = lane; col < pc.cols; col += 128u) {
+        uint index = row * pc.cols + col;
+        uint packed = words[pc.matrix + index / 2u];
+        float weight = uintBitsToFloat((packed >> (16u * (index % 2u))) << 16u);
+        sum += weight * uintBitsToFloat(words[pc.src + col]);
+    }
+
+    partial[lane] = sum;
+    barrier();
+    for (uint step = 64u; step != 0u; step /= 2u) {
+        if (lane < step) {
+            partial[lane] += partial[lane + step];
+        }
+        barrier();
+    }
+    if (lane == 0u) {
+        float outputValue = partial[0];
+        words[pc.dst + row] = floatBitsToUint(pc.bf16 != 0u ? roundBf16(outputValue) : outputValue);
+    }
+}

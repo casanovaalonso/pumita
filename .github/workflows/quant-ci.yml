@@ -1,0 +1,48 @@
+name: Quant CPU
+on: [pull_request]
+permissions:
+  contents: read
+
+jobs:
+  cpu:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - name: Fetch CPU sources and synthetic checks only
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/quant-ci.yml
+            /CMakeLists.txt
+            /THIRD_PARTY_NOTICES.md
+            /deps/sources.lock.json
+            /include/quant_amd/quant.h
+            /scripts/audit_pe.py
+            /scripts/check-release.py
+            /scripts/ci-cpu.ps1
+            /scripts/release_gate.py
+            /scripts/verify_sources.py
+            /src/quant/codec.cpp
+            /src/quant/codec.hpp
+            /src/quant/context.cpp
+            /src/quant/file_digest.hpp
+            /src/quant/range.hpp
+            /src/quant/staging.hpp
+            /tests/gguf_digest.cpp
+            /tests/gguf_staging.cpp
+            /tests/quant_codec.cpp
+            /tests/test_audit_pe.py
+            /tests/test_ci_cpu.py
+            /tests/test_package_budget.py
+            /tests/test_release.py
+            /tests/test_release_notices.py
+            /tests/test_source_lock.py
+            /tools/bench_package.py
+      - name: Check CPU oracles, failure handling and release simulations
+        shell: pwsh
+        run: ./scripts/ci-cpu.ps1

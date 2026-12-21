@@ -1,0 +1,1261 @@
+{
+  "input_identity": "0cd037d5f52cd5698381c9611b50a93d74a349ed3de8f5a4e666d44e343b8387",
+  "inputs": {
+    "layer": 7,
+    "factor": 4,
+    "control": "3db53c7ba4cad34b11030906872891edccfc14d26700032dc66078f8af0140dd",
+    "traces": {
+      "layer": 7,
+      "factor": 4,
+      "calibration": {
+        "capture": "386c423351028416d64d30484e1448fbd44996881423864f8ab551d4e7383180",
+        "traces": [
+          "9b3082c5d70b067931ea8755b80c7e1ac1868152546066ad3daf84ea733bede7",
+          "4b1cfae6dac8696676721095467cd38101ee53da82fefb685eb93c13c75950b5"
+        ],
+        "corpus": "ebe2e1fe76f7dae4a782cb79c36092ebdb4901a82edc12b886ef008438d0af4b"
+      },
+      "dev": {
+        "alignment": {
+          "aligned_tokens": 2032,
+          "config": "fe79f5c3db8ffdf3b3270fb4c71b891b667e65af06a1759618b43451c53b0229",
+          "scores": [
+            "765f044a9bdc2001beb2bc69a03bfd200c1ab420064c5f188172c9c3e59a90d6",
+            "8a6807a9c0a854a5cf1c12ea9cdce5f80cf039a8c895cf617a1d9b448e11d680",
+            "604ef1ec5bcecf2776c0c4ac816286e4698fa6cc3a9fd4fbf5832307ceeb33bc",
+            "8b090794b94c277e5f6e7fc57ae86d69103ea14189178cbe4b776a12f18b383a",
+            "31dd9e1df26e6f21942f23b515737e197b88b1ef447802859b5844fbf3b724d1",
+            "c711bf02066312e2eda167de93e58b080e6cb6d431cd7a0b93f4f0fc197667ae",
+            "5dc84f8f4068cf7fb397603bf66772bdb7a5ac4e31ac1f5d77f420f6e92bfe3d",
+            "928898f681a72e1a8dd89ad3419bcbe278c959c0ddf2c3472ed370efa61bff0a",
+            "2e6a6ab8a92a62108a83fae3dcaed6e07da69482a3a21058f7e7cb09a34b0343",
+            "37ea48e2faf478c79d02211c37e94cef1c7cddb25e18dcabf2c6e352883d7527",
+            "9b3387edf8f290d7dba77f45fd049157183aa771d8292587c0a26a928a24e9b0",
+            "2c887dde77bd197190447377e674f5cb13697c95a9c31a4b468e8c47b6e5b57a",
+            "18be6e798026e5761b1bfb9c411115b76d6fb277d35f562930f5f9fddd32dde0",
+            "067c6a72713141a3c2235d279add9400f4e7a0cef785877e0aff333c4e2f196b",
+            "f02b7bbdca896777598a91dfe3b1d5390f0f08485e410208499406a5150a8524",
+            "877b7336654111ab0382961afb62601677c74d375a2fa7f576dad2cfdd010e9d"
+          ]
+        },
+        "binding": {
+          "control": "b47d2308d780e47343cc97cbd951491c9a2a21ccb0b960a2c47032b6683a88b6",
+          "corpus": "c069030b051132789f1d24725ea826488fd02d0c6b6504db666917efe178e240",
+          "files": {
+            "activate.spv": "8f5d05da1240e3305a600896b34c8458f640a8320064ce151ba531db0761cd7f",
+            "bench7_128_0.spv": "d7f1f10c468dcbb397a7e7ffd7bd49829ae53d1203a2e1fcbad0c9ed4d91b440",
+            "bench7_128_1.spv": "ac262274266077399b75316dd3f7be444147c0cf52008bb466459e0f632ba962",
+            "bench7_256_0.spv": "a1cd29c9986031724c10e390de1c5a06f368d4cd7b4bcdf57c8cca5ae695ef14",
+            "bench7_256_1.spv": "e15b9433d44ce96d3ca0d0886de8b16664ea6fe42ecd544608b3f63861c50b1f",
+            "bench7_64_0.spv": "63d033ed13d16a46b906694a5f5a79246546aca0af02cae0165de61a745faf97",
+            "bench7_64_1.spv": "0a83402acd99f61e4618345130f566b6cff7e18caef438b90d7c5594ae4bc533",
+            "bench_128_0.spv": "5ac020eb52be7853f7dd7cfda5ac3cbaa67414653ceccde4cd1741e27f2d8639",
+            "bench_128_1.spv": "3bf1a5d63d9594eff0f58f5a9410be1305bb1f96c621adc405335af72b9f2b6b",
+            "bench_256_0.spv": "01b3677303dfac0d12464a9959d043b0063e20c4ec7b490c174efd3071068c2e",
+            "bench_256_1.spv": "5f675fa3923e8c9d64fb782b7fc394b1ea447bc17367c20df155ee5728e4ea4a",
+            "bench_64_0.spv": "5609bda94533bb9ab00aa5012e91eb10ec8aeaa12b56c6d8b305a0ffecde3f0e",
+            "bench_64_1.spv": "c76208a6b5c7984645a4530192d6738e0e0b57a2775093fd7bb18740966f5eb9",
+            "combine.spv": "4d08ecb8e52d6d60ba8cfc6483efe1e871c11a693d9a74998b95e32ecbd2980c",
+            "consolidated.safetensors.index.json": "9e0350894488e0523c593261ce9a952fb89ef2c8b086ad75cba7943c848bd36c",
+            "debug_indices.spv": "809776379de6c66c0ff0fbe3c647d25076177c81dd6f5b40f0ad4302f995e7f8",
+            "debug_indices7.spv": "7a03801946a883d4846efde815b79931642fe546cb2ad5bfdbe96cc4a1e9d0f7",
+            "delay.spv": "e5ede5fe7ac51efe6d9e76fdba620f450ee0ce6c155d4cbae8de7397ab8bd3c6",
+            "dense.spv": "88f82bfe6391fbda4a711058abde4bbe5fe48d11217123913f789b2bae60de68",
+            "engine_attention.spv": "1a4a05546c8851e344ec0cf468d4fb448052b8f11f7e86d98802f1c9f9b511b1",
+            "engine_expert.spv": "bcbc2e601d139dc3404cacac6f30a633cd60d1aaf56095ce3f0ffdd4f6bd4c3f",
+            "engine_gdp.spv": "961759780afcbada0af393f9d4790e01668b84ba35f3825fcfdf0b4c514b19f8",
+            "engine_h64.spv": "ac966186d9d726e19884adb67cb1ceec370874b7598ad1a6a35c1f9e10422248",
+            "engine_index.spv": "3a4b5d820e33574af314e1b2f46daa110ce898a781b4c0991336ff73ec3c98e8",
+            "engine_linear.spv": "eae0bef8c0f3f941874418199ade2d486dadc84c7340df4a53c9c2fa7f46a42d",
+            "engine_q2.spv": "27ecc0330e50c92a6967f1f13ca03e28d7ee81c8593719b7a35399afda0bf34a",
+            "engine_vec.spv": "ba15f006d5bb7a4737213ef627b8c3793686f9caa197eec6c358de27e4ab3688",
+            "fp32.spv": "0016a41de4e931a04b24da8088562bc325e190f2b9e7a723c4baa14200b470a8",
+            "gemv.spv": "4be678e3f323ef2c5ea1d4c1971db5e4b50c8fe6c3cfbbdabcbd9cd875d40821",
+            "lab7_data.py": "fc270d31e941f296e3fbae1ae66f9a4fb5b94c2bc1ab8c37ad88c2dfdc09380d",
+            "nano_vulkan.dll": "c49e8e93b1af4b9a1576765b7281af02c3698f042fd4bcad06bc48a606c74160",
+            "params.json": "71eac6d54e6636845b090254b840e7950992e0be5ff4a0fe0ef5e8fa03b4a297",
+            "probe-t3.spv": "ad8746f9464ae276a190b4bb4f5fb7b721219f5285933a9077a26aaad7ad13a6",
+            "probe.spv": "6d7570b87bfa926da36ae4ea5148d5f3901f4be922d077831b771dca3d202e23",
+            "probe4-activate.spv": "b35d127caa690a6d904899c6101b17f4467f02c5e58d56561774daeb1b192e21",
+            "probe4-gemv.spv": "e75c6bbb2ab3059702c9b607e84dfbedaa6744dac975038bb025b28df7188e0a",
+            "probe4-rotate.spv": "14ef2fa06e5ea8945640dafe38c9750a955ec30a1299e356b46d8db262a437fe",
+            "resident.py": "c08929a8954391a42762f9db7d533a83e86c022fd2996f8502edda401d779d08",
+            "resident.spv": "b3874d882b0e4fc725ef59ce89a1c4f3c1337b5e0c4f72d2cecaa41d95f62dfd",
+            "rotate.spv": "e3a9f9110713a6e9b8909446bcc918a2ff4991889028baa1a239e3f4b1684f71",
+            "router.spv": "dc40246b4c23fc384489f0970ed466c93a3dcc1cd716191e601ee411e10a27eb",
+            "smoke.spv": "6d7570b87bfa926da36ae4ea5148d5f3901f4be922d077831b771dca3d202e23",
+            "tekken.json": "27aeaa4a09f008272de4fb4636d39e11822ac0fe6b6c7431344a191d8f1bb70c",
+            "test-expert.spv": "bcbc2e601d139dc3404cacac6f30a633cd60d1aaf56095ce3f0ffdd4f6bd4c3f",
+            "vk_engine.py": "78dd059c9fe3d219344676bcd9ba8fb6dde49c88faa4ea3d7da5f79413ffb57f"
+          },
+          "gpu": "AMD Radeon RX 9070 XT",
+          "layer": 7,
+          "model": "07279f526a1c14b713eeae09973f65cd62dcaac869b8070d1bd3162212613432",
+          "protocol": "resident-padded-no-bos",
+          "redacted": "e5a4e24c90ed0791303d30bd46547c580b79875d62ce0ef28251fe1ef2e8cbff"
+        },
+        "sha256": "f39662c256bb79da0efc161f4d714df1abdda2549cb06587a3f227e048956e4e"
+      }
+    },
+    "torch": "2.9.1+rocmsdk20260116",
+    "objective": "projected",
+    "projection": [
+      "25219843624086a31e3057453a4fb7bca9e9ef89b8871cc87180df16c53ad1c9",
+      "646a54b1a183fbaf7ac7ef5bc11be023a98e33536a4fa4a54c01fa93b00e9f5a"
+    ],
+    "device": "AMD Radeon RX 9070 XT",
+    "scripts": {
+      "p1.py": "ab715b3575248615397bbda40a887eca0157ed0b91f3325d0996d398b7262a93",
+      "p1_dev.py": "4f95c9bb52b17e3993cdbdb1c32a1ee6d817b9634c027e2c89a49be3a7aa4268",
+      "p1_pairs.py": "745b141f97b1367ed2d9160d2893decf0c77b5a7ae90bb77322ad29432daa22e",
+      "p1_quick.py": "2472f806c6f31877e129b90a85bdd581086c86ba53b59343ddb8065783f8001b",
+      "p1_router.py": "97fdfd504aa4b19cc012faca1878b55ba3d313345c2cd32bddc08fa8711f533c",
+      "p1_scales.py": "1102b720f6b918996357aa13b89cc429770cd1eaeee56cec2712110a69e7d047",
+      "p2.py": "30947b7febbe2a0e7d14cd8d79f8b75f1e80906af80dd782325d9ed610381464",
+      "p3.py": "60972166f86c15759103ff127c1d57c7d32097dfa3019b76b38fd510bed02ea9",
+      "p4.py": "cd10cc7509cc5fa70f7a94e0521b7515749bb1ce361006aa2bdaa3002dd33559",
+      "p5.py": "c75d24bea198ef269f538206b51c3cdb932378fca7392a623984fce0654499c4",
+      "p6.py": "2a1b4bdf1386406dce58f0165d0d122f9b69a1c5d4364beff4ea245b298ca79e",
+      "p7.py": "e0689d73c115f40f1b538e5fcf1d3c058a03dbe8bdc4396ddf07539d39f0c126",
+      "p7_journal.py": "605d420ffe625137570403f54d5f4a707c0e724af02461e48761ee1b39dbadeb",
+      "p7_lab.py": "0b4a9548c4c0828b7ff1aa160db33b25ea805dd3761929b58bf7a7ae80e90384",
+      "p7_objective.py": "c23f9aa956b18a49517eea0d927bf9bd8694261996b0d086b612bc3f3d5d94a0",
+      "lab7.py": "f69905f0befcee1f3a8182e9e4be840554433eab02a2655cb56384022477cecf",
+      "lab7_bank.py": "8c745e8aeeba5fff1ff6171aa3840b43de65be6541d767eea5d99e4746ec5686",
+      "lab7_data.py": "fc270d31e941f296e3fbae1ae66f9a4fb5b94c2bc1ab8c37ad88c2dfdc09380d",
+      "lab7_score.py": "5fd25eaeb1e34612243d9456512266354b62265ebc2fc591e548fdefa55296ef",
+      "amd_q2.py": "a2a7ab8996d87bc464d2f98195aa6a2a3081d3d85b46872c5a46c4ce23894ca9",
+      "eval28.py": "efc1cf10accbbf9202d699d091c14abbf5e55303e11d1bc9eb8ec11298ff3e15"
+    }
+  },
+  "reference": {
+    "key": "0cd037d5f52cd5698381c9611b50a93d74a349ed3de8f5a4e666d44e343b8387",
+    "sha256": "953589b113f48094ec52578f8531327d1bf6a640286461758fc54652e8a73300"
+  },
+  "matrix": "docs/p7-ldlq4096.json",
+  "ranking_file": "ranking-69cc7eb1e2bb1ffd.json",
+  "ranking_sha256": "f1f054ee6070968d11ab11b8c9ba4cb360957bfccbe196ce6c9925b360590022",
+  "calibration": {
+    "documents": {
+      "code": 12,
+      "docs": 8,
+      "math": 8,
+      "general": 8
+    },
+    "tokens": 13824
+  },
+  "dev": [
+    {
+      "id": "code-2716",
+      "domain": "code",
+      "tokens": 128,
+      "ref_energy": 499153.86985834513
+    },
+    {
+      "id": "code-3574",
+      "domain": "code",
+      "tokens": 128,
+      "ref_energy": 571261.6343322021
+    },
+    {
+      "id": "code-249",
+      "domain": "code",
+      "tokens": 128,
+      "ref_energy": 576982.0579750742
+    },
+    {
+      "id": "code-1593",
+      "domain": "code",
+      "tokens": 128,
+      "ref_energy": 602516.2019727727
+    },
+    {
+      "id": "docs-13984",
+      "domain": "docs",
+      "tokens": 128,
+      "ref_energy": 302787.86493142426
+    },
+    {
+      "id": "docs-8153",
+      "domain": "docs",
+      "tokens": 128,
+      "ref_energy": 338824.30652875407
+    },
+    {
+      "id": "docs-16026",
+      "domain": "docs",
+      "tokens": 128,
+      "ref_energy": 321312.745064381
+    },
+    {
+      "id": "docs-11478",
+      "domain": "docs",
+      "tokens": 128,
+      "ref_energy": 373030.4519453218
+    },
+    {
+      "id": "math-2690",
+      "domain": "math",
+      "tokens": 128,
+      "ref_energy": 448690.7190197093
+    },
+    {
+      "id": "math-6497",
+      "domain": "math",
+      "tokens": 128,
+      "ref_energy": 722897.512611284
+    },
+    {
+      "id": "math-10273",
+      "domain": "math",
+      "tokens": 128,
+      "ref_energy": 334897.8180627384
+    },
+    {
+      "id": "math-6045",
+      "domain": "math",
+      "tokens": 128,
+      "ref_energy": 239431.8187339831
+    },
+    {
+      "id": "general-56",
+      "domain": "general",
+      "tokens": 128,
+      "ref_energy": 325888.6985767386
+    },
+    {
+      "id": "general-2503",
+      "domain": "general",
+      "tokens": 128,
+      "ref_energy": 233380.81744580218
+    },
+    {
+      "id": "general-2817",
+      "domain": "general",
+      "tokens": 128,
+      "ref_energy": 256668.19022568085
+    },
+    {
+      "id": "general-2939",
+      "domain": "general",
+      "tokens": 128,
+      "ref_energy": 156835.37941188744
+    }
+  ],
+  "projection_ref_energy": [
+    1317854.4849015158,
+    1323080.3219341075,
+    1338103.368128036,
+    1312849.1577743948,
+    1372674.6061956964,
+    1416607.147454137,
+    1357471.5722149336,
+    1313045.2441149205,
+    1362673.8657154986,
+    1374618.0846597352,
+    1434640.249119293,
+    1325174.715936121,
+    1423841.7039011181,
+    1488497.4717549875,
+    1467548.3032267767,
+    1507584.891804274
+  ],
+  "bootstrap": {
+    "seed": 42,
+    "replicates": 20000,
+    "unit": "paired docs, 4 per domain with replacement, pooled relative L2",
+    "interval": "percentile 2.5/97.5; exploratory"
+  },
+  "previous": "0e39644e558f98f90c33006311aa09d4adf9a4197e746af65ead005eedd1b097",
+  "scalar": "29200e7452a8cca8b92048b08e06f9de1d66e8edfa01037865df3d791515f65f",
+  "external_source": "https://huggingface.co/shinmegamiboson/Mistral-5-Nano-LookAtMyQuant-32GB/resolve/77a3aa6bf6e845567c03c86bc7cb4ae9aa500fee",
+  "external_sha256": "027050c207c096a2a97ea7842baf949ab84334a7bad521cfcfe4beadcf8db79f",
+  "results": [
+    {
+      "key": "e6931e8e982225f8648661d28de4fbf49944de039fff555e16393f68c64404a6",
+      "recipe": {
+        "search": {
+          "steps": 4,
+          "scales": 0,
+          "pairs": 0,
+          "router": false
+        },
+        "w1_bits": 0,
+        "w2_bits": 0,
+        "seed": 7,
+        "beam": 0,
+        "fit_table": false,
+        "gaussian_steps": 0,
+        "ldlq": false,
+        "rotations": 1,
+        "latent_trials": 0,
+        "permute": false,
+        "random_orders": 0,
+        "swaps": 0,
+        "kernel_budget": 0,
+        "original_w2": false,
+        "cycles": 1,
+        "sweeps": 0,
+        "penalty": 0.1,
+        "margin": 0.1,
+        "reverse": false
+      },
+      "manifest": "158babc342ac73c01de84e384415c0192378f2bcc77d206647f906af276627b8",
+      "build_seconds": 34.118141999992076,
+      "prior_compute_seconds": 0.0,
+      "reused_experts": 0,
+      "eval_seconds": 5.480369099997915,
+      "bytes": {
+        "audit.json": 114794,
+        "checksum.json": 88,
+        "experts.bin": 905969664,
+        "manifest.json": 18534,
+        "tables.bin": 0
+      },
+      "metrics": {
+        "relative_l2": 0.23723533324585833,
+        "cosine": 0.9911361994534592,
+        "mse": 0.22559130698792976,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.2174695152910834,
+            "cosine": 0.9933247078764879,
+            "mse": 0.24013752254305942
+          },
+          "code-3574": {
+            "relative_l2": 0.21519971430034193,
+            "cosine": 0.9930495829362566,
+            "mse": 0.26912079012866075
+          },
+          "code-249": {
+            "relative_l2": 0.2144155218961486,
+            "cosine": 0.9930044114018408,
+            "mse": 0.2698382810706295
+          },
+          "code-1593": {
+            "relative_l2": 0.2256108131850504,
+            "cosine": 0.9926694336477644,
+            "mse": 0.31197325335147813
+          },
+          "docs-13984": {
+            "relative_l2": 0.2698901630993555,
+            "cosine": 0.9886359486251788,
+            "mse": 0.22435791091749632
+          },
+          "docs-8153": {
+            "relative_l2": 0.25497714067168087,
+            "cosine": 0.9892124533139185,
+            "mse": 0.2240814270842603
+          },
+          "docs-16026": {
+            "relative_l2": 0.25295706457203776,
+            "cosine": 0.9897933201198326,
+            "mse": 0.20914639757120165
+          },
+          "docs-11478": {
+            "relative_l2": 0.23318698991436132,
+            "cosine": 0.991955459283154,
+            "mse": 0.20633919388009805
+          },
+          "math-2690": {
+            "relative_l2": 0.2413383994874672,
+            "cosine": 0.990850401883067,
+            "mse": 0.2658451571325061
+          },
+          "math-6497": {
+            "relative_l2": 0.2271409686936924,
+            "cosine": 0.9933610111200242,
+            "mse": 0.3793992673713678
+          },
+          "math-10273": {
+            "relative_l2": 0.2482123119922015,
+            "cosine": 0.9883345326779234,
+            "mse": 0.20988807676482465
+          },
+          "math-6045": {
+            "relative_l2": 0.2631893261029093,
+            "cosine": 0.9888989983373664,
+            "mse": 0.16871248369235267
+          },
+          "general-56": {
+            "relative_l2": 0.2343066050282817,
+            "cosine": 0.992504000854963,
+            "mse": 0.18199823364416368
+          },
+          "general-2503": {
+            "relative_l2": 0.2659101079666085,
+            "cosine": 0.986885944947004,
+            "mse": 0.1678663547413137
+          },
+          "general-2817": {
+            "relative_l2": 0.25129353564191226,
+            "cosine": 0.9888239290492893,
+            "mse": 0.16487829672511747
+          },
+          "general-2939": {
+            "relative_l2": 0.26950359810898317,
+            "cosine": 0.9865218720593519,
+            "mse": 0.11587826518834608
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.21833780273555584,
+            "cosine": 0.9929808829872457,
+            "mse": 0.27276746177345695
+          },
+          "docs": {
+            "relative_l2": 0.2521317993527848,
+            "cosine": 0.9899028279713129,
+            "mse": 0.21598123236326408
+          },
+          "math": {
+            "relative_l2": 0.24009924457845902,
+            "cosine": 0.9910992219103957,
+            "mse": 0.2559612462402628
+          },
+          "general": {
+            "relative_l2": 0.25244343903800837,
+            "cosine": 0.9891924447018591,
+            "mse": 0.15765528757473524
+          }
+        }
+      },
+      "projected": {
+        "relative_l2": 0.20176215070145814,
+        "cosine": 0.9795285031168564,
+        "mse": 0.14322953520216034,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.18954186671601406,
+            "cosine": 0.9819305645448972,
+            "mse": 0.1204055719074426
+          },
+          "code-3574": {
+            "relative_l2": 0.17480779218979395,
+            "cosine": 0.9846482985532438,
+            "mse": 0.10281976447782092
+          },
+          "code-249": {
+            "relative_l2": 0.16451444624143302,
+            "cosine": 0.9864018805156756,
+            "mse": 0.09210147019017896
+          },
+          "code-1593": {
+            "relative_l2": 0.15699177694852243,
+            "cosine": 0.987615702616325,
+            "mse": 0.08228818042024018
+          },
+          "docs-13984": {
+            "relative_l2": 0.19730977210246767,
+            "cosine": 0.9804059137706969,
+            "mse": 0.13590442844062592
+          },
+          "docs-8153": {
+            "relative_l2": 0.1894201419857082,
+            "cosine": 0.981966396286254,
+            "mse": 0.1292619083495499
+          },
+          "docs-16026": {
+            "relative_l2": 0.1739204203323744,
+            "cosine": 0.9847791275683379,
+            "mse": 0.10442409381518347
+          },
+          "docs-11478": {
+            "relative_l2": 0.16370276506073214,
+            "cosine": 0.9865382599836179,
+            "mse": 0.08948712181743336
+          },
+          "math-2690": {
+            "relative_l2": 0.1862497657724257,
+            "cosine": 0.9825464945076116,
+            "mse": 0.12021321615095261
+          },
+          "math-6497": {
+            "relative_l2": 0.20980911093581367,
+            "cosine": 0.9778637730045735,
+            "mse": 0.1538861587717365
+          },
+          "math-10273": {
+            "relative_l2": 0.20797871247360614,
+            "cosine": 0.978240317033145,
+            "mse": 0.1578154799704862
+          },
+          "math-6045": {
+            "relative_l2": 0.20612896718775328,
+            "cosine": 0.9786386166217506,
+            "mse": 0.1431924152570494
+          },
+          "general-56": {
+            "relative_l2": 0.2788598782114573,
+            "cosine": 0.9608503921475922,
+            "mse": 0.28158051237458953
+          },
+          "general-2503": {
+            "relative_l2": 0.21762086460412544,
+            "cosine": 0.9761898560265104,
+            "mse": 0.17927427842112423
+          },
+          "general-2817": {
+            "relative_l2": 0.21917377337385563,
+            "cosine": 0.9758602772797352,
+            "mse": 0.17928270366929344
+          },
+          "general-2939": {
+            "relative_l2": 0.23940023777316036,
+            "cosine": 0.9711793932577055,
+            "mse": 0.21973525920085804
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.17188646050609205,
+            "cosine": 0.9851514487669952,
+            "mse": 0.09940374674892066
+          },
+          "docs": {
+            "relative_l2": 0.1818319972431926,
+            "cosine": 0.9833728690343303,
+            "mse": 0.11476938810569816
+          },
+          "math": {
+            "relative_l2": 0.2028256738218747,
+            "cosine": 0.9793083859285737,
+            "mse": 0.1437768175375562
+          },
+          "general": {
+            "relative_l2": 0.23964492893812384,
+            "cosine": 0.9711186250360339,
+            "mse": 0.21496818841646634
+          }
+        }
+      },
+      "improvement_pct": 0.0,
+      "projected_improvement_pct": 0.0,
+      "label": "H64",
+      "bank_sha256": "3db53c7ba4cad34b11030906872891edccfc14d26700032dc66078f8af0140dd",
+      "table_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": {},
+      "seconds": 39.59851109998999
+    },
+    {
+      "key": "f52bbbdbfd8abc999a88b54315a3ba48452b4b69c060589ce94a6bff65689a6a",
+      "recipe": {
+        "search": {
+          "steps": 4,
+          "scales": 0,
+          "pairs": 0,
+          "router": false
+        },
+        "w1_bits": 12,
+        "w2_bits": 12,
+        "seed": 7,
+        "beam": 0,
+        "fit_table": false,
+        "gaussian_steps": 24,
+        "ldlq": true,
+        "rotations": 1,
+        "latent_trials": 0,
+        "permute": false,
+        "random_orders": 0,
+        "swaps": 0,
+        "kernel_budget": 0,
+        "original_w2": false,
+        "cycles": 1,
+        "sweeps": 0,
+        "penalty": 0.1,
+        "margin": 0.1,
+        "reverse": false
+      },
+      "manifest": "29357fd17d1922a3a4005db314e4b96105a8c914e061f92ad0bacdc41a79acc8",
+      "build_seconds": 1458.8334405999922,
+      "prior_compute_seconds": 0.0,
+      "reused_experts": 0,
+      "eval_seconds": 2.8343957999895792,
+      "bytes": {
+        "audit.json": 134274,
+        "checksum.json": 88,
+        "experts.bin": 905969664,
+        "manifest.json": 18536,
+        "tables.bin": 16384
+      },
+      "metrics": {
+        "relative_l2": 0.12134573437695446,
+        "cosine": 0.9945920665875764,
+        "mse": 0.059021826420330964,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.09828424255016588,
+            "cosine": 0.9965506974389233,
+            "mse": 0.04904909998956586
+          },
+          "code-3574": {
+            "relative_l2": 0.09569209126592841,
+            "cosine": 0.996536912567315,
+            "mse": 0.053212781415820504
+          },
+          "code-249": {
+            "relative_l2": 0.09710473624089035,
+            "cosine": 0.9965072484363533,
+            "mse": 0.05534417840136638
+          },
+          "code-1593": {
+            "relative_l2": 0.10613584577395317,
+            "cosine": 0.9959532815826977,
+            "mse": 0.06904332694048475
+          },
+          "docs-13984": {
+            "relative_l2": 0.15180751393401556,
+            "cosine": 0.9923780060112561,
+            "mse": 0.07098291205515372
+          },
+          "docs-8153": {
+            "relative_l2": 0.13901256073040627,
+            "cosine": 0.9934322948009536,
+            "mse": 0.06660570897168906
+          },
+          "docs-16026": {
+            "relative_l2": 0.13499540920746012,
+            "cosine": 0.9936893779360916,
+            "mse": 0.05956549595061053
+          },
+          "docs-11478": {
+            "relative_l2": 0.11117687028833127,
+            "cosine": 0.995726982084774,
+            "mse": 0.04690314722457106
+          },
+          "math-2690": {
+            "relative_l2": 0.12468889405948812,
+            "cosine": 0.9942318025850623,
+            "mse": 0.0709629142764751
+          },
+          "math-6497": {
+            "relative_l2": 0.10807177120727389,
+            "cosine": 0.9957002554642121,
+            "mse": 0.08588752327370604
+          },
+          "math-10273": {
+            "relative_l2": 0.1449783664285546,
+            "cosine": 0.9920014210291344,
+            "mse": 0.07160568970847193
+          },
+          "math-6045": {
+            "relative_l2": 0.1403816456419248,
+            "cosine": 0.9929417869151889,
+            "mse": 0.04799890535571089
+          },
+          "general-56": {
+            "relative_l2": 0.12143484803646644,
+            "cosine": 0.9941566485049612,
+            "mse": 0.048886030860988104
+          },
+          "general-2503": {
+            "relative_l2": 0.152962763199866,
+            "cosine": 0.9919456012322987,
+            "mse": 0.055547613836714284
+          },
+          "general-2817": {
+            "relative_l2": 0.144159794791533,
+            "cosine": 0.9922708345534905,
+            "mse": 0.05426117195116495
+          },
+          "general-2939": {
+            "relative_l2": 0.1553291228837222,
+            "cosine": 0.9910552530643217,
+            "mse": 0.03849272251280223
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.09951302604839254,
+            "cosine": 0.996369246432382,
+            "mse": 0.05666234668680937
+          },
+          "docs": {
+            "relative_l2": 0.13400946995189086,
+            "cosine": 0.993840322123731,
+            "mse": 0.06101431605050609
+          },
+          "math": {
+            "relative_l2": 0.12476303764285299,
+            "cosine": 0.9942034918873179,
+            "mse": 0.06911375815359098
+          },
+          "general": {
+            "relative_l2": 0.14116256961813192,
+            "cosine": 0.9925437692243755,
+            "mse": 0.04929688479041739
+          }
+        }
+      },
+      "projected": {
+        "relative_l2": 0.16956262972872338,
+        "cosine": 0.9855526011227522,
+        "mse": 0.10116108344377639,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.15783081303407137,
+            "cosine": 0.9874731568902414,
+            "mse": 0.08348719411791593
+          },
+          "code-3574": {
+            "relative_l2": 0.14726366170627048,
+            "cosine": 0.9891124940909749,
+            "mse": 0.07297031469924213
+          },
+          "code-249": {
+            "relative_l2": 0.12743752234884945,
+            "cosine": 0.9918467685457338,
+            "mse": 0.0552653750221855
+          },
+          "code-1593": {
+            "relative_l2": 0.1214190880566821,
+            "cosine": 0.9926034399024146,
+            "mse": 0.049221810293368806
+          },
+          "docs-13984": {
+            "relative_l2": 0.1650723473434081,
+            "cosine": 0.9863018850677329,
+            "mse": 0.095122897917726
+          },
+          "docs-8153": {
+            "relative_l2": 0.15311150969975343,
+            "cosine": 0.9882332044827692,
+            "mse": 0.08445666441183182
+          },
+          "docs-16026": {
+            "relative_l2": 0.13994704780308537,
+            "cosine": 0.9901611320369795,
+            "mse": 0.06761250791706223
+          },
+          "docs-11478": {
+            "relative_l2": 0.1263546834532358,
+            "cosine": 0.9919932335966215,
+            "mse": 0.05331276388378051
+          },
+          "math-2690": {
+            "relative_l2": 0.14925257885380466,
+            "cosine": 0.9888062681078039,
+            "mse": 0.07719771281363055
+          },
+          "math-6497": {
+            "relative_l2": 0.17791705276173453,
+            "cosine": 0.9840996879156712,
+            "mse": 0.11065881718088096
+          },
+          "math-10273": {
+            "relative_l2": 0.1807178667106348,
+            "cosine": 0.9835782616945784,
+            "mse": 0.1191554778034053
+          },
+          "math-6045": {
+            "relative_l2": 0.17204521749554116,
+            "cosine": 0.9851335003160233,
+            "mse": 0.09975327646351569
+          },
+          "general-56": {
+            "relative_l2": 0.2458424417888673,
+            "cosine": 0.9695832194351591,
+            "mse": 0.2188488404014066
+          },
+          "general-2503": {
+            "relative_l2": 0.18346032410515375,
+            "cosine": 0.9830887282031586,
+            "mse": 0.12740933035602586
+          },
+          "general-2817": {
+            "relative_l2": 0.1886781723072244,
+            "cosine": 0.9821137595133547,
+            "mse": 0.13286315005826393
+          },
+          "general-2939": {
+            "relative_l2": 0.2113386046759914,
+            "cosine": 0.977552482101505,
+            "mse": 0.17124120176018046
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.13924657801982263,
+            "cosine": 0.9902621377692838,
+            "mse": 0.06523617353317808
+          },
+          "docs": {
+            "relative_l2": 0.14711366384605828,
+            "cosine": 0.9891315869326364,
+            "mse": 0.07512620853260014
+          },
+          "math": {
+            "relative_l2": 0.17057698697808396,
+            "cosine": 0.9853783170151158,
+            "mse": 0.10169132106535812
+          },
+          "general": {
+            "relative_l2": 0.20841496651764083,
+            "cosine": 0.9781648794355656,
+            "mse": 0.1625906306439692
+          }
+        }
+      },
+      "improvement_pct": 48.85005841385437,
+      "projected_improvement_pct": 15.959148363946362,
+      "label": "Trellis 4096 LDLQ",
+      "bank_sha256": "f5a1fb5f5f539a109acd590dec2885b3504eacc656f7bf1d70e8d61d30d46184",
+      "table_sha256": "ccf5da1fcfc0fc380f2d51db3054ed2da64ea109a046a8523e7c1946a86d039f",
+      "diagnostics": {
+        "projected_sse": {
+          "control": 4914527.053566149,
+          "before_p5": 755576.9641010407,
+          "final": 755576.964456149
+        },
+        "cal_gain_pct": 60.789851290573715,
+        "initial_alternatives": 1
+      },
+      "seconds": 1461.6678363999818
+    }
+  ],
+  "comparisons": [
+    {
+      "base": "Trellis 4096",
+      "base_l2": 0.20492456675543197,
+      "gain_pct": 17.256075045854026,
+      "ci95": [
+        16.085643829193906,
+        18.539434613107588
+      ],
+      "leave_one_out": [
+        16.930299275141834,
+        17.925660672280387
+      ],
+      "wins": 16,
+      "losses": 0,
+      "by_domain_pct": {
+        "code": 20.959632672146256,
+        "docs": 19.421284981923602,
+        "math": 16.84608785189816,
+        "general": 14.769674535056653
+      }
+    },
+    {
+      "base": "H64",
+      "base_l2": 0.20176215070145814,
+      "gain_pct": 15.959148363946362,
+      "ci95": [
+        14.93498505320758,
+        17.18621061360851
+      ],
+      "leave_one_out": [
+        15.69235967097713,
+        16.55238497749807
+      ],
+      "wins": 16,
+      "losses": 0,
+      "by_domain_pct": {
+        "code": 18.98921089547515,
+        "docs": 19.093632541856763,
+        "math": 15.899706499736387,
+        "general": 13.031764351895204
+      }
+    },
+    {
+      "base": "P5+P6",
+      "base_l2": 0.1988727305143844,
+      "gain_pct": 14.738119555079487,
+      "ci95": [
+        13.850366497614024,
+        15.810380184047839
+      ],
+      "leave_one_out": [
+        14.511255624913122,
+        15.201723802169553
+      ],
+      "wins": 16,
+      "losses": 0,
+      "by_domain_pct": {
+        "code": 17.19645567536969,
+        "docs": 17.29932503454409,
+        "math": 14.567057469701162,
+        "general": 12.48915115467083
+      }
+    },
+    {
+      "base": "RTR2p25",
+      "base_l2": 0.14614668022108532,
+      "gain_pct": -16.022224707543998,
+      "ci95": [
+        -19.186944598074668,
+        -12.621998797359167
+      ],
+      "leave_one_out": [
+        -16.66977183469138,
+        -14.174269019895513
+      ],
+      "wins": 0,
+      "losses": 16,
+      "by_domain_pct": {
+        "code": -8.569855270525961,
+        "docs": -8.598693498450881,
+        "math": -16.275605074973075,
+        "general": -23.65050290788886
+      }
+    }
+  ],
+  "wall_seconds_log": 1544.7527170181274,
+  "hybrids": {
+    "only_w1": {
+      "label": "only_w1",
+      "projected": {
+        "relative_l2": 0.17561806779270472,
+        "cosine": 0.9845340625913063,
+        "mse": 0.10851544968785763,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.16916790450676777,
+            "cosine": 0.9856327533163013,
+            "mse": 0.09591183880916647
+          },
+          "code-3574": {
+            "relative_l2": 0.15920919432105643,
+            "cosine": 0.9872925059674106,
+            "mse": 0.08528866537148844
+          },
+          "code-249": {
+            "relative_l2": 0.14618482717926057,
+            "cosine": 0.9892769582197514,
+            "mse": 0.07272154216623954
+          },
+          "code-1593": {
+            "relative_l2": 0.1418600320834303,
+            "cosine": 0.9899134580344736,
+            "mse": 0.06718986312149276
+          },
+          "docs-13984": {
+            "relative_l2": 0.1727051203643357,
+            "cosine": 0.9850356569451343,
+            "mse": 0.10412304157972431
+          },
+          "docs-8153": {
+            "relative_l2": 0.1689131289482838,
+            "cosine": 0.985711336297462,
+            "mse": 0.10278862615290489
+          },
+          "docs-16026": {
+            "relative_l2": 0.15573945167440933,
+            "cosine": 0.987829032094454,
+            "mse": 0.08373303733080188
+          },
+          "docs-11478": {
+            "relative_l2": 0.14850237801417582,
+            "cosine": 0.9889576557773568,
+            "mse": 0.07364026223932663
+          },
+          "math-2690": {
+            "relative_l2": 0.1644363591663836,
+            "cosine": 0.9864328849918634,
+            "mse": 0.0937036375788845
+          },
+          "math-6497": {
+            "relative_l2": 0.17649935082356616,
+            "cosine": 0.9843900159744134,
+            "mse": 0.1089023112536835
+          },
+          "math-10273": {
+            "relative_l2": 0.1804656703815743,
+            "cosine": 0.9836623820931303,
+            "mse": 0.11882314092415791
+          },
+          "math-6045": {
+            "relative_l2": 0.18243063318717806,
+            "cosine": 0.9833211156542638,
+            "mse": 0.11215986839446801
+          },
+          "general-56": {
+            "relative_l2": 0.22728034823055598,
+            "cosine": 0.9740905651144686,
+            "mse": 0.18704853039901845
+          },
+          "general-2503": {
+            "relative_l2": 0.1881501136068502,
+            "cosine": 0.9822551872928016,
+            "mse": 0.1340065079345147
+          },
+          "general-2817": {
+            "relative_l2": 0.189885884579279,
+            "cosine": 0.9819156746012325,
+            "mse": 0.13456948419800926
+          },
+          "general-2939": {
+            "relative_l2": 0.20532643873828096,
+            "cosine": 0.9788562080938084,
+            "mse": 0.16163683755184086
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.15446799250837553,
+            "cosine": 0.9880315350055422,
+            "mse": 0.0802779773670968
+          },
+          "docs": {
+            "relative_l2": 0.16197496889719343,
+            "cosine": 0.9868483437493051,
+            "mse": 0.09107124182568943
+          },
+          "math": {
+            "relative_l2": 0.17611145515065627,
+            "cosine": 0.9844479998544811,
+            "mse": 0.10839723953779849
+          },
+          "general": {
+            "relative_l2": 0.20304191236373564,
+            "cosine": 0.979326021106988,
+            "mse": 0.15431534002084582
+          }
+        }
+      },
+      "vs_previous": {
+        "base": "Trellis 4096",
+        "base_l2": 0.20492456675543197,
+        "gain_pct": 14.301115491781523,
+        "ci95": [
+          13.224211579445814,
+          15.27948895947692
+        ],
+        "leave_one_out": [
+          13.654630847691006,
+          14.557341346217767
+        ],
+        "wins": 16,
+        "losses": 0,
+        "by_domain_pct": {
+          "code": 12.319519503595233,
+          "docs": 11.281287423537712,
+          "math": 14.148111481453341,
+          "general": 16.966959892868704
+        }
+      },
+      "vs_h64": {
+        "base": "H64",
+        "base_l2": 0.20176215070145814,
+        "gain_pct": 12.957872830884964,
+        "ci95": [
+          11.94718918628582,
+          14.119025494252307
+        ],
+        "leave_one_out": [
+          12.209891873425194,
+          13.152003497892196
+        ],
+        "wins": 16,
+        "losses": 0,
+        "by_domain_pct": {
+          "code": 10.133705672006176,
+          "docs": 10.92053579516109,
+          "math": 13.171024243547858,
+          "general": 15.273854004162569
+        }
+      },
+      "combined_vs_hybrid": {
+        "base": "only_w1",
+        "base_l2": 0.17561806779270472,
+        "gain_pct": 3.448072365269972,
+        "ci95": [
+          1.2498684742639634,
+          5.717693330273647
+        ],
+        "leave_one_out": [
+          2.9715521398279265,
+          4.946449203379388
+        ],
+        "wins": 12,
+        "losses": 4,
+        "by_domain_pct": {
+          "code": 9.854089666975874,
+          "docs": 9.175062759584607,
+          "math": 3.1425940850002165,
+          "general": -2.646278342906716
+        }
+      }
+    },
+    "only_w2": {
+      "label": "only_w2",
+      "projected": {
+        "relative_l2": 0.19912841528892697,
+        "cosine": 0.9800114805924451,
+        "mse": 0.13951460066907764,
+        "per_doc": {
+          "code-2716": {
+            "relative_l2": 0.18538741172097414,
+            "cosine": 0.9826727640932159,
+            "mse": 0.11518522105170058
+          },
+          "code-3574": {
+            "relative_l2": 0.1687332498357776,
+            "cosine": 0.9856785330530441,
+            "mse": 0.09579798441445413
+          },
+          "code-249": {
+            "relative_l2": 0.1510641361467736,
+            "cosine": 0.9885247368517265,
+            "mse": 0.07765711029229579
+          },
+          "code-1593": {
+            "relative_l2": 0.13983426051788386,
+            "cosine": 0.9901749328979351,
+            "mse": 0.0652846122556713
+          },
+          "docs-13984": {
+            "relative_l2": 0.19363303476096028,
+            "cosine": 0.9811016239836693,
+            "mse": 0.1308866411039099
+          },
+          "docs-8153": {
+            "relative_l2": 0.17179644809284378,
+            "cosine": 0.9851481276250266,
+            "mse": 0.10632774628532111
+          },
+          "docs-16026": {
+            "relative_l2": 0.1543733212173864,
+            "cosine": 0.9880130575433058,
+            "mse": 0.08227048508003616
+          },
+          "docs-11478": {
+            "relative_l2": 0.1500474975145276,
+            "cosine": 0.9886841417230818,
+            "mse": 0.0751806408449843
+          },
+          "math-2690": {
+            "relative_l2": 0.1731064837139216,
+            "cosine": 0.9849103185982974,
+            "mse": 0.10384543627088842
+          },
+          "math-6497": {
+            "relative_l2": 0.20821791278587548,
+            "cosine": 0.9781433393156035,
+            "mse": 0.15156085607413597
+          },
+          "math-10273": {
+            "relative_l2": 0.20871883842444217,
+            "cosine": 0.9780369271384934,
+            "mse": 0.15894070247591233
+          },
+          "math-6045": {
+            "relative_l2": 0.20450297938858192,
+            "cosine": 0.9789027995928945,
+            "mse": 0.14094226263415444
+          },
+          "general-56": {
+            "relative_l2": 0.29578075326977443,
+            "cosine": 0.9556809836646913,
+            "mse": 0.3167891870375838
+          },
+          "general-2503": {
+            "relative_l2": 0.2171317145556563,
+            "cosine": 0.976225615863058,
+            "mse": 0.1784692685823129
+          },
+          "general-2817": {
+            "relative_l2": 0.21960456624088825,
+            "cosine": 0.9756724395936027,
+            "mse": 0.17998816775253887
+          },
+          "general-2939": {
+            "relative_l2": 0.25693722419488596,
+            "cosine": 0.9666520445614829,
+            "mse": 0.2531072885493423
+          }
+        },
+        "per_domain": {
+          "code": {
+            "relative_l2": 0.16216826565900924,
+            "cosine": 0.9867653559617505,
+            "mse": 0.08848123200353043
+          },
+          "docs": {
+            "relative_l2": 0.16859390482938677,
+            "cosine": 0.9856950283977642,
+            "mse": 0.09866637832856288
+          },
+          "math": {
+            "relative_l2": 0.19930038354132742,
+            "cosine": 0.979975895218596,
+            "mse": 0.1388223143637728
+          },
+          "general": {
+            "relative_l2": 0.24900492408709504,
+            "cosine": 0.9686810910471212,
+            "mse": 0.2320884779804445
+          }
+        }
+      },
+      "vs_previous": {
+        "base": "Trellis 4096",
+        "base_l2": 0.20492456675543197,
+        "gain_pct": 2.82843172894075,
+        "ci95": [
+          1.201842501854096,
+          4.620686139631332
+        ],
+        "leave_one_out": [
+          2.483260259871134,
+          3.989159556854216
+        ],
+        "wins": 14,
+        "losses": 2,
+        "by_domain_pct": {
+          "code": 7.948622731796262,
+          "docs": 7.655890990197478,
+          "math": 2.843830942987513,
+          "general": -1.8293987083709329
+        }
+      },
+      "vs_h64": {
+        "base": "H64",
+        "base_l2": 0.20176215070145814,
+        "gain_pct": 1.3053664442882806,
+        "ci95": [
+          -0.3947007965528099,
+          3.3508498646510283
+        ],
+        "leave_one_out": [
+          0.8476689851471098,
+          2.382696992596145
+        ],
+        "wins": 12,
+        "losses": 4,
+        "by_domain_pct": {
+          "code": 5.653845461980634,
+          "docs": 7.280397627762092,
+          "math": 1.7380887804387402,
+          "general": -3.905776429505825
+        }
+      },
+      "combined_vs_hybrid": {
+        "base": "only_w2",
+        "base_l2": 0.19912841528892697,
+        "gain_pct": 14.847597474878139,
+        "ci95": [
+          13.971496582557624,
+          15.60404001629033
+        ],
+        "leave_one_out": [
+          14.483888504459907,
+          15.065239043221135
+        ],
+        "wins": 16,
+        "losses": 0,
+        "by_domain_pct": {
+          "code": 14.134508712933991,
+          "docs": 12.740817056859811,
+          "math": 14.412113039053597,
+          "general": 16.300865421945222
+        }
+      }
+    }
+  },
+  "checked_equal_scale_streams": 1024,
+  "changed_matrix_count": [
+    511,
+    511
+  ]
+}

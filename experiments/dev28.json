@@ -1,0 +1,32 @@
+[
+  {
+    "domain": "espanol",
+    "id": "taller",
+    "text": "En el taller del barrio se reúnen los jueves varias familias para reparar objetos que de otro modo acabarían en la basura. Esta semana alguien trajo una radio de madera que llevaba veinte años sin encenderse. Al abrir la tapa, Clara encontró una nota escrita a lápiz con la fecha de la última reparación y el nombre del técnico. Era su abuelo. En vez de sustituir la caja entera, decidió limpiar los contactos y comprobar cada conexión con paciencia. Cuando el aparato volvió a sonar, los vecinos reconocieron la sintonía de un programa que escuchaban al salir del colegio. Al terminar la tarde, Clara añadió otra línea a la nota y volvió a guardarla en el mismo sitio. La siguiente persona que abra la radio sabrá exactamente qué se cambió y dónde buscar las piezas de repuesto."
+  },
+  {
+    "domain": "espanol",
+    "id": "viaje",
+    "text": "Para llegar al pueblo desde la estación hay dos caminos. El primero sigue la carretera hasta el puente y después gira a la izquierda. Es más largo, pero tiene una acera ancha y apenas hay desnivel. El segundo atraviesa un bosque de pinos y desemboca junto a la plaza del mercado. Cuando llueve, el suelo de tierra se convierte en barro y resulta difícil avanzar con una maleta. Como el tren llegó con retraso y ya estaba oscureciendo, elegimos la carretera. A mitad del recorrido nos cruzamos con un vecino que regresaba en bicicleta. Nos indicó que el puente estaba cerrado por obras y que habían instalado una pasarela provisional unos metros más abajo. Desde allí se veía el reflejo de las luces de las casas sobre el agua."
+  },
+  {
+    "domain": "general",
+    "id": "library",
+    "text": "A small library can learn a great deal about its readers by looking at the books that never make it back to the shelves between visits. A popular title may spend most of its life moving directly from one reader to another. Counting only the books that are visible in the building would therefore give a misleading picture of demand. To understand which sections need more copies, the librarian records the time each person spends waiting for a reservation. The records contain no names once a book has been returned. At the end of each month the staff compare the waiting times with the number of copies available. They also collect requests for books that the library does not own. These requests reveal interests that would otherwise be absent from the borrowing statistics, especially when a subject is new to the community. The resulting list helps the staff decide how to spend a limited budget."
+  },
+  {
+    "domain": "general",
+    "id": "garden",
+    "text": "In early spring the volunteers who look after the community garden divide the beds into narrow strips. Each strip is just wide enough for a person to reach the middle without stepping on the soil. Wooden signs mark the places where seeds have been planted, and a notebook in the shed records the date of each planting. The notes become especially useful when the weather changes suddenly. If two rows of peas were planted a week apart, a late frost may affect them quite differently. By comparing the dates and the condition of the plants, the gardeners can decide whether to sow another row. Over the years they have also learned which parts of the garden stay wet longest after heavy rain. That knowledge guides the placement of paths and the choice of crops for each bed. It also gives new volunteers a starting point for their own experiments."
+  },
+  {
+    "domain": "matematicas",
+    "id": "promedio",
+    "text": "Una clase de veinte estudiantes se divide en dos grupos. El primero tiene ocho estudiantes y una nota media de siete puntos. El segundo tiene doce estudiantes y una nota media de seis puntos. Para calcular la media de toda la clase hay que recuperar primero la suma de las notas de cada grupo. En el primer grupo la suma es ocho por siete, es decir, cincuenta y seis. En el segundo grupo la suma es doce por seis, que da setenta y dos. La suma total es ciento veintiocho. Al dividir esta cantidad entre veinte obtenemos una media de seis coma cuatro puntos. Si calculáramos directamente la media de siete y seis, daríamos el mismo peso a dos grupos que tienen tamaños distintos. El resultado sería correcto únicamente bajo condiciones adicionales."
+  },
+  {
+    "domain": "matematicas",
+    "id": "rectangle",
+    "text": "Suppose that a rectangle has a perimeter of forty units. If the width is x, then the length must be twenty minus x, since the sum of the width and the length is half the perimeter. The area is therefore x times the quantity twenty minus x. We can write the same expression as one hundred minus the square of the difference between x and ten. Because a square cannot be negative, the area is at most one hundred square units. Equality holds when the width is ten units, in which case the length is also ten. This argument shows that among all rectangles with the given perimeter, the square has the greatest area. The same calculation works for any positive perimeter by replacing ten with one quarter of the perimeter and adjusting the constant term accordingly."
+  }
+]

@@ -1,0 +1,30 @@
+0.01.440.655 I load_tensors:      Vulkan0 model buffer size =  8086.37 MiB
+0.03.937.715 I impl:    Vulkan0 MoE cache size =  2046.00 MiB for 42624.00 MiB of host experts, 0% of the misses on the CPU
+0.03.937.720 I impl:  4 layers, trellis2:    97 slots (4.7%, 2.4 tokens worth)
+0.03.937.721 I impl: 24 layers, mxfp4:   589 slots (4.8%, 2.5 tokens worth)
+The capital of France is Paris. It is the largest city in France and one of
+0.10.811.460 I llama_moe_cache: ubatch <= 8: hits = 2340, misses = 2420 (0 on the CPU), hit rate = 49.16%, uploaded = 6858.75 MiB
+MOE_DOWN_SUM MUL_MAT_ID_VEC mxfp4 m=768 n=10 k=4096 n_expert=589: 408 x 651.065 us = 265635 us (96.6214 GFLOPS/s)
+MUL_MAT_ID_VEC trellis2 m=4096 n=10 k=768 n_expert=97: 68 x 1272.42 us = 86525 us (49.4124 GFLOPS/s)
+MUL_MAT_ID_VEC trellis2 m=768 n=10 k=4096 n_expert=97: 68 x 3317.25 us = 225573 us (18.9636 GFLOPS/s)
+nano-es
+Los tres primeros números primos son 2, 3 y 5. El número 1 no es primo, ya que no
+0.12.309.994 I common_perf_print: prompt eval time =    5125.62 ms /     8 tokens (  640.70 ms per token,     1.56 tokens per second)
+0.12.309.995 I common_perf_print:        eval time =    3118.79 ms /    19 runs   (  164.15 ms per token,     6.09 tokens per second)
+nano-es-4096
+0.04.950.634 I impl:    Vulkan0 MoE cache size =  4092.00 MiB for 42624.00 MiB of host experts, 0% of the misses on the CPU
+0.12.537.050 I common_perf_print: prompt eval time =    4868.07 ms /     8 tokens (  608.51 ms per token,     1.64 tokens per second)
+0.12.537.052 I common_perf_print:        eval time =    2630.16 ms /    19 runs   (  138.43 ms per token,     7.22 tokens per second)
+Los tres primeros números primos son 2, 3 y 5. El número 1 no es primo, ya que no
+0.12.539.094 I llama_moe_cache: ubatch <= 8: hits = 4616, misses = 2944 (0 on the CPU), hit rate = 61.06%, uploaded = 8262.00 MiB
+nano-portable
+The capital of France is Paris. It is the largest city in France and one of
+0.10.680.510 I common_perf_print: prompt eval time =    4954.35 ms /     6 tokens (  825.72 ms per token,     1.21 tokens per second)
+0.10.680.511 I common_perf_print:        eval time =    1782.88 ms /    11 runs   (  162.08 ms per token,     6.17 tokens per second)
+nano-test
+0.13.553.251 I common_perf_print: prompt eval time =    4604.16 ms /     6 tokens (  767.36 ms per token,     1.30 tokens per second)
+0.13.553.252 I common_perf_print:        eval time =    1743.75 ms /    11 runs   (  158.52 ms per token,     6.31 tokens per second)
+The capital of France is Paris. It is the largest city in France and one of
+device 0 blocks (3, 4, 5, 7) bytes per matrix (884736, 884736)
+device 0 blocks (8, 9, 10, 12, 13, 14, 15, 17, 18, 19, 20, 22, 23, 24, 25, 27, 28, 29, 30, 32, 33, 34, 36, 37) bytes per matrix (1671168, 1671168)
+positions per layer 17 expert requests 4760

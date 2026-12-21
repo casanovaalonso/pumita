@@ -1,0 +1,315 @@
+{
+  "control": {
+    "log_sha256": "e22ee1d6992304a1b3a33d0db71e012c0d80a825c1c6c08a63fa518cc8510782",
+    "matched_bytes": 3097874432,
+    "non_trellis_tensors": 297,
+    "reference": "FisherPilot"
+  },
+  "manual_synthetic": {
+    "comparison_sha256": "a825ca7f502a78ad9a7527c31cab46c9a3f09cd9f25e8afd757532076de7085d",
+    "discrepancies": [],
+    "model_differences": [],
+    "oracle_sha256": "37e7fa1c8230fbd0dc4b6b233ed05ddc85836f4f302e8856ab5bc6042f9f5a72",
+    "package_sha256": "7c192190993edbf96bffcc8f31cfad2756b392c9c17425247b2b6bc887c8a4fe",
+    "passed": true,
+    "runs": {
+      "base-forward": {
+        "generated_tokens": 5120,
+        "summary_sha256": "e4e67df1dbb859c5021b365c76fef2c3dbe3ab0ce0fbae029a17a64a055c2b8a",
+        "tasks": {
+          "gsm8k": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "count": 10,
+            "incorrect": 0,
+            "invalid": 0,
+            "truncated": 10
+          },
+          "mmlu": {
+            "accuracy": 0.5,
+            "correct": 5,
+            "count": 10,
+            "incorrect": 5,
+            "invalid": 0,
+            "truncated": 0
+          }
+        }
+      },
+      "base-reverse": {
+        "generated_tokens": 5120,
+        "summary_sha256": "baeb997525177c16791038c89141ae3de3e00aa1c099d67c49f60bf4402642c9",
+        "tasks": {
+          "gsm8k": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "count": 10,
+            "incorrect": 0,
+            "invalid": 0,
+            "truncated": 10
+          },
+          "mmlu": {
+            "accuracy": 0.5,
+            "correct": 5,
+            "count": 10,
+            "incorrect": 5,
+            "invalid": 0,
+            "truncated": 0
+          }
+        }
+      }
+    },
+    "suite": "synthetic"
+  },
+  "native_revision": "e881868",
+  "ngl0": {
+    "full_windows_status": "timeout",
+    "log_sha256": "33c2f11617445e43680abf012c444075a5d8cb66b3f762f83174e3104c9d1627",
+    "one_token": {
+      "0": {
+        "elapsed": 5.807108299995889,
+        "logits": [
+          9.92186546,
+          10.3597507,
+          11.5043221,
+          11.1306334
+        ]
+      },
+      "37": {
+        "elapsed": 4.690948000003118,
+        "logits": [
+          9.84346294,
+          10.3239088,
+          11.3991899,
+          11.0706253
+        ]
+      },
+      "max_abs_diff": 0.1051321999999999,
+      "options": [
+        362,
+        425,
+        356,
+        422
+      ],
+      "prompt": [
+        362
+      ],
+      "reader_sha256": "5ab7498c649102a83104d1bd9fc954e39390dfddd7765376e07c025937d9e041",
+      "require_vulkan": true
+    },
+    "timeout_seconds": 1200
+  },
+  "report": {
+    "beam_sha256": "822dbb548521b0b1902c21c75e8044a4e4de12b97c5c4b332e070e035d03a836",
+    "bytes": 4547720224,
+    "encoder": "h64-beam4-q4",
+    "ggml_base_sha256": "9d63c21c1886408fdf412bd724428c0ad5ea2752ca2113f180c6c76d5b7aac92",
+    "gpu_uuid": "00000000030000000000000000000000",
+    "h64_sha256": "ac966186d9d726e19884adb67cb1ceec370874b7598ad1a6a35c1f9e10422248",
+    "input_sha256": "2b7fc0362396a31971f733ed7798e677116deccb60b3329c21a0f623878e73ef",
+    "model_sha256": "32b5793f3e9624b6625cd301aff6814b6024bf42404f4bcd4388e6f843d18f3a",
+    "profile": "qwen3-8b-base",
+    "table_sha256": "ccf5da1fcfc0fc380f2d51db3054ed2da64ea109a046a8523e7c1946a86d039f",
+    "tensors": {
+      "f32": 145,
+      "q4_0": 6,
+      "q8_0": 146,
+      "trellis2": 102
+    }
+  },
+  "report_sha256": "a50734d52db0063ec011820b761826e8688dca01f44c0742326798410f30e902",
+  "same_model_and_report_sha256_on_clean_rebuild": true,
+  "scope": "development_base_only",
+  "single_pid_development_only": {
+    "clean_rebuild": {
+      "certified": false,
+      "coverage": {
+        "Dedicated": {
+          "max_gap_ms": 9445.959999997285,
+          "total": 1495,
+          "valid": 1294
+        },
+        "Local": {
+          "max_gap_ms": 9445.959999997285,
+          "total": 1495,
+          "valid": 1294
+        },
+        "Shared": {
+          "max_gap_ms": 9445.959999997285,
+          "total": 1495,
+          "valid": 1294
+        },
+        "available": {
+          "max_gap_ms": 61.94339999638032,
+          "total": 1495,
+          "valid": 1495
+        },
+        "modules_ok": {
+          "max_gap_ms": 76.34520000283374,
+          "total": 1495,
+          "valid": 1494
+        },
+        "private": {
+          "max_gap_ms": 61.94339999638032,
+          "total": 1495,
+          "valid": 1495
+        },
+        "working_set": {
+          "max_gap_ms": 61.94339999638032,
+          "total": 1495,
+          "valid": 1495
+        }
+      },
+      "elapsed_s": 70.0420542,
+      "failures": [],
+      "files": [
+        {
+          "bytes": 765440,
+          "path": "bin/ggml-base.dll",
+          "sha256": "9d63c21c1886408fdf412bd724428c0ad5ea2752ca2113f180c6c76d5b7aac92"
+        },
+        {
+          "bytes": 525312,
+          "path": "bin/quant-amd.exe",
+          "sha256": "ebc1b887ade5b8abab243b232bc59249b95f7e1e9e3f9a18d0c0b590f80bb8e9"
+        }
+      ],
+      "gpu_dedicated_pid_bytes": 110395392,
+      "gpu_local_bytes": 111190016,
+      "gpu_shared_delta_bytes": null,
+      "gpu_shared_pid_bytes": 135548928,
+      "installed_bytes": 1290752,
+      "observed_s": 70.0720530000035,
+      "pending": [
+        "process_tree",
+        "transient_modules",
+        "allocation_cross_check",
+        "clean_host",
+        "modules",
+        "sampling_100ms",
+        "gpu_local_bytes",
+        "gpu_dedicated_pid_bytes",
+        "gpu_shared_pid_bytes",
+        "gpu_shared_delta_bytes"
+      ],
+      "private_bytes": 322949120,
+      "requested_interval_ms": 40,
+      "samples_sha256": "47ef5a3b3bde38bbff40c67dda98dbb507abe54bb3664245fecc8259e5424772",
+      "trace_sha256": "82bb39f82469d372cd4d26185043bc6cb98807e9e792b2e967f539129dd5c975",
+      "working_set_bytes": 260423680,
+      "zip_bytes": 551486,
+      "zip_sha256": "282cf7cc1e4e4d4d13805989d60181cf65a0b25bb0f8ae25b033e39612789f17"
+    },
+    "first": {
+      "certified": false,
+      "coverage": {
+        "Dedicated": {
+          "max_gap_ms": 66494.23280000337,
+          "total": 1419,
+          "valid": 0
+        },
+        "Local": {
+          "max_gap_ms": 66494.23280000337,
+          "total": 1419,
+          "valid": 0
+        },
+        "Shared": {
+          "max_gap_ms": 66494.23280000337,
+          "total": 1419,
+          "valid": 0
+        },
+        "available": {
+          "max_gap_ms": 54.55200000142213,
+          "total": 1419,
+          "valid": 1419
+        },
+        "modules_ok": {
+          "max_gap_ms": 54.55200000142213,
+          "total": 1419,
+          "valid": 1418
+        },
+        "private": {
+          "max_gap_ms": 54.55200000142213,
+          "total": 1419,
+          "valid": 1419
+        },
+        "working_set": {
+          "max_gap_ms": 54.55200000142213,
+          "total": 1419,
+          "valid": 1419
+        }
+      },
+      "elapsed_s": 66.4897005,
+      "failures": [],
+      "files": [
+        {
+          "bytes": 765440,
+          "path": "bin/ggml-base.dll",
+          "sha256": "9d63c21c1886408fdf412bd724428c0ad5ea2752ca2113f180c6c76d5b7aac92"
+        },
+        {
+          "bytes": 525312,
+          "path": "bin/quant-amd.exe",
+          "sha256": "14db17c948548f36e7671a217d60f0e52be33c17231e21ade1682705a74cbd53"
+        }
+      ],
+      "gpu_dedicated_pid_bytes": null,
+      "gpu_local_bytes": null,
+      "gpu_shared_delta_bytes": null,
+      "gpu_shared_pid_bytes": null,
+      "installed_bytes": 1290752,
+      "observed_s": 66.49423280000337,
+      "pending": [
+        "process_tree",
+        "transient_modules",
+        "allocation_cross_check",
+        "clean_host",
+        "modules",
+        "sampling_100ms",
+        "gpu_local_bytes",
+        "gpu_dedicated_pid_bytes",
+        "gpu_shared_pid_bytes",
+        "gpu_shared_delta_bytes"
+      ],
+      "private_bytes": 323510272,
+      "requested_interval_ms": 40,
+      "samples_sha256": "6c2b96120ebff41e8b8afa523c72ff7a099df7a6ba97a9576452b2a1f8b0cf60",
+      "trace_sha256": "2c8b30b2c5704ebc656d8afee002de1dd63f38b3f38c936740112c139d34ebc2",
+      "working_set_bytes": 260935680,
+      "zip_bytes": 551485,
+      "zip_sha256": "44977a626499898a1ebfcfb5e39da269217467e103a805165d5db9d15ce4df92"
+    }
+  },
+  "trellis_replay": {
+    "matched_bytes": 1443889152,
+    "matrices": 102,
+    "mismatches": 0,
+    "reference": "historical Python encoder with Vulkan",
+    "sha256": "af604d1f75d1f872c493f0598c1e194b683b547416f04197454c3040217716d8"
+  },
+  "trellis_synthetic": {
+    "matched_bytes": 9216,
+    "sha256": "103df13901c22f12c0dc56050f4f59c2726ab6be4537fbd9d5650aa3decb27f4"
+  },
+  "vulkan": {
+    "bf16_to_base": {
+      "candidate_accuracy": 0.6062992125984252,
+      "candidate_mean_nll": 2.0329277764505065,
+      "candidate_ppl": 7.636411366882561,
+      "count": 508,
+      "documents": 4,
+      "log_candidate_ppl": 2.0329277764505065,
+      "log_ppl_ratio": 0.3961964239404503,
+      "log_teacher_ppl": 1.6367313525100562,
+      "max_logit_delta": 38.76820766925812,
+      "mean_kl": 0.6760783109740862,
+      "ppl_errors": {},
+      "ppl_ratio": 1.48616120652379,
+      "teacher_accuracy": 0.6673228346456693,
+      "teacher_mean_nll": 1.6367313525100562,
+      "teacher_ppl": 5.138346589428568,
+      "top1_agreement": 0.7244094488188977
+    },
+    "repeated_logit_hashes_match": true,
+    "scores_sha256": "0f76a333b5f5e4a062515fbd4d8ef77ef46188c1987348bc476ae6d24307962b"
+  }
+}

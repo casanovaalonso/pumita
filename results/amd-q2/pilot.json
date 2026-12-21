@@ -1,0 +1,18 @@
+{
+  "revision": "8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07",
+  "steps": 4,
+  "sha256": "89d31ac125d8088c060f737aedb259469406fa9f3983ca75818ee42047809196",
+  "seconds": 2.257616599999892,
+  "device": "AMD Radeon RX 9070 XT",
+  "experts": [
+    {
+      "id": 174,
+      "cal": 313,
+      "val": 43,
+      "reference": 46.42582702636719,
+      "nearest": 17.212528228759766,
+      "adapted": 12.297513961791992,
+      "edits": 17916
+    }
+  ]
+}

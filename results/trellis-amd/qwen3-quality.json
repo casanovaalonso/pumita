@@ -1,0 +1,170 @@
+{
+  "README.md": {
+    "sha256": "d0e184a8b4a08bf7aa6f2fea7336aea75e71ac1d27cebe89d409b9e2f68d1d21",
+    "chunks": 4,
+    "ub": 1,
+    "results": {
+      "Q8_0": {
+        "ppl": 22.0519,
+        "uncertainty": 3.37406
+      },
+      "T2": {
+        "ppl": 69.5676,
+        "uncertainty": 12.03155
+      },
+      "Q2_K": {
+        "ppl": 42.0025,
+        "uncertainty": 6.46615
+      },
+      "LDLQ": {
+        "ppl": 35.2811,
+        "uncertainty": 5.54217
+      },
+      "Refit": {
+        "ppl": 34.5939,
+        "uncertainty": 5.5148
+      }
+    }
+  },
+  "heldout.txt": {
+    "sha256": "0b12bee55543ea436e7a6538bb36d1b22a3eb143d469694e04e5f8f98158de7a",
+    "chunks": 16,
+    "ub": 256,
+    "results": {
+      "Q8_0": {
+        "ppl": 4.9519,
+        "uncertainty": 0.29368
+      },
+      "T2": {
+        "ppl": 16.2631,
+        "uncertainty": 1.27439
+      },
+      "Q2_K": {
+        "ppl": 13.0912,
+        "uncertainty": 0.9108
+      },
+      "LDLQ": {
+        "ppl": 8.3093,
+        "uncertainty": 0.55258
+      },
+      "Refit": {
+        "ppl": 8.3154,
+        "uncertainty": 0.5559
+      }
+    }
+  },
+  "calibration": {
+    "ids_sha256": "c7323383a0b95ebba2c52bfbefcd6a23523823a9b40d958253e0ea01edc85eab",
+    "positions": 16384,
+    "refit_error_ratios": {
+      "blk.0.ffn_down.weight": 0.9589668952620092,
+      "blk.0.ffn_gate.weight": 0.9604043307774134,
+      "blk.0.ffn_up.weight": 0.9632808786619975,
+      "blk.1.ffn_down.weight": 0.8708547397736495,
+      "blk.1.ffn_gate.weight": 0.9056576464893304,
+      "blk.1.ffn_up.weight": 0.959283205332995,
+      "blk.2.ffn_down.weight": 0.8388680450910831,
+      "blk.2.ffn_gate.weight": 0.881714241063081,
+      "blk.2.ffn_up.weight": 0.9242725895738376,
+      "blk.3.ffn_down.weight": 0.9135948198681112,
+      "blk.3.ffn_gate.weight": 0.9050042884705235,
+      "blk.3.ffn_up.weight": 0.9514678965082431,
+      "blk.4.ffn_down.weight": 0.9560325210206994,
+      "blk.4.ffn_gate.weight": 0.9208986990862358,
+      "blk.4.ffn_up.weight": 0.9554808913138392,
+      "blk.5.ffn_down.weight": 0.9718449590798078,
+      "blk.5.ffn_gate.weight": 0.7760664175534897,
+      "blk.5.ffn_up.weight": 0.8616793444844003,
+      "blk.6.ffn_down.weight": 0.8182601526928239,
+      "blk.6.ffn_gate.weight": 0.29298850732074583,
+      "blk.6.ffn_up.weight": 0.4233855585889604,
+      "blk.10.ffn_down.weight": 0.9779627908430709,
+      "blk.10.ffn_gate.weight": 0.9846779016456344,
+      "blk.10.ffn_up.weight": 0.9877945350988622,
+      "blk.11.ffn_down.weight": 0.9773501022697454,
+      "blk.11.ffn_gate.weight": 0.9841375021162605,
+      "blk.11.ffn_up.weight": 0.9866858568318071,
+      "blk.12.ffn_down.weight": 0.958735522438746,
+      "blk.12.ffn_gate.weight": 0.982259125869376,
+      "blk.12.ffn_up.weight": 0.9849982893410312,
+      "blk.13.ffn_down.weight": 0.9781705404575693,
+      "blk.13.ffn_gate.weight": 0.980781390872863,
+      "blk.13.ffn_up.weight": 0.9839132410247089,
+      "blk.14.ffn_down.weight": 0.9822755426720868,
+      "blk.14.ffn_gate.weight": 0.9787976697310377,
+      "blk.14.ffn_up.weight": 0.9830723067087048,
+      "blk.15.ffn_down.weight": 0.967902651041528,
+      "blk.15.ffn_gate.weight": 0.9782644080962085,
+      "blk.15.ffn_up.weight": 0.9822461458724899,
+      "blk.16.ffn_down.weight": 0.9444647730772265,
+      "blk.16.ffn_gate.weight": 0.9768828555434657,
+      "blk.16.ffn_up.weight": 0.981655257260989,
+      "blk.17.ffn_gate.weight": 0.9760923320936139,
+      "blk.7.ffn_down.weight": 0.9794365159791666,
+      "blk.7.ffn_gate.weight": 0.27554997642337187,
+      "blk.7.ffn_up.weight": 0.4292003961337244,
+      "blk.8.ffn_down.weight": 0.9831197543061206,
+      "blk.8.ffn_gate.weight": 0.9850725160287542,
+      "blk.8.ffn_up.weight": 0.9879755839158089,
+      "blk.9.ffn_down.weight": 0.9815146144922863,
+      "blk.9.ffn_gate.weight": 0.9850669738374649,
+      "blk.9.ffn_up.weight": 0.9888365612281738,
+      "blk.17.ffn_down.weight": 0.9815594713822106,
+      "blk.17.ffn_up.weight": 0.9805306247168227,
+      "blk.18.ffn_down.weight": 0.9740168400750047,
+      "blk.18.ffn_gate.weight": 0.9758979853101768,
+      "blk.18.ffn_up.weight": 0.9803108763936281,
+      "blk.19.ffn_down.weight": 0.9769841355936378,
+      "blk.19.ffn_gate.weight": 0.9729300356127969,
+      "blk.19.ffn_up.weight": 0.9772202195290866,
+      "blk.20.ffn_down.weight": 0.9807313022330874,
+      "blk.20.ffn_gate.weight": 0.97168861314747,
+      "blk.20.ffn_up.weight": 0.9773273091151401,
+      "blk.21.ffn_down.weight": 0.9785299802395476,
+      "blk.21.ffn_gate.weight": 0.9703067099447582,
+      "blk.21.ffn_up.weight": 0.9768180274985058,
+      "blk.22.ffn_down.weight": 0.9715703546262828,
+      "blk.22.ffn_gate.weight": 0.966676955917616,
+      "blk.22.ffn_up.weight": 0.9727349484624296,
+      "blk.23.ffn_down.weight": 0.9751683154186754,
+      "blk.23.ffn_gate.weight": 0.9664750151686022,
+      "blk.23.ffn_up.weight": 0.972101208626138,
+      "blk.24.ffn_down.weight": 0.9713068919693183,
+      "blk.24.ffn_gate.weight": 0.96658226290531,
+      "blk.24.ffn_up.weight": 0.9724009727662494,
+      "blk.25.ffn_down.weight": 0.9755218203484355,
+      "blk.25.ffn_gate.weight": 0.9672487379896164,
+      "blk.25.ffn_up.weight": 0.9736637410220971,
+      "blk.26.ffn_down.weight": 0.9757209819869103,
+      "blk.26.ffn_gate.weight": 0.9685578803996647,
+      "blk.26.ffn_up.weight": 0.9751435321212671,
+      "blk.27.ffn_gate.weight": 0.9701714711872799,
+      "blk.27.ffn_up.weight": 0.9761194251697237,
+      "blk.27.ffn_down.weight": 0.9662612267591822,
+      "blk.28.ffn_down.weight": 0.9671642923984427,
+      "blk.28.ffn_gate.weight": 0.971072045616217,
+      "blk.28.ffn_up.weight": 0.976273876308089,
+      "blk.29.ffn_down.weight": 0.9704169101394945,
+      "blk.29.ffn_gate.weight": 0.971353856456052,
+      "blk.29.ffn_up.weight": 0.9771426101975496,
+      "blk.30.ffn_down.weight": 0.9671340527308679,
+      "blk.30.ffn_gate.weight": 0.9736956484841306,
+      "blk.30.ffn_up.weight": 0.9779992824473719,
+      "blk.31.ffn_down.weight": 0.9723306437828317,
+      "blk.31.ffn_gate.weight": 0.9747765100934449,
+      "blk.31.ffn_up.weight": 0.9786076018788317,
+      "blk.32.ffn_down.weight": 0.9689768154603684,
+      "blk.32.ffn_gate.weight": 0.975118930774989,
+      "blk.32.ffn_up.weight": 0.97856140250089,
+      "blk.33.ffn_down.weight": 0.9664377061844099,
+      "blk.33.ffn_gate.weight": 0.9730565881371009,
+      "blk.33.ffn_up.weight": 0.9760023422517858,
+      "blk.34.ffn_down.weight": 0.9551452539315556,
+      "blk.34.ffn_gate.weight": 0.9622497812893164,
+      "blk.34.ffn_up.weight": 0.963008818006638,
+      "blk.35.ffn_down.weight": 0.9413708175872687,
+      "blk.35.ffn_gate.weight": 0.9375429067379893,
+      "blk.35.ffn_up.weight": 0.9317237963828278
+    }
+  }
+}

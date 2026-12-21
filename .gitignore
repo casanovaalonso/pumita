@@ -1,0 +1,22 @@
+.venv-agent/
+.venv/
+__pycache__/
+*.pyc
+/build/
+/data/rtr28/
+
+# Local datasets and runs
+/data/
+/.unsloth_attachments/
+/agent_tools/unsloth-mcp.json
+/results/runs/
+.env
+.env.*
+*.safetensors
+*.gguf
+*.ckpt
+*.pfx
+*.pem
+.vs/
+.pytest_cache/
+/.worktrees/

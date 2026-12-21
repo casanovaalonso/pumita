@@ -1,0 +1,48 @@
+{
+  "README.md": {
+    "sha256": "d0e184a8b4a08bf7aa6f2fea7336aea75e71ac1d27cebe89d409b9e2f68d1d21",
+    "chunks": 4,
+    "ub": 1,
+    "results": {
+      "KLpilot": {
+        "ppl": 32.031,
+        "uncertainty": 4.93801
+      },
+      "SeqPilot": {
+        "ppl": 32.2562,
+        "uncertainty": 4.96976
+      },
+      "FisherPilot": {
+        "ppl": 30.3692,
+        "uncertainty": 4.45994
+      },
+      "JointPilot": {
+        "ppl": 30.3904,
+        "uncertainty": 4.46495
+      }
+    }
+  },
+  "heldout.txt": {
+    "sha256": "0b12bee55543ea436e7a6538bb36d1b22a3eb143d469694e04e5f8f98158de7a",
+    "chunks": 16,
+    "ub": 256,
+    "results": {
+      "KLpilot": {
+        "ppl": 7.8684,
+        "uncertainty": 0.53424
+      },
+      "SeqPilot": {
+        "ppl": 7.862,
+        "uncertainty": 0.53385
+      },
+      "FisherPilot": {
+        "ppl": 7.2327,
+        "uncertainty": 0.467
+      },
+      "JointPilot": {
+        "ppl": 7.246,
+        "uncertainty": 0.46845
+      }
+    }
+  }
+}

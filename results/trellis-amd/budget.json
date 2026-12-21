@@ -1,0 +1,38 @@
+[
+  {
+    "model": "Nano-Trellis2-MXFP4.gguf",
+    "file_bytes": 54803508448,
+    "expert_weights": 90194313216,
+    "expert_matrices": 56,
+    "fixed_bytes": 10109005024,
+    "budget_gib": 32,
+    "reserve_gib": 4,
+    "ceiling_bpw": 1.7700243251664298,
+    "projected_gib": {
+      "2.25": 33.03974458575249,
+      "3.375": 44.85224458575249,
+      "3.5": 46.16474458575249,
+      "4": 51.41474458575249,
+      "4.5": 56.66474458575249
+    },
+    "highest_fitting_bpw": null
+  },
+  {
+    "model": "Qwen4-35B-A3B-Q4_K_M.gguf",
+    "file_bytes": 36078191840,
+    "expert_weights": 33017561088,
+    "expert_matrices": 123,
+    "fixed_bytes": 16052487392,
+    "budget_gib": 32,
+    "reserve_gib": 4,
+    "ceiling_bpw": 3.3951105334894445,
+    "projected_gib": {
+      "2.25": 23.598481386899948,
+      "3.375": 27.922700136899948,
+      "3.5": 28.403168886899948,
+      "4": 30.325043886899948,
+      "4.5": 32.24691888689995
+    },
+    "highest_fitting_bpw": 3.375
+  }
+]

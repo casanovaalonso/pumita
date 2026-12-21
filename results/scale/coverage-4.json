@@ -1,0 +1,234 @@
+{
+  "manifest": "2334f050b7ab091cd391b6a86e6e7d352396cf3d4ead57972866af73a2350026",
+  "uncalibrated": 120,
+  "domains": {
+    "all": {
+      "unseen": 40,
+      "selections": 573440,
+      "fraction": 6.975446428571428e-05,
+      "coefficient_share": 6.075382892153824e-05
+    },
+    "code": {
+      "unseen": 10,
+      "selections": 143360,
+      "fraction": 6.975446428571428e-05,
+      "coefficient_share": 6.317531240161752e-05
+    },
+    "docs": {
+      "unseen": 9,
+      "selections": 143360,
+      "fraction": 6.277901785714285e-05,
+      "coefficient_share": 3.8021231882578996e-05
+    },
+    "math": {
+      "unseen": 11,
+      "selections": 143360,
+      "fraction": 7.672991071428571e-05,
+      "coefficient_share": 7.23942518094155e-05
+    },
+    "general": {
+      "unseen": 10,
+      "selections": 143360,
+      "fraction": 6.975446428571428e-05,
+      "coefficient_share": 6.94245195974519e-05
+    }
+  },
+  "layers": {
+    "5": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 0
+    },
+    "7": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 1
+    },
+    "9": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 3
+    },
+    "12": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 0
+    },
+    "14": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 1
+    },
+    "16": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 4
+    },
+    "18": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 1
+    },
+    "21": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 4
+    },
+    "23": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 0
+    },
+    "25": {
+      "unseen": 7,
+      "selections": 20480,
+      "fraction": 0.000341796875,
+      "coefficient_share": 0.0003769415705095154,
+      "uncalibrated": 3
+    },
+    "27": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 1
+    },
+    "30": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 9
+    },
+    "32": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 10
+    },
+    "34": {
+      "unseen": 1,
+      "selections": 20480,
+      "fraction": 4.8828125e-05,
+      "coefficient_share": 3.7137076398329605e-05,
+      "uncalibrated": 1
+    },
+    "36": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 13
+    },
+    "39": {
+      "unseen": 3,
+      "selections": 20480,
+      "fraction": 0.000146484375,
+      "coefficient_share": 0.00011782000050920319,
+      "uncalibrated": 7
+    },
+    "41": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 3
+    },
+    "43": {
+      "unseen": 2,
+      "selections": 20480,
+      "fraction": 9.765625e-05,
+      "coefficient_share": 5.4400293928826707e-05,
+      "uncalibrated": 3
+    },
+    "45": {
+      "unseen": 5,
+      "selections": 20480,
+      "fraction": 0.000244140625,
+      "coefficient_share": 0.0003781624832791793,
+      "uncalibrated": 9
+    },
+    "48": {
+      "unseen": 2,
+      "selections": 20480,
+      "fraction": 9.765625e-05,
+      "coefficient_share": 6.690756574201491e-05,
+      "uncalibrated": 7
+    },
+    "50": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 3
+    },
+    "52": {
+      "unseen": 1,
+      "selections": 20480,
+      "fraction": 4.8828125e-05,
+      "coefficient_share": 4.2911092050642793e-05,
+      "uncalibrated": 7
+    },
+    "54": {
+      "unseen": 1,
+      "selections": 20480,
+      "fraction": 4.8828125e-05,
+      "coefficient_share": 4.7422577073087064e-05,
+      "uncalibrated": 1
+    },
+    "57": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 3
+    },
+    "59": {
+      "unseen": 11,
+      "selections": 20480,
+      "fraction": 0.000537109375,
+      "coefficient_share": 0.0004679531151283245,
+      "uncalibrated": 5
+    },
+    "61": {
+      "unseen": 0,
+      "selections": 20480,
+      "fraction": 0.0,
+      "coefficient_share": 0.0,
+      "uncalibrated": 1
+    },
+    "64": {
+      "unseen": 4,
+      "selections": 20480,
+      "fraction": 0.0001953125,
+      "coefficient_share": 8.351459165847192e-05,
+      "uncalibrated": 13
+    },
+    "66": {
+      "unseen": 3,
+      "selections": 20480,
+      "fraction": 0.000146484375,
+      "coefficient_share": 2.7936843881575277e-05,
+      "uncalibrated": 7
+    }
+  }
+}

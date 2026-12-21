@@ -1,0 +1,6 @@
+[
+  {},
+  {"w1_bits":12,"w2_bits":12,"gaussian_steps":24},
+  {"w1_bits":6,"w2_bits":6,"gaussian_steps":24},
+  {"w1_bits":8,"w2_bits":8,"gaussian_steps":24}
+]

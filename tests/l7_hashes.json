@@ -1,0 +1,13 @@
+{
+  "layers.7.gate.weight": "0be2d2bbf3bc588fbad67579c56622da101501da75cfe32a0b43c3bd03bdbe4a",
+  "layers.7.router_biases": "c1a2eb626b43f74ac8a36efcde0b52b691aca1217a311fef1f8f355e011eee30",
+  "layers.7.routed_expert_down_proj.weight": "e09ba308300a2ffd8c8ce6e37057a9ac4562c6687992921d11b06839554f698e",
+  "layers.7.routed_expert_norm.weight": "dc48438068928543d3ae2d9b5aadf890fbd68e9633a9639c49164ba1ccbf5984",
+  "layers.7.routed_expert_up_proj.weight": "c27d9736523b1d0c029ce3f3ae2849a5b730e136e558b19ef0d2e7fda0c5a1e1",
+  "layers.7.shared_experts.w1.weight.codes": "c31fcfa786b986d6365111d4187470f58148c5992a3f0e595be4a55df1380a09",
+  "layers.7.shared_experts.w1.weight.scales": "7e175fd90263152dea7fb0e3808e5fc0e76cdc2fecfefa59e6b420ec5cbe7d97",
+  "layers.7.shared_experts.w2.weight.codes": "546de958238e712d747594eb19713ca3cfd502d043bd9a2d530e2a13f2965e2b",
+  "layers.7.shared_experts.w2.weight.scales": "d36a0292bfe5c6ebf9ead59e2b256d9ca489671a03c374dac92c062bf163beaf",
+  "experts_layer_07.bin": "027050c207c096a2a97ea7842baf949ab84334a7bad521cfcfe4beadcf8db79f",
+  "codebooks.pt": "a9bc79e78e4ecbb828de43b67a2a8162ad11d1b573621d2c5ddc056cfdd1372f"
+}

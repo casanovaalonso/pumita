@@ -1,0 +1,67 @@
+{
+  "binaries": {
+    "nano_vulkan.dll": "5e4b5695589a3de87d2d9c603d419079a4cb4a7710904a1dae5d335f5b90336c",
+    "trellis_viterbi.spv": "18580069190993e069baa67fa0fa950e203e278ddb0ffbd2155bd7df1b891b85"
+  },
+  "counts": {
+    "cost_close": 180,
+    "cost_equal": 180,
+    "path_equal": 180,
+    "proved_tie": 0,
+    "scale_equal": 180,
+    "verified": 180
+  },
+  "index_sha256": "187f6ee15905d96f59343d7ea143fb98b634034446b772335bf061d0543c919e",
+  "passed": true,
+  "pins": {
+    "bf16_sha256": "2b7fc0362396a31971f733ed7798e677116deccb60b3329c21a0f623878e73ef",
+    "calibration_fit_sha256": "8ce5da7c4b960605fb28e850ad24aabac7806974c4ae9c2321caeae9638f284d",
+    "dev_sha256": "ce8a0f09f2bbdc808a78562feec1be6d42f52546ad99a9d0fcc53b81a50bb43d",
+    "draws_sha256": "7f0b8b431bae53ba3f9cf9f942bd3c4292aa46b916126b6180881a36582a2e58",
+    "eligible_units_sha256": "92f01974b965c3913e7f86274976bda6828beea2c0158f7ad63d45e829f02154",
+    "fit_sha256": "1ea54e981e460dfeb11e7efb09badb67e5a72e369c7ba98887e85eeb771302a8",
+    "n": 16,
+    "parent_sha256": "62d62dcbfe12522c094c1e0c07e04936b92e4b56666ce730171c42c00c4bc408",
+    "rank": 8,
+    "seed": 11
+  },
+  "recipe_sha256": "f97151a7a84511b020ec8f9a5466500cb2f1e7ededdbe702c36410a077a0f76d",
+  "schema": "pilot-viterbi-v1",
+  "searches": 180,
+  "sources": {
+    "ablation.py": "e6e4e77c58528efc54e40e302218fc6c547b64823b7d457e909ba3adbdcb2333",
+    "amd_q2.py": "a2a7ab8996d87bc464d2f98195aa6a2a3081d3d85b46872c5a46c4ce23894ca9",
+    "candidates.py": "313dc5eb6440fed4daa1b8d8fc6a09ddb6d384d4f10183ae451d066152f5ab4a",
+    "curvature.py": "e15fe012ad4188ec7b52e6c97814cbb482c6ea97270fe20f382cdb89b4d56803",
+    "device.py": "fb5dec6f2dad257d960eb8e18fcf7e8e103740deb4218393e68dc8ed3c131bf4",
+    "dispatch.py": "d609e02a83923f36025bada6732ba23abdd6dadc967f30b7c1d2cd88a131af23",
+    "inference.cpp": "810982a06defa222c43e95512e7b218a1d899bb51970a88aaf410c7d0ba0dab0",
+    "model.py": "10459072b03e93dfda76ebd4ae3d9591cd81fcb8da9c479869d8cf508e3e4d48",
+    "pilot_capture.py": "8e6efc9c4c359bf625cec7a450b539aa4a9b2f5f475c2aa6593d1dd95903d811",
+    "pilot_viterbi.py": "252048dba1e7e593f0a7f24455c915ac37642185bc06bf322b9f6fa764e65845",
+    "pilot_weights.py": "0579acabdb2ff6a83984c1562239ff7b41e667c03a2d9fe4d583cd218259f75b",
+    "qwen3_ldlq.py": "b285acd12061e363bc0578cfb8947c891e50a12b24b15f93ac9284e49a1e7275",
+    "qwen3_trellis.py": "25d97ebe954e1582ab246cea527dbe896c9e3acd8bebf80ac77573f6c127f997",
+    "recipe.py": "08180c22733031c3e24b95d3b16a73a7548a0a372d60f9e6e8fbc3bfc9b7b391",
+    "rerank.py": "b9674d2d57b21e36c89f452e89ac63eff23e1f1cccc3dd135cbc20948ba77b5d",
+    "study.py": "885fe4b3ea7c3e13066dc499619b795093aa048f5e193911f47146845e4fc21f",
+    "trellis.py": "3e461da67e9ee5a056919e319759f728845b210c3aea2ec516add2368d449762",
+    "trellis_viterbi.comp": "72eb2dd95d3d0b04f713f9b37c3a4cf2314552dcb499d358fefb0cfb9e2affb2",
+    "units.py": "922b99477e0ee6f2e4b5acb261e021bedb0692df4e88b96d4ac01ce64b486848",
+    "vk_engine.py": "a0c5ab7d2bd232fb4325155ffbc406a8c14854edaf15c871b8f9860eaf8e093a"
+  },
+  "table_sha256": "ccf5da1fcfc0fc380f2d51db3054ed2da64ea109a046a8523e7c1946a86d039f",
+  "vulkan": {
+    "name": "AMD Radeon RX 9070 XT",
+    "driver": "AMD proprietary driver 26.12.1 (LLPC) 8389032",
+    "api": "1.4.367"
+  },
+  "indices": [
+    0,
+    32,
+    64,
+    96,
+    128
+  ],
+  "report_sha256": "0d011c19b7420b0a81ae3a73ec37316cb869acbaed20d15366a78c28ea838cff"
+}

@@ -1,0 +1,188 @@
+{
+  "format": "h64-v1",
+  "revision": "8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07",
+  "steps": 4,
+  "capture": "386c423351028416d64d30484e1448fbd44996881423864f8ab551d4e7383180",
+  "quantizer": "a720467d8f6359494fad0757131d6dead159205104818369371d14a3bc93c338",
+  "builder": "0dc487f655d289cd12606f94638dff29ea4ac0b24d3c3543ab736d75d9a5bb5c",
+  "scale_builder": "48c46e5b7b677d9f713184e1fb6c456fb3e1909f1c576793144b1252bc375037",
+  "device": "AMD Radeon RX 9070 XT",
+  "torch": "2.9.1+rocmsdk20260116",
+  "banks": [
+    {
+      "layer": 5,
+      "sha256": "a6aeaa923caf72ae77173c4923001c9a330b1966abacac1382b596716d2f686c",
+      "seconds": 21.635232099994028,
+      "uncalibrated": 0
+    },
+    {
+      "layer": 7,
+      "sha256": "3db53c7ba4cad34b11030906872891edccfc14d26700032dc66078f8af0140dd",
+      "seconds": 19.47971599999437,
+      "uncalibrated": 1
+    },
+    {
+      "layer": 9,
+      "sha256": "3593a2081822fec41cc1e0e54f29aaefa46cf2f6e23e00f18636c2eb97557a1e",
+      "seconds": 19.058833099996264,
+      "uncalibrated": 3
+    },
+    {
+      "layer": 12,
+      "sha256": "357fbcbb0db1929dd38587a2f3f7b17002304ea704efcbc2395773e643cbd085",
+      "seconds": 19.691845299996203,
+      "uncalibrated": 0
+    },
+    {
+      "layer": 14,
+      "sha256": "c555c1633181886d87c29fe06f17e22e3b6a28250ecc1c9ee0b760a865294e50",
+      "seconds": 19.870649900003627,
+      "uncalibrated": 1
+    },
+    {
+      "layer": 16,
+      "sha256": "df3dc854579c62008a32bff47048c4fece28158b7d9e311e6a3313302caa40ea",
+      "seconds": 19.84794229999534,
+      "uncalibrated": 4
+    },
+    {
+      "layer": 18,
+      "sha256": "d72eead266592b4f8ed91700cee81e4b1a14d3728e748d257b03fc9492547168",
+      "seconds": 20.299049599998398,
+      "uncalibrated": 1
+    },
+    {
+      "layer": 21,
+      "sha256": "e31d969ba8448b7e424faae1492e8cb9bd327e634275f57d8c930d2086c73091",
+      "seconds": 19.463669800003117,
+      "uncalibrated": 4
+    },
+    {
+      "layer": 23,
+      "sha256": "bed3fa18825a857d04cc533017e0c7c195ca509c06d171e21b43f46b5a2861f2",
+      "seconds": 19.389094800004386,
+      "uncalibrated": 0
+    },
+    {
+      "layer": 25,
+      "sha256": "349e4e4568b9d01185c6c330847e16359ff4c789d6e7f80d94c0ff9b0d56cfc8",
+      "seconds": 19.903557400000864,
+      "uncalibrated": 3
+    },
+    {
+      "layer": 27,
+      "sha256": "928abe8dbb89482337df4e425499a6df4a0f661af19de9e6cc8717e58593a7ce",
+      "seconds": 19.73775200000091,
+      "uncalibrated": 1
+    },
+    {
+      "layer": 30,
+      "sha256": "4411c70aef4e83386b0736a40b3dd44442d13d6cc4d6aa6c6e9c241e2110b9ff",
+      "seconds": 20.123690499996883,
+      "uncalibrated": 9
+    },
+    {
+      "layer": 32,
+      "sha256": "7b927e1464260bcb8248877882121d004e2b0ebb678bb73ddce941d60449e458",
+      "seconds": 20.08056480000232,
+      "uncalibrated": 10
+    },
+    {
+      "layer": 34,
+      "sha256": "9b9906812b1341a261f66e6067195635d2bc06e4a0abaf43111215f893866307",
+      "seconds": 20.142809199998737,
+      "uncalibrated": 1
+    },
+    {
+      "layer": 36,
+      "sha256": "a90842fae67261907703c336ac7035d708901a8eee5b1acb1d64d6ec1925e1b0",
+      "seconds": 19.59616129999631,
+      "uncalibrated": 13
+    },
+    {
+      "layer": 39,
+      "sha256": "8bc80cd5fb752fbac6c60eb819fcb722ec3c4314c006f031aa5c5edae769cc78",
+      "seconds": 19.684333099998184,
+      "uncalibrated": 7
+    },
+    {
+      "layer": 41,
+      "sha256": "3a73b33b32c1d23a6275b67d21269c2e2405d5feb66b7edc24b36447a0d8a799",
+      "seconds": 19.826202700001886,
+      "uncalibrated": 3
+    },
+    {
+      "layer": 43,
+      "sha256": "6f1f8dffe1d210885f5352175ec2c7f8f75b26f89b2497ebd4c12d22ee543dfc",
+      "seconds": 20.291770399999223,
+      "uncalibrated": 3
+    },
+    {
+      "layer": 45,
+      "sha256": "8fa06e03ae7a6f6778bbbe6abf39e201362e3881bc803e35efb709845e3eae02",
+      "seconds": 19.662268300002324,
+      "uncalibrated": 9
+    },
+    {
+      "layer": 48,
+      "sha256": "22298860599b5e07aba22003892af8cc1bd20b39fccc6b9090c371dcaa82ec6e",
+      "seconds": 20.87024100000417,
+      "uncalibrated": 7
+    },
+    {
+      "layer": 50,
+      "sha256": "7d6d985d46a6914176c5aa0700214ba05bcacca303696a8f0a40872d7e3b34ee",
+      "seconds": 20.007184900001448,
+      "uncalibrated": 3
+    },
+    {
+      "layer": 52,
+      "sha256": "969b247ddde818d2814280900d4c4efb3079c803094148ecc9fdceb8c6d926f6",
+      "seconds": 20.033610899998166,
+      "uncalibrated": 7
+    },
+    {
+      "layer": 54,
+      "sha256": "dff712c22407f65df152378988aa5b8f3a9794e81b951d7b7ac511d1f2d71908",
+      "seconds": 19.664780099999916,
+      "uncalibrated": 1
+    },
+    {
+      "layer": 57,
+      "sha256": "689b8266b0ffcad8266caf523adf309f5e9bf63f986260d4666ef968fc59ebf5",
+      "seconds": 19.808029100000567,
+      "uncalibrated": 3
+    },
+    {
+      "layer": 59,
+      "sha256": "aa520573593c4f09acbdd757bb12575513fe96cee4e8f282b4f6e54c7ac8d4fb",
+      "seconds": 19.61507680000068,
+      "uncalibrated": 5
+    },
+    {
+      "layer": 61,
+      "sha256": "adef8c2ff192f68c2645198c96f022ef9eacab9be71f7a6c64af3f0c26c7be32",
+      "seconds": 19.957448399996792,
+      "uncalibrated": 1
+    },
+    {
+      "layer": 64,
+      "sha256": "6b43be19abe10b97b16fa999c981636af4a066a18df7b54072ddbd10a07e9903",
+      "seconds": 20.278967399994144,
+      "uncalibrated": 13
+    },
+    {
+      "layer": 66,
+      "sha256": "27143b25bd863a4cd283949aa868c378476572673daf5d364791a494e4a6e825",
+      "seconds": 20.247590899998613,
+      "uncalibrated": 7
+    }
+  ],
+  "positions": 13824,
+  "shards": {
+    "consolidated-00001-of-00004.safetensors": "f7a6ffbcbe96242076b318ede8d13e9e38564722a32408d8518a8120ba25ba3e",
+    "consolidated-00002-of-00004.safetensors": "6b7d762f3d42c0814af95b8072eeb80cf6fdf84bce5a11872cc76d8d7b5f156e",
+    "consolidated-00003-of-00004.safetensors": "c223213ae9037270e62d21d140c9df7dea0811c7f7cd5586b2cb1eeb59e3e1c5",
+    "consolidated-00004-of-00004.safetensors": "259048d286b6ba23b26c9664336be73976a7d9f296ac975420152c9a26b5bf54"
+  }
+}

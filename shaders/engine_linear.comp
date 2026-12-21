@@ -1,0 +1,24 @@
+#version 450
+layout(local_size_x=128) in;
+layout(std430,binding=0) buffer Arena {uint w[];};
+layout(std430,binding=1) readonly buffer Segment {uint data[];} bank[8];
+layout(push_constant) uniform Args {
+    uint segment, matrix, src, dst, cols, rowBase;
+} p;
+shared float partial[128];
+void main(){
+    uint row=p.rowBase+gl_WorkGroupID.x, i=gl_LocalInvocationID.x;
+    float s=0.;
+    for(uint col=i*2;col<p.cols;col+=256){
+        uint v=bank[p.segment].data[p.matrix+(row*p.cols+col)/2];
+        s+=uintBitsToFloat(v<<16)*uintBitsToFloat(w[p.src+col]);
+        s+=uintBitsToFloat(v&0xffff0000u)*uintBitsToFloat(w[p.src+col+1]);
+    }
+    partial[i]=s;
+    barrier();
+    for(uint j=64;j>0;j>>=1){
+        if(i<j) partial[i]+=partial[i+j];
+        barrier();
+    }
+    if(i==0) w[p.dst+row]=floatBitsToUint(partial[0]);
+}

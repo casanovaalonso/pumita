@@ -1,0 +1,110 @@
+{
+  "factor": 4,
+  "device": "cpu",
+  "full": false,
+  "calibration": "ebe2e1fe76f7dae4a782cb79c36092ebdb4901a82edc12b886ef008438d0af4b",
+  "validation": "bf4e41e5515309970d7c31b70f5c943ec7de9fff59218a4638ff4420b9334b42",
+  "experts": [
+    {
+      "expert": 74,
+      "cal": 2,
+      "effective": 1.9604776756445657,
+      "val": 0
+    },
+    {
+      "expert": 248,
+      "cal": 251,
+      "effective": 58.89762444017317,
+      "val": 27
+    },
+    {
+      "expert": 120,
+      "cal": 1045,
+      "effective": 151.53478850066276,
+      "val": 168
+    }
+  ],
+  "metrics": {
+    "s0-a0-p0-g0": {
+      "seconds": 0.7945445999939693,
+      "calibration": 135561.48794150352,
+      "weighted_calibration": 27552.737341017986,
+      "expert_error": 0.1458177373820541,
+      "single_changes": 0,
+      "scale_changes": 0,
+      "pair_stage_changes": 0
+    },
+    "s4-a0-p0-g0": {
+      "seconds": 8.925470999995014,
+      "calibration": 53246.54924571514,
+      "weighted_calibration": 10632.439563720487,
+      "expert_error": 0.16460203809037463,
+      "single_changes": 57559,
+      "scale_changes": 0,
+      "pair_stage_changes": 0
+    },
+    "s8-a0-p0-g0": {
+      "seconds": 17.939066799997818,
+      "calibration": 42760.69552281499,
+      "weighted_calibration": 8204.691147307924,
+      "expert_error": 0.16458340322159,
+      "single_changes": 107279,
+      "scale_changes": 0,
+      "pair_stage_changes": 0
+    },
+    "s16-a0-p0-g0": {
+      "seconds": 33.09148860001005,
+      "calibration": 36749.78663650155,
+      "weighted_calibration": 6720.340846754312,
+      "expert_error": 0.158005829176025,
+      "single_changes": 189391,
+      "scale_changes": 0,
+      "pair_stage_changes": 0
+    },
+    "s32-a0-p0-g0": {
+      "seconds": 62.92866170000343,
+      "calibration": 31618.331632882357,
+      "weighted_calibration": 5509.764977271079,
+      "expert_error": 0.1472195960106106,
+      "single_changes": 344860,
+      "scale_changes": 0,
+      "pair_stage_changes": 0
+    },
+    "s4-a1-p0-g0": {
+      "seconds": 19.50298340000154,
+      "calibration": 42378.19026149809,
+      "weighted_calibration": 7953.301423054247,
+      "expert_error": 0.14887090757213997,
+      "single_changes": 105822,
+      "scale_changes": 214443,
+      "pair_stage_changes": 0
+    },
+    "s4-a0-p1-g0": {
+      "seconds": 13.785958699983894,
+      "calibration": 46026.88017940521,
+      "weighted_calibration": 8992.680097503733,
+      "expert_error": 0.16635465754026832,
+      "single_changes": 57559,
+      "scale_changes": 0,
+      "pair_stage_changes": 25597
+    },
+    "s4-a0-p0-g1": {
+      "seconds": 8.123529399992549,
+      "calibration": 55587.59883069992,
+      "weighted_calibration": 9544.87865906101,
+      "expert_error": 0.15705171895569037,
+      "single_changes": 57569,
+      "scale_changes": 0,
+      "pair_stage_changes": 0
+    }
+  },
+  "sources": {
+    "p1.py": "0e06f05a48369dd43f3980be0c11a76962f84456e42abd9873ddc217761595b7",
+    "p1_dev.py": "1c014ea589753025f3803698c0797e3aa0e2d17f95fb1e502fcf7bb2c6c5d607",
+    "p1_pairs.py": "745b141f97b1367ed2d9160d2893decf0c77b5a7ae90bb77322ad29432daa22e",
+    "p1_quick.py": "c08843f44f876e2d099abe572eed69fbc447ecb3d0988f847be6c2562da2dc1e",
+    "p1_router.py": "97fdfd504aa4b19cc012faca1878b55ba3d313345c2cd32bddc08fa8711f533c",
+    "p1_scales.py": "1102b720f6b918996357aa13b89cc429770cd1eaeee56cec2712110a69e7d047",
+    "amd_q2.py": "7ea4024f9991ef22af414b4096b4fada35f78e3c59c4bad27d1e6025c66f90d2"
+  }
+}

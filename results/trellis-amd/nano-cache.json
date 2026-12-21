@@ -1,0 +1,38 @@
+[
+  {
+    "cache_mib": 2048,
+    "output_sha256": "78dd3434980e05a1d197c0d2bf1b0095ab1cf55eb2b283ab43faf7a9da6c5525",
+    "metrics": [
+      "0.22.233.176 I common_perf_print:        eval time =    9791.87 ms /    63 runs   (  155.43 ms per token,     6.43 tokens per second)",
+      "0.22.234.709 I common_memory_breakdown_print: |   - Vulkan0 (RX 9070 XT) | 16304 = 5059 + (10208 =  8086 +    2120 +       1) +        1035 |",
+      "0.22.235.085 I llama_moe_cache: ubatch <= 8: hits = 11718, misses = 8162 (0 on the CPU), hit rate = 58.94%, uploaded = 22557.38 MiB"
+    ]
+  },
+  {
+    "cache_mib": 4096,
+    "output_sha256": "78dd3434980e05a1d197c0d2bf1b0095ab1cf55eb2b283ab43faf7a9da6c5525",
+    "metrics": [
+      "0.20.185.836 I common_perf_print:        eval time =    8446.34 ms /    63 runs   (  134.07 ms per token,     7.46 tokens per second)",
+      "0.20.187.799 I common_memory_breakdown_print: |   - Vulkan0 (RX 9070 XT) | 16304 = 3013 + (12254 =  8086 +    4166 +       1) +        1035 |",
+      "0.20.188.171 I llama_moe_cache: ubatch <= 8: hits = 13579, misses = 6301 (0 on the CPU), hit rate = 68.30%, uploaded = 17136.94 MiB"
+    ]
+  },
+  {
+    "cache_mib": 4096,
+    "output_sha256": "78dd3434980e05a1d197c0d2bf1b0095ab1cf55eb2b283ab43faf7a9da6c5525",
+    "metrics": [
+      "0.23.935.367 I common_perf_print:        eval time =    9447.26 ms /    63 runs   (  149.96 ms per token,     6.67 tokens per second)",
+      "0.23.937.828 I common_memory_breakdown_print: |   - Vulkan0 (RX 9070 XT) | 16304 = 3013 + (12254 =  8086 +    4166 +       1) +        1035 |",
+      "0.23.938.263 I llama_moe_cache: ubatch <= 8: hits = 13579, misses = 6301 (0 on the CPU), hit rate = 68.30%, uploaded = 17136.94 MiB"
+    ]
+  },
+  {
+    "cache_mib": 2048,
+    "output_sha256": "78dd3434980e05a1d197c0d2bf1b0095ab1cf55eb2b283ab43faf7a9da6c5525",
+    "metrics": [
+      "0.20.566.106 I common_perf_print:        eval time =   11247.04 ms /    63 runs   (  178.52 ms per token,     5.60 tokens per second)",
+      "0.20.569.153 I common_memory_breakdown_print: |   - Vulkan0 (RX 9070 XT) | 16304 = 5059 + (10208 =  8086 +    2120 +       1) +        1035 |",
+      "0.20.569.620 I llama_moe_cache: ubatch <= 8: hits = 11718, misses = 8162 (0 on the CPU), hit rate = 58.94%, uploaded = 22557.38 MiB"
+    ]
+  }
+]

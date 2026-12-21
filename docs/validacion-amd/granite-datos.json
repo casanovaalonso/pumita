@@ -1,0 +1,912 @@
+{
+  "rule": "first 16 per domain in V01 order; exact source roundtrip; first 128 Granite tokens; exclude shared 32-grams",
+  "view_sha256": "93eb574e28694e96a03af276c8bc35c4a702c292a2113d18be22e4eadb7a5210",
+  "source_tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "granite_tokenizer_sha256": "d3b4df07a0ce3940b15c77e2ea17ab5627ca0c4bf982d2eb37966aea0a81c918",
+  "arrays_sha256": {
+    "fit": "6f5380f02c04d5c02542a3359fce3a8b5a5070415f3d3d8a73b5ead01e5ee8c2",
+    "dev": "7e529418c2c51f96687a56e714e25dd42278b911d29b4818bc6d8dcd378f08a0"
+  },
+  "rows": {
+    "fit": [
+      {
+        "id": "enwiki:55617849",
+        "origin": "https://en.wikipedia.org/wiki/Azar%20v.%20Garza",
+        "source_tokens_sha256": "44ef10b023e93bea1067f8c1706e51d8c35490036ecce1e864b85e228b2c8eb5",
+        "granite_tokens_sha256": "e222ad0d1b397c6f49d917bd4300f2fd8b64a664a783b3f5a3f5de3ca1889ded",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55621482",
+        "origin": "https://en.wikipedia.org/wiki/Onsan%20illness",
+        "source_tokens_sha256": "aed34f006c0873d6e8f0a744656c2091ee96f9d62e2a4070bba4f8079fec39ab",
+        "granite_tokens_sha256": "037633d7cc1638e3ba5bc86d3aaa0954a14973f26b481d73e3251a7b1b34312f",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55623433",
+        "origin": "https://en.wikipedia.org/wiki/2017%E2%80%9318%20Fordham%20Rams%20men%27s%20basketball%20team",
+        "source_tokens_sha256": "d4df47b87c87e46458bb4a5171a17c1eba40de92b474db638a5cefc0669f05fe",
+        "granite_tokens_sha256": "4806d3280993292b369430549db457715177855778a61e986012e4bdd153ff8a",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55625239",
+        "origin": "https://en.wikipedia.org/wiki/Perdoname%20%28Demis%20Roussos%20song%29",
+        "source_tokens_sha256": "d8e897810128fb707ea7dc8fc13433f7c78ca88007e0cafc41f69e481f727fbf",
+        "granite_tokens_sha256": "7d3d40bc46cfa42d9cd2ecf83d48c651bcd01e7a660627778454e235fe48e44e",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55616999",
+        "origin": "https://en.wikipedia.org/wiki/Tributes%3A%20Remembering%20Some%20of%20the%20World%27s%20Greatest%20Wrestlers",
+        "source_tokens_sha256": "0ebde542f925fc1c7c39ede3d4f5020d14673ab12ed55e11941692ba1d3342cc",
+        "granite_tokens_sha256": "dcd271f2d3b198ec06564db07c529d055ad31280629a699f756f9270c88109c0",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55619749",
+        "origin": "https://en.wikipedia.org/wiki/Vistalite%20%28album%29",
+        "source_tokens_sha256": "2656194cd2a3245baed3b6c39999e328dd95f4e139bfee39598f615ef6d16bcb",
+        "granite_tokens_sha256": "c783b04319bb10db47ae8f142a96c941fdf06d555438ba4153c2270faaf9740d",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55618258",
+        "origin": "https://en.wikipedia.org/wiki/Red%20Christmas",
+        "source_tokens_sha256": "eddeadd6b15a36c45bd6bb41936d807b062faa7d11890b837ba24c8c1ba633c1",
+        "granite_tokens_sha256": "6d82427dfb83af284356e3acfb93d7b15b5e3f5f46d9bc8165b7b0f12a7eb50b",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55618589",
+        "origin": "https://en.wikipedia.org/wiki/The%20Jibaro%27s%20Verses",
+        "source_tokens_sha256": "fa906877c49a5ac189c195a23b0f1dd2e2957ec601639aef88ca66a08568f185",
+        "granite_tokens_sha256": "15ddf09052c0d5fdfcf25837ec37dea9b0a926e9b0f82c9690631a8f532bf26b",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55619670",
+        "origin": "https://en.wikipedia.org/wiki/Antonio%20Sivera",
+        "source_tokens_sha256": "f253da19ca8522031a953cd825547e04394b25c2cc16df9c2774973984661ac6",
+        "granite_tokens_sha256": "88925de93956dd06a39dac8bc94ef07a51fa2de8edf7760783c9b3632e2d6e1b",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55619910",
+        "origin": "https://en.wikipedia.org/wiki/Because%20%28Demis%20Roussos%20song%29",
+        "source_tokens_sha256": "7c7736b1c6decb870399beda13d97b51306f0e8d1ff142d6069ea211b5b74265",
+        "granite_tokens_sha256": "43b5a0483f2ee5dafe7fd848f06b77fd2b6f9593736bb8b3d9b9b79bcf793a8b",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55620832",
+        "origin": "https://en.wikipedia.org/wiki/Frederick%20S.%20Woods",
+        "source_tokens_sha256": "65c1551d6f5b4b39e441e1771dc77c9086199ed580447f21d84fc59f26f8170d",
+        "granite_tokens_sha256": "bf28caace5cd3e407dce107121ac29732335cde9bcfd177c945ebe4a4837967d",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55619970",
+        "origin": "https://en.wikipedia.org/wiki/Samir%20Kumar%20Saha",
+        "source_tokens_sha256": "d29685f381bea1e2ac47fcfd6323467419a6b2bb22040447993793a94625e75c",
+        "granite_tokens_sha256": "c0ba1e59396f89df0ce81274902e2974f80999496c25f6787b80e2bfca8ba7bb",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55617777",
+        "origin": "https://en.wikipedia.org/wiki/Sally%20Young%20Kanosh",
+        "source_tokens_sha256": "bf882c2f0421b72e0851a898444326e498e825225631bdabaa69e4aca8f34d6b",
+        "granite_tokens_sha256": "dd038b7dea786e5cbe3cd8c87679421f3f131c28cffd7d8b9638bb49423471bf",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55615463",
+        "origin": "https://en.wikipedia.org/wiki/Alexis%20Velela",
+        "source_tokens_sha256": "55d514e6043c428769e47ace909deaae7a83f81aff87f5585558519dfff75c32",
+        "granite_tokens_sha256": "19dc97df33abdddade5f650d7e67e8c5fc6a183f5a036ea6a73dda6ee6101dac",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55622175",
+        "origin": "https://en.wikipedia.org/wiki/Stoughton%20High%20School%20%28Wisconsin%29",
+        "source_tokens_sha256": "0359cff608caf43113f2046ab6892cb33439101859777cd7a6a31499cd1e486d",
+        "granite_tokens_sha256": "e73ad39c9af7f84e40f6416478a9b469d803455da34e7e4309e465953e0066dd",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55621651",
+        "origin": "https://en.wikipedia.org/wiki/Football%20at%20the%201973%20All-Africa%20Games%20%E2%80%93%20Men%27s%20qualification",
+        "source_tokens_sha256": "8ca1b2e0a153409b2bfb603c3a3a5028e936e80e827eea080bff585a4e876bb0",
+        "granite_tokens_sha256": "07cf48ef21350266f0b070470379c49615c617acd981415b66f83807164a5733",
+        "domain": "prose_en"
+      },
+      {
+        "id": "math.stackexchange.com:4903831",
+        "origin": "https://math.stackexchange.com/questions/4903831",
+        "source_tokens_sha256": "4fb559447f8e62adf7dc818e213b29b8da36d4579a5fd502f765ffedf1b0c5c9",
+        "granite_tokens_sha256": "10af0fd69b53dfa74b18b531ccaef321116d5c94d1bb911664a67ebbfa734976",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902796",
+        "origin": "https://math.stackexchange.com/questions/4902796",
+        "source_tokens_sha256": "8ba08f0e0430880288f547dd27cee4cb785c23341ea9ba00bd417420d6d3fbfe",
+        "granite_tokens_sha256": "069ca319f7c5cc977a999271e8d2813f279a4402769e6a6a61c17699c9f5ee1f",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902225",
+        "origin": "https://math.stackexchange.com/questions/4902225",
+        "source_tokens_sha256": "5c6ba003cb61347de4abaa93479cafa339a644849adf3db7c793ea4a62874002",
+        "granite_tokens_sha256": "15b4918c61394808f2d716dd62509e559a90a7ee7903f0238a02c7cf4f819d05",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4903499",
+        "origin": "https://math.stackexchange.com/questions/4903499",
+        "source_tokens_sha256": "fbb07e5486499f152eafa6e1c940c0e321fd40849cc2b730b96b5e769b7cb801",
+        "granite_tokens_sha256": "e06898f9edf53f79ff8ae5b01672bf0a80a2459996ee33f3def8e6bbbda819dc",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902019",
+        "origin": "https://math.stackexchange.com/questions/4902019",
+        "source_tokens_sha256": "447fa872a3b6e30b518483b69ce0dc3588d8ef33f393dbe90abb2c40e0d242e9",
+        "granite_tokens_sha256": "4ce204ab6573e4f54834ac2737d7a5c65b8d4e70a2feb8f45c1b8e5502eb4763",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902204",
+        "origin": "https://math.stackexchange.com/questions/4902204",
+        "source_tokens_sha256": "91047961c54c0e791f9f0d3cd0d4f538d9e6415df56f406d90986f87a0391ddc",
+        "granite_tokens_sha256": "e4de44950f783bfcb40faa462fdd9cc83b0e7eee44b934cd829f033b3cd6a81b",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902729",
+        "origin": "https://math.stackexchange.com/questions/4902729",
+        "source_tokens_sha256": "2ed220fe38b22b13d3ada24414dd94f770bcd9ea749f3831847379494b373ef0",
+        "granite_tokens_sha256": "7c6afea446ca26bfae0eb8d123ac9c3458a64a6be632a042c8dafd9704783f54",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902291",
+        "origin": "https://math.stackexchange.com/questions/4902291",
+        "source_tokens_sha256": "cd8ab4aa112b4c1bbcec89f9ae0886f32285340b27a81b18c093dba3dbc1b70f",
+        "granite_tokens_sha256": "10ece81f41626c3b0123edf560e3838f25470980bc0b81464eb00d51fd7f6ab3",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902875",
+        "origin": "https://math.stackexchange.com/questions/4902875",
+        "source_tokens_sha256": "5b1f743cfb9a314b0c4996ce429bf2a3c2314201f267101023485ad5358f44e9",
+        "granite_tokens_sha256": "2fe558fd28aa5e6a1423f7da6de8b2ac99994efdd406d223961ca4875a5f71f4",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902614",
+        "origin": "https://math.stackexchange.com/questions/4902614",
+        "source_tokens_sha256": "abfa9068af9583f47576e0fb671bdb22e76c9a67e9106ed19cdc111c6623c1e6",
+        "granite_tokens_sha256": "3166ce7fccb6a639c5501d57ea26cb3cf2234a1612f6b95b6ec51eea34962e58",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902950",
+        "origin": "https://math.stackexchange.com/questions/4902950",
+        "source_tokens_sha256": "144c9a54904db63456e57ede0d6252440bef355c1b5c6349122fdd738882f676",
+        "granite_tokens_sha256": "7ea9b9410424ce7b118e2a41ae79f5ba7c0488d76dc4dbebd028b8ef938b255d",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902495",
+        "origin": "https://math.stackexchange.com/questions/4902495",
+        "source_tokens_sha256": "c274fcff3bfab9e0d54bc15f1fa12af44a5479b1433799d7d0a586b3f0974d3c",
+        "granite_tokens_sha256": "cb1c7787b9ed1dcd5ad768ec19a273c50c5cdacf97f256c8db652e78322a5f34",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4903286",
+        "origin": "https://math.stackexchange.com/questions/4903286",
+        "source_tokens_sha256": "27eb9a4bb24e4993928c8373ab63bb094f5d0f127960009ef392e1c3faf44646",
+        "granite_tokens_sha256": "e9609a39a3fb305335a8f4fca48cf062f2ea0fb734fabca3a2f23e2b77d2c33d",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4901983",
+        "origin": "https://math.stackexchange.com/questions/4901983",
+        "source_tokens_sha256": "381e39737e10c5551a9a756b4d63f86e08d3ef7213794d7c730fa947fc95f333",
+        "granite_tokens_sha256": "2124ba1225937c64990275bbf5b410badb835c095120b8ab202fa0f38ef4de8d",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902275",
+        "origin": "https://math.stackexchange.com/questions/4902275",
+        "source_tokens_sha256": "ee98c6431f03f52dee44452c3ae597758c525cc00225be3e1e2303e6fe778a59",
+        "granite_tokens_sha256": "0b9aa1210ef262662888aefafee6386be6f89669c7780a2699936190310ce523",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902273",
+        "origin": "https://math.stackexchange.com/questions/4902273",
+        "source_tokens_sha256": "238d5dd8c32743bf58fc8e8e5bd3a064dd60f799bc54b471d906ae58318b82d1",
+        "granite_tokens_sha256": "4df8b2df74a4d300e9cf1657d548b8ec1ed79f56cdced82963170b0de0afc9f2",
+        "domain": "math_en"
+      },
+      {
+        "id": "git:watvis/edassistant@a4be2849a65abcf2f81f9c01a2172ec67aa38853:extension/examples/9582250_11.py:4f4b8a7609dcfff52d3c1c02840b34f3e8d23146",
+        "origin": "watvis/edassistant",
+        "source_tokens_sha256": "7d05337e7d1590c382d38cd96f92a9074c344810e0a2e6f45f1550b26b755843",
+        "granite_tokens_sha256": "18535b19c0c2afd9daae7f0a4dda9bb1e71c03e6e75ffc717fbe29bbeceace31",
+        "domain": "code"
+      },
+      {
+        "id": "git:aquilesc/klimaat_helpdesk_website@552bb8069c05fa9bbeb6798f99f8f52cbbf974cf:klimaat_helpdesk/volunteers/migrations/0001_initial.py:4f4b527ccbd45eecb6ca7ba08775acd8d826c233",
+        "origin": "aquilesc/klimaat_helpdesk_website",
+        "source_tokens_sha256": "53ec61d75a70fa845b324b019b7d8a83bc60c4bae0a124dc298ee497be3db245",
+        "granite_tokens_sha256": "81da681dbddb521fe412d98ed48ff50cdc11e0ccbeac9b668f0da7a29ce4ca1d",
+        "domain": "code"
+      },
+      {
+        "id": "git:petuum/tuun@8eec472dbf0e5e695449b0fa2d98985469fd5b30:tests/backend/test_dragonflybackend.py:4f4a70b3da7dd6f9b6aa2db3fce5ecbb59fc8fb0",
+        "origin": "petuum/tuun",
+        "source_tokens_sha256": "ece7ad24d6734723acccfdde7c1f1036889dbcbbecf4e365f4710035f39e3d74",
+        "granite_tokens_sha256": "93a6e50793b88ef4266679c3b789467d0df8882bc206d1d0f0b52dc526d0fa87",
+        "domain": "code"
+      },
+      {
+        "id": "git:asyikin98/skinferm@72fd1ad6339c96adf5ec154bde566de9eb1472c3:detailsScrape/sentonerd/sentonerd.py:4f4a2752149d2cd528c3a83216394a38e7c0510d",
+        "origin": "asyikin98/skinferm",
+        "source_tokens_sha256": "3fa776b1a394b8a95e07706e605689812a30dcde3ada767635bc26df355c40fa",
+        "granite_tokens_sha256": "6e1f1d9b8eb05a1940b724eb6d4f3529fa89281b629b7f98dd209803014ad8dc",
+        "domain": "code"
+      },
+      {
+        "id": "git:je-chen/je_old_repo@a8b2f1ac2eec25758bd15b71c64b59b27e0bcda5:GmailWrapper_JE/venv/Lib/site-packages/pyasn1_modules/rfc6955.py:4f4a1b9ca12af690ae4edc5af73f1a74b2f89a43",
+        "origin": "je-chen/je_old_repo",
+        "source_tokens_sha256": "acbe7cbc400a29651d0f59e9fa767feb1e71a3420cb307c8cb58b588d6bd482c",
+        "granite_tokens_sha256": "12f6113bb93d2d576c7028098892fc609fb43940b2134c840a014044768002a4",
+        "domain": "code"
+      },
+      {
+        "id": "git:kenmercuslai/checkio@c7702221e1bc0b0b30425859ffa6c09722949d65:checkio/Dropbox/The Most Frequent Weekdays/the_most_frequent_weekdays.py:4f4cd9de6f103fdcfd41e4268b253d0c9507fe8e",
+        "origin": "kenmercuslai/checkio",
+        "source_tokens_sha256": "d32e6cc41831f1543e8a4d91c365964a2a8c3dbd7a7c3491ad3d445207f8a5e9",
+        "granite_tokens_sha256": "1f740dd6cf7ee38955b872458326a448cea9a7d8c89799d7421d3152093d7261",
+        "domain": "code"
+      },
+      {
+        "id": "git:jounivatanen/nlp-and-deep-learning@2fddcc2c39787713d33d17e80565de4ed073ca60:src/supervised_class2/bias_variance_demo.py:4f4d28595bf74922a5afd5422875134585a4e6db",
+        "origin": "jounivatanen/nlp-and-deep-learning",
+        "source_tokens_sha256": "6d6a11b4a578895e360f0d53c5a19a97c2bfe0247a638118c0be0359e92dc998",
+        "granite_tokens_sha256": "d98593898ba5ede7b1f4d35f85995bb521522b9838b6c4a27b78aec1692f755a",
+        "domain": "code"
+      },
+      {
+        "id": "git:ewenwan/dtpp@0a10dd8c61596d5326fbbe70dcac0eae59088c27:tools/importance_sampling_val.py:4f4a048f9254658238f272348a9aa320a6ab0e54",
+        "origin": "ewenwan/dtpp",
+        "source_tokens_sha256": "18a9bc8fcde7e139ddd091ea40e274d997d8b34a6676aa230802a830d65805a7",
+        "granite_tokens_sha256": "e6b97bee19155423dac1f031f536f8e00d61f69f55579e94e5eef6f960a5af34",
+        "domain": "code"
+      },
+      {
+        "id": "git:russss/pydms@14cca0faec16767fcb8c2519428c407c664dc081:tasks/scan.py:4f4d05fb77068bde292dcbf5b29d70a4fbd9bb14",
+        "origin": "russss/pydms",
+        "source_tokens_sha256": "bc9a47d759ddbb4ceeaa56b8d5a3dbeae7742b2bfd2b83d49420b6e2cadf51c0",
+        "granite_tokens_sha256": "e060f2d43d6fb572451216301ccc983d0584ccbf906b387787311b08515e9c94",
+        "domain": "code"
+      },
+      {
+        "id": "git:icsme2020/ws-dream@80a97f0a5cc272596d96fa86f4b5a42ae76e437c:benchmarks/model-based/BiasedMF/run_tp.py:4f4fc54de632b2c19ba544b73901a3a15d65bf72",
+        "origin": "icsme2020/ws-dream",
+        "source_tokens_sha256": "9c700e8176ba072d3fb38655bf06d873a25f3ca9e032ed816c5647e9db1de3fb",
+        "granite_tokens_sha256": "24b9846192e0974ffce03f4e125a083a1d4b1214f0403fb858b349b0448089b9",
+        "domain": "code"
+      },
+      {
+        "id": "git:falcinspire/3detr@67a6e8a0ff32a01a76d0b2f29eb421287977474d:datasets/kitti_raw_mapping.py:4f4ba34a85f9b7df43515a9abf911090fc5ded68",
+        "origin": "falcinspire/3detr",
+        "source_tokens_sha256": "465caf3f35321b30c27b1feb5136675083995b307731c17fc18e92838b5cc1b1",
+        "granite_tokens_sha256": "d9503d227a7843d5e7e27d2117671ad43cf4637a87fa4b43a280a036774232cb",
+        "domain": "code"
+      },
+      {
+        "id": "git:dyex719/deepchem@e25d9945dd229764621b9ca60ed2284e4832767f:deepchem/feat/tests/test_graph_features.py:4f4f7157cb19dc3aeb506dbe8ac3d393d3a9bb9a",
+        "origin": "dyex719/deepchem",
+        "source_tokens_sha256": "04483c89cc83cc604a11bbd878f3a77c0727a4999f448f93f20202155e217dba",
+        "granite_tokens_sha256": "8e4a4210ece61706ebf0d6dbb1c994bc4b25bbe0e7fcc4f1f7d45caac4a3d739",
+        "domain": "code"
+      },
+      {
+        "id": "git:kastelo-labs/nuitka@06499909ef1e0e3e34f712914cdca551ecc5e03d:nuitka/importing/ImportCache.py:4f4dbb66fc5a1a8ff3fa9a07ed43e5c08e2723bb",
+        "origin": "kastelo-labs/nuitka",
+        "source_tokens_sha256": "7e27135cf4f590d9a79844e0752da9fae784cf74da84026bcdfb745e43d64e53",
+        "granite_tokens_sha256": "f4860e8e20a76613c15554e51c2ca4dbd8cf11cd4ca8cd297305be910e8d4292",
+        "domain": "code"
+      },
+      {
+        "id": "git:violynn/models@21b56ce5fb06eb906912ed0b735e1ab596d3b390:research/object_detection/obRec/generate_tfrecord.py:4f4fae0a4d9a070a8ae904c3d3f391ba93d6a147",
+        "origin": "violynn/models",
+        "source_tokens_sha256": "c7ac393641b06d16d923a8428855a5a2b64b6650308b9875c1a51f0e7a7c200b",
+        "granite_tokens_sha256": "05d1ea1f2efefcc478167aba0fe31629008c807d28e52b8d55baa4dc989bff46",
+        "domain": "code"
+      },
+      {
+        "id": "git:aksoo/nipype@f7d7a1c277a2f49bb16197acda080c6799d8ebeb:nipype/interfaces/semtools/segmentation/tests/test_auto_BRAINSCut.py:4f4c3366704e57451b1c96397c596e28dd8d624c",
+        "origin": "aksoo/nipype",
+        "source_tokens_sha256": "f03939c2627321d99bf701f3b6841fc138b5906a6390cdd791b6a06a765e4bf1",
+        "granite_tokens_sha256": "41c802da33433f953a5695eb2bc994d84a7b05b7f59b71a4b3c16acd3156b75b",
+        "domain": "code"
+      },
+      {
+        "id": "git:jesbu1/spinningup@fd54d9e06febc7ff5696a63d1e84e2c16d38e486:gym/gym/envs/classic_control/pendulum.py:4f4b049d3aea4bd55e2b5d5813f11a0626fbebb3",
+        "origin": "jesbu1/spinningup",
+        "source_tokens_sha256": "fec28f07072652cb5661ddd0ff6ad6fa1a8de94424db14e19f52956a6b0430a1",
+        "granite_tokens_sha256": "ebe944f76ba4b2d7706ad72c381d375035f76845b407b9867c9c976f752f28e2",
+        "domain": "code"
+      },
+      {
+        "id": "eswiki:8187260",
+        "origin": "https://es.wikipedia.org/wiki/Haseena%20Moin",
+        "source_tokens_sha256": "3e29c97208719dddba869e71847129f93e289596f9135a4ee075bb107abc983c",
+        "granite_tokens_sha256": "47750885f1782fff304df83fed14ba48ce27a3b7879f8f33cc64ff66bddd0854",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8187725",
+        "origin": "https://es.wikipedia.org/wiki/Mambo%20%28serie%20digital%29",
+        "source_tokens_sha256": "154d8e7fa9dea7b4cbb0f1f6b13b1e336c1deb85315d17ff7bcb7e7794484972",
+        "granite_tokens_sha256": "05708d7867c4462550b7d91b01cbfd4caee9bb1b88ca98a667853297087fb414",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8187587",
+        "origin": "https://es.wikipedia.org/wiki/Vasugupta",
+        "source_tokens_sha256": "fa35b92fa2be4ac92d3f78d3cac8dd20b177d2c0fade58c8a3173d3c3aab48d9",
+        "granite_tokens_sha256": "c00a1484218223597da47ca872a6441ef4c7f3beef7b45fbdd39f9ca77afcb83",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8190295",
+        "origin": "https://es.wikipedia.org/wiki/Erzs%C3%A9bet%20Bal%C3%A1zs",
+        "source_tokens_sha256": "59ccee2e152654f47d6664c2dc82053c94ca5a719d71cdc7ee35cd44158eb566",
+        "granite_tokens_sha256": "c8fe3dd29d261af87cf260143bd3ab5767861329cea6b24d1c4b0f566e32d1fb",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8188005",
+        "origin": "https://es.wikipedia.org/wiki/Cambio%20fon%C3%A9tico%20%C2%ABs%20%E2%86%92%20h%C2%BB%20del%20quechua%20de%20Huaylas",
+        "source_tokens_sha256": "c9f41f5a4567c18548cf7723a812c9fac1cd79dcb8929c7b20b0014355722389",
+        "granite_tokens_sha256": "651d8de5fe1611b8a2840168381456db00a9afedcd4392c08dd45ca5b36e6ffb",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8188723",
+        "origin": "https://es.wikipedia.org/wiki/Jes%C3%BAs%20Andr%C3%A9s%20Ram%C3%ADrez",
+        "source_tokens_sha256": "bfdbdb159b422270394b8eb111012370c25b2059326a28b7678ff3ebdada5e1b",
+        "granite_tokens_sha256": "7b30b74a5c4944623d9bd0bd20710f65bdd953136bc445c604eccd36feaca53e",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8191786",
+        "origin": "https://es.wikipedia.org/wiki/Doma%20y%20castraci%C3%B3n%20del%20Reino%20de%20Galicia",
+        "source_tokens_sha256": "1ef87ba62bf6c69996a5687e9bf8713b67a0bf3a8c4ec1193b1bd761c2a618a5",
+        "granite_tokens_sha256": "c9bbd157c9ef1a3190e3f9e2226973a7e95a990d63b6589aa96ce1431a2e5e4e",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8191705",
+        "origin": "https://es.wikipedia.org/wiki/Hermanas%20del%20Coraz%C3%B3n%20de%20Jes%C3%BAs%20Sacramentado",
+        "source_tokens_sha256": "835c77bcfb1046d1effd8da584c49b5de743c00142ddcbecfdcc91491e8a1917",
+        "granite_tokens_sha256": "4e507e39eaf4c5960027228b189642af347a2f275962e5e42d82d04a3ff1db9a",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8186247",
+        "origin": "https://es.wikipedia.org/wiki/Cagliari%20Dinamo%20Academy",
+        "source_tokens_sha256": "66917eaa19a03c7e890ea1063915c95e653bcb2135fa12014af0a2df3f57075c",
+        "granite_tokens_sha256": "a2990bdfe42e26b131891765820d294e10ff2e2c4e36b5841e90bcf9f41c764b",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8192622",
+        "origin": "https://es.wikipedia.org/wiki/Georges%20Miez",
+        "source_tokens_sha256": "17301a520f99f1222aa7cc0478e2cce95c8e4fb32e3ada8e3b02184a1a76034b",
+        "granite_tokens_sha256": "56680c4ff43fdeab353e339d061a505d98c78487ea6d526f2c86d3ad90a44c5f",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8186558",
+        "origin": "https://es.wikipedia.org/wiki/Liga%20de%20Eslovaquia%20de%20balonmano",
+        "source_tokens_sha256": "9f3ddf2ba333cd52accb36572de954ae32467b59e4dcdfc4d0408772ddd680b8",
+        "granite_tokens_sha256": "66b8ec8dee6d6bbad8e6b7dad04f5376894f5434bf8bb7dd454c0c17b77b939d",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8192226",
+        "origin": "https://es.wikipedia.org/wiki/Postmodern%20Jukebox",
+        "source_tokens_sha256": "d53b4b8db0eb0a9ea2aea78518928f528e3acdd4a607044196cc81cb2ba3428b",
+        "granite_tokens_sha256": "6f5b89cd2cc6f7bbea8e3da803325346b100d8dcbdab7d550a342d72900e9f54",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8189799",
+        "origin": "https://es.wikipedia.org/wiki/Cabo%20Bojeador%20%28Filipinas%29",
+        "source_tokens_sha256": "25d54d5581c1be25b6245b97d204754db81b189dbb1e3482070e66dd7cfdfa31",
+        "granite_tokens_sha256": "b8a7e11226da0ca1072ccc7881e5bc674ae8e5cfdabe10449a7f9d611ead13a8",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8187739",
+        "origin": "https://es.wikipedia.org/wiki/Rafael%20Trigueros",
+        "source_tokens_sha256": "6d972bb82382f40ba368dd2184a847565ce3ad7ab7f3eff28dc471c930750d52",
+        "granite_tokens_sha256": "3fb0fa07db3d87cd4f724c5045fcc2443a7335eaaa0972abdf3df2e0fb07d8a2",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8186045",
+        "origin": "https://es.wikipedia.org/wiki/%C3%81gnes%20Keleti",
+        "source_tokens_sha256": "2bffa3464fac424a543071324346b33fd34503bddf2025204c832f40a7bb5149",
+        "granite_tokens_sha256": "7a01393bd4eceaf8e03d9b6d32463832330a39f1ae8e744a7abac0f1f6604e79",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8189112",
+        "origin": "https://es.wikipedia.org/wiki/Ahn%20So-hee",
+        "source_tokens_sha256": "c891642fb31a1c7fc47f8c085a45bc64bc654304bbaf118bf753cb780e59011c",
+        "granite_tokens_sha256": "1c4d12d37e23a62014863d70abf2ef1f771c4ee5e4a4b9d6bfe607a616376dca",
+        "domain": "prose_es"
+      }
+    ],
+    "dev": [
+      {
+        "id": "enwiki:55615841",
+        "origin": "https://en.wikipedia.org/wiki/List%20of%20Latin%20songs%20on%20the%20Billboard%20Hot%20100",
+        "source_tokens_sha256": "a0dddd215f12aa0a2a933ae7c6424c648e1a203ad1e43f6e1ad21d23f3db5064",
+        "granite_tokens_sha256": "cda93bbe288cdaa84700c2d018838d39a8e8612adf1fae8eb1aaec46aa03cb69",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55624049",
+        "origin": "https://en.wikipedia.org/wiki/Goes%20%28surname%29",
+        "source_tokens_sha256": "7d0d4bb766ff83e19b6e18e004af698442a0b8e7653b2ffbd49ce18e1aa5ab7e",
+        "granite_tokens_sha256": "b0b47fda4c71d32d7e7bf388ee3e0a5e0c5380e43727d7dbf18cefe16c7b37ed",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55615488",
+        "origin": "https://en.wikipedia.org/wiki/Forever%20and%20Ever%20%28Demis%20Roussos%20song%29",
+        "source_tokens_sha256": "600ab5258ff10995a9ac75aa68af5d44df77fcef08f73e0016b1f11f0a161519",
+        "granite_tokens_sha256": "013fbdaa4034d9979e37c4eef03e17f8954775f1701ac6f4375ed627018ae78b",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55620314",
+        "origin": "https://en.wikipedia.org/wiki/ROCA%20vulnerability",
+        "source_tokens_sha256": "a436acc10fa3b577631124eabcf3b0005f7aec3a2f6341975e8e0ef5838de412",
+        "granite_tokens_sha256": "3592e9e498ec3f3796bf8e518bf08d29781e8fca1bda149b021fdc811968c14e",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55618137",
+        "origin": "https://en.wikipedia.org/wiki/Mass%20Spectrometer%20for%20Planetary%20Exploration",
+        "source_tokens_sha256": "b763fb9953ab2c77ebb7a6648c5cb29f4aef56a505ad40c21b3a9b5756f83e73",
+        "granite_tokens_sha256": "e0838fa43c2e877c303cd7c203dd504923bf6702b5b55565e4e62cd21ebacadc",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55622821",
+        "origin": "https://en.wikipedia.org/wiki/Trumpchi%20GA6",
+        "source_tokens_sha256": "5521490d68f8b908b44c4695ec15c5d4258464784735316241873c7e0c0a7f4c",
+        "granite_tokens_sha256": "398cf6feaeb3d5c22b2f3907565192c105295911da7dff1f8a993db55a341eff",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55617136",
+        "origin": "https://en.wikipedia.org/wiki/Rhubarb%20Radio%20%28Wakefield%29",
+        "source_tokens_sha256": "7db004385a07ccb7779073f8c6ea69af206714b1405824ffc99e96ad07e38939",
+        "granite_tokens_sha256": "23ec7222e5a484373c373ffd57ff6c4868d9a37dc3f25aa7b30a79a8ae72d694",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55622852",
+        "origin": "https://en.wikipedia.org/wiki/Furlenco",
+        "source_tokens_sha256": "f36c5fc17f76a45d22a4f6091fc9108c56eb98bfab4677e2af1aac35e72d270f",
+        "granite_tokens_sha256": "9fcf2693544dda94daa1707dc8d371423974ffadbe710862b69c757356459a2c",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55626641",
+        "origin": "https://en.wikipedia.org/wiki/Los%20Burros%20Ranger%20Station",
+        "source_tokens_sha256": "3907eeffa9a194a2ea31f12d53e2ff87fe0f0b4605f18826ad80f4c67446b94b",
+        "granite_tokens_sha256": "2aa9997eff2180a4a7cd1da23a4e4b7a4a025c6019e9df300936ee23bcf145e2",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55619963",
+        "origin": "https://en.wikipedia.org/wiki/Operation%20Yellowstone%20%28Vietnam%29",
+        "source_tokens_sha256": "36391014555c38448517e43897cb07e7c0b3c0ea7c870cb3e82b5ceafadc7f90",
+        "granite_tokens_sha256": "effc6589857df453de1ae89746044de5ccf0dabfc8219b29fc5bf7e4969ec12d",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55625780",
+        "origin": "https://en.wikipedia.org/wiki/Andrea%20D%27Egidio",
+        "source_tokens_sha256": "3da8b095bdbf312fe6831fb45a7636cff163e7b5450803e301adfd6a5477aab6",
+        "granite_tokens_sha256": "b4cf5bae75890079966f25875960d9008ac1a416181b4f44592771f46a8cdb8c",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55622737",
+        "origin": "https://en.wikipedia.org/wiki/Swansea%20Bay%20and%20West%20Wales%20Metro",
+        "source_tokens_sha256": "04e7fa047c9f7695bc8912207d031cd06c2f992dee5ef7d3ee0082a683b0555e",
+        "granite_tokens_sha256": "196d1a9ad149a16795a2d147974045e43772dc51f3d79ec5a41a088e46cc16ba",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55616369",
+        "origin": "https://en.wikipedia.org/wiki/Stefan%20Mols",
+        "source_tokens_sha256": "40432420857debc93752181863d67297c3a39fa897712857f23e9b1fd53ecca4",
+        "granite_tokens_sha256": "bf0850383754b1072aa7dc72f6df938ffea0191f69721a141fb848757ab558e9",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55620119",
+        "origin": "https://en.wikipedia.org/wiki/List%20of%20free%20schools%20in%20England%20which%20are%20formally%20designated%20as%20faith%20schools",
+        "source_tokens_sha256": "510b61a10a52e2f84ebd104402d939ecab93c1a1a7aafe35f14842c09df1e184",
+        "granite_tokens_sha256": "66320d60055a89da64fdbbd5ba6e11a88a427970b5b8faae9797815b954da84b",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55623370",
+        "origin": "https://en.wikipedia.org/wiki/Albert%20J.%20Meyer%20%28accountant%29",
+        "source_tokens_sha256": "70072949726d39929f28532d42c8669f6ea44575b39400feb2398b9265c1b668",
+        "granite_tokens_sha256": "11538ea3eb6815d11044dc9b3a38b483e3e8e05329a590670f46db7b8dbcf746",
+        "domain": "prose_en"
+      },
+      {
+        "id": "enwiki:55615118",
+        "origin": "https://en.wikipedia.org/wiki/1929%20in%20Michigan",
+        "source_tokens_sha256": "02166c21346ff40c6ec6cac938435c8a898f31d8e456d1a0befa6eb71afa2c6f",
+        "granite_tokens_sha256": "62e1913eccc13507dac631a31d574509acf43ece6340132c612fa0ecb192a429",
+        "domain": "prose_en"
+      },
+      {
+        "id": "math.stackexchange.com:4903543",
+        "origin": "https://math.stackexchange.com/questions/4903543",
+        "source_tokens_sha256": "c4d61fe2c844ff8419fef15469c7e802cebeebdf6a509dbe30a14e0570b645fb",
+        "granite_tokens_sha256": "0b6dee80a2669f792cbfda0a3151754c84971f22ab7a1a789485442913659ede",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4901971",
+        "origin": "https://math.stackexchange.com/questions/4901971",
+        "source_tokens_sha256": "de3a101f28ceac9d2ea7c9cf27dc7371a5d021f47c2a59e264fcbfad451ab888",
+        "granite_tokens_sha256": "d8b1b1b8bcbf7e5f912aa58d1503e36db5fb8d2990cfbd3063e7c41863b5754e",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4903588",
+        "origin": "https://math.stackexchange.com/questions/4903588",
+        "source_tokens_sha256": "da4d3434c22c720935d044061a26db45f03fac42650d10dcee66f01755dc5bb6",
+        "granite_tokens_sha256": "c5a594919e9742866e2da2cea2d0bfaa41e54e1ac0e17d756fa86a0d2cbe6812",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902643",
+        "origin": "https://math.stackexchange.com/questions/4902643",
+        "source_tokens_sha256": "2d794f00f81d695de790fe59f4718a2ea854bd022d9d17784c1dded5f2ba2c67",
+        "granite_tokens_sha256": "488170c2967986d6bd6d614b79750e331ec2e0d82f2e49147eb4f8e985f703f0",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902450",
+        "origin": "https://math.stackexchange.com/questions/4902450",
+        "source_tokens_sha256": "8af61917d1e50d6a1d7314409833483466372f70b975607d24a218b1df28b87d",
+        "granite_tokens_sha256": "357c2e6215c42b48ff2c5b1fc2c62cc859fa11fc72bcd3cff3883eb69ee0708c",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4903389",
+        "origin": "https://math.stackexchange.com/questions/4903389",
+        "source_tokens_sha256": "371a5552f44f27035f7ff18219b9b7238f21551095e22a1e44c06c37fca59d4a",
+        "granite_tokens_sha256": "3c04eee9b5a4b665d736f4dc76f171f56da261d1abd665ccc30ddb34acb7123e",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902358",
+        "origin": "https://math.stackexchange.com/questions/4902358",
+        "source_tokens_sha256": "f1073a079b0da61f7efa86799e771025e3082a96749512947ab0f4d0b08c1fc1",
+        "granite_tokens_sha256": "a002a0b854a90015df12b7d378d5bf67f9f2ad392daaf51afc4765ca085d1c28",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4903691",
+        "origin": "https://math.stackexchange.com/questions/4903691",
+        "source_tokens_sha256": "c18cdd0c8c222efe687b65d2ea351464a46957080de7af8ea725cd23977a1540",
+        "granite_tokens_sha256": "dfd00c894c807702deed4e3c877edb58bcfa66e2a1913311e1419d8efe6bb44b",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902048",
+        "origin": "https://math.stackexchange.com/questions/4902048",
+        "source_tokens_sha256": "354f38ef9e4ef30a1ea11eb355f8aebb8d5000def993ed6b2443d1aaa616b7f7",
+        "granite_tokens_sha256": "1f7c0ee5c76ac276407eba0ac8a4c7f4c87eb3e6ae284f4338530d494812e78f",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902623",
+        "origin": "https://math.stackexchange.com/questions/4902623",
+        "source_tokens_sha256": "3cd22a66d274c88598804ae37becac7a5ffc38fdf322cab1a169e3eee6d32bcc",
+        "granite_tokens_sha256": "43d622884882c23a726b97734515465f87adf25cebc15d7a5e02f8ac2cff4391",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4901974",
+        "origin": "https://math.stackexchange.com/questions/4901974",
+        "source_tokens_sha256": "6079f83682531ea9cc56771e6e2f57ec492c26fb25c49c1da5471f63878ee8a8",
+        "granite_tokens_sha256": "81233cb116d211595214cd5c6ea2acbd8c6af0e7fb9ad2233f5e6f9068bff193",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902848",
+        "origin": "https://math.stackexchange.com/questions/4902848",
+        "source_tokens_sha256": "d8c4945763bb21bd8ed9435e7b7918fe7c13a94b72ed7fd30858fdc0f6328243",
+        "granite_tokens_sha256": "67b4ebb0339d801130044d363ff9d8ad2b6f9dbb32f3c76ce1adf29392a9e91f",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4902053",
+        "origin": "https://math.stackexchange.com/questions/4902053",
+        "source_tokens_sha256": "b41365dd5fa73563fff0817859844a05dd31ddc98291c2f11ed1b1b07d49b7b7",
+        "granite_tokens_sha256": "bb994c347ec67ed72a504392b99d4e448f66c4f7139a59e6b61cdae7970748bf",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4903137",
+        "origin": "https://math.stackexchange.com/questions/4903137",
+        "source_tokens_sha256": "5ef17149baddcf4c96c6b537403f63c37abe9733b2104d9d0edc189f18e5f912",
+        "granite_tokens_sha256": "23c9c245671385f9dd31e91da1b3b4e0c5fa2b6d51b3729d491114205598aa5c",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4903349",
+        "origin": "https://math.stackexchange.com/questions/4903349",
+        "source_tokens_sha256": "97947cd7c151fd049d6b6a5e5e15136a2698da93d71008aef3048d29cdc59ef8",
+        "granite_tokens_sha256": "a8147a4d09c4e9c8e9b2b965fb3e8dc5353be6563c8d353017b55e1322c86527",
+        "domain": "math_en"
+      },
+      {
+        "id": "math.stackexchange.com:4903149",
+        "origin": "https://math.stackexchange.com/questions/4903149",
+        "source_tokens_sha256": "21e4652b40294689b1ca953327a04d77d62e502de3e4966f6c7dbc9f69117105",
+        "granite_tokens_sha256": "df4d35b7760895f1368f0cbae8a05f46ba0d0a381c5304700a3130fd950281c9",
+        "domain": "math_en"
+      },
+      {
+        "id": "git:gbm001/ebay_rest@077d3478423ccd80ff35e0361821d6a11180bc54:src/ebay_rest/api/buy_marketing/models/image.py:4f4b908364e365d54cb82039564a43b9991e61f2",
+        "origin": "gbm001/ebay_rest",
+        "source_tokens_sha256": "35cea70ca416692c5e9dd7fa33e2f40e72521c67165372494832c9da2ac9668c",
+        "granite_tokens_sha256": "cfc6923838cbc3eb40f5a03859a514808e8f950fc0545cd9034d6e980e12c95e",
+        "domain": "code"
+      },
+      {
+        "id": "git:randomir/pysmt@fdf00e26081f92573198e1bdd3069d1a89b13b6e:pysmt/test/test_rewritings.py:4f4ba7f986c6ddcf291a354f9490147a265ff611",
+        "origin": "randomir/pysmt",
+        "source_tokens_sha256": "e0ba9a1f1234a28c176fd727328ae22042334a0a6e99734429c77952471ae265",
+        "granite_tokens_sha256": "ca1298930f6098cb865cad16d0e131bdd8cef4dc18a0ac5cda5ac05526a72ba9",
+        "domain": "code"
+      },
+      {
+        "id": "git:oakoneric/programmierung-ss21@801d6f18680d1c3f6f2f1460aa4045d2927b0b24:create_slides.py:4f4a495399da372c9d95dde2e28534520aab47ba",
+        "origin": "oakoneric/programmierung-ss21",
+        "source_tokens_sha256": "c9159d67d745ee018ce4e8b1acddead51d0b88c285a2402feb8f37ec21844dfc",
+        "granite_tokens_sha256": "da4deef670d745bbdc33ff3ee4a927f8bf64d46236cc4986eb9ffb3befceb498",
+        "domain": "code"
+      },
+      {
+        "id": "git:nazmul629/cool-browser-@5efc0145f30970ece4b4252d6f9ef392aa1c7d99:main.py:4f4b7c60ac70df8b31398e146e746fce340abb4d",
+        "origin": "nazmul629/cool-browser-",
+        "source_tokens_sha256": "d5a5c37caeda6ed0c22096020b118b97157d2087dc3b3378cda18363c026061f",
+        "granite_tokens_sha256": "3d3c581eb6bb8b027638cdbf16121d8ab645c76b8fb6d451d1b4fcdfa86cd98a",
+        "domain": "code"
+      },
+      {
+        "id": "git:marcelh89/bowandarrow-python@7b8d97983c5caf68c66151e8e0a422399f3edeb8:data/components/bullseye.py:4f4dfda4139ca831a18af39478a58494a5ab6f9f",
+        "origin": "marcelh89/bowandarrow-python",
+        "source_tokens_sha256": "49e3effbdabe14d99eca0981cb7e1fe2a679adf0f842c6d1701d35db5745dcb2",
+        "granite_tokens_sha256": "292f65b7a35108361441fd4fb522d8294758842678ed3024a6ecd95d43b3d8c6",
+        "domain": "code"
+      },
+      {
+        "id": "git:rmmichael/uci_interop@e81e20da2fdcf62d5490a0f9d7ef4c1f9626a2e8:server/auvsi_suas/views/urls.py:4f4e51deabc20ed1e9dfd089f22fe6c953f199b7",
+        "origin": "rmmichael/uci_interop",
+        "source_tokens_sha256": "6c5414c64aff335da0c5aa77d0b0e5d748869f2f3ffa808dde914d66c305848c",
+        "granite_tokens_sha256": "8ccc8fcf5f96a270781cf5de17b019fa13c88a663ec5bacc764d8b0d68971110",
+        "domain": "code"
+      },
+      {
+        "id": "git:miguel-jiahao-wang/connected_components_in_graphs@9e4a3236eccf06decf3a54b609066acb5c1b5936:Python_codes/track_join.py:4f4f176d1ecc9de2c0944de26a71f8ec1cecb0c2",
+        "origin": "miguel-jiahao-wang/connected_components_in_graphs",
+        "source_tokens_sha256": "99aebb49e311bb173510c3be27755972636a3ffcc6a59ba90bffc26a2c83a5f1",
+        "granite_tokens_sha256": "34c9389a0fa115d454131cc7f2a08dd18dad72bd938b2dcefaad1d1aa12c3687",
+        "domain": "code"
+      },
+      {
+        "id": "git:gauravghati/kitsune@eb32f145c5b9095fcea75fd7f1341604bca35b69:docker/bin/move_hashed_staticfiles.py:4f4c551c2d99ce37b873a98a26f2e2eaf251bdbd",
+        "origin": "gauravghati/kitsune",
+        "source_tokens_sha256": "d96586e357de9ced7c76ba886b8116b3327036e54294331f2be39884b99d38bd",
+        "granite_tokens_sha256": "b9a3df365e3b27d18bca8bd17b0db60f3a627b3e8d9a4a10a01c716fb226089e",
+        "domain": "code"
+      },
+      {
+        "id": "git:nebiutadele/2022-02-28-alta3-python@9c065540bfdf432103bfffac6eae4972c9f9061a:color/color2.py:4f49aa977ab9bbd0f8065ca2b090584768f9022c",
+        "origin": "nebiutadele/2022-02-28-alta3-python",
+        "source_tokens_sha256": "1cf6256aa866739c0c551fcb45a956d65b24ec927d1115b7875b91b8a23f359b",
+        "granite_tokens_sha256": "9d0137b8db7717140b2c943995a5144aff51e9680517e64f0a626bc4acc8fd08",
+        "domain": "code"
+      },
+      {
+        "id": "git:hazre/animetwist-cogs@3335dd17f1e115f84eb4e722ea2a9c625bb25129:confessions/confessions.py:4f4f85c3de86b6e5b761a60240cb46f002265bc9",
+        "origin": "hazre/animetwist-cogs",
+        "source_tokens_sha256": "543fbfe22710084268b28fc156ea7ca130ea32115504730392d2c45b22d46bb1",
+        "granite_tokens_sha256": "cbd284a61cba3fd61f23196d3fdc799728cb4d5506426715e21614da1ae39256",
+        "domain": "code"
+      },
+      {
+        "id": "git:picwoon/as_built_bim@9e6b81e2fd8904f5afd013e21d2db45456c138d5:data3d/suncg_utils/o3d.py:4f4e47661429603ede950a61b2140c24a9f4f6d0",
+        "origin": "picwoon/as_built_bim",
+        "source_tokens_sha256": "5b6339ad0f946a8abab6ab140eb3ab4de236f6750a20779e98b497c2179621d1",
+        "granite_tokens_sha256": "0ba0cda11f61c0906f9a17caaafc2bf93576298eb8c7989b5705a75986025858",
+        "domain": "code"
+      },
+      {
+        "id": "git:ronaldopadula/rpocoin@7679d2b25fbfd1452f629b5241c5ef0f2646de13:contrib/seeds/makeseeds.py:4f4cb736b1920478676eaf3c02376dfbeb423cbf",
+        "origin": "ronaldopadula/rpocoin",
+        "source_tokens_sha256": "0195a5dfcb9e954699d3b1ec82d0c87eeb9353a0a9d74f3b865ad64fe2daa711",
+        "granite_tokens_sha256": "49591a93167fbb8eb37b5f605d904fc719910ae2a73c1ccaf2b0d9a962521a3e",
+        "domain": "code"
+      },
+      {
+        "id": "git:dschoonwinkel/mininetnetworkhelp@48cddd94f84be3927c15926f1c046a99f36cefd2:mininet_dev/python_networking/network_utils.py:4f49cec5c0bf9ec5f592fdcfd42b7b610e0b420e",
+        "origin": "dschoonwinkel/mininetnetworkhelp",
+        "source_tokens_sha256": "d210b6038dd6274a3071eefca2db43ce1bd9ed3999d57c3e1f2cd708b778647b",
+        "granite_tokens_sha256": "1e9d644501fa25e3ad32333702952fa8cfafc3c805b98a26ece57479cf07c441",
+        "domain": "code"
+      },
+      {
+        "id": "git:locke189/iplant-backend@57192e34fad4bb6b570e3c42f5530e84c13d0c60:iPlantBackend/Shared/Logger.py:4f4d052f65b5d36fd7dc5e92f4f3b07b0da5fd35",
+        "origin": "locke189/iplant-backend",
+        "source_tokens_sha256": "145dca2a39f690d48da6e68a56fd5835b585c88a1a13504e8ff97440d54fa6ec",
+        "granite_tokens_sha256": "72a97d4de03cc3937ec4f244bf8a3828aca88013dcd66aee037016d418cbae31",
+        "domain": "code"
+      },
+      {
+        "id": "git:moisestuli/karrata@962ce0c573214bfc83720727c9cacae823a8c372:produtos/views.py:4f4c215e229ac302437addf0a07352c624443f1d",
+        "origin": "moisestuli/karrata",
+        "source_tokens_sha256": "3b44cb11a7a90cf3b7b62569fe1cbc723aa3f888f3372f099e776b6c6cb7051d",
+        "granite_tokens_sha256": "835f5b597c2beb76df0b31b787f394f6b76030c3a9b775552ed47f5a9a624905",
+        "domain": "code"
+      },
+      {
+        "id": "git:sungheeyun/optmlstat@11d529c915bf27976da9157471a6dbf7df34d205:optmlstat/functions/basic_functions/component_wise_function.py:4f4ad1d5ee9c055569527c7757c0ead8e39e48ab",
+        "origin": "sungheeyun/optmlstat",
+        "source_tokens_sha256": "4c4b76eb74c38ca0a311e579fb366cb431e4c918f02c6dce40603e2141b7f00b",
+        "granite_tokens_sha256": "3dcd650392cf49ab0c593b6727c1bae473f8b41e074b6859109611aaa287a43d",
+        "domain": "code"
+      },
+      {
+        "id": "eswiki:8191390",
+        "origin": "https://es.wikipedia.org/wiki/Joris%20Luyendijk",
+        "source_tokens_sha256": "e479173931bfa7d4114b64511d1cc6377ed2d7e33d48f18168ad0679c057cfce",
+        "granite_tokens_sha256": "8bdcc4b88a5a996984158f7f7d751ddcda1a754b027a0bac3bf268cdea584a76",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8192855",
+        "origin": "https://es.wikipedia.org/wiki/Anna%20Starobinets",
+        "source_tokens_sha256": "3ae8e152d23995c698008754ef55c47f7129cd02e7c0c7dcb704621ced3c2bc1",
+        "granite_tokens_sha256": "6217c6e95c092d6193bc5fafa0f632c2bf8b2bbd1cc04d67ff910bc6ca0020ba",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8190130",
+        "origin": "https://es.wikipedia.org/wiki/Queso%20de%20Las%20Alpujarras",
+        "source_tokens_sha256": "5743d27aae1348a539df340643ca623cedfdcd6001c6b0baddb87fe6dc1e8447",
+        "granite_tokens_sha256": "455be9f56e4258f5d0d427544287b225182321bbb94988448997e72515e2a459",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8188243",
+        "origin": "https://es.wikipedia.org/wiki/44.%C2%AA%20Brigada%20Mixta%20%28Ej%C3%A9rcito%20Popular%20de%20la%20Rep%C3%BAblica%29",
+        "source_tokens_sha256": "3f476016cb4f1b1d0beb545d270e3125bc23edc46a40e952cdaf7e3a6840ca33",
+        "granite_tokens_sha256": "80124ef5214ab0429398be4c1dde403553169376ee927a4ed795fbaf21866849",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8185850",
+        "origin": "https://es.wikipedia.org/wiki/Orden%20de%20Alberto%20el%20Oso",
+        "source_tokens_sha256": "e967c55378f55be90de49c35138183a8277f8fc16b61292880e3f0664afead61",
+        "granite_tokens_sha256": "83fd63a3f2d291c051e6a00849957c8ec68924f2b5b17169108b8ad810a49eac",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8191326",
+        "origin": "https://es.wikipedia.org/wiki/Fran%C3%A7ois%20Gu%C3%A9rif",
+        "source_tokens_sha256": "6bf97cea6db40b87c710a952124e66303d3fc7cf70e705911c06babecb166402",
+        "granite_tokens_sha256": "f111e430ed8d8ddaff445778ad2953e596c47e85c19f727496bbb10819870c73",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8187816",
+        "origin": "https://es.wikipedia.org/wiki/80.%C2%AA%20Brigada%20Mixta%20%28Ej%C3%A9rcito%20Popular%20de%20la%20Rep%C3%BAblica%29",
+        "source_tokens_sha256": "f540df7b380a0e9cb31d2bdca179abdd62c9d85fcd3609bc7602715c88a9df56",
+        "granite_tokens_sha256": "ee0476fb16e5b28f1843c3aca867eb58012f35f0bc130048f759b5180957c5b0",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8187541",
+        "origin": "https://es.wikipedia.org/wiki/Landfill%20Harmonic",
+        "source_tokens_sha256": "3ce893bb0021e01361b924ed8537d58c105b1e85c7c7a2260cbe8c21b676bed1",
+        "granite_tokens_sha256": "5fbcea27b24f1ddb78d9f1d43df456a93eccaf8c48fa57714c7b0c655695aa67",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8189367",
+        "origin": "https://es.wikipedia.org/wiki/Terremoto%20de%20Nueva%20Espa%C3%B1a%20de%201787",
+        "source_tokens_sha256": "c933c7756f4cdbd0147e8e215227db10a927f743047bf98b5e67a4e4e53acee9",
+        "granite_tokens_sha256": "7551d81c916ea609de2c8c451aa288ce6c83910ba3e9c45bea626fbc080542f8",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8189231",
+        "origin": "https://es.wikipedia.org/wiki/Corea%20del%20Sur%20en%20los%20Juegos%20Mundiales%20de%20Breslavia%202017",
+        "source_tokens_sha256": "2a51aba0e09a3adf7543f2aea7c1de92afea104b92d2a9c99893e27780d8f39d",
+        "granite_tokens_sha256": "7fd5ed4ab9d3d5a89221a21115d44a30220dbf3afb1a59d92680ab32f376f6ce",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8191698",
+        "origin": "https://es.wikipedia.org/wiki/Calle%20del%20R%C3%ADo",
+        "source_tokens_sha256": "19b5f0ceb93287a794e538dd99b52cbd88b15ab84685d2ca6b66aa1e88d86a9d",
+        "granite_tokens_sha256": "5396ebc6c57f18edcfe0ceda7371a787df55faae3a78142fd9012b8d6b35ae14",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8188500",
+        "origin": "https://es.wikipedia.org/wiki/Ettore%20Pais",
+        "source_tokens_sha256": "278f6fbb6e0966115be248193cf51fd4da15a8296e28b3ecf421633cec4ebc08",
+        "granite_tokens_sha256": "6f28792eac38ad33ed70551a2aaad2b5a755fad5f4e220cf726efa5d0567efc1",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8189234",
+        "origin": "https://es.wikipedia.org/wiki/OEC%20Taipei%20Ladies%20Open%202017",
+        "source_tokens_sha256": "52a1045141f9bff24927e83934dabc338fedfc31dad3264a678ebef9c2a94c7b",
+        "granite_tokens_sha256": "195f5c0afd6f3883461093f82337c837865c1a523b196981e33b794f874d32bc",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8186963",
+        "origin": "https://es.wikipedia.org/wiki/Oliverio%20C%C3%A1rdenas",
+        "source_tokens_sha256": "57d67fffbd843f90280fd350ca0253bf8ce999283f17737508c70755c453d169",
+        "granite_tokens_sha256": "235cf3130d274eba0ccb6ffd3985f277d25205eba7b8a34ac46a6243bbb3979f",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8188045",
+        "origin": "https://es.wikipedia.org/wiki/Kanna%20Arihara",
+        "source_tokens_sha256": "5155b3277574d2f36e96cd46c8cad28f28da846abd09ab692db375aed0eb7f8a",
+        "granite_tokens_sha256": "eb4ce10806ab2e3a1a9431f4878c3e21a1b3a03412c6e3e008998fcc26ff586f",
+        "domain": "prose_es"
+      },
+      {
+        "id": "eswiki:8193002",
+        "origin": "https://es.wikipedia.org/wiki/Alberto%20Labarthe",
+        "source_tokens_sha256": "c9455a1060960adc7369ce50e7fa80499f8a65c8d0f26b100561f49ef1b1280f",
+        "granite_tokens_sha256": "2d7b5a07400dc03738b07be47d19257f7b574d99d54be33658c69f7e4c23e7a6",
+        "domain": "prose_es"
+      }
+    ]
+  }
+}

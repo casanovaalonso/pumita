@@ -1,0 +1,180 @@
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -3107,7 +3107,7 @@
+         return result;
+     };
+ 
+-    auto add_narrow_n_cm1_tile = [&](std::vector<vk_tile_config>& configs, ggml_type type, uint32_t bn) {
++    auto add_narrow_n_cm1_tile = [&](std::vector<vk_tile_config>& configs, ggml_type type, uint32_t bn, bool is_id = false) {
+         constexpr uint32_t bm = 32, bk = 32;
+         const uint32_t tm = device->coopmat_m, tn = device->coopmat_n, tk = device->coopmat_k;
+ 
+@@ -3143,8 +3143,8 @@
+         }
+ 
+         const std::vector<uint32_t> wt = {workgroup_size, bm, bn, bk, wm, wn, 2, tm, tn, tk, subgroup_size};
+-        if (ggml_vk_matmul_shmem_support(device, wt, false, type)) {
+-            configs.push_back({wt, {bm, bn, 1}, bk, bn});
++        if (ggml_vk_matmul_shmem_support(device, wt, is_id, type)) {
++            configs.push_back({wt, {bm, bn, 1}, bk, is_id ? 0u : bn});
+         }
+     };
+     auto add_narrow_n_cm1 = [&](std::vector<vk_tile_config>& configs, ggml_type type, bool is_id) {
+@@ -3531,6 +3531,17 @@
+             if (device->coopmat_acc_f32_support) {
+                 cm1_create_quant({type, GGML_TYPE_F32, true, false}, tc_mmq_id, "matmul_id_subgroup_quant_f32",        MATMUL_SHADERS(matmul_id_subgroup_quant_f32_cm1),        sizeof(vk_mat_mat_id_push_constants), mul_mat_id_param_count);
+                 cm1_create_quant({type, GGML_TYPE_F16, true, false}, tc_mmq_id, "matmul_id_subgroup_quant_f16",        MATMUL_SHADERS(matmul_id_subgroup_quant_f16_cm1),        sizeof(vk_mat_mat_id_push_constants), mul_mat_id_param_count);
++            }
++        }
++        if (device->architecture == AMD_RDNA4 && device->coopmat_acc_f32_support && !device->disable_narrow_mul_mat) {
++            // Route tiles are per expert. Use small M tiles to keep long-K down projections parallel.
++            std::vector<vk_tile_config> tc_trellis;
++            add_narrow_n_cm1_tile(tc_trellis, GGML_TYPE_TRELLIS2, 16, true);
++            add_narrow_n_cm1_tile(tc_trellis, GGML_TYPE_TRELLIS2, 32, true);
++            if (!tc_trellis.empty()) {
++                create_mm_pipelines({GGML_TYPE_TRELLIS2, GGML_TYPE_F32, true, false}, tc_trellis,
++                                    "matmul_id_subgroup_trellis2_f32", MATMUL_SHADERS(matmul_id_subgroup_trellis2_f32_cm1),
++                                    sizeof(vk_mat_mat_id_push_constants), mul_mat_id_param_count, cm1_spec, false, true, 0, true, true);
+             }
+         }
+         // The _f16 variants provide the f16 B-type pipeline used when y_non_contig converts f32->f16.
+@@ -9824,7 +9835,8 @@
+     const vk_pipeline & to_fp8 = fp8_quant.pipeline;
+ 
+     const ggml_type quantize_type = to_fp8 ? GGML_TYPE_F8_E4M3 : can_quantize_y ? GGML_TYPE_Q8_1 : GGML_TYPE_COUNT;
+-    const ggml_type y_kernel_type = ggml_vk_mul_mat_b_type(ctx, src0->type, src1, f16_type, dst->type,
++    const bool rotate_h64 = src0->type == GGML_TYPE_TRELLIS2;
++    const ggml_type y_kernel_type = rotate_h64 ? GGML_TYPE_F32 : ggml_vk_mul_mat_b_type(ctx, src0->type, src1, f16_type, dst->type,
+                                         ggml_prec_get_acc(dst), true, quantize_type, prefer_f16_b);
+ 
+     const bool quantize_y_fp8 = y_kernel_type == GGML_TYPE_F8_E4M3;
+@@ -9847,15 +9859,17 @@
+     const uint32_t y_staged_row_stride = ctx->device->coopmat2 && !quantize_y ? ggml_vk_align_size(ne10, 64) : ne10;
+     const bool y_needs_k_padding = ne10 != y_staged_row_stride;
+ 
+-    const bool y_needs_reformat = !quantize_y && (!ggml_vk_dim01_contiguous(src1) || y_kernel_type != src1->type ||
++    const bool y_needs_reformat = !quantize_y && (rotate_h64 || !ggml_vk_dim01_contiguous(src1) || y_kernel_type != src1->type ||
+                                                   y_decode_vector_staging || y_needs_k_padding);
+     const bool qy_needs_dequant = y_needs_reformat;
+ 
+-    const uint32_t kpad = quantize_y ? 0 : ggml_vk_align_size(ne10, ggml_vk_guess_matmul_pipeline_align_map(ctx, *mmp_map, ne01, nei1, true));
++    // Estimate useful columns per expert instead of using the full prompt length.
++    const uint32_t tile_n = rotate_h64 ? uint32_t(nei0 * nei1 / n_as) : uint32_t(nei1);
++    const uint32_t kpad = quantize_y ? 0 : ggml_vk_align_size(ne10, ggml_vk_guess_matmul_pipeline_align_map(ctx, *mmp_map, ne01, tile_n, true));
+     const bool aligned = quantize_y_fp8 ? ggml_vk_fp8_a_aligned(ctx->device, src0, fp8_a_index_size) :
+                                         !quantize_y && ne10 == kpad && ne01 > 8 && nei1 > 8;
+ 
+-    vk_pipeline pipeline = ggml_vk_guess_matmul_pipeline_map(ctx, *mmp_map, ne01, nei1, aligned, true);
++    vk_pipeline pipeline = ggml_vk_guess_matmul_pipeline_map(ctx, *mmp_map, ne01, tile_n, aligned, true);
+ 
+     const uint32_t bn = pipeline->wg_denoms[1];
+     const uint64_t max_tiles = ggml_vk_mul_mat_id_max_tiles(n_as, nei0 * nei1, bn);
+@@ -9903,7 +9917,8 @@
+             y_staged_dst_ptr = &y_staged_dst;
+         }
+ 
+-        to_fp16_vk_1 = ggml_vk_get_cpy_pipeline(ctx, src1, y_staged_dst_ptr, y_kernel_type);
++        to_fp16_vk_1 = rotate_h64 ? ctx->device->pipeline_trellis2_h64 :
++                       ggml_vk_get_cpy_pipeline(ctx, src1, y_staged_dst_ptr, y_kernel_type);
+     } else {
+         to_fp16_vk_1 = ggml_vk_get_to_fp16(ctx, src1->type);
+     }
+@@ -10028,7 +10043,11 @@
+             if (ctx->prealloc_y_need_sync) {
+                 ggml_vk_sync_buffers(ctx, subctx);
+             }
+-            if (y_needs_k_padding) {
++            if (rotate_h64) {
++                ggml_vk_dispatch_pipeline(ctx, subctx, to_fp16_vk_1,
++                    { vk_subbuffer{ d_Qy, qy_buf_offset, qy_sz }, vk_subbuffer{ d_Y, 0, y_sz } },
++                    std::array<uint32_t, 1>{ uint32_t(ne10) }, { uint32_t(ne10), uint32_t(ggml_nrows(src1)), 1 });
++            } else if (y_needs_k_padding) {
+                 GGML_ASSERT(y_sz % 4 == 0);
+                 // Zero B padding because clamping only A can produce 0 * Inf or NaN.
+                 subctx->s->buffer->buf.fillBuffer(d_Y->buffer, 0, y_sz, 0);
+@@ -10864,7 +10883,16 @@
+     ggml_tensor * src1 = dst->src[1];
+     ggml_tensor * src2 = dst->src[2];
+     if (src0->type == GGML_TYPE_TRELLIS2) {
+-        ggml_vk_trellis2_id(ctx, subctx, dst);
++        // A wide bank supplies parallel tiles across experts even with partially
++        // filled columns. Small banks need more rows to amortize the row map.
++        const int64_t min_routes = src0->ne[2] >= 32 ? 4 : (src0->ne[0] > src0->ne[1] ? 32 : 16);
++        if (src2->ne[0] <= int64_t(UINT16_MAX) + 1 && src2->ne[1] <= int64_t(UINT16_MAX) + 1 &&
++                src2->ne[0] * src2->ne[1] >= min_routes * src0->ne[2] &&
++                ggml_vk_get_mul_mat_mat_pipeline_map(ctx, src0->type, GGML_TYPE_F32, ggml_prec_get_acc(dst), true)) {
++            ggml_vk_mul_mat_id_q_f16(ctx, subctx, src0, src1, src2, dst);
++        } else {
++            ggml_vk_trellis2_id(ctx, subctx, dst);
++        }
+         return;
+     }
+     VK_LOG_DEBUG("ggml_vk_mul_mat_id(" << src0 << ", " << src1 << ", " << src2 << ", " << dst << ")");
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mm_funcs.glsl
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mm_funcs.glsl
+@@ -16,6 +16,12 @@
+ void store_a(uint m, uint k_pair, FLOAT_TYPEV2 value) {
+     buf_a[a_shmem_index(m, k_pair)] = value;
+ }
++
++#ifdef DATA_A_TRELLIS2
++layout(binding = 12, std430) readonly buffer TrellisGrid {
++    layout(offset = 29696) float trellis_levels[];
++};
++#endif
+ 
+ void load_a_to_shmem(const uint pos_a, const uint row, const uint col, const uint idx_m, const uint block, const uint end_k) {
+ #if defined(DATA_A_F32) || defined(DATA_A_F16)
+@@ -51,6 +57,33 @@
+     } else {
+         store_a(col, row, FLOAT_TYPEV2(0.0f));
+     }
++#elif defined(DATA_A_TRELLIS2)
++    // Four consecutive states share an 18-bit window. Each group starts
++    // with an FP16 scale followed by 64 little-endian two-bit codes.
++    const uint pair = row * 2;
++    if (idx_m >= p.M || block + row * 4 >= end_k) {
++        store_a(col, pair,     FLOAT_TYPEV2(0));
++        store_a(col, pair + 1, FLOAT_TYPEV2(0));
++        return;
++    }
++    const uint idx = pos_a + col * (p.stride_a / 4) + row;
++    const uint group = idx / 16;
++    const uint offset = (idx % 16) * 8;
++    const uint scale_word = group * 9 / 2;
++    const float d = unpackHalf2x16(data_a[scale_word])[group % 2];
++    const uint bit = (group % 2) * 16 + 6 + offset;
++    const uint word = scale_word + bit / 32;
++    const uint shift = bit % 32;
++    uint states = data_a[word] >> shift;
++    if (shift > 14) {
++        states |= data_a[word + 1] << (32 - shift);
++    }
++    // Zero the history before the first code, including the scale bits.
++    states &= 0x3ffffu << (10u - min(10u, offset));
++    store_a(col, pair,     FLOAT_TYPEV2(d * trellis_levels[ states       & 4095u],
++                                        d * trellis_levels[(states >> 2) & 4095u]));
++    store_a(col, pair + 1, FLOAT_TYPEV2(d * trellis_levels[(states >> 4) & 4095u],
++                                        d * trellis_levels[(states >> 6) & 4095u]));
+ #elif defined(DATA_A_BF16)
+ #if LOAD_VEC_A == 4
+     if (ALIGNED != 0) {
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -277,6 +277,16 @@
+         }
+     }
+ 
++    if (coopmat && !f16acc && matmul_id_type == MatMulIdType::SUBGROUP) {
++        string_to_spv_dst(shader_name + "_trellis2_f32", source_name, merge_maps(base_dict, {
++            {"DATA_A_TRELLIS2", "1"}, {"A_TYPE", "uint"}, {"LOAD_VEC_A", "4"},
++            {"FLOAT_TYPE", FLOAT_TYPE(1, "trellis2")}, {"FLOAT_TYPEV2", FLOAT_TYPE(2, "trellis2")},
++            {"FLOAT_TYPEV4", FLOAT_TYPE(4, "trellis2")}, {"FLOAT_TYPEV8", FLOAT_TYPE(8, "trellis2")},
++            {"LOAD_VEC_B", load_vec}, {"B_TYPE", aligned_b_type_f32}, {"B_TYPE_SCALAR", "float"},
++            {"B_TYPEV4", "vec4"}, {"D_TYPE", "float"},
++        }));
++    }
++
+     for (const auto& tname : type_names) {
+         if (tname == "bf16") {
+             continue;

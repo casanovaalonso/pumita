@@ -1,0 +1,33 @@
+{
+  "status": "approved_for_evaluation",
+  "scope": "V01 text split only. Release fit and dev to developers. V05 confirmation remains closed.",
+  "allow_private_export": false,
+  "seed": 20261221,
+  "selection_sha256": "378b9af284e54b413150c82d125eb95528f07ecd1ed9b374cea2c4555b5a4cde",
+  "approved_manifest_sha256": "a80cfe0f25339eab2da31020132837da6ff5b1f0709736d24bf262b25437ed4e",
+  "approved_view_sha256": "93eb574e28694e96a03af276c8bc35c4a702c292a2113d18be22e4eadb7a5210",
+  "hashes": {
+    "fit": "8ce5da7c4b960605fb28e850ad24aabac7806974c4ae9c2321caeae9638f284d",
+    "dev": "ce8a0f09f2bbdc808a78562feec1be6d42f52546ad99a9d0fcc53b81a50bb43d",
+    "test": "36166ab7773519db3cd8ec3718b0a356475b1fa512c576cdc808da71c31d5f59",
+    "tasks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "sources": "7298dffc69fa49e6e1ffab433cfbb242670902ade8bf91b8cfb2d5fdebdbae48"
+  },
+  "protocol_id": "amd-qwen3-8b-near-null-v0",
+  "domains": ["prose_en", "math_en", "code", "prose_es"],
+  "document_fields": ["id", "origin", "domain", "source", "version", "family", "language", "license", "use_rights", "redistribution", "text", "tokens"],
+  "extra_task_fields": {"mmlu": ["question", "subject", "choices"], "gsm8k": ["question"]},
+  "prompt_builder": "evaluation.data.task_prompt",
+  "origin": "Canonical document URL or stable ID, repository for code, problem for tasks. Group before extraction.",
+  "tokenizer_revision": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "history_index_sha256": "38b9f79fa3ffb33730341af64598f4963b7cebdb62655355f8f6160731503774",
+  "history_builder": "evaluation.history.build_history",
+  "reports": {},
+  "documents": [],
+  "tasks": [],
+  "history": [],
+  "history_evidence": {},
+  "required_history": ["parent", "calibration", "windows", "readme", "pilot", "capability", "mmlu256"],
+  "sampling": "SHA256 order by seed and origin, interleave domains. One seeded 256-token window per selected origin.",
+  "custody": "Private complete sources and reports held by independent evaluator. Share developer_view only. Do not publish restricted text or token streams."
+}

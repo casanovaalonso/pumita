@@ -1,0 +1,34 @@
+{
+  "prose_en": {
+    "file": "prose_en.parquet",
+    "dataset": "wikimedia/wikipedia",
+    "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+    "path": "20231101.en/train-00028-of-00041.parquet",
+    "bytes": 188376392,
+    "sha256": "10589a39188af404fa458da252df7dcf22c6f6395a1501d9243ef56ce4c3c148"
+  },
+  "math_en": {
+    "file": "math_en.jsonl.gz",
+    "dataset": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "math.stackexchange.com/documents/00005_se.jsonl.gz",
+    "bytes": 44746372,
+    "sha256": "59d1100b6cc44ff1b287a27335a9a80b22df5a8734ac53f239f0c770757f94aa"
+  },
+  "code": {
+    "file": "code.jsonl",
+    "dataset": "bigcode/the-stack-smol-xl",
+    "revision": "e782ebf35c7e4cafccb08ca680b0a76706533067",
+    "path": "data/python/data.json",
+    "bytes": 96446904,
+    "sha256": "6867c2b78edce566ca1950b5b326f51a4e2c3509f5da844adcf8ae004b7fd42c"
+  },
+  "prose_es": {
+    "file": "prose_es.parquet",
+    "dataset": "wikimedia/wikipedia",
+    "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+    "path": "20231101.es/train-00010-of-00013.parquet",
+    "bytes": 166744631,
+    "sha256": "48f8b81fdbab9008c0634b52abb0818f6732bfdbd1b289f526075bd935aa8c38"
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "scope": "Pilot fit and GGUF integrity, not a model quality decision",
+  "capture": {
+    "cached_shards": 0,
+    "captured_shards": 2,
+    "device_seconds": 104.90843509999831,
+    "index_sha256": "187f6ee15905d96f59343d7ea143fb98b634034446b772335bf061d0543c919e",
+    "n": 16,
+    "peak_working_set_bytes": 17908731904,
+    "resumed": false,
+    "seed": 11,
+    "torch_max_memory_allocated_bytes": 2103232512,
+    "torch_max_memory_reserved_bytes": 2363490304,
+    "wall_seconds": 113.76316439999937
+  },
+  "fit": {
+    "arms": {
+      "A": {
+        "accepted": 160,
+        "changed_weights": 24708,
+        "searches": 1440
+      },
+      "A0": {
+        "accepted": 0,
+        "changed_weights": 0,
+        "searches": 0
+      },
+      "B": {
+        "accepted": 154,
+        "changed_weights": 19883,
+        "searches": 1440
+      },
+      "C": {
+        "accepted": 154,
+        "changed_weights": 19883,
+        "searches": 1440
+      },
+      "D": {
+        "accepted": 158,
+        "changed_weights": 19979,
+        "searches": 1440
+      },
+      "E": {
+        "accepted": 157,
+        "changed_weights": 19211,
+        "searches": 1440
+      },
+      "PERM": {
+        "accepted": 156,
+        "changed_weights": 18202,
+        "searches": 1440
+      },
+      "RND": {
+        "accepted": 157,
+        "changed_weights": 20429,
+        "searches": 1440
+      },
+      "X": {
+        "accepted": 160,
+        "changed_weights": 20777,
+        "searches": 1440
+      }
+    },
+    "audit_sha256": "129abe45da9c234057155ad44d9d6d11cedd118a48abca742196dc1f455b1a22",
+    "backend": "cpu",
+    "deficient_units": [],
+    "index_sha256": "187f6ee15905d96f59343d7ea143fb98b634034446b772335bf061d0543c919e",
+    "materializable": true,
+    "no_signal_keep_q": [],
+    "numpy": "2.4.1",
+    "openblas_num_threads": "1",
+    "peak_working_set_bytes": 1470926848,
+    "physical_searches": 5760,
+    "pins": {
+      "bf16_sha256": "2b7fc0362396a31971f733ed7798e677116deccb60b3329c21a0f623878e73ef",
+      "calibration_fit_sha256": "8ce5da7c4b960605fb28e850ad24aabac7806974c4ae9c2321caeae9638f284d",
+      "dev_sha256": "ce8a0f09f2bbdc808a78562feec1be6d42f52546ad99a9d0fcc53b81a50bb43d",
+      "draws_sha256": "7f0b8b431bae53ba3f9cf9f942bd3c4292aa46b916126b6180881a36582a2e58",
+      "eligible_units_sha256": "92f01974b965c3913e7f86274976bda6828beea2c0158f7ad63d45e829f02154",
+      "fit_sha256": "1ea54e981e460dfeb11e7efb09badb67e5a72e369c7ba98887e85eeb771302a8",
+      "n": 16,
+      "parent_sha256": "62d62dcbfe12522c094c1e0c07e04936b92e4b56666ce730171c42c00c4bc408",
+      "rank": 8,
+      "seed": 11
+    },
+    "plan_sha256": "356ca76fa36ab5d50a206f7c5ea3999f4f1f601a33515bbe1d2d726b2240ec6b",
+    "quality_measured": false,
+    "records_sha256": "472556d30676b37fa8137ea310ed22c5a6a3d32ac25c457224ef2a0d12282b79",
+    "scope": "fit_selection_only",
+    "sources": {
+      "ablation.py": "e6e4e77c58528efc54e40e302218fc6c547b64823b7d457e909ba3adbdcb2333",
+      "candidates.py": "313dc5eb6440fed4daa1b8d8fc6a09ddb6d384d4f10183ae451d066152f5ab4a",
+      "curvature.py": "e15fe012ad4188ec7b52e6c97814cbb482c6ea97270fe20f382cdb89b4d56803",
+      "pilot_capture.py": "8e6efc9c4c359bf625cec7a450b539aa4a9b2f5f475c2aa6593d1dd95903d811",
+      "pilot_weights.py": "0579acabdb2ff6a83984c1562239ff7b41e667c03a2d9fe4d583cd218259f75b",
+      "qwen3_fisher_study.py": "ba26eb5022f1be1b07a26a3b5d07265ed799af57c45483983c3bc9a9a7f86379",
+      "recipe.py": "08180c22733031c3e24b95d3b16a73a7548a0a372d60f9e6e8fbc3bfc9b7b391",
+      "rerank.py": "b9674d2d57b21e36c89f452e89ac63eff23e1f1cccc3dd135cbc20948ba77b5d",
+      "resources.py": "704cc109baffd3b965533dabe88ba53cf3087cebe302807ac030e791beb83a7d",
+      "study.py": "885fe4b3ea7c3e13066dc499619b795093aa048f5e193911f47146845e4fc21f",
+      "units.py": "922b99477e0ee6f2e4b5acb261e021bedb0692df4e88b96d4ac01ce64b486848"
+    },
+    "status": "fit_only",
+    "torch": "2.9.1+rocmsdk20260116",
+    "view_sha256": "93eb574e28694e96a03af276c8bc35c4a702c292a2113d18be22e4eadb7a5210",
+    "wall_seconds": 42.703519000002416
+  },
+  "rank_limits": [
+    15,
+    16
+  ],
+  "block_rank_limits": {
+    "activation": [
+      16,
+      16
+    ],
+    "predictive": [
+      15,
+      16
+    ]
+  },
+  "differing_units_D_E": 143,
+  "differing_units_by_layer": {
+    "0": 31,
+    "1": 26,
+    "3": 32,
+    "18": 27,
+    "33": 27
+  },
+  "products": {
+    "audit_sha256": "129abe45da9c234057155ad44d9d6d11cedd118a48abca742196dc1f455b1a22",
+    "mask_sha256": "92f01974b965c3913e7f86274976bda6828beea2c0158f7ad63d45e829f02154",
+    "parent_sha256": "62d62dcbfe12522c094c1e0c07e04936b92e4b56666ce730171c42c00c4bc408",
+    "peak_working_set_bytes": 4632272896,
+    "plan_sha256": "356ca76fa36ab5d50a206f7c5ea3999f4f1f601a33515bbe1d2d726b2240ec6b",
+    "products": {
+      "D": {
+        "bytes": 4547720224,
+        "changed_bytes": 5050,
+        "file": "D.gguf",
+        "sha256": "861051b79bac866c97cee1068e6eba4cc28d816f432d512dae6767223355ccd7",
+        "wall_seconds": 21.419918400002643
+      },
+      "E": {
+        "bytes": 4547720224,
+        "changed_bytes": 4858,
+        "file": "E.gguf",
+        "sha256": "24ae60590e9dc22d8af549e87df78dd41c629f9568a5cd225ca75be35440e1b6",
+        "wall_seconds": 22.86903350000648
+      }
+    },
+    "quality_measured": false,
+    "records_sha256": "472556d30676b37fa8137ea310ed22c5a6a3d32ac25c457224ef2a0d12282b79",
+    "schema": "m05-products-v1",
+    "scope": "materialization_only",
+    "summary_sha256": "6adec6075d5385d61fa6a9d17ba1ea457417edf556c1c847a9d7ba3b64b5891f",
+    "wall_seconds": 49.309204899996985
+  },
+  "audit": {
+    "checks": "V03 check_pair",
+    "cost_sha256": "8073b9071bf2ad699214374a2b7f32b8d22911a80c1c25707df572435e20bcbd",
+    "manifest_sha256": "d012dbfdc47cc2a7dbc6b9d7854b6bc9eba95e2ebf635a3ce9e79304d50cc4c0",
+    "peak_vram_source": "torch_max_memory_reserved_bytes",
+    "scope": "paired shared run; excludes upstream calibration mask, thermal state and inference; does not establish standalone time ratio",
+    "searches": {
+      "D": 1440,
+      "E": 1440
+    },
+    "shared_job": {
+      "gpu_hours": 0.029141231972221755,
+      "peak_ram_bytes": 17908731904,
+      "peak_vram_bytes": 2363490304,
+      "wall_seconds": 205.77588829999877
+    },
+    "summary_sha256": "6adec6075d5385d61fa6a9d17ba1ea457417edf556c1c847a9d7ba3b64b5891f",
+    "tuples": {
+      "D": 10240,
+      "E": 10240
+    }
+  },
+  "audit_sha256": "b0593387971e42bfbf7f44856023ebc54b2d160a1e742ac8e722fc3b37c92872"
+}

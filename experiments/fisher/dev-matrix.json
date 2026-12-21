@@ -1,0 +1,11 @@
+{
+  "split": "dev",
+  "status": "plan_only",
+  "recipe_sha256": "f97151a7a84511b020ec8f9a5466500cb2f1e7ededdbe702c36410a077a0f76d",
+  "pilot_replays": ["BF16", "Joint", "SeqPilot", "FisherPilot", "JointPilot"],
+  "mask_seeds": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110],
+  "capture": ["BF16", "student"],
+  "search": ["beam4", "exact_fixed_scale"],
+  "distillation": [false, true],
+  "descriptive": ["Q4_K_M", "LookAtMyQuant"]
+}
