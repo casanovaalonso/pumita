@@ -200,3 +200,25 @@ The environment variable avoids a cooperative matrix shader compilation error.
 $env:GGML_VK_DISABLE_COOPMAT_MAINTENANCE1 = "1"
 .\build\amd-fork-serve\bin\llama-server.exe -m model-trellis2.gguf --host 127.0.0.1 --port 8080 --device Vulkan0 -ngl all --fit off --load-mode mmap --cpu-moe --moe-cache-mib 2048 --moe-cache-cpu-share 0 -c 256 -b 64 -ub 32 -np 1 --no-warmup
 ```
+
+## Ember 2B research results
+
+We evaluated the complete experimental checkpoint on 512 development windows
+(65,024 next-token predictions). All compressed variants use 4-bit n-gram
+tables. The mixed variants promote 248 of 736 routed experts to Q4_0.
+
+| Variant | Routed bits per weight | Perplexity | KL from FP32 (nats) |
+|---|---:|---:|---:|
+| Original FP32 | 32 | 14.8905 | 0 |
+| Uniform LDLQ | 2.250 | 16.1160 | 0.08563 |
+| Random mixed | 3.008 | 15.5800 | 0.05111 |
+| Importance mixed | 3.008 | 15.4300 | 0.04180 |
+
+The importance-selected checkpoint occupies 1.068 GB on disk. Its KL was
+18.22% lower than one random allocation at the same payload size. The
+research loader decodes weights to FP32 for evaluation on AMD ROCm.
+The public GGUF converter and llama.cpp do not support this Ember format.
+
+[Full experiment and replay](docs/validacion-amd/ember-ldlq.md) ·
+[N-gram table controls](docs/validacion-amd/ember-engram.md) ·
+[Per-window results](results/trellis-amd/ember-full-dev.json)
