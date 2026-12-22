@@ -8,6 +8,10 @@ On Qwen4-35B-A3B the default conversion reduced an existing Q4_K_M file from
 ARC-Challenge accuracy fell by 4.61 percentage points.
 [See full-model benchmarks and limitations](docs/benchmarks.md).
 
+A separate [Qwen4 experiment](#qwen4-35b-a3b-results-moe) reduced the
+perplexity gap from 18.92% to 8.38% on 512 paired documents by combining
+LDLQ calibration with original shared experts.
+
 ## Credits
 
 We thank the [LookAtMyQuant](https://github.com/ShinMegamiBoson/lookatmyquant)
@@ -132,24 +136,64 @@ Both models were evaluated on the same 256 development documents covering Englis
 
 ## Qwen4-35B-A3B results (MoE)
 
-We requantized the LM Studio community Q4_K_M text model with the default
-Trellis2 encoder, without calibration. All 246 routed and shared expert
-matrices across 41 stored blocks were converted. The remaining 666 tensors
-were byte-identical. Both complete GGUF files ran in the patched llama.cpp reader.
+We started with the LM Studio community Q4_K_M text model. The best result
+came from **calibrating routed experts with LDLQ and keeping shared experts
+at their original GGUF precision**. Shared experts contribute to every token.
+Keeping them cost 42 MB more than the default conversion.
 
-| Model | Size (GB) | Perplexity | KL from Q4_K_M (nats per token) |
+| Full text model | File size (GB) | Perplexity ↓ | KL from Q4_K_M ↓ |
 |---|---:|---:|---:|
-| Q4_K_M reference | 36.08 | 4.97004 | 0 |
-| Trellis2 from Q4_K_M | 25.30 | 5.84638 | 0.389281 |
+| Q4_K_M reference | 36.08 | 5.029 | 0 |
+| Trellis2, default command | 25.30 | 5.980 | 0.3879 |
+| Trellis2 + LDLQ | 25.30 | 5.618 | 0.3119 |
+| Trellis2 + original shared experts | 25.34 | 5.562 | 0.3244 |
+| **LDLQ + original shared experts** | **25.34** | **5.450** | **0.2825** |
 
-The file was **29.88% smaller** and perplexity **increased by 17.63%**.
-The [paired evaluation](results/trellis-amd/qwen4-35b-a3b-q4km-trellis2.json)
-used 220 development documents, 55 per domain, and 27,940 scored targets.
-Each model received the same 256-token windows with a fresh KV cache.
-KL uses all 248,320 vocabulary entries. This comparison measures the additional
-loss from requantizing Q4_K_M. There is no BF16 result for this model.
+The combined model was **29.77% smaller than Q4_K_M** with **8.38% higher
+perplexity**. Compared with the default conversion, it reduced forward KL
+by 27.18%. All rows use the same 512 development documents and 65,024 scored
+tokens. KL is in nats per token. We used 262,144 separate calibration tokens.
 
-On the RX 9070 XT, the following settings worked with the exported file.
+The combined configuration is experimental. The default command converts
+both routed and shared experts. The calibration flag alone does not reproduce
+the combined model. Only the default conversion and Q4_K_M have WikiText-2
+and ARC-Challenge scores here.
+
+[Paired measurements and confidence intervals](results/trellis-amd/qwen4-35b-ldlq-shared.json)
+· [Benchmark methods and larger default run](docs/benchmarks.md)
+
+### How this differs from LookAtMyQuant
+
+Both projects use 4,096-state trellises. Our focus is Windows, AMD Vulkan
+and GGUF inference through a patched llama.cpp. The comparison below uses
+our combined variant and LookAtMyQuant's Qwen4 v4 14.0 GB release.
+
+| Feature | Quantizame Esta | LookAtMyQuant |
+|---|---|---|
+| Starting weights | Already quantized Q4_K_M GGUF | Original BF16 weights |
+| Routed experts | Fixed 2.25 bits per weight | Average 2.97 for gate/up and 3.08 for down |
+| Precision allocation | Shared experts kept at source precision | Eight groups per layer by routing frequency, optimized jointly under a memory budget |
+| N-gram embedding table | Original Q5_0, 14.08 GB | Mixed precision, 6.88 GB |
+| Total on disk | 25.34 GB | 21.94 GB |
+
+The n-gram table stores learned vectors for short token sequences. Compressing
+it gives LookAtMyQuant room to spend more bits on experts while shipping a
+smaller file. Its **14.02 GB** figure refers to GPU memory. See the upstream
+[model card](https://huggingface.co/shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-14.0GB#method), [weight manifest](https://huggingface.co/shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-14.0GB/blob/d2f4ea24f367a4df92e0f80ac558c3ccaba182fc/manifest.json)
+and [table layout](https://huggingface.co/shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-14.0GB/blob/d2f4ea24f367a4df92e0f80ac558c3ccaba182fc/ple_ngram_meta.json).
+
+We cannot rank quality from these numbers. LookAtMyQuant measures KL against
+BF16 on long reasoning traces. We measure the additional change from Q4_K_M
+on 256-token windows.
+
+### What remains to be tested
+
+- Repeat the combined run from BF16 to isolate the cost of requantization.
+- Run WikiText-2 and ARC-Challenge on the combined model and expose it through the public CLI.
+- Compare both projects with the same reference, inputs, context and memory budget.
+  Measure quality, peak RAM and VRAM, prompt processing and generation speed separately.
+
+On the RX 9070 XT, the following settings worked with the default export.
 The environment variable avoids a cooperative matrix shader compilation error.
 
 ```powershell

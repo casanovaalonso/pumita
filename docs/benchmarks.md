@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B full-model benchmarks
 
-The public weight-only command reduced a 36.08 GB Q4_K_M text model to 25.30 GB on a Radeon RX 9070 XT. That saves **29.88%** of the file. The reference was already quantized. These measurements describe the extra loss from requantization. No BF16, LDLQ or Fisher result is implied.
+The public weight-only command reduced a 36.08 GB Q4_K_M text model to 25.30 GB on a Radeon RX 9070 XT. That saves **29.88%** of the file. The reference was already quantized. These measurements describe the extra loss from requantization. The first table covers the default conversion only.
 
 | Measurement | Q4_K_M | Trellis2 | Change |
 |---|---:|---:|---:|
@@ -29,6 +29,32 @@ The public weight-only command reduced a 36.08 GB Q4_K_M text model to 25.30 GB 
 This sample excludes the earlier 220 documents. It uses the next eligible documents in source order after the protected V01 selection. The historical exclusion index uses the pinned Qwen3 tokenizer. Qwen4 windows with a common contiguous 32-token span within this sample or against the earlier pool were excluded.
 
 Both models started each document with an empty cache. Each received the first 256 tokens without special tokens. Rows 128–254 predict tokens 129–255, for 260,096 scored targets. KL covers all 248,320 vocabulary entries. The 95% percentile intervals from 10,000 paired document resamples within domains are +17.94% to +19.12% for the perplexity change and 0.3796 to 0.3934 for KL. These intervals describe sampling variability within this corpus. They do not measure conversational ability or cover dataset shift.
+
+## LDLQ and shared experts on 512 paired documents
+
+This experiment uses the first 512 of the 2,048 development documents above,
+128 per domain. The [four full-model runs](../results/trellis-amd/qwen4-35b-ldlq-shared.json)
+share the same 65,024 prediction targets and identical Q4_K_M reference logits.
+The default row in the README is recomputed on this subset. The
+[original 220-document pilot](../results/trellis-amd/qwen4-35b-a3b-q4km-trellis2.json)
+used a separate sample.
+
+LDLQ uses input correlations to compensate for earlier quantization errors.
+Calibration used 1,024 separate 256-token windows, evenly divided between
+English prose, Spanish prose, math and code. We accumulated second moments
+in four batches across 240 projections in the 40 active blocks. Routed experts
+shared one moment per projection. The auxiliary prediction block received
+no calibration. The two shared-expert variants restored all 123 shared
+projections from the source GGUF, including the three auxiliary projections.
+
+The combined model reduced perplexity by 8.86% versus the default conversion
+(95% interval 8.08–9.62%) and reduced KL on 485 of 512 documents. Relative to
+Q4_K_M, its perplexity was still 8.38% higher (7.50–9.27%). Intervals use
+10,000 paired document resamples within domains. These are exploratory
+comparisons. The data and model weights are not bundled.
+
+The replay instructions below cover the default model. The experimental
+run used a separate streaming calibration and shared-weight restoration path.
 
 ## Replay
 
