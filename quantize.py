@@ -67,7 +67,7 @@ def pack(device, table, t, shape, activations):
     return packed.reshape(shape)
 
 
-def write(reader, targets, path, activations):
+def write(reader, targets, path, activations, dll):
     writer = gguf.GGUFWriter(path, reader.fields["general.architecture"].contents())
     writer.data_alignment = reader.alignment
     with closing(writer):
@@ -88,7 +88,7 @@ def write(reader, targets, path, activations):
         writer.write_kv_data_to_file()
         writer.write_ti_data_to_file()
         table = levels()
-        with closing(init_device()) as device:
+        with closing(init_device(dll=dll)) as device:
             done = 0
             for t in reader.tensors:
                 if t.name in targets:
@@ -100,10 +100,8 @@ def write(reader, targets, path, activations):
 
 
 def native(target, filename, *options):
+    # CMake also tracks shader inputs that can change without relinking the DLL.
     build = ROOT / "build" / target
-    for folder in (build / "Release", build):
-        if (folder / filename).is_file():
-            return folder / filename
     cmake = shutil.which("cmake")
     if not cmake:
         base = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio"
@@ -115,7 +113,10 @@ def native(target, filename, *options):
     subprocess.run([cmake, "-S", ROOT, "-B", build, "-DBUILD_TESTING=OFF",
                     "-DCMAKE_BUILD_TYPE=Release", *options], check=True)
     subprocess.run([cmake, "--build", build, "--config", "Release", "--target", target], check=True)
-    return build / "Release" / filename if (build / "Release" / filename).exists() else build / filename
+    for folder in (build / "Release", build):
+        if (folder / filename).is_file():
+            return folder / filename
+    raise FileNotFoundError(f"CMake built {target} but {filename} was not found under {build}")
 
 
 def calibration_helper():
@@ -124,17 +125,61 @@ def calibration_helper():
                   f"-DQWEN_LLAMA_SOURCE={LLAMA_SOURCE}", f"-DQWEN_LLAMA_BUILD={fork}")
 
 
-def convert(source, output, corpus=None):
+def activation_budget(reader, targets, corpus):
+    """Bound FP32 captures using the CPU collector's per-line token cap."""
+    lines = 0
+    with corpus.open("rb") as stream:
+        for line in stream:
+            line = line.removesuffix(b"\n").removesuffix(b"\r")
+            if not line.strip(b" \t"):
+                continue
+            if len(line) > 1024 * 1024:
+                raise ValueError("Calibration line exceeds 1 MiB")
+            line.decode("utf-8")
+            lines += 1
+    if not lines:
+        raise ValueError("Empty calibration corpus")
+    arch = reader.fields["general.architecture"].contents()
+    width = 0
+    for t in reader.tensors:
+        if t.name not in targets:
+            continue
+        slots = 1
+        if t.name.endswith("_exps.weight"):
+            field = reader.fields.get(f"{arch}.expert_used_count")
+            if field is None or int(field.contents()) <= 0:
+                raise ValueError("Missing active expert count for calibration")
+            slots = int(field.contents())
+        width += slots * int(t.shape[0])
+    return lines * 256 * width * 4
+
+
+def convert(source, output, corpus=None, *, dry_run=False):
     if output.exists():
         raise FileExistsError(f"Refusing to overwrite {output}")
     reader = gguf.GGUFReader(source)
     targets = select(reader)
-    size = sum(math.prod(targets[t.name]) if t.name in targets else t.data.nbytes
-               for t in reader.tensors)
-    if shutil.disk_usage(output.parent).free < size + int(reader.data_offset):
-        raise ValueError(f"Insufficient disk space for {size:,} bytes of tensor data")
-    if not os.getenv("QWEN_NANO_DLL"):
-        os.environ["QWEN_NANO_DLL"] = str(native("nano_vulkan", "nano_vulkan.dll"))
+    alignment = int(reader.alignment)
+    size = int(reader.data_offset)
+    for t in reader.tensors:
+        n = math.prod(targets[t.name]) if t.name in targets else t.data.nbytes
+        size += (int(n) + alignment - 1) // alignment * alignment
+    temporary = activation_budget(reader, targets, corpus) if corpus else 0
+    free = shutil.disk_usage(output.parent).free
+    print(f"Architecture: {reader.fields['general.architecture'].contents()}")
+    print(f"FFN projections: {len(targets)} / {len(reader.tensors)} total tensors")
+    print(f"Mode: {'LDLQ calibration' if corpus else 'weight-only'}")
+    print(f"Input: {source.stat().st_size:,} bytes")
+    print(f"Estimated output: {size:,} bytes ({size / 2**30:.2f} GiB) at {output}")
+    print(f"Temporary activations, upper estimate: {temporary / 2**30:.2f} GiB")
+    print(f"Disk space available: {free / 2**30:.2f} GiB", flush=True)
+    # Allow for additional encoder metadata and small per-tensor count files.
+    required = size + temporary + 4096 * (1 + len(targets))
+    if free < required:
+        raise ValueError(f"Insufficient disk space. Budget {required:,} bytes including temporary files.")
+    if dry_run:
+        return
+    dll = os.getenv("QWEN_NANO_DLL") or str(native("nano_vulkan", "nano_vulkan.dll"))
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:
         path = Path(temp) / "model.gguf"
         activations = None
@@ -142,7 +187,7 @@ def convert(source, output, corpus=None):
             from quant_amd.gguf_calibration import collect_activations
             activations = Path(temp) / "activations"
             collect_activations(calibration_helper(), source, corpus, activations, list(targets))
-        write(reader, targets, path, activations)
+        write(reader, targets, path, activations, dll)
         # Publish only a complete file. An existing destination always wins.
         if os.name == "nt":
             path.rename(output)
@@ -156,10 +201,11 @@ def main():
     parser.add_argument("model", type=Path)
     parser.add_argument("-o", "--output", type=Path)
     parser.add_argument("--calibration", type=Path, help="Enable LDLQ with one UTF-8 sample per line")
+    parser.add_argument("--dry-run", action="store_true", help="Check input and disk budget without building or converting")
     args = parser.parse_args()
     output = args.output or args.model.with_name(args.model.stem + "-trellis2.gguf")
     try:
-        convert(args.model, output, args.calibration)
+        convert(args.model, output, args.calibration, dry_run=args.dry_run)
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Quantization failed: {error}\n")
 

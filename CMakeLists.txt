@@ -111,9 +111,12 @@ if(QUANT_GGUF_CALIBRATION)
     endif()
     file(GLOB calibration_dlls CONFIGURE_DEPENDS
         "${QWEN_LLAMA_BUILD}/bin/llama.dll" "${QWEN_LLAMA_BUILD}/bin/ggml*.dll")
-    add_custom_command(TARGET quant-amd-calibrate POST_BUILD
+    # A fork DLL can change without forcing the helper to relink.
+    add_custom_target(calibration_runtime
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:quant-amd-calibrate>"
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different ${calibration_dlls}
             "$<TARGET_FILE_DIR:quant-amd-calibrate>" VERBATIM)
+    add_dependencies(quant-amd-calibrate calibration_runtime)
     install(TARGETS quant-amd-calibrate RUNTIME DESTINATION bin COMPONENT calibration)
     install(FILES ${calibration_dlls} DESTINATION bin COMPONENT calibration)
 endif()

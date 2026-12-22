@@ -3,6 +3,11 @@
 Quantize a GGUF model on an AMD GPU using Vulkan, then serve the result with
 the project's patched llama.cpp. The target platform is Windows x64.
 
+On Qwen4-35B-A3B the default conversion reduced an existing Q4_K_M file from
+36.08 to 25.30 GB. WikiText-2 perplexity increased by 26.40% and normalized
+ARC-Challenge accuracy fell by 4.61 percentage points.
+[See full-model benchmarks and limitations](docs/benchmarks.md).
+
 ## Credits
 
 We thank the [LookAtMyQuant](https://github.com/ShinMegamiBoson/lookatmyquant)
@@ -32,7 +37,15 @@ is left untouched. The first conversion builds the Vulkan encoder locally.
 
 ## Quantize and serve
 
-From the repository root, run the following command with a single GGUF file.
+Preview a single GGUF from the repository root. This checks tensor eligibility
+and estimated disk use without compiling, loading the GPU or writing a model.
+The output size uses the input metadata size, so small differences are possible.
+
+```powershell
+.\quantize.cmd model.gguf --dry-run
+```
+
+Convert the model. CMake checks the local encoder and shaders for changes.
 
 ```powershell
 .\quantize.cmd model.gguf
@@ -65,9 +78,10 @@ Invoke-RestMethod http://127.0.0.1:8080/completion -Method Post -ContentType app
 
 For activation-aware error compensation, supply a UTF-8 text file containing
 one calibration sample per line. Keep evaluation samples separate. Run this
-in place of the first command so the output path is free.
+to produce a separate calibrated file.
 
 ```powershell
+.\quantize.cmd model.gguf --calibration samples.txt -o model-ldlq.gguf --dry-run
 .\quantize.cmd model.gguf --calibration samples.txt -o model-ldlq.gguf
 ```
 
@@ -78,6 +92,9 @@ The CPU collector uses the first 256 tokens per line, including special tokens.
 It stores raw FP32 activations temporarily beside the output. Memory for the
 second moment grows quadratically with the input width. Routed experts share
 one moment per projection. Start with a bounded calibration file.
+The disk check budgets all 256 tokens for each nonblank line and includes
+every active expert slot. It can reject short samples that would actually fit.
+On the Qwen4 model above, 100 lines budget 162.16 GiB for activations alone.
 
 ## Input contract and checks
 

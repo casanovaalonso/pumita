@@ -52,9 +52,9 @@ def encode(device, weights):
     return result
 
 
-def init_device(gpu="auto"):
+def init_device(gpu="auto", *, dll=None):
     from quant_amd.device import BANK_BYTES
-    dev = Device([BANK_BYTES],gpu,False,dll=os.environ.get("QWEN_NANO_DLL"))
+    dev = Device([BANK_BYTES],gpu,False,dll=dll or os.environ.get("QWEN_NANO_DLL"))
     dev.up[:16384] = levels().tobytes()
     dev.send(0,16384)
     dev.flush()
