@@ -16,6 +16,7 @@ REQUIRED = {
         src/quant/calibrate_gguf.cpp
         quantize.py tools/quant_amd/gguf_encoder.py tools/quant_amd/gguf_calibration.py
         scripts/setup_gguf.py tests/serve_gguf.py
+        tests/moe_logits.cpp evaluation/moe_scores.py evaluation/moe_audit.py evaluation/moe_reference.py evaluation/score.py
         cmake/Dependencies.cmake
         deps/reader-vulkan-luid.patch
         include/quant_amd/quant.h

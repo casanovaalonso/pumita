@@ -82,7 +82,7 @@ one moment per projection. Start with a bounded calibration file.
 ## Input contract and checks
 
 Use one unsplit little-endian GGUF. Supported FFN input types are F32, F16,
-BF16, Q8_0 and MXFP4 with widths divisible by 64. Requantizing compressed
+BF16, Q8_0, Q4_K, Q6_K and MXFP4 with widths divisible by 64. Requantizing compressed
 weights can lose additional information. Existing Trellis2 tensors, attention,
 embeddings, routers and the output head are copied unchanged. Existing files
 are never replaced. Use `-o` to choose another output.
@@ -112,3 +112,30 @@ The standard command above does not apply FisherPilot.
 Both models were evaluated on the same 256 development documents covering English prose, math, code and Spanish prose (32,512 scored tokens). Lower is better for both metrics. KL compares next-token probabilities. The KV cache was reset for each document.
 
 [Raw measurements](docs/validacion-amd/m05-tres-semillas-20261221.json) use the label A0 for FisherPilot. See the [evaluation code](tests/qwen3_logits.cpp).
+
+## Qwen4-35B-A3B results (MoE)
+
+We requantized the LM Studio community Q4_K_M text model with the default
+Trellis2 encoder, without calibration. All 246 routed and shared expert
+matrices across 41 stored blocks were converted. The remaining 666 tensors
+were byte-identical. Both complete GGUF files ran in the patched llama.cpp reader.
+
+| Model | Size (GB) | Perplexity | KL from Q4_K_M (nats per token) |
+|---|---:|---:|---:|
+| Q4_K_M reference | 36.08 | 4.97004 | 0 |
+| Trellis2 from Q4_K_M | 25.30 | 5.84638 | 0.389281 |
+
+The file was **29.88% smaller** and perplexity **increased by 17.63%**.
+The [paired evaluation](results/trellis-amd/qwen4-35b-a3b-q4km-trellis2.json)
+used 220 development documents, 55 per domain, and 27,940 scored targets.
+Each model received the same 256-token windows with a fresh KV cache.
+KL uses all 248,320 vocabulary entries. This comparison measures the additional
+loss from requantizing Q4_K_M. There is no BF16 result for this model.
+
+On the RX 9070 XT, the following settings worked with the exported file.
+The environment variable avoids a cooperative matrix shader compilation error.
+
+```powershell
+$env:GGML_VK_DISABLE_COOPMAT_MAINTENANCE1 = "1"
+.\build\amd-fork-serve\bin\llama-server.exe -m model-trellis2.gguf --host 127.0.0.1 --port 8080 --device Vulkan0 -ngl all --fit off --load-mode mmap --cpu-moe --moe-cache-mib 2048 --moe-cache-cpu-share 0 -c 256 -b 64 -ub 32 -np 1 --no-warmup
+```

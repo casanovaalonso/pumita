@@ -30,7 +30,7 @@ FFN = re.compile(r"blk\.\d+\.ffn_(gate_up|gate|up|down)(_exps|_shexp)?\.weight")
 def select(reader):
     arch = reader.fields["general.architecture"].contents()
     if arch not in {"granite", "granitemoe", "llama", "mistral3", "qwen2", "qwen3",
-                    "qwen3moe", "nemochonk"}:
+                    "qwen3moe", "qwen4exp", "nemochonk"}:
         raise ValueError(f"Unsupported architecture {arch}")
     if reader.endianess != gguf.GGUFEndian.LITTLE or "split.count" in reader.fields:
         raise ValueError("Expected one unsplit little-endian GGUF")
@@ -38,7 +38,8 @@ def select(reader):
     for t in reader.tensors:
         if not FFN.fullmatch(t.name) or t.tensor_type == TYPE.TRELLIS2:
             continue
-        if t.tensor_type not in (TYPE.F32, TYPE.F16, TYPE.BF16, TYPE.Q8_0, TYPE.MXFP4):
+        if t.tensor_type not in (TYPE.F32, TYPE.F16, TYPE.BF16, TYPE.Q8_0, TYPE.MXFP4,
+                                 TYPE.Q4_K, TYPE.Q6_K):
             raise ValueError(f"Unsupported input {t.name} ({t.tensor_type.name})")
         cols = int(t.shape[0])
         # llama-quantize can serialize trailing singleton dimensions.
