@@ -1,0 +1,234 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "reference": "Q4_K_M",
+  "candidate": "Trellis2 from Q4_K_M, uncalibrated",
+  "expanded": {
+    "metrics": {
+      "documents": 2048,
+      "count": 260096,
+      "mean_kl": 0.38649949743894163,
+      "teacher_mean_nll": 1.6189179780857972,
+      "candidate_mean_nll": 1.788839249943753,
+      "ppl_errors": {},
+      "log_teacher_ppl": 1.6189179780857972,
+      "teacher_ppl": 5.047625719047181,
+      "log_candidate_ppl": 1.788839249943753,
+      "candidate_ppl": 5.982504242451666,
+      "log_ppl_ratio": 0.1699212718579559,
+      "ppl_ratio": 1.1852115381449,
+      "top1_agreement": 0.7847141055610236,
+      "teacher_accuracy": 0.6442544291338582,
+      "candidate_accuracy": 0.6201479453740157
+    },
+    "sha256": {
+      "vocab": "e560e22ba3f04f55a572e432bbe12ef8371b3bb335ea56134c13a64e2442d0e4",
+      "metadata": "cdf0413b5f6da8f9ddec53dde3e801e461e92efecb81ae53e0781bae52280fb5",
+      "unchanged": "07c0247adf39c0b6bd9eaef5df5a874117ba441b7dc9648b096a1213ddf0df21",
+      "teacher": "f471cd0986419792f35f7f8459f710490375c91eec7960a3a72bbde8fd50b88b",
+      "candidate": "bbd3b4ec478874547ca2345f2776bba85bb3e165b8c6af8d26c401198ce72788"
+    },
+    "executable_sha256": "85f3277e41be017bf7d2fd5017b261abcfdbd2c65ff506107a87123995d7c4b5",
+    "documents_sha256": "8aef0ce1c2d4dfd7c18867fac546764ef42c8ec1f9fb8ebcc5c417d3d923aa99",
+    "manifest_sha256": "0808fa985fef83687b530b988bf67a2923b4cfa065347449dcb9df0a59fb4a01",
+    "audit_sha256": "009b0515743a97fb474f228031049e82bc0d44d698f6fb13ff1fd540abfb991b",
+    "start": 0,
+    "count": 2048,
+    "layers": 99,
+    "ubatch": 128,
+    "cache_mib": 2048,
+    "cpu_moe": 1,
+    "scores_sha256": "36dec01d573fc7d555f4e85da6290a85337a67a45065c9643adc45a460aa073a",
+    "rows": [
+      128,
+      254
+    ]
+  },
+  "intervals": {
+    "seed": 20261222,
+    "draws": 10000,
+    "documents_per_domain": 512,
+    "method": "Paired document bootstrap within each domain, percentile 95% CI",
+    "scores_sha256": "36dec01d573fc7d555f4e85da6290a85337a67a45065c9643adc45a460aa073a",
+    "results": {
+      "code": {
+        "teacher_ppl": {
+          "point": 2.5514423982517553,
+          "lower": 2.4371221825322804,
+          "upper": 2.6754507848273525
+        },
+        "candidate_ppl": {
+          "point": 2.8046316968394667,
+          "lower": 2.6745785099355994,
+          "upper": 2.945158025231634
+        },
+        "ppl_ratio": {
+          "point": 1.0992337897814963,
+          "lower": 1.089053957545048,
+          "upper": 1.1098072212830499
+        },
+        "kl": {
+          "point": 0.22310274161827465,
+          "lower": 0.20792864527391364,
+          "upper": 0.23911841479862192
+        }
+      },
+      "math_en": {
+        "teacher_ppl": {
+          "point": 4.210821366659533,
+          "lower": 4.013124914407942,
+          "upper": 4.418890317969914
+        },
+        "candidate_ppl": {
+          "point": 4.767561656405512,
+          "lower": 4.533321885747754,
+          "upper": 5.017734400356968
+        },
+        "ppl_ratio": {
+          "point": 1.132216553794977,
+          "lower": 1.1246072732088843,
+          "upper": 1.1398156148315122
+        },
+        "kl": {
+          "point": 0.21041204193229254,
+          "lower": 0.20346814461471566,
+          "upper": 0.21727665815123387
+        }
+      },
+      "prose_en": {
+        "teacher_ppl": {
+          "point": 7.44148497648435,
+          "lower": 7.110802886633249,
+          "upper": 7.793094077923911
+        },
+        "candidate_ppl": {
+          "point": 9.155603899549515,
+          "lower": 8.734946650306975,
+          "upper": 9.597228131714688
+        },
+        "ppl_ratio": {
+          "point": 1.230346352708083,
+          "lower": 1.2169275633282337,
+          "upper": 1.243902549683948
+        },
+        "kl": {
+          "point": 0.5021518161064367,
+          "lower": 0.48745910314939994,
+          "upper": 0.517200568133091
+        }
+      },
+      "prose_es": {
+        "teacher_ppl": {
+          "point": 8.119632678731186,
+          "lower": 7.751007071036966,
+          "upper": 8.502950488400526
+        },
+        "candidate_ppl": {
+          "point": 10.463401959381457,
+          "lower": 9.976480072352595,
+          "upper": 10.972568114719849
+        },
+        "ppl_ratio": {
+          "point": 1.2886545947810681,
+          "lower": 1.2736498534551368,
+          "upper": 1.3045393424436644
+        },
+        "kl": {
+          "point": 0.6103313900987627,
+          "lower": 0.5943813904979453,
+          "upper": 0.62649058496022
+        }
+      },
+      "overall": {
+        "teacher_ppl": {
+          "point": 5.047625719047181,
+          "lower": 4.930261905744086,
+          "upper": 5.169236280077188
+        },
+        "candidate_ppl": {
+          "point": 5.982504242451662,
+          "lower": 5.838689321423965,
+          "upper": 6.128765650887035
+        },
+        "ppl_ratio": {
+          "point": 1.185211538144899,
+          "lower": 1.1793794328128795,
+          "upper": 1.1911647475641325
+        },
+        "kl": {
+          "point": 0.38649949743894163,
+          "lower": 0.3796128948179138,
+          "upper": 0.39341556358995616
+        }
+      }
+    }
+  },
+  "wiki": {
+    "dataset": "WikiText-2 raw test",
+    "file_sha256": "173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08",
+    "exe_sha256": "5e27d2e8e4de2ff1315050bf334d52898b50dc4c783aaa1beaeb906c0ecad4a1",
+    "reader_sha256": "0b4fb32b3bd00de874ad4e7cd22a755b56b2f44261118ac71037c3dc91302ec1",
+    "model_sha256": {
+      "teacher": "f471cd0986419792f35f7f8459f710490375c91eec7960a3a72bbde8fd50b88b",
+      "candidate": "bbd3b4ec478874547ca2345f2776bba85bb3e165b8c6af8d26c401198ce72788"
+    },
+    "chunks": 580,
+    "scored_tokens": 147900,
+    "context": 512,
+    "batch": 512,
+    "ubatch": 128,
+    "threads": 6,
+    "cache_mib": 2048,
+    "results": {
+      "q4": {
+        "ppl": 7.6542,
+        "out_sha256": "24e2537d9388a54d9c190240c424215ff43889e38e5c5eafe452c11f68d9e2af",
+        "err_sha256": "3cb5ac668f46d33c765db62d1f0c82f63d0c4ebd51096ad15439366eb8b2136e"
+      },
+      "trellis": {
+        "ppl": 9.6749,
+        "out_sha256": "27611e127f6f4b4a599d72b58bb23f5e9652ff18e6defdaf4d3e8e73b412c21f",
+        "err_sha256": "ef6c6eb7dc862d0e249f8bc5dd6c0485fe79471945abf43842954effa8359ade"
+      }
+    },
+    "ppl_ratio": 1.263998850304408
+  },
+  "arc": {
+    "task": "arc_challenge",
+    "split": "test",
+    "shots": 0,
+    "count": 1172,
+    "full": true,
+    "data_sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+    "inputs_sha256": "1c753032ebe6afdd7a8c272a7f28c6bf8d9d555a98da5a9f4fd2961767ff2627",
+    "layers": 99,
+    "exe_sha256": "7ecd763518f9d81e7660c7db33cdfa2b5d9868289c6b9c34278700e495269aea",
+    "models": {
+      "q4km": {
+        "sha256": "f471cd0986419792f35f7f8459f710490375c91eec7960a3a72bbde8fd50b88b"
+      },
+      "trellis2": {
+        "sha256": "bbd3b4ec478874547ca2345f2776bba85bb3e165b8c6af8d26c401198ce72788"
+      }
+    },
+    "mode": "direct",
+    "GGML_VK_DISABLE_COOPMAT_MAINTENANCE1": "1",
+    "tokens_sha256": "8306482e2aae94223a251f43a894beb76c5518046b5b26e50ddcbf1bf51323e2",
+    "acc": {
+      "q4km": 0.575938566552901,
+      "trellis2": 0.5409556313993175,
+      "delta": -0.03498293515358353,
+      "q4km_only": 104,
+      "trellis2_only": 63,
+      "agreement": 0.7901023890784983
+    },
+    "acc_norm": {
+      "q4km": 0.613481228668942,
+      "trellis2": 0.5674061433447098,
+      "delta": -0.0460750853242321,
+      "q4km_only": 121,
+      "trellis2_only": 67,
+      "agreement": 0.7858361774744027
+    },
+    "scores_sha256": "89c40d6a0f9e8204b52ae5878e9f1c09ff86ebb02fb14fc3694c2f2b13659fbf"
+  }
+}
