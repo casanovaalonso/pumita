@@ -12,7 +12,7 @@ def check(error, exc=RuntimeError):
 
 
 class HipEncoder:
-    def __init__(self, path, width, max_rows, table, *, batch_size=1):
+    def __init__(self, path, width, max_rows, table, *, batch_size=1, circular=False):
         if not (isinstance(width, int) and 0 < width <= 16384 and width % 64 == 0
                 and isinstance(max_rows, int) and 0 < max_rows <= 65535):
             raise ValueError("Invalid HIP workspace dimensions")
@@ -29,6 +29,9 @@ class HipEncoder:
         self.ready = False
         with os.add_dll_directory(str(Path(os.environ["HIP_PATH"]) / "bin")):
             self.lib = lib = ct.CDLL(str(Path(path).resolve()))
+        self.search_mode = getattr(lib, "trellis_mode", lambda: 0)()
+        if self.search_mode not in (0, 1, 2) or (self.search_mode == 2) != circular:
+            raise ValueError("DLL does not match the requested block format")
         ptr = ct.c_void_p
         lib.create_encoder.argtypes = [ct.POINTER(ptr), ct.c_uint, ct.c_uint, ptr]
         lib.prepare_encoder.argtypes = [ptr, ptr, ct.c_double, ct.c_uint]
@@ -145,7 +148,7 @@ class HipEncoder:
             raise ValueError("Use encode_batch for independent weights")
         return self.encode_batch(np.asarray(weights)[None])[0]
 
-    def encode_batch(self, weights, *, output_h128=False):
+    def encode_batch(self, weights, *, output_h128=False, refit=False):
         """Experimental output_h128 payloads require an extra inverse at decode."""
         self._check_owner()
         if not self.ready:
@@ -157,7 +160,21 @@ class HipEncoder:
             raise ValueError("Expected finite FP32 weights within workspace limits")
         packed = np.empty((*weights.shape[:2], self._width//64*18), dtype="u1")
         args = (self.handle, weights.ctypes.data, packed.ctypes.data, *weights.shape[1:])
-        if output_h128:
+        if refit:
+            if output_h128:
+                raise ValueError("Refit requires the original output basis")
+            fn = self.lib.pack_refitted
+            fn.argtypes = [*self.lib.pack_encoder.argtypes, ct.c_uint, ct.c_uint]
+            fn.restype = ct.c_char_p
+            check(fn(*args, len(weights), int(self.search_mode == 2)))
+        elif self.search_mode == 2:
+            if output_h128:
+                raise ValueError("Circular blocks do not support output rotation")
+            fn = self.lib.pack_circular
+            fn.argtypes = [*self.lib.pack_encoder.argtypes, ct.c_uint]
+            fn.restype = ct.c_char_p
+            check(fn(*args, len(weights)))
+        elif output_h128:
             if weights.shape[1] % 128:
                 raise ValueError("Expected complete H128 output blocks")
             fn = self.lib.pack_output_h128

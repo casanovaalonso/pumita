@@ -98,6 +98,35 @@ __device__ inline void cooperative(const float* target,const float* diagonal,
 }
 #endif
 
+__device__ inline Trial fit_path(const float* target,const float* diagonal,const float* levels,
+                                  U rows,U row,float energy,const U (&path)[4],U state0) {
+    Trial result{};
+    float xy=0, yy=0;
+    #pragma unroll
+    for (U t=0;t<4;++t) {
+        result.words[t]=path[t];
+        for (U i=0;i<16;++i) {
+            U j=16*t+i;
+            state0=((state0<<2)|((path[t]>>(2*i))&3))&4095;
+            float value=levels[state0];
+            xy+=value*target[j*rows+row]*diagonal[j];
+            yy+=value*value*diagonal[j];
+        }
+    }
+    // Match the observed gfx1201 Vulkan packing path. Keep the two
+    // weighted norm reductions above uncontracted (-ffp-contract=off).
+    float fitted=fmaxf(0.f,xy*__builtin_amdgcn_rcpf(fmaxf(yy,1e-20f)));
+    half h=__float2half_rz(fitted);
+    result.scale=__half_as_ushort(h);
+    float d=__half2float(h);
+    result.error=fitted>65504.f ? 1e30f : fmaf(d,fmaf(d,yy,-2.f*xy),energy);
+    return result;
+}
+
+#if TRELLIS_VITERBI
+#include "viterbi.hpp"
+#endif
+
 // Trials for one matrix row run independently. Keep the four survivors
 // ordered by cost, then parent and symbol as in trellis_encode.comp.
 template<bool Direct>
@@ -196,28 +225,7 @@ __global__ void search(const float* target, const float* diagonal, const float* 
             for (U t=0;t<4;++t) history[k][t]=next[k][t];
     }
 #endif
-    Trial result{};
-    float xy=0, yy=0;
-    U state0=0;
-    #pragma unroll
-    for (U t=0;t<4;++t) {
-        result.words[t]=history[0][t];
-        for (U i=0;i<16;++i) {
-            U j=16*t+i;
-            state0=((state0<<2)|((history[0][t]>>(2*i))&3))&4095;
-            float value=levels[state0];
-            xy+=value*target[j*rows+row]*diagonal[j];
-            yy+=value*value*diagonal[j];
-        }
-    }
-    // Match the observed gfx1201 Vulkan packing path. Keep the two
-    // weighted norm reductions above uncontracted (-ffp-contract=off).
-    float fitted=fmaxf(0.f,xy*__builtin_amdgcn_rcpf(fmaxf(yy,1e-20f)));
-    half h=__float2half_rz(fitted);
-    result.scale=__half_as_ushort(h);
-    float d=__half2float(h);
-    result.error=fitted>65504.f ? 1e30f : fmaf(d,fmaf(d,yy,-2.f*xy),energy);
-    trials[blockIdx.y*rows+row]=result;
+    trials[blockIdx.y*rows+row]=fit_path(target,diagonal,levels,rows,row,energy,history[0],0);
 #ifdef TRELLIS_WAVE_TIMELINE
     asm volatile("" ::: "memory");
     const long long end=wall_clock64();
@@ -234,6 +242,10 @@ struct SearchPlan {
 #endif
     void launch(const float* target,const float* diagonal,const float* table,Trial* trials,
                 U rows,U n,U batch,hipStream_t stream) const {
+#if TRELLIS_VITERBI
+        vit::solve<<<dim3(rows,scale_trials,batch),vit::lanes,0,stream>>>(
+            target,diagonal,table,trials,rows,n);
+#else
         const U perBlock=threads/lanes_per_row;
         const dim3 grid((rows+perBlock-1)/perBlock,scale_trials,batch);
 #ifdef TRELLIS_WAVE_TIMELINE
@@ -246,6 +258,7 @@ struct SearchPlan {
             search<true><<<grid,threads,0,stream>>>(target,diagonal,table,trials,rows,n);
         else
             search<false><<<grid,threads,0,stream>>>(target,diagonal,table,trials,rows,n);
+#endif
 #endif
         HIP_CHECK(hipGetLastError());
     }
@@ -286,7 +299,11 @@ __global__ void commit(const Trial* trials, const float* table, const float* wei
     if (j<8) out.codes[j]=path.words[j/2]>>(16*(j%2));
     if (!lo) return;
     U word=j/16, shift=(j%16)*2, code=path.words[word];
+#if TRELLIS_VITERBI == 2
+    U prev=path.words[(word+3)&3];
+#else
     U prev=word ? path.words[word-1] : 0;
+#endif
     U window=shift>=10 ? code>>(shift-10) : (code<<(10-shift))|(prev>>(22+shift));
     U s=__brev(window&4095)>>20;
     s=((s&0x555)<<1)|((s&0xaaa)>>1);

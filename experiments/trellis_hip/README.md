@@ -9,6 +9,9 @@ The [Qwen4 layer comparison](QWEN_LAYER.md) benchmarks this encoder and
 Sushi PAIR1 on the same 256 routed experts, using Caldera to decode PAIR1.
 The [follow-up](QWEN_WIDTHS.md) covers wider beams, output mixing,
 scale search and the HIP port of PAIR1.
+The [Viterbi and scale fitting experiment](VITERBI.md) compares exact
+fixed-scale path search with both beams and measures the effects of
+channel fitting. The circular variant requires a separate decoder.
 
 The [RX 9070 XT profiling guide](RADEON.md) covers hardware capture,
 wave overlap and bandwidth. The [Ember FP64 comparison](EMBER_CHOLESKY.md)

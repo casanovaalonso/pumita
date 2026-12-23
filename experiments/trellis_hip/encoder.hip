@@ -1,5 +1,6 @@
 #include "factor.hpp"
 #include "beam.hpp"
+#include "channel_gain.hpp"
 #include <cstdio>
 #include <cstring>
 #include <memory>
@@ -130,7 +131,7 @@ struct Encoder {
         target(rows*64*count), trials(size_t(scale_trials)*rows*count), output(size_t(rows)*n*count/64), invalid(1) {
         HIP_CHECK(hipMemcpy(table.p,levels,4096*sizeof(float),hipMemcpyHostToDevice));
     }
-    void encode(const float* input, Block* dst, U rows, bool output_h128=false) {
+    void encode(const float* input, Block* dst, U rows, bool output_h128=false, bool refit=false) {
         if (!ready || !rows || rows>capacity || !input || !dst)
             throw std::runtime_error("Unprepared encoder or invalid input");
         // The input buffer becomes the error buffer after the basis change.
@@ -141,9 +142,9 @@ struct Encoder {
             rotate_output<<<dim3(factor.n/8,rows/128*batch),512>>>(errors.p,factor.n);
             HIP_CHECK(hipGetLastError());
         }
-        from_device(errors.p,dst,rows);
+        from_device(errors.p,dst,rows,nullptr,refit);
     }
-    void from_device(const float* input, Block* dst, U rows, hipStream_t stream=nullptr) {
+    void from_device(const float* input, Block* dst, U rows, hipStream_t stream=nullptr, bool refit=false) {
 #ifdef TRELLIS_PROFILE
         if (trace::timer.active) traced_plan=plan;
 #endif
@@ -168,6 +169,13 @@ struct Encoder {
             HIP_CHECK(hipGetLastError());
             MARK(11);
         }
+        if (refit) {
+            reconstruct<<<elements/64,64,0,stream>>>(output.p,table.p,errors.p);
+            HIP_CHECK(hipGetLastError());
+            channel_gain<<<dim3((rows+3)/4,1,batch),128,0,stream>>>(
+                weights.p,errors.p,factor.lower,output.p,rows,n,invalid.p);
+            HIP_CHECK(hipGetLastError());
+        }
         if (stream) return;
         int status;
         HIP_CHECK(hipMemcpy(&status,invalid.p,sizeof(int),hipMemcpyDeviceToHost));
@@ -189,10 +197,21 @@ template<class Fn> const char* guard(Fn fn) noexcept {
 #else
 #define API extern "C" __declspec(dllexport)
 #endif
+#ifndef TRELLIS_VITERBI
+#define TRELLIS_VITERBI 0
+#endif
 #ifdef TRELLIS_TILED
+API U trellis_mode() { return TRELLIS_VITERBI; }
 // Isolated path oracle. No feedback, packing or choice among scales.
+#if TRELLIS_VITERBI
+API const char* viterbi_probe(const float* target, const float* diagonal, const float* levels,
+                              U* words, U rows, U circular) {
+    const U grid=3, width=4;
+    if (circular!=U(vit::circular)) return "Wrong Viterbi mode";
+#else
 API const char* beam_probe(const float* target, const float* diagonal, const float* levels,
                            U* words, U rows, U width, U grid) {
+#endif
     return guard([&]{
         if (!target || !diagonal || !levels || !words || !rows || rows>65535 ||
             width!=TRELLIS_BEAM_WIDTH || grid!=scale_trials) throw std::runtime_error("Invalid beam probe");
@@ -230,11 +249,24 @@ API const char* prepare_moments(Encoder* e, const float* raw, const U* counts, U
     return guard([&]{ e->factor.prepare_moments(raw,counts); e->ready=true; });
 }
 API const char* pack_batch(Encoder* e, const float* src, Block* dst, U rows, U width, U count) {
+#if TRELLIS_VITERBI == 2
+    return "Circular blocks require the explicit circular encoder and decoder";
+}
+API const char* pack_circular(Encoder* e, const float* src, Block* dst, U rows, U width, U count) {
+#endif
     if (!e) return "Missing encoder";
     if (width!=U(e->factor.n) || count!=e->batch) return "Weight shape mismatch";
     return guard([&]{ e->encode(src,dst,rows); });
 }
+API const char* pack_refitted(Encoder* e, const float* src, Block* dst, U rows, U width, U count, U circular) {
+    if (!e || width!=U(e->factor.n) || count!=e->batch) return "Weight shape mismatch";
+    if (circular!=U(TRELLIS_VITERBI==2)) return "Wrong block format";
+    return guard([&]{ e->encode(src,dst,rows,false,true); });
+}
 API const char* pack_output_h128(Encoder* e, const float* src, Block* dst, U rows, U width, U count) {
+#if TRELLIS_VITERBI == 2
+    return "Circular blocks do not support output rotation";
+#endif
     if (!e || width!=U(e->factor.n) || count!=e->batch) return "Weight shape mismatch";
     return guard([&]{ e->encode(src,dst,rows,true); });
 }
@@ -259,7 +291,7 @@ API const char* read_factor(Encoder* e, double* out, U width) {
     return read_batch(e,out,width,1);
 }
 
-#ifdef TRELLIS_TILED
+#if defined(TRELLIS_TILED) && TRELLIS_VITERBI != 2
 #include "resident.hpp"
 #ifdef TRELLIS_PROFILE
 API const char* trace_start() {

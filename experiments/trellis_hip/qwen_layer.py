@@ -107,34 +107,60 @@ def export(opts, data):
     print("Export complete", one)
 
 
-def encode(opts, data, selected):
+def prepare_group(data, group):
+    x, ids, _, banks, _, _, _ = data
+    batch = len(group)
+    w = [np.empty((batch, m, n), "f") for m, n in ((2 * MID, WIDTH), (WIDTH, MID))]
+    gram = [np.empty((batch, n, n), "f") for n in (WIDTH, MID)]
+    for j, e in enumerate(group):
+        raw = weights(banks, e)
+        w[0][j, :MID], w[0][j, MID:], w[1][j] = raw
+        gram[0][j], gram[1][j] = moments(x, ids, e, raw)
+    return w, gram
+
+
+def validate_destination(path, control, in_memory):
+    binary = path.with_suffix(".bin")
+    if in_memory and binary.exists():
+        raise ValueError("Existing payload would be stale. Use a fresh output directory.")
+    if control:
+        for dst in (binary, path.with_suffix(".json"), path.with_name(path.name + "-quality.json")):
+            if dst.resolve() == control.resolve() or (dst.exists() and dst.samefile(control)):
+                raise ValueError("Output would overwrite the control")
+
+
+def read_payload(path):
+    report = json.loads(path.with_suffix(".json").read_bytes())
+    packed = np.fromfile(path.with_suffix(".bin"), "u1")
+    if sha256(packed).hexdigest() != report["sha256"]:
+        raise ValueError("Stale payload or wrong timing report")
+    return packed
+
+
+def encode(opts, data, selected, path):
     x, ids, _, banks, counts, _, one = data
     batch = min(16, len(selected))
-    path = opts.out / ("our-one" if batch == 1 else "our-layer")
-    if opts.output_h128:
-        path = path.with_name(path.name + "-h128")
+    validate_destination(path, opts.control, opts.in_memory)
     packed = np.empty((len(selected), 3, SIZE), "u1")
     elapsed = np.zeros((opts.repeats, 2, 2))
     host = 0.
     with ExitStack() as stack:
-        enc = [stack.enter_context(HipEncoder(opts.dll.resolve(), n, m, levels(), batch_size=batch))
+        enc = [stack.enter_context(HipEncoder(opts.dll.resolve(), n, m, levels(), batch_size=batch,
+                                             circular=opts.search == "circular"))
                for n, m in ((WIDTH, 2 * MID), (MID, WIDTH))]
+        if enc[0].search_mode != ("beam", "reset", "circular").index(opts.search):
+            raise ValueError("DLL does not match the requested search")
         for start in range(0, len(selected), batch):
             tick = clock()
             group = selected[start:start + batch]
-            w = [np.empty((batch, m, n), "f") for m, n in ((2 * MID, WIDTH), (WIDTH, MID))]
-            gram = [np.empty((batch, n, n), "f") for n in (WIDTH, MID)]
-            for j, e in enumerate(group):
-                raw = weights(banks, e)
-                w[0][j, :MID], w[0][j, MID:], w[1][j] = raw
-                gram[0][j], gram[1][j] = moments(x, ids, e, raw)
+            w, gram = prepare_group(data, group)
             host += clock() - tick
             for r in range(-int(start == 0), opts.repeats):
                 for i, session in enumerate(enc):
                     a = clock()
                     session.prepare_moments(gram[i], counts[group])
                     b = clock()
-                    coded = session.encode_batch(w[i], output_h128=opts.output_h128)
+                    coded = session.encode_batch(w[i], output_h128=opts.output_h128, refit=opts.refit)
                     c = clock()
                     dst = packed[start:start + batch, (slice(0, 2) if i == 0 else slice(2, 3))]
                     if r >= 0:
@@ -144,16 +170,36 @@ def encode(opts, data, selected):
                     else:
                         dst[:] = coded.reshape(dst.shape)
             print("HIP", group[-1], elapsed.sum(axis=(1, 2)))
-    packed.tofile(path.with_suffix(".bin"))
-    report = dict(experts=selected, output_h128=opts.output_h128, warm_batch=batch, seconds=elapsed.sum(axis=(1, 2)).tolist(),
+    report = dict(experts=selected, search=opts.search, refit=opts.refit, output_h128=opts.output_h128,
+                  warm_batch=batch, seconds=elapsed.sum(axis=(1, 2)).tolist(),
                   prep_encode_seconds=elapsed.tolist(), unpack_moments_s=host, bytes=packed.nbytes,
                   sha256=sha256(packed).hexdigest(), dll_sha256=sha256(opts.dll.read_bytes()).hexdigest())
+    if opts.control:
+        original = np.memmap(opts.control, mode="r", dtype="u1").reshape(-1, 18)
+        actual = packed.reshape(-1, 18)
+        check_repeat(original[:, 2:], actual[:, 2:])
+        report.update(control_sha256=sha256(original).hexdigest(),
+                      changed_scales=int(np.count_nonzero(np.any(original[:, :2] != actual[:, :2], axis=1))))
+    if not opts.in_memory:
+        packed.tofile(path.with_suffix(".bin"))
     path.with_suffix(".json").write_text(json.dumps(report, indent=2))
     return packed
 
 
-def decode_our(payload, shape):
-    y = trellis.decode(payload.reshape(-1, 18), levels())[2]
+def decode_circular(blocks, table):
+    """Prepend the final five symbols so the first window wraps within its own row."""
+    states, scales, decoded = trellis.decode(blocks, table)
+    state = states[:, -1] & 1023
+    for i in range(5):
+        symbol = (blocks[:, 2+i//4] >> (2*(i%4))) & 3
+        state = (state*4 + symbol) & 4095
+        decoded[:, i] = table[state] * scales.view("<f2").astype("f")
+    return decoded
+
+
+def decode_our(payload, shape, circular=False):
+    blocks = payload.reshape(-1, 18)
+    y = decode_circular(blocks, levels()) if circular else trellis.decode(blocks, levels())[2]
     return trellis.inverse(y.reshape(shape)).astype("f")
 
 
@@ -178,8 +224,8 @@ def evaluate(opts, data, selected, packed, tag):
     weight_sums = np.zeros((3, 2))
     for j, e in enumerate(selected):
         w = weights(banks, e)
-        decoder = decode_our if tag.startswith("our") else decode_stq
-        quant = [decoder(a, b.shape) for a, b in zip(packed[j], w, strict=True)]
+        quant = [decode_our(a, b.shape, "-circular" in tag) if tag.startswith("our")
+                 else decode_stq(a, b.shape) for a, b in zip(packed[j], w, strict=True)]
         if tag.endswith("-h128"):
             from output_rotation import inverse
             quant = [inverse(np.ascontiguousarray(q)) for q in quant]
@@ -215,9 +261,21 @@ def main():
         parser.add_argument("--" + arg, type=Path, required=True)
     parser.add_argument("--mode", choices=["export", "our", "score", "stq"], required=True)
     parser.add_argument("--one", action="store_true")
+    parser.add_argument("--search", choices=["beam", "reset", "circular"], default="beam")
+    parser.add_argument("--refit", action="store_true", help="Fit output-channel gains in HIP")
+    parser.add_argument("--control", type=Path, help="Require byte-identical codes to this pre-refit payload")
+    parser.add_argument("--in-memory", action="store_true", help="Save measurements without a binary payload")
     parser.add_argument("--output-h128", action="store_true", help="Experimental signed output transform")
     parser.add_argument("--repeats", type=int, default=3)
     opts = parser.parse_args()
+    if opts.control and (not opts.refit or opts.mode != "our"):
+        parser.error("Control verification requires --refit --mode our")
+    if opts.refit and (opts.mode not in ("our", "score") or opts.output_h128):
+        parser.error("Refit requires the original output basis")
+    if opts.in_memory and opts.mode != "our":
+        parser.error("In-memory mode requires an encode run")
+    if opts.search != "beam" and (opts.mode not in ("our", "score") or opts.output_h128):
+        parser.error("Use Viterbi only with standard input rotation in our/score modes")
     if opts.output_h128 and opts.mode not in ("our", "score"):
         parser.error("Output H128 applies only to our experimental payloads")
     if opts.repeats < 2:
@@ -231,11 +289,17 @@ def main():
     tag = ("stq" if opts.mode == "stq" else "our") + ("-one" if opts.one else "-layer")
     if opts.output_h128:
         tag += "-h128"
+    if opts.search != "beam":
+        tag += "-" + opts.search
+    if opts.refit:
+        tag += "-gain"
     if opts.mode == "our":
-        packed = encode(opts, data, selected)
+        packed = encode(opts, data, selected, opts.out / tag)
     else:
         width = SIZE + (2 * (WIDTH + MID) if opts.mode == "stq" else 0)
-        packed = np.fromfile(opts.out / (tag + ".bin"), "u1").reshape(len(selected), 3, width)
+        path = opts.out / tag
+        raw = read_payload(path) if opts.mode == "score" else np.fromfile(path.with_suffix(".bin"), "u1")
+        packed = raw.reshape(len(selected), 3, width)
     evaluate(opts, data, selected, packed, tag)
 
 
