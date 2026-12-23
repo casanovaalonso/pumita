@@ -15,6 +15,9 @@ channel fitting. The circular variant requires a separate decoder.
 The [three-layer study](THREE_LAYERS.md) tests down compensation, block
 curvature, refinement, adaptive damping and joint fitting at 2.25 bits
 per weight on fresh Qwen4 inputs.
+The [fixed-rate follow-up](QUALITY.md) compares interleaved H128,
+reciprocal channel scaling and closed paths with full-block scoring.
+It also replays the archived Sushi pack on the same layer-33 windows.
 
 The [RX 9070 XT profiling guide](RADEON.md) covers hardware capture,
 wave overlap and bandwidth. The [Ember FP64 comparison](EMBER_CHOLESKY.md)

@@ -78,6 +78,6 @@ if __name__ == "__main__":
         p.add_argument("--"+key, type=Path, required=True)
     args = p.parse_args()
     result = report(args)
-    with args.out.open("x", encoding="utf-8") as f:
+    with args.out.open("x", encoding="utf-8", newline="\n") as f:
         json.dump(result, f, indent=2, allow_nan=False)
         f.write("\n")
