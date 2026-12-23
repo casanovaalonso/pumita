@@ -222,3 +222,11 @@ The public GGUF converter and llama.cpp do not support this Ember format.
 [Full experiment and replay](docs/validacion-amd/ember-ldlq.md) ·
 [N-gram table controls](docs/validacion-amd/ember-engram.md) ·
 [Per-window results](results/trellis-amd/ember-full-dev.json)
+
+## Experimental HIP encoder
+
+The [Windows HIP lab](experiments/trellis_hip/README.md) contains the
+matrix encoder, CPU checks and reproduction commands. Its [circular
+Viterbi experiments](experiments/trellis_hip/QUALITY.md) use a different
+decoder from the public GGUF path. They measure isolated expert layers.
+The default converter output format is unchanged.

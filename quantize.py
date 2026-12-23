@@ -54,7 +54,11 @@ def select(reader):
 def pack(device, table, t, shape, activations):
     cols = int(t.shape[0])
     factor = None
-    if activations:
+    if callable(activations):
+        gram = activations(t.name, cols)
+        if gram is not None:
+            factor = prepare_gram(gram)
+    elif activations:
         from quant_amd.gguf_calibration import projection_moment
         factor = prepare_gram(projection_moment(activations, t.name, cols))
     # Flatten experts into rows without mixing their input channels.
