@@ -26,8 +26,9 @@ __global__ void score(const float* target,const float* diagonal,const float* tab
     const Trial& path=paths[index];
     U state=0;
     #pragma unroll
-    for (U k=0;k<6;++k) if (k<=j) {
-        const U i=j-k;
+    for (U k=0;k<6;++k) if (circular || k<=j) {
+        // A closed path starts with the last five symbols of this block.
+        const U i=(j-k)&63;
         state|=((path.words[i/16]>>(2*(i%16)))&3)<<(2*k);
     }
     const float x=target[(expert*64+j)*rows+row], y=table[state];

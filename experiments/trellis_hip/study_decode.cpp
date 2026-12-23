@@ -3,8 +3,8 @@
 #include <cstdint>
 #include <immintrin.h>
 
-extern "C" __declspec(dllexport)
-int decode_bank(const uint8_t* src, const float* table, unsigned rows, unsigned width, float* dst) {
+template<bool circular>
+static int decode(const uint8_t* src, const float* table, unsigned rows, unsigned width, float* dst) {
     if (!src || !table || !dst || !width || width % 64) return -1;
     const unsigned stride = width/64;
     for (unsigned r=0; r<rows; ++r) {
@@ -14,6 +14,10 @@ int decode_bank(const uint8_t* src, const float* table, unsigned rows, unsigned 
             const float scale=_mm_cvtss_f32(_mm_cvtph_ps(_mm_cvtsi32_si128(bits)));
             alignas(32) double tmp[64];
             unsigned state=0;
+            if constexpr (circular) {
+                for (unsigned i=59; i<64; ++i)
+                    state=(state<<2)|((src[2+i/4]>>(2*(i%4)))&3);
+            }
             for (unsigned i=0; i<64; ++i) {
                 unsigned c=(src[2+i/4]>>(2*(i%4)))&3;
                 state=((state<<2)|c)&4095;
@@ -37,4 +41,14 @@ int decode_bank(const uint8_t* src, const float* table, unsigned rows, unsigned 
         dst+=width;
     }
     return 0;
+}
+
+extern "C" __declspec(dllexport)
+int decode_bank(const uint8_t* src, const float* table, unsigned rows, unsigned width, float* dst) {
+    return decode<false>(src,table,rows,width,dst);
+}
+
+extern "C" __declspec(dllexport)
+int decode_circular_bank(const uint8_t* src, const float* table, unsigned rows, unsigned width, float* dst) {
+    return decode<true>(src,table,rows,width,dst);
 }

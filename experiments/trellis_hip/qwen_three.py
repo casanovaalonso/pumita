@@ -35,21 +35,21 @@ def decoder_path():
     return Path(os.environ.get("QWEN_DECODE", BASE/"study_decode.dll")).resolve()
 
 
-@lru_cache(maxsize=1)
-def decoder():
+@lru_cache(maxsize=2)
+def decoder(circular=False):
     lib = ct.CDLL(str(decoder_path()))
-    fn = lib.decode_bank
+    fn = lib.decode_circular_bank if circular else lib.decode_bank
     fn.argtypes = (ct.c_void_p, ct.c_void_p, ct.c_uint, ct.c_uint, ct.c_void_p)
     fn.restype = ct.c_int
     return fn
 
 
-def decode(packed, width):
+def decode(packed, width, *, circular=False):
     packed = np.ascontiguousarray(packed)
     if packed.dtype != np.uint8 or width not in (MID, WIDTH) or packed.size % (18*(width//64)):
         raise ValueError("Invalid packed rows")
     y = np.empty((packed.size//(18*(width//64)), width), "f")
-    if decoder()(packed.ctypes.data, TABLE.ctypes.data, len(y), width, y.ctypes.data):
+    if decoder(circular)(packed.ctypes.data, TABLE.ctypes.data, len(y), width, y.ctypes.data):
         raise ValueError("Invalid scale")
     return y
 
@@ -130,7 +130,8 @@ def correction(gate_up, d, samples, teacher):
     return target, raw
 
 
-def encode(session, w, gram, counts, refit=False, adaptive=False, device_adaptive=False):
+def encode(session, w, gram, counts, refit=False, adaptive=False, device_adaptive=False,
+           output_h128=False):
     start = clock()
     n = counts.clip(min=1)
     if adaptive:
@@ -139,22 +140,23 @@ def encode(session, w, gram, counts, refit=False, adaptive=False, device_adaptiv
     else:
         session.prepare_moments(gram, n, adaptive=device_adaptive)
     t = clock()
-    packed = session.encode_batch(w, refit=refit)
+    packed = session.encode_batch(w, refit=refit, output_h128=output_h128)
     done = clock()
     return packed.reshape(BATCH, -1, SIZE), np.array([t-start, done-t])
 
 
-def open_encoders(stack, directory, flag):
+def open_encoders(stack, directory, flag, *, circular=False):
     dll = directory / "trellis_tiled.dll"
-    pair = [stack.enter_context(HipEncoder(dll, n, rows, TABLE, batch_size=BATCH))
+    pair = [stack.enter_context(HipEncoder(dll, n, rows, TABLE, batch_size=BATCH, circular=circular))
             for n, rows in ((WIDTH, 2*MID), (MID, WIDTH))]
     lib = pair[0].lib
-    verify(pair[0].search_mode == 1 and getattr(lib, "trellis_ablation", lambda: 0)() == flag,
+    verify(pair[0].search_mode == (2 if circular else 1) and
+           getattr(lib, "trellis_ablation", lambda: 0)() == flag,
            f"Wrong HIP mode in {directory}")
     return pair, digest(dll)
 
 
-def score(packed, dev, banks):
+def score(packed, dev, banks, *, unpack=None):
     x, ids, prob = dev
     reference = np.zeros_like(x, dtype="d")
     candidates = {name: np.zeros_like(reference) for name in packed}
@@ -166,8 +168,11 @@ def score(packed, dev, banks):
         g, u, d = weights(banks, e)
         accumulate(reference, i, p, hidden(a, g, u) @ d.T)
         for name, payload in packed.items():
-            gu = decode(payload[e,:2], WIDTH)
-            down = decode(payload[e,2], MID)
+            if unpack is None:
+                gu = decode(payload[e,:2], WIDTH)
+                down = decode(payload[e,2], MID)
+            else:
+                gu, down = unpack(name, payload[e])
             accumulate(candidates[name], i, p, hidden(a, gu[:MID], gu[MID:]) @ down.T)
         if e % 64 == 63:
             print("Scored", e+1)

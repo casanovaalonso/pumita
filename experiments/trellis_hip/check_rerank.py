@@ -7,10 +7,13 @@ import numpy as np
 from hip_encoder import HipEncoder
 
 
-def path(x, d, levels, scale):
+def solve(x, d, levels, scale, start=0, end=None):
     """Keep 4096 costs and full parent IDs. Cast once per device FMA."""
     costs = np.full(4096, np.inf, "f")
-    costs[0] = 0
+    if start is None:
+        costs[:1024] = 0
+    else:
+        costs[start] = 0
     states = np.arange(1024)
     parents = []
     scaled = float(scale) * levels.astype("d")
@@ -21,12 +24,27 @@ def path(x, d, levels, scale):
         residual = (float(value) - scaled).astype("f")
         costs = ((residual * residual).astype("d") * weight + costs[p].repeat(4)).astype("f")
     # Resolve terminal ties by low ten bits first.
-    i = costs.reshape(4, 1024).T.argmin()
-    state = i // 4 + 1024 * (i % 4)
+    if end is None:
+        i = costs.reshape(4, 1024).T.argmin()
+        state = i // 4 + 1024 * (i % 4)
+    else:
+        state = end + 1024 * costs[end::1024].argmin()
     ids = np.empty(64, int)
     for j in reversed(range(64)):
         ids[j] = state
         state = parents[j][state >> 2]
+    return ids
+
+
+def path(x, d, levels, scale, circular=False):
+    if not circular:
+        return solve(x, d, levels, scale)
+    # Estimate the state before x[0] from a free pass beginning at x[32].
+    warm = solve(np.roll(x, 32), np.roll(d, 32), levels, scale, start=None)
+    pin = warm[31] & 1023
+    ids = solve(x, d, levels, scale, start=pin, end=pin)
+    if not np.array_equal(ids >> 2, np.roll(ids, 1) & 1023):
+        raise AssertionError("Broken circular path")
     return ids
 
 
@@ -43,7 +61,7 @@ def fit(x, y, metric):
     return losses[i], candidates[i]
 
 
-def block(x, lower, table, rank, refine):
+def block(x, lower, table, rank, refine, circular=False):
     norms = (lower**2).sum(axis=1)
     d = (norms / norms.mean()).astype("f")
     metric = lower.astype("f").astype("d") if rank else np.diag(np.sqrt(d.astype("d")))
@@ -54,7 +72,7 @@ def block(x, lower, table, rank, refine):
     for seed in np.array([.8, 1., 1.2], "f"):
         scale = np.sqrt(energy / np.float32(64)) * seed
         for iteration in range(1 + refine):
-            ids = path(x, d, table, scale)
+            ids = path(x, d, table, scale, circular)
             y = table[ids]
             loss, scale = fit(x, y, metric)
             trials.append((loss, scale, ids, y, iteration))
@@ -80,7 +98,7 @@ def dot(x, matrix):
     return result
 
 
-def reference(grams, weights, table, rank, refine):
+def reference(grams, weights, table, rank, refine, circular=False):
     # Two groups exercise both diagonal blocks, batch offsets and feedback.
     rotate = rotation(128)
     expected = np.empty((*weights.shape[:2], 36), "u1")
@@ -90,11 +108,11 @@ def reference(grams, weights, table, rank, refine):
         lower = np.linalg.cholesky(h + .05 * h.diagonal().mean() * np.eye(128))
         inverse = np.linalg.inv(lower[:64, :64]).astype("f")
         for row, packed in zip((w @ rotate.T).astype("f"), out):
-            packed[18:], q, won = block(row[64:], lower[64:, 64:], table, rank, refine)
+            packed[18:], q, won = block(row[64:], lower[64:, 64:], table, rank, refine, circular)
             wins += won
             feedback = dot(row[64:] - q, lower[64:, :64].astype("f"))
             x = row[:64] + dot(feedback, inverse)
-            packed[:18], _, won = block(x, lower[:64, :64], table, rank, refine)
+            packed[:18], _, won = block(x, lower[:64, :64], table, rank, refine, circular)
             wins += won
     if refine and not 0 < wins < expected.shape[0] * (expected.shape[1]-1) * 2:
         raise AssertionError("Fixture must exercise both passes as winners")
