@@ -31,7 +31,7 @@ REQUIRED = {
         shaders/expert_body.glsl shaders/fp32.comp shaders/gemv.comp shaders/p7_h64.comp
         shaders/p7_trellis.comp shaders/resident.comp shaders/rotate.comp shaders/router.comp
         shaders/rtr2.glsl shaders/smoke.comp shaders/trellis_encode.comp
-        shaders/trellis_viterbi.comp
+        shaders/trellis_viterbi.comp shaders/ldlq_step.comp
         src/bench.cpp src/bench_vk.hpp src/block_layout.hpp src/cache.cpp src/cache.hpp
         src/expert.cpp src/expert.hpp src/expert_internal.hpp src/inference.cpp src/main.cpp
         src/moe.cpp src/moe.hpp src/record.hpp src/replay.inl src/trace.cpp src/vk_context.cpp
