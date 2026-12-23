@@ -12,6 +12,9 @@ scale search and the HIP port of PAIR1.
 The [Viterbi and scale fitting experiment](VITERBI.md) compares exact
 fixed-scale path search with both beams and measures the effects of
 channel fitting. The circular variant requires a separate decoder.
+The [three-layer study](THREE_LAYERS.md) tests down compensation, block
+curvature, refinement, adaptive damping and joint fitting at 2.25 bits
+per weight on fresh Qwen4 inputs.
 
 The [RX 9070 XT profiling guide](RADEON.md) covers hardware capture,
 wave overlap and bandwidth. The [Ember FP64 comparison](EMBER_CHOLESKY.md)
