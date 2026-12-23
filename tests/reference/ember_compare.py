@@ -11,13 +11,40 @@ from ember_packed import read_model, promoted_for, verify_plan
 from evaluation.ember_tables import window_metrics
 
 
+def check_challenger(base, path, record, root, sizes):
+    from safetensors import safe_open
+    from evaluation.ember_rco import final_mask, check_payload
+    from ember_rco_teacher import verify_sample
+    search = json.loads(record.read_bytes())
+    verify_sample(search["teacher"])
+    promoted = sorted(final_mask(search))
+    with safe_open(str(path), framework="numpy") as archive:
+        meta = archive.metadata()
+        if (meta["rco_sha256"] != file_hash(record)
+                or search["plan"] != file_hash(root / "candidates/plan.json")
+                or meta["plan_sha256"] != search["plan"]
+                or json.loads(meta["promoted"]) != promoted
+                or json.loads(meta["sizes"]) != sizes):
+            raise ValueError("Unmatched RCO checkpoint")
+        with safe_open(str(base), framework="numpy") as original:
+            before = set(json.loads(original.metadata()["promoted"]))
+            check_payload(original, archive, before, set(promoted))
+    return search
+
+
 @torch.inference_mode()
-def evaluate(root, path, output):
+def evaluate(root, path, output, challenger=None, record=None):
     if output.exists():
         raise FileExistsError(output)
     torch.set_num_threads(6)
     plan = json.loads((root / "candidates/plan.json").read_bytes())
     sizes = verify_plan(path, root, plan)
+    if (challenger is None) != (record is None):
+        raise ValueError("Provide both the RCO checkpoint and search record")
+    arms = ("importance", "uniform", "random")
+    if challenger is not None:
+        search = check_challenger(path, challenger, record, root, sizes)
+        arms = ("importance", "rco")
     fit = json.loads((root / "fit.json").read_bytes())
     if file_hash(root / "fit.json") != plan["calibration"]:
         raise ValueError("Invalid calibration record")
@@ -34,10 +61,12 @@ def evaluate(root, path, output):
     metrics, windows, timings, upgrades = {}, {}, {}, {}
     timings["teacher"] = perf_counter()-start
     print("Teacher", timings["teacher"], flush=True)
-    for arm in ("importance", "uniform", "random"):
+    for arm in arms:
         tick = perf_counter()
         if arm == "importance":
             trial = read_model(path)
+        elif arm == "rco":
+            trial = read_model(challenger)
         else:
             original = None
             if arm == "random":
@@ -66,7 +95,7 @@ def evaluate(root, path, output):
                 values = np.vstack(chunks)
                 windows[name] = values.tolist()
                 metrics[name] = dict(ppl=float(np.exp(values[:, 0].mean())), kl=float(values[:, 1].mean()))
-        upgrades[arm] = sorted(promoted_for(plan, arm))
+        upgrades[arm] = search["promoted"] if arm == "rco" else sorted(promoted_for(plan, arm))
         timings[arm] = perf_counter()-tick
         print(metrics, flush=True)
         with output.with_suffix(f".{arm}.json").open("x") as f:
@@ -79,6 +108,9 @@ def evaluate(root, path, output):
                   candidate_seconds=plan["seconds"], seconds=timings, dll=plan["dll"],
                   counts=fit["counts"], experts=upgrades, calibration_errors=plan["errors"],
                   metrics=metrics, window_nll_kl=windows)
+    if challenger is not None:
+        result.update(rco_sha256=file_hash(challenger), rco_bytes=challenger.stat().st_size,
+                      search=search, search_sha256=file_hash(record))
     with output.open("x", encoding="utf-8", newline="\n") as f:
         json.dump(result, f, allow_nan=False)
         f.write("\n")

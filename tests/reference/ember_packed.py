@@ -42,11 +42,19 @@ def candidates(root, plan, i):
     return np.load(path)
 
 
-def pack_model(root, path):
+def pack_model(root, path, rco=None):
     if path.exists():
         raise FileExistsError(path)
     plan = json.loads((root / "candidates/plan.json").read_bytes())
     chosen = promoted_for(plan, "importance")
+    if rco is not None:
+        from evaluation.ember_rco import final_mask
+        from ember_rco_teacher import verify_sample
+        result = json.loads(rco.read_bytes())
+        verify_sample(result["teacher"])
+        if result["plan"] != file_hash(root / "candidates/plan.json"):
+            raise ValueError("RCO used a different candidate library")
+        chosen = final_mask(result)
     model = load_model(checkpoint(), {**shard(1), **shard(2)})
     arrays, sizes = {}, Counter()
     for key, tensor in model.state_dict().items():
@@ -75,6 +83,8 @@ def pack_model(root, path):
     metadata = dict(format=FORMAT, source=REV, model=WEIGHTS, levels=LEVEL_HASH,
                     plan_sha256=file_hash(root / "candidates/plan.json"),
                     promoted=json.dumps(sorted(chosen)), sizes=json.dumps(sizes))
+    if rco is not None:
+        metadata["rco_sha256"] = file_hash(rco)
     temp = path.with_suffix(".partial")
     if temp.exists():
         raise FileExistsError(temp)
@@ -139,4 +149,4 @@ def read_model(path, control=None):
 
 if __name__ == "__main__":
     torch.set_num_threads(4)
-    pack_model(Path(sys.argv[1]), Path(sys.argv[2]))
+    pack_model(*map(Path, sys.argv[1:]))
