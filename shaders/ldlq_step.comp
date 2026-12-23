@@ -1,0 +1,55 @@
+#version 450
+// Block-major LDLQ workspace in 32-bit words. See validateKernel for bounds.
+layout(local_size_x=64) in;
+layout(std430,binding=0) buffer Arena { uint w[]; };
+layout(push_constant) uniform Args { uint rows, cols, group, decode; } p;
+shared float feedback[64];
+
+float getf(uint pos) { return uintBitsToFloat(w[pos]); }
+
+void main() {
+    uint row = gl_WorkGroupID.x;
+    uint j = gl_LocalInvocationID.x;
+    uint lower = 4096 + p.cols;
+    uint inverse = lower + p.cols*p.cols;
+    uint weights = inverse + p.cols*64;
+    uint errors = weights + p.rows*p.cols;
+    uint target = errors + p.rows*p.cols;
+    uint packed = target + p.rows*64;
+    uint lo = p.group*64;
+    uint index = row*p.cols + lo + j;
+    float original = getf(weights + index);
+    if (p.decode != 0) {
+        uint record = packed + (p.group*p.rows + row)*5;
+        uint word = record + 1 + j/16;
+        uint code = w[word];
+        uint shift = (j%16)*2;
+        uint prev = j < 16 ? 0u : w[word-1];
+        uint state = shift >= 10 ? code >> (shift-10) :
+                     (code << (10-shift)) | (prev >> (22+shift));
+        state = bitfieldReverse(state & 4095u) >> 20;
+        state = ((state & 0x555u)<<1) | ((state & 0xaaau)>>1);
+        float scale = unpackHalf2x16(max(1u, w[record] & 65535u)).x;
+        precise float error = original - scale*getf(state);
+        w[errors + index] = floatBitsToUint(error);
+        return;
+    }
+    // Preserve the host's 512-column panel boundaries and descending blocks.
+    uint end = min((lo/512+1)*512, p.cols);
+    precise float sum = 0.0;
+    for (uint i=end; i<p.cols; ++i)
+        sum = fma(getf(errors+row*p.cols+i), getf(lower+i*p.cols+lo+j), sum);
+    for (uint hi=end; hi>lo+64; hi-=64) {
+        precise float dotp = 0.0;
+        for (uint i=hi-64; i<hi; ++i)
+            dotp = fma(getf(errors+row*p.cols+i), getf(lower+i*p.cols+lo+j), dotp);
+        sum += dotp;
+    }
+    feedback[j] = sum;
+    barrier();
+    precise float delta = 0.0;
+    for (uint i=0; i<64; ++i)
+        delta = fma(feedback[i], getf(inverse+(lo+i)*64+j), delta);
+    precise float result = original + delta;
+    w[target + row*64+j] = floatBitsToUint(result);
+}

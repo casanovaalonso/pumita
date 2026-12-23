@@ -3,11 +3,16 @@ project(moe_vulkan LANGUAGES CXX)
 find_package(Vulkan 1.3 REQUIRED COMPONENTS glslc)
 find_program(SPIRV_VAL spirv-val HINTS "$ENV{VULKAN_SDK}/Bin" REQUIRED)
 set(MOE_DEVICE "AMD Radeon RX 9070 XT" CACHE STRING "Exact discrete GPU name")
+option(QUANT_TRELLIS_ROUNDED_SQRT "Use binary32 rounded Trellis RMS for HIP parity" OFF)
 function(compile_shader shader)
+    set(shader_flags)
+    if(shader STREQUAL "trellis_encode" AND QUANT_TRELLIS_ROUNDED_SQRT)
+        list(APPEND shader_flags -DTRELLIS_ROUNDED_SQRT)
+    endif()
     set(src "${CMAKE_CURRENT_SOURCE_DIR}/shaders/${shader}.comp")
     set(dst "${CMAKE_CURRENT_BINARY_DIR}/${shader}.spv")
     add_custom_command(OUTPUT "${dst}"
-        COMMAND Vulkan::glslc --target-env=vulkan1.3 -o "${dst}.tmp" "${src}"
+        COMMAND Vulkan::glslc --target-env=vulkan1.3 ${shader_flags} -o "${dst}.tmp" "${src}"
         COMMAND "${SPIRV_VAL}" --target-env vulkan1.3 "${dst}.tmp"
         COMMAND "${CMAKE_COMMAND}" -E rename "${dst}.tmp" "${dst}"
         DEPENDS "${src}" ${ARGN} VERBATIM)
@@ -81,7 +86,7 @@ foreach(kernel IN ITEMS engine_expert resident)
     compile_shader(${kernel} "${CMAKE_CURRENT_SOURCE_DIR}/shaders/expert_body.glsl")
     add_dependencies(nano_vulkan shader_${kernel})
 endforeach()
-foreach(kernel IN ITEMS engine_linear engine_vec engine_gdp engine_attention engine_index engine_q2 engine_h64 engine_ldlq trellis_encode trellis_viterbi)
+foreach(kernel IN ITEMS engine_linear engine_vec engine_gdp engine_attention engine_index engine_q2 engine_h64 engine_ldlq trellis_encode trellis_viterbi ldlq_step)
     compile_shader(${kernel})
     add_dependencies(nano_vulkan shader_${kernel})
 endforeach()

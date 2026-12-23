@@ -1,4 +1,5 @@
 import sys
+import tracemalloc
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -7,7 +8,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-from quant_amd.gguf_encoder import encode, prepare_gram
+from quant_amd.gguf_encoder import (
+    _decode_blocks, _feedback_table, _rotate, encode, encode_resident, prepare_gram,
+)
 
 
 def rotation(cols):
@@ -113,6 +116,78 @@ class EncoderTests(unittest.TestCase):
             diagonal = (block ** 2).sum(axis=1)
             np.testing.assert_allclose(device.diagonals[i], diagonal / diagonal.mean(), atol=1e-6)
             error[:, lo:hi] = rotated[:, lo:hi] - levels
+
+    def test_rotation_exact_for_strided_and_partial_tiles(self):
+        for dtype in ("f4", "f8"):
+            rows = self.rng.normal(size=(576, 599)).astype(dtype).T
+            original = rows.copy()
+            i = np.arange(1, 577, dtype=np.uint32)
+            sign = ((i * 2654435761) ^ (i * i * 2246822519)) >> 31
+            expected = (rows * (1 - 2*sign.astype(np.int8))).reshape(-1, 64, 9)
+            expected = expected.transpose(0, 2, 1).copy()
+            for width in (1, 2, 4, 8, 16, 32):
+                pair = expected.reshape(-1, 2, width)
+                left = pair[:, 0].copy()
+                pair[:, 0] = left + pair[:, 1]
+                pair[:, 1] = left - pair[:, 1]
+            got = _rotate(rows)
+            self.assertEqual(got.dtype, rows.dtype)
+            self.assertEqual(got.tobytes(), (expected * 0.125).tobytes())
+            np.testing.assert_array_equal(rows, original)
+
+    def test_rotation_bounds_temporary_storage(self):
+        rows = np.ones((1024, 1024), dtype="f8")
+        if tracemalloc.is_tracing():
+            self.skipTest('An existing tracing session owns the peak counter')
+        tracemalloc.start()
+        try:
+            result = _rotate(rows)
+            peak = tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
+        self.assertLess(peak, result.nbytes + 2 * 1024**2)
+
+
+    def test_packed_feedback_matches_scalar_state_machine(self):
+        packed = self.rng.integers(0, 256, size=(65, 18), dtype="u1")
+        scales = self.rng.uniform(0.01, 2, size=65).astype("<f2")
+        packed[:, :2] = scales.view("u1").reshape(-1, 2)
+        expected = np.empty((len(packed), 64), dtype="f4")
+        for i, block in enumerate(packed):
+            state = 0
+            for j in range(64):
+                symbol = (int(block[2 + j//4]) >> (2*(j%4))) & 3
+                state = (4*state + symbol) & 4095
+                expected[i, j] = self.table[state] * np.float32(scales[i])
+        before = packed.copy()
+        np.testing.assert_array_equal(_decode_blocks(packed, _feedback_table(self.table)), expected)
+        np.testing.assert_array_equal(packed, before)
+
+
+    def test_resident_rejects_bad_layout_before_upload(self):
+        factor = prepare_gram(np.eye(64))
+        with self.assertRaisesRegex(ValueError, "exceeds"):
+            encode_resident(None, np.broadcast_to(np.float32(0), (1, 4096)),
+                            self.table, factor)
+        with self.assertRaisesRegex(ValueError, "resident input"):
+            encode_resident(None, np.zeros((1, 128), "f4"), self.table, factor)
+        with self.assertRaisesRegex(ValueError, "resident input"):
+            encode_resident(None, np.full((1, 64), np.nan, "f4"), self.table, factor)
+
+    def test_gram_symmetry_preserves_tolerance_and_finite_checks(self):
+        x = self.rng.normal(size=(300, 320))
+        gram = x.T @ x
+        with patch("numpy.allclose", side_effect=AssertionError("full comparison")):
+            prepare_gram(gram)
+        gram[1, 299] *= 1.000001
+        prepare_gram(gram)
+        for bad in (np.nan, np.inf, -np.inf, 100000.):
+            gram[1, 299] = bad
+            with self.assertRaisesRegex(ValueError, "finite symmetric"):
+                prepare_gram(gram)
+        gram[1, 299] = gram[299, 1] = np.inf
+        with self.assertRaisesRegex(ValueError, "finite symmetric"):
+            prepare_gram(gram)
 
     def test_invalid_inputs(self):
         with self.assertRaisesRegex(ValueError, "columns divisible by 64"):

@@ -9,6 +9,37 @@ float importance(uint j) {
     return p.diagonal == 0 ? 1.0 : uintBitsToFloat(w[p.diagonal+j]);
 }
 
+#ifdef TRELLIS_ROUNDED_SQRT
+// Positive binary32 square root for cross-backend beam reproducibility.
+// Compare the input to each midpoint squared using two 32-bit words.
+float roundedRoot(float x) {
+    uint bits = floatBitsToUint(x);
+    if (bits == 0u || bits >= 0x7f800000u) return x;
+    int exponent = int(bits >> 23) - 127;
+    uint mantissa = bits & 0x7fffffu;
+    if (exponent == -127) {
+        int shift = 23 - findMSB(mantissa);
+        mantissa <<= shift;
+        exponent = -126 - shift;
+    } else {
+        mantissa |= 0x800000u;
+    }
+    // Radicand in units of the squared output significand.
+    int shift = 23 + (exponent & 1);
+    uint hi = mantissa >> (32-shift), lo = mantissa << shift;
+    uint root = 0x800000u;
+    for (int bit = 22; bit >= 0; --bit) {
+        uint candidate = root | (1u << bit);
+        uint a, b;
+        // (candidate - 0.5)^2 = candidate*(candidate-1) + 0.25.
+        // The radicand is integral, so a tie is impossible.
+        umulExtended(candidate, candidate-1u, a, b);
+        if (hi > a || (hi == a && lo > b)) root = candidate;
+    }
+    return uintBitsToFloat((uint((exponent >> 1) + 126) << 23) + root);
+}
+#endif
+
 void main() {
     for (uint i = gl_LocalInvocationID.x; i < 4096; i += 64)
         levels[i] = uintBitsToFloat(w[p.lut+i]);
@@ -22,9 +53,16 @@ void main() {
         energy += x*x;
     }
     float best = 1e30;
+#ifdef TRELLIS_ROUNDED_SQRT
+    float rms = roundedRoot(energy/64.);
+#endif
     uint outidx = p.dst+5*g;
     for (int trial = 0; trial < 3; ++trial) {
+#ifdef TRELLIS_ROUNDED_SQRT
+        float scale = rms * (.8 + .2*trial);
+#else
         float scale = sqrt(energy/64.) * (.8 + .2*trial);
+#endif
         uvec4 history[4];
         for (int i=0; i<4; ++i) history[i] = uvec4(0);
         uvec4 state = uvec4(0);

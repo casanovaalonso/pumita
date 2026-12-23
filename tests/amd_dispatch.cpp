@@ -35,6 +35,15 @@ static void boundaries() {
     test("engine_ldlq", 4096, 1, 230144, {0,221184,221952,0,442368,226048,0});
     test("engine_ldlq", 4097, 1, 230144, {0,221184,221952,0,442368,226048,0}, "shape");
     test("trellis_encode", 1, 1, 4165, {4096,4160,0,1,0});
+    // One row, one block. Table, diagonal, L, inverse, weights,
+    // errors, target, five-word beam record.
+    test("ldlq_step", 1, 1, 12549, {1,64,0,0});
+    test("ldlq_step", 1, 1, 12548, {1,64,0,1}, "range");
+    test("ldlq_step", 1, 1, 12549, {1,64,1,0}, "shape");
+    test("ldlq_step", 1, 1, 12549, {1,64,0,2}, "shape");
+    test("ldlq_step", 1, 1, 12549, {1,63,0,1}, "shape");
+    test("ldlq_step", 1, 1, 12549, {2,64,0,1}, "shape");
+    test("ldlq_step", 1, 1, 12549, {1,0xffffffc0u,0,0}, "shape");
     test("trellis_encode", 1, 1, 4165, {4096,4160,0,65,0}, "shape");
     test("trellis_encode", 1, 1, 4165, {4096,4160,0,1,4165}, "range");
     test("trellis_viterbi", 1, 1, 4230, {4160,4225,0,4096,4224});

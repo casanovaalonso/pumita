@@ -16,6 +16,7 @@ struct ShaderRequirements {
 inline constexpr ShaderRequirements shaders[] = {
     {"engine_h64", 64, 64 * 4},
     {"engine_ldlq", 128, 128 * 4},
+    {"ldlq_step", 64, 64 * 4},
     {"trellis_encode", 64, 4096 * 4},
     {"trellis_viterbi", 256, (2048 + 4096 + 256) * 4},
 };

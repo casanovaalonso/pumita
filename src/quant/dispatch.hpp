@@ -19,7 +19,8 @@ inline void validateKernel(const vk::PhysicalDeviceLimits& limits, uint64_t word
             shader.invocations > limits.maxComputeWorkGroupSize[0] ||
             shader.shared > limits.maxComputeSharedMemorySize)
             throw std::runtime_error("Shader exceeds device limits");
-        if (n != (name == "engine_h64" ? 3u : name == "engine_ldlq" ? 7u : 5u))
+        if (n != (name == "engine_h64" ? 3u : name == "engine_ldlq" ? 7u :
+                  name == "ldlq_step" ? 4u : 5u))
             throw std::runtime_error("Invalid shader constants");
         struct Span { uint64_t base, size; bool output; };
         Span spans[5];
@@ -36,7 +37,16 @@ inline void validateKernel(const vk::PhysicalDeviceLimits& limits, uint64_t word
         auto shape = [](bool ok) {
             if (!ok) throw std::runtime_error("Invalid shader shape");
         };
-        if (name == "engine_h64") {
+        if (name == "ldlq_step") {
+            const uint64_t rows = p[0], cols = p[1];
+            shape(x == rows && y == 1 && cols <= 65536 && cols % 64 == 0 &&
+                  p[2] < cols/64 && p[3] <= 1);
+            // Contiguous arena, no user-provided offsets. Keep shader indices 32-bit.
+            const auto need = 4096 + cols + cols*cols + 64*cols +
+                              2*rows*cols + rows*64 + 5*rows*(cols/64);
+            if (need > UINT32_MAX || need > words)
+                throw std::runtime_error("LDLQ range exceeds arena");
+        } else if (name == "engine_h64") {
             shape(64ull*x == p[2]);
             add(p[0],uint64_t(p[2])*y);
             add(p[1],uint64_t(p[2])*y,true);
