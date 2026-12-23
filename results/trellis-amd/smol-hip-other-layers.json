@@ -1,0 +1,240 @@
+{
+  "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "hip_sha256": "e2263bbcecc5f9376116fa97bd205afb1ca35dc0b3f114777c9f24ca10f97197",
+  "cases": [
+    {
+      "layer": 1,
+      "name": "gate",
+      "seed": 1777,
+      "expected": "1b1cf288ad23189e2838fdedf8b29358daa1e7809f6911bbee9780bbd56748ce",
+      "resident": "1b1cf288ad23189e2838fdedf8b29358daa1e7809f6911bbee9780bbd56748ce",
+      "variants": [
+        {
+          "vulkan": {
+            "blocks": 13824,
+            "changed_blocks": 0,
+            "changed_scales": 0,
+            "changed_codes": 0,
+            "sha256": "1b1cf288ad23189e2838fdedf8b29358daa1e7809f6911bbee9780bbd56748ce"
+          },
+          "host": {
+            "blocks": 13824,
+            "changed_blocks": 0,
+            "changed_scales": 0,
+            "changed_codes": 0,
+            "sha256": "1b1cf288ad23189e2838fdedf8b29358daa1e7809f6911bbee9780bbd56748ce"
+          },
+          "count": 100
+        }
+      ]
+    },
+    {
+      "layer": 1,
+      "name": "up",
+      "seed": 1777,
+      "expected": "af7cc3a2b37b5375901d181ba68ce007a6650728bb87ddd50a65a587c0c97d5d",
+      "resident": "af7cc3a2b37b5375901d181ba68ce007a6650728bb87ddd50a65a587c0c97d5d",
+      "variants": [
+        {
+          "vulkan": {
+            "blocks": 13824,
+            "changed_blocks": 0,
+            "changed_scales": 0,
+            "changed_codes": 0,
+            "sha256": "af7cc3a2b37b5375901d181ba68ce007a6650728bb87ddd50a65a587c0c97d5d"
+          },
+          "host": {
+            "blocks": 13824,
+            "changed_blocks": 0,
+            "changed_scales": 0,
+            "changed_codes": 0,
+            "sha256": "af7cc3a2b37b5375901d181ba68ce007a6650728bb87ddd50a65a587c0c97d5d"
+          },
+          "count": 100
+        }
+      ]
+    },
+    {
+      "layer": 14,
+      "name": "gate",
+      "seed": 1790,
+      "expected": "443a8eafb7868a4f1e6cf9169ca31a484173a6d0e5b77ad703b64f846a32b8d9",
+      "resident": "443a8eafb7868a4f1e6cf9169ca31a484173a6d0e5b77ad703b64f846a32b8d9",
+      "variants": [
+        {
+          "vulkan": {
+            "blocks": 13824,
+            "changed_blocks": 0,
+            "changed_scales": 0,
+            "changed_codes": 0,
+            "sha256": "443a8eafb7868a4f1e6cf9169ca31a484173a6d0e5b77ad703b64f846a32b8d9"
+          },
+          "host": {
+            "blocks": 13824,
+            "changed_blocks": 0,
+            "changed_scales": 0,
+            "changed_codes": 0,
+            "sha256": "443a8eafb7868a4f1e6cf9169ca31a484173a6d0e5b77ad703b64f846a32b8d9"
+          },
+          "count": 100
+        }
+      ]
+    },
+    {
+      "layer": 14,
+      "name": "up",
+      "seed": 1790,
+      "expected": "bdceb647f43a768747a84f239b6aee7a4d3ec731653db0825a10c71f6ffcd1e6",
+      "resident": "bdceb647f43a768747a84f239b6aee7a4d3ec731653db0825a10c71f6ffcd1e6",
+      "variants": [
+        {
+          "vulkan": {
+            "blocks": 13824,
+            "changed_blocks": 0,
+            "changed_scales": 0,
+            "changed_codes": 0,
+            "sha256": "bdceb647f43a768747a84f239b6aee7a4d3ec731653db0825a10c71f6ffcd1e6"
+          },
+          "host": {
+            "blocks": 13824,
+            "changed_blocks": 0,
+            "changed_scales": 0,
+            "changed_codes": 0,
+            "sha256": "bdceb647f43a768747a84f239b6aee7a4d3ec731653db0825a10c71f6ffcd1e6"
+          },
+          "count": 100
+        }
+      ]
+    },
+    {
+      "layer": 29,
+      "name": "gate",
+      "seed": 1805,
+      "expected": "0337505baa4dddb6c500895d66617f2b7b266773a5157692343f40dec5bd0ccc",
+      "resident": "0337505baa4dddb6c500895d66617f2b7b266773a5157692343f40dec5bd0ccc",
+      "variants": [
+        {
+          "vulkan": {
+            "blocks": 13824,
+            "changed_blocks": 0,
+            "changed_scales": 0,
+            "changed_codes": 0,
+            "sha256": "0337505baa4dddb6c500895d66617f2b7b266773a5157692343f40dec5bd0ccc"
+          },
+          "host": {
+            "blocks": 13824,
+            "changed_blocks": 0,
+            "changed_scales": 0,
+            "changed_codes": 0,
+            "sha256": "0337505baa4dddb6c500895d66617f2b7b266773a5157692343f40dec5bd0ccc"
+          },
+          "count": 100
+        }
+      ]
+    },
+    {
+      "layer": 29,
+      "name": "up",
+      "seed": 1805,
+      "expected": "4e12946123a8f2488c77be51c23824c38dbd5b6d913e9d06104364e51f53f6f7",
+      "resident": "4e12946123a8f2488c77be51c23824c38dbd5b6d913e9d06104364e51f53f6f7",
+      "variants": [
+        {
+          "vulkan": {
+            "blocks": 13824,
+            "changed_blocks": 0,
+            "changed_scales": 0,
+            "changed_codes": 0,
+            "sha256": "4e12946123a8f2488c77be51c23824c38dbd5b6d913e9d06104364e51f53f6f7"
+          },
+          "host": {
+            "blocks": 13824,
+            "changed_blocks": 0,
+            "changed_scales": 0,
+            "changed_codes": 0,
+            "sha256": "4e12946123a8f2488c77be51c23824c38dbd5b6d913e9d06104364e51f53f6f7"
+          },
+          "count": 100
+        }
+      ]
+    },
+    {
+      "layer": 1,
+      "name": "down",
+      "seed": 2737,
+      "expected": "05cb0d2f387194cd0d94e4d869becf817f607ff3dda016cc906af419d2973b1c",
+      "resident": "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+      "variants": [
+        {
+          "vulkan": {
+            "blocks": 13824,
+            "changed_blocks": 0,
+            "changed_scales": 0,
+            "changed_codes": 0,
+            "sha256": "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200"
+          },
+          "host": {
+            "blocks": 13824,
+            "changed_blocks": 1,
+            "changed_scales": 1,
+            "changed_codes": 0,
+            "sha256": "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200"
+          },
+          "count": 100
+        }
+      ]
+    },
+    {
+      "layer": 14,
+      "name": "down",
+      "seed": 2750,
+      "expected": "a017a84be8dd5a687d5bfe2bd8faf76d62f25c6f7ef1a2e4d84d6c63d3357902",
+      "resident": "799eb3a179121a24f99e5456b2765606c22a39386835a090a12705c0178cd063",
+      "variants": [
+        {
+          "vulkan": {
+            "blocks": 13824,
+            "changed_blocks": 0,
+            "changed_scales": 0,
+            "changed_codes": 0,
+            "sha256": "799eb3a179121a24f99e5456b2765606c22a39386835a090a12705c0178cd063"
+          },
+          "host": {
+            "blocks": 13824,
+            "changed_blocks": 1,
+            "changed_scales": 1,
+            "changed_codes": 0,
+            "sha256": "799eb3a179121a24f99e5456b2765606c22a39386835a090a12705c0178cd063"
+          },
+          "count": 100
+        }
+      ]
+    },
+    {
+      "layer": 29,
+      "name": "down",
+      "seed": 2765,
+      "expected": "f66da828eb58d51c74fbb9891bc0256b9a7c5c6b7c1af0d916893e3fd431dcb5",
+      "resident": "8c971cbeae203dd2bc72e7455d9806e0c34448d98b75e9e824cbcb629a505b31",
+      "variants": [
+        {
+          "vulkan": {
+            "blocks": 13824,
+            "changed_blocks": 0,
+            "changed_scales": 0,
+            "changed_codes": 0,
+            "sha256": "8c971cbeae203dd2bc72e7455d9806e0c34448d98b75e9e824cbcb629a505b31"
+          },
+          "host": {
+            "blocks": 13824,
+            "changed_blocks": 1,
+            "changed_scales": 1,
+            "changed_codes": 0,
+            "sha256": "8c971cbeae203dd2bc72e7455d9806e0c34448d98b75e9e824cbcb629a505b31"
+          },
+          "count": 100
+        }
+      ]
+    }
+  ]
+}

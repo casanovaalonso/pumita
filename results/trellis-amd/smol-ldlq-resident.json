@@ -1,0 +1,264 @@
+{
+  "numpy": "2.4.1",
+  "gpu": "AMD Radeon RX 9070 XT",
+  "rounds_ms": [
+    {
+      "baseline": {
+        "prepare": 160.2948,
+        "gate": 30.7418,
+        "up": 30.1793,
+        "down": 48.7095,
+        "encode": 109.6306,
+        "total": 269.9254
+      },
+      "candidate": {
+        "prepare": 136.702,
+        "gate": 15.1637,
+        "up": 15.3161,
+        "down": 31.8169,
+        "encode": 62.2967,
+        "total": 198.9987
+      }
+    },
+    {
+      "candidate": {
+        "prepare": 140.3233,
+        "gate": 15.8952,
+        "up": 15.1278,
+        "down": 31.9207,
+        "encode": 62.9437,
+        "total": 203.267
+      },
+      "baseline": {
+        "prepare": 138.4065,
+        "gate": 29.3232,
+        "up": 28.6373,
+        "down": 50.6756,
+        "encode": 108.6361,
+        "total": 247.0426
+      }
+    },
+    {
+      "baseline": {
+        "prepare": 136.9419,
+        "gate": 29.7969,
+        "up": 31.5812,
+        "down": 48.0613,
+        "encode": 109.4394,
+        "total": 246.3813
+      },
+      "candidate": {
+        "prepare": 136.3254,
+        "gate": 14.7257,
+        "up": 15.1599,
+        "down": 29.6492,
+        "encode": 59.5348,
+        "total": 195.8602
+      }
+    },
+    {
+      "candidate": {
+        "prepare": 141.8902,
+        "gate": 14.8689,
+        "up": 14.3737,
+        "down": 30.3524,
+        "encode": 59.595,
+        "total": 201.4852
+      },
+      "baseline": {
+        "prepare": 137.8085,
+        "gate": 30.5673,
+        "up": 30.6115,
+        "down": 46.9052,
+        "encode": 108.084,
+        "total": 245.8925
+      }
+    },
+    {
+      "baseline": {
+        "prepare": 142.2444,
+        "gate": 30.5877,
+        "up": 30.796,
+        "down": 48.5956,
+        "encode": 109.9793,
+        "total": 252.2237
+      },
+      "candidate": {
+        "prepare": 137.8199,
+        "gate": 15.6101,
+        "up": 14.5126,
+        "down": 30.801,
+        "encode": 60.9237,
+        "total": 198.7436
+      }
+    },
+    {
+      "candidate": {
+        "prepare": 139.0704,
+        "gate": 15.1205,
+        "up": 15.2308,
+        "down": 29.8971,
+        "encode": 60.2484,
+        "total": 199.3188
+      },
+      "baseline": {
+        "prepare": 137.5552,
+        "gate": 31.7973,
+        "up": 27.9072,
+        "down": 47.6994,
+        "encode": 107.4039,
+        "total": 244.9591
+      }
+    },
+    {
+      "baseline": {
+        "prepare": 137.3095,
+        "gate": 28.8278,
+        "up": 28.6292,
+        "down": 47.7512,
+        "encode": 105.2082,
+        "total": 242.5177
+      },
+      "candidate": {
+        "prepare": 138.1776,
+        "gate": 15.4974,
+        "up": 14.2337,
+        "down": 31.1139,
+        "encode": 60.845,
+        "total": 199.0226
+      }
+    },
+    {
+      "candidate": {
+        "prepare": 138.0599,
+        "gate": 15.2496,
+        "up": 15.0376,
+        "down": 29.7688,
+        "encode": 60.056,
+        "total": 198.1159
+      },
+      "baseline": {
+        "prepare": 136.5352,
+        "gate": 30.678,
+        "up": 30.8097,
+        "down": 47.6638,
+        "encode": 109.1515,
+        "total": 245.6867
+      }
+    },
+    {
+      "baseline": {
+        "prepare": 137.156,
+        "gate": 31.0428,
+        "up": 31.271,
+        "down": 47.1387,
+        "encode": 109.4525,
+        "total": 246.6085
+      },
+      "candidate": {
+        "prepare": 137.8118,
+        "gate": 17.069,
+        "up": 16.5088,
+        "down": 32.2519,
+        "encode": 65.8297,
+        "total": 203.6415
+      }
+    },
+    {
+      "candidate": {
+        "prepare": 138.4371,
+        "gate": 14.9167,
+        "up": 15.6872,
+        "down": 29.1593,
+        "encode": 59.7632,
+        "total": 198.2003
+      },
+      "baseline": {
+        "prepare": 134.3366,
+        "gate": 31.3019,
+        "up": 29.8379,
+        "down": 48.9257,
+        "encode": 110.0655,
+        "total": 244.4021
+      }
+    },
+    {
+      "baseline": {
+        "prepare": 138.2465,
+        "gate": 29.1099,
+        "up": 27.0488,
+        "down": 46.281,
+        "encode": 102.4397,
+        "total": 240.6862
+      },
+      "candidate": {
+        "prepare": 138.1525,
+        "gate": 14.4532,
+        "up": 15.4286,
+        "down": 29.3271,
+        "encode": 59.2089,
+        "total": 197.3614
+      }
+    },
+    {
+      "candidate": {
+        "prepare": 138.8763,
+        "gate": 15.4841,
+        "up": 14.9078,
+        "down": 30.5572,
+        "encode": 60.9491,
+        "total": 199.8254
+      },
+      "baseline": {
+        "prepare": 134.6842,
+        "gate": 29.8472,
+        "up": 28.6268,
+        "down": 48.4045,
+        "encode": 106.8785,
+        "total": 241.5627
+      }
+    }
+  ],
+  "dll": "f75d042ba40bd6718af449a444a3fa96ae523ffa72f5c9440dd3964328827fd3",
+  "resident": true,
+  "baseline_sha256": "ea12603ac58ec05d0822080ccdabe1550e629dfab490a2c56b2162558f867d3e",
+  "packed_sha256": {
+    "gate": "aa6de4423d31c0ff9bd354e844c7618ea025b8deade1c3e987a6e4f3f2eb12c3",
+    "up": "0600cb9c1607b2b1c1ca3a27b5b0dc03e47a0de2ea8c050a364fd825bce1bb65",
+    "down": "39ade2d6ebe9fac9a78687dc28d3f24bcf4fe60dc3c3da7056509eebccb4a401"
+  },
+  "transfers": {
+    "candidate": {
+      "reads": 3,
+      "sends": 3,
+      "flushes": 0,
+      "upload_bytes": 23456256,
+      "download_bytes": 829440
+    },
+    "baseline": {
+      "reads": 42,
+      "sends": 45,
+      "flushes": 3,
+      "upload_bytes": 10676736,
+      "download_bytes": 829440
+    }
+  },
+  "median_ms": {
+    "baseline": {
+      "prepare": 137.43235,
+      "gate": 30.5775,
+      "up": 30.0086,
+      "down": 47.90625,
+      "encode": 108.8938,
+      "total": 245.7896
+    },
+    "candidate": {
+      "prepare": 138.16505,
+      "gate": 15.20665,
+      "up": 15.14385,
+      "down": 30.4548,
+      "encode": 60.5467,
+      "total": 199.01065
+    }
+  }
+}

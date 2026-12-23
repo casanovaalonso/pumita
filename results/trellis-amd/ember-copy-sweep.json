@@ -1,0 +1,286 @@
+{
+  "bytes_per_copy": 134217728,
+  "copies": 8,
+  "payload_bytes": 1073741824,
+  "sha256": "23952db4d0a9946273f823369ea7e4c5e8d2b8c2f6d3d2d2fc0cac2c0793f2d0",
+  "source": "first bytes XOR slot index",
+  "warmup_pairs": 1,
+  "order": [
+    [
+      "sync",
+      "grouped"
+    ],
+    [
+      "grouped",
+      "sync"
+    ],
+    [
+      "sync",
+      "grouped"
+    ],
+    [
+      "grouped",
+      "sync"
+    ],
+    [
+      "sync",
+      "grouped"
+    ],
+    [
+      "grouped",
+      "sync"
+    ],
+    [
+      "sync",
+      "grouped"
+    ],
+    [
+      "grouped",
+      "sync"
+    ],
+    [
+      "sync",
+      "grouped"
+    ],
+    [
+      "grouped",
+      "sync"
+    ],
+    [
+      "sync",
+      "grouped"
+    ],
+    [
+      "grouped",
+      "sync"
+    ]
+  ],
+  "verified_bytes_per_batch": 1073741824,
+  "effective_bytes": "payload read + payload written",
+  "sync": {
+    "wall": {
+      "ms": [
+        4.606800008332357,
+        4.572500009089708,
+        4.695899988291785,
+        4.823700000997633,
+        4.785900004208088,
+        5.141599976923317,
+        4.659400001401082,
+        5.398500012233853,
+        4.638699989300221,
+        4.726000013761222,
+        5.206999980146065,
+        4.650599992601201
+      ],
+      "median_ms": 4.710950001026504,
+      "payload_GB_s": 227.92469114850178,
+      "effective_GB_s": 455.84938229700356
+    },
+    "event": {
+      "ms": [
+        4.588699817657471,
+        4.552700042724609,
+        4.678899765014648,
+        4.805099964141846,
+        4.7708001136779785,
+        5.123700141906738,
+        4.641300201416016,
+        5.376299858093262,
+        4.618500232696533,
+        4.704599857330322,
+        5.190499782562256,
+        4.632299900054932
+      ],
+      "median_ms": 4.691749811172485,
+      "payload_GB_s": 228.85743426537655,
+      "effective_GB_s": 457.7148685307531
+    }
+  },
+  "grouped": {
+    "wall": {
+      "ms": [
+        3.9296000031754375,
+        3.820899990387261,
+        3.9308000123128295,
+        3.754100005608052,
+        3.9121999870985746,
+        3.8090000161901116,
+        3.7785999884363264,
+        3.782700019655749,
+        3.7951000267639756,
+        3.894399997079745,
+        3.817799995886162,
+        3.804999985732138
+      ],
+      "median_ms": 3.813400006038137,
+      "payload_GB_s": 281.5707301357942,
+      "effective_GB_s": 563.1414602715884
+    },
+    "event": {
+      "ms": [
+        3.8684000968933105,
+        3.796999931335449,
+        3.90120005607605,
+        3.734999895095825,
+        3.893199920654297,
+        3.7920000553131104,
+        3.7611000537872314,
+        3.7602999210357666,
+        3.7757999897003174,
+        3.861999988555908,
+        3.7920000553131104,
+        3.7822999954223633
+      ],
+      "median_ms": 3.7920000553131104,
+      "payload_GB_s": 283.159759582688,
+      "effective_GB_s": 566.319519165376
+    }
+  },
+  "device": "AMD Radeon RX 9070 XT gfx1201",
+  "runtime_sha256": "5b22a1bb9d9aa5d4f69b524641a5115edb982c2b605f12195364e977b9927f26",
+  "banks": [
+    {
+      "runtime": "sdk",
+      "dll": "3460ef0a4eb6ec4dfc3bebd3dd73375e1c8afc0f5488006f43dc0ecaca71f88e",
+      "runtime_sha256": "5b22a1bb9d9aa5d4f69b524641a5115edb982c2b605f12195364e977b9927f26",
+      "copies": [
+        {
+          "layer": 1,
+          "key": "first",
+          "bytes": 268435456,
+          "selected": "lds-256",
+          "schedules_created": [
+            "lds-256",
+            "lds-384",
+            "lds-512",
+            "global-256",
+            "global-384",
+            "global-512"
+          ]
+        },
+        {
+          "layer": 1,
+          "key": "last",
+          "bytes": 100663296,
+          "selected": "lds-256",
+          "schedules_created": [
+            "lds-256",
+            "lds-384",
+            "lds-512",
+            "global-256",
+            "global-384",
+            "global-512"
+          ]
+        },
+        {
+          "layer": 2,
+          "key": "first",
+          "bytes": 268435456,
+          "selected": "lds-256",
+          "schedules_created": [
+            "lds-256"
+          ]
+        },
+        {
+          "layer": 2,
+          "key": "last",
+          "bytes": 100663296,
+          "selected": "lds-256",
+          "schedules_created": [
+            "lds-256"
+          ]
+        },
+        {
+          "layer": 3,
+          "key": "first",
+          "bytes": 268435456,
+          "selected": "lds-256",
+          "schedules_created": [
+            "lds-256"
+          ]
+        },
+        {
+          "layer": 3,
+          "key": "last",
+          "bytes": 100663296,
+          "selected": "lds-256",
+          "schedules_created": [
+            "lds-256"
+          ]
+        }
+      ]
+    },
+    {
+      "runtime": "system",
+      "dll": "3460ef0a4eb6ec4dfc3bebd3dd73375e1c8afc0f5488006f43dc0ecaca71f88e",
+      "runtime_sha256": "d5ef1d21e230cecbc2504ae52e27f99adaf31519f3b65860eefb644ab37296b6",
+      "copies": [
+        {
+          "layer": 1,
+          "key": "first",
+          "bytes": 268435456,
+          "selected": "lds-256",
+          "schedules_created": [
+            "lds-256",
+            "lds-384",
+            "lds-512",
+            "global-256",
+            "global-384",
+            "global-512"
+          ]
+        },
+        {
+          "layer": 1,
+          "key": "last",
+          "bytes": 100663296,
+          "selected": "lds-256",
+          "schedules_created": [
+            "lds-256",
+            "lds-384",
+            "lds-512",
+            "global-256",
+            "global-384",
+            "global-512"
+          ]
+        },
+        {
+          "layer": 2,
+          "key": "first",
+          "bytes": 268435456,
+          "selected": "lds-256",
+          "schedules_created": [
+            "lds-256"
+          ]
+        },
+        {
+          "layer": 2,
+          "key": "last",
+          "bytes": 100663296,
+          "selected": "lds-256",
+          "schedules_created": [
+            "lds-256"
+          ]
+        },
+        {
+          "layer": 3,
+          "key": "first",
+          "bytes": 268435456,
+          "selected": "lds-256",
+          "schedules_created": [
+            "lds-256"
+          ]
+        },
+        {
+          "layer": 3,
+          "key": "last",
+          "bytes": 100663296,
+          "selected": "lds-256",
+          "schedules_created": [
+            "lds-256"
+          ]
+        }
+      ]
+    }
+  ]
+}

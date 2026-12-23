@@ -1,0 +1,62 @@
+[
+  {
+    "matrix": "up",
+    "source_sha256": "e7a133951f63ee22b6906961867bb869f0f7c42625c672fb4bd1e5eb7c97fba1",
+    "used": [
+      512,
+      1536
+    ],
+    "packed": [
+      512,
+      1536
+    ],
+    "vectors": 8,
+    "max_abs": 3.0735263116810074e-06,
+    "max_relative_l2": 1.6583226596633593e-07
+  },
+  {
+    "matrix": "gate",
+    "source_sha256": "c3c4542a31906f113dead056b89d5ef9df8519811bd4f9c2f6bc940e8d494d07",
+    "used": [
+      576,
+      1536
+    ],
+    "packed": [
+      640,
+      1536
+    ],
+    "vectors": 8,
+    "max_abs": 2.8549792627785564e-06,
+    "max_relative_l2": 1.9490246689119172e-07
+  },
+  {
+    "matrix": "up",
+    "source_sha256": "e7a133951f63ee22b6906961867bb869f0f7c42625c672fb4bd1e5eb7c97fba1",
+    "used": [
+      576,
+      1536
+    ],
+    "packed": [
+      640,
+      1536
+    ],
+    "vectors": 8,
+    "max_abs": 3.068153679564034e-06,
+    "max_relative_l2": 1.9890542505101486e-07
+  },
+  {
+    "matrix": "down",
+    "source_sha256": "5435ec0b5b849457eb366c9b63e3ffbb86892966b9739dc944077ee706ca03d3",
+    "used": [
+      1536,
+      576
+    ],
+    "packed": [
+      1536,
+      640
+    ],
+    "vectors": 8,
+    "max_abs": 5.997337755303533e-06,
+    "max_relative_l2": 2.3686645960611838e-07
+  }
+]

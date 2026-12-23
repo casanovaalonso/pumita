@@ -1,0 +1,46 @@
+{
+  "torch": "2.9.1+rocmsdk20260116",
+  "hip": "7.2.26024-f6f897bd3d",
+  "dll": "b185411c72773fd1535d4fecf7ea16fb0e3ef2fa0029130327fdb1d0a009463e",
+  "first": {
+    "bank_setup_ms": 339.9122999981046,
+    "streams": 3,
+    "hashes": {
+      "1": [
+        "eacd42eafb59f37c4683ed5df157018f069fa2303219e19feb9066f6d91caf6a",
+        "0b36758d77f07daa1e06fcd10f8d855ac579f2892daadc115aee7f7d2f261966"
+      ],
+      "2": [
+        "db4470b53831f1d6c51b05dd0ee5aabd856fe349bfb7147d359e3b91425a605f",
+        "0413a527c1acbb1b6d05d9ec2d52d7ce4b36ac54eb02da402bed257029543c89"
+      ],
+      "3": [
+        "a443d572dc7c3e4b7ee31c90ae72b64fb96af4e3eae4c8a75ce326d61947bcb2",
+        "09c3e398c27e489f757cc61fbd73bbf812e96f12a32e87af87fa793a10ae650c"
+      ]
+    }
+  },
+  "last": {
+    "bank_setup_ms": 8.783299999777228,
+    "streams": 3,
+    "hashes": {
+      "1": [
+        "c274c790f75f78310077b322f967eaa139b2c9c17d006b7ed2c643279d171b85",
+        "449855db51f106f280ecba42ccbec656ae03f46e17feeea94e42d684532460b3"
+      ],
+      "2": [
+        "5a816cd22cffb4424bf3fda10ea63d0439a8eb8b26475615bbac9ccfd1056962",
+        "5ddb531baa2acd6a8276d7f7d6ad65735ec4591a01f1d831812f17661a25b05d"
+      ],
+      "3": [
+        "f3013667e5e7fd39f7702634e0f66ab38817092c0678243cc9fc275260f5aea9",
+        "b77d7b56ce5d804d9f28dd2050a4c6071dba1b65d98d232c2d0298a3df405d07"
+      ]
+    }
+  },
+  "stats": {
+    "1": "5136262b61934258a62f9feb580c402802431c7075f3dca78e9e94007eae3d28",
+    "2": "8292d4d9d6232607d13548fcdefb3dbe2723b905e10e6339b8bc83761090656d",
+    "3": "c2999f0884adf1f747229987eb3f2bd5d7ec2733d0a70ef8b9bd8c272fb42805"
+  }
+}

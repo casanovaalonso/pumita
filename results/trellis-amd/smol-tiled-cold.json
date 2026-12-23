@@ -1,0 +1,87 @@
+{
+  "dll": "d35e1243e498ae60277c041c35962d2da8f58fdccc79cf6fa580638f66bf7df7",
+  "expected": "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+  "passed": 8,
+  "runs": [
+    {
+      "interleaved": false,
+      "seconds": 1.1492014999967068,
+      "hashes": [
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200"
+      ],
+      "passed": true
+    },
+    {
+      "interleaved": true,
+      "seconds": 1.5646477999980561,
+      "hashes": [
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200"
+      ],
+      "passed": true
+    },
+    {
+      "interleaved": false,
+      "seconds": 1.139639500004705,
+      "hashes": [
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200"
+      ],
+      "passed": true
+    },
+    {
+      "interleaved": true,
+      "seconds": 1.4684584999922663,
+      "hashes": [
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200"
+      ],
+      "passed": true
+    },
+    {
+      "interleaved": false,
+      "seconds": 1.1648876999970526,
+      "hashes": [
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200"
+      ],
+      "passed": true
+    },
+    {
+      "interleaved": true,
+      "seconds": 1.3869984000048134,
+      "hashes": [
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200"
+      ],
+      "passed": true
+    },
+    {
+      "interleaved": false,
+      "seconds": 1.1769621999992523,
+      "hashes": [
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200"
+      ],
+      "passed": true
+    },
+    {
+      "interleaved": true,
+      "seconds": 1.3968722999852616,
+      "hashes": [
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200",
+        "7e98797affdfdfae66e592856c3b07963b5ac9a8e7a10f518aca2fcc59ff9200"
+      ],
+      "passed": true
+    }
+  ]
+}
