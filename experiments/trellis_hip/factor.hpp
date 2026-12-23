@@ -5,6 +5,7 @@
 #ifdef TRELLIS_TILED
 #include "cholesky.hpp"
 #endif
+#include <algorithm>
 #include <stdexcept>
 #include <string>
 
@@ -253,20 +254,23 @@ public:
         HIP_CHECK(hipMemcpy(dst,a.p,elements*sizeof(double),hipMemcpyDeviceToHost));
     }
 
-    void prepare_moments(const float* raw, const unsigned* counts) {
+    void prepare_moments(const float* raw, const unsigned* counts, bool adaptive=false) {
         if (!raw) throw std::runtime_error("Missing moments");
         HIP_CHECK(hipMemcpy(b.p,raw,elements*sizeof(float),hipMemcpyHostToDevice));
-        from_device(reinterpret_cast<const float*>(b.p),counts);
+        from_device(reinterpret_cast<const float*>(b.p),counts,nullptr,adaptive);
     }
 
-    void from_device(const float* raw, const unsigned* counts, hipStream_t stream=nullptr) {
+    void from_device(const float* raw, const unsigned* counts, hipStream_t stream=nullptr,
+                     bool adaptive=false) {
         if (!counts) throw std::runtime_error("Missing counts");
         gram_hip::RowCounts rows{};
         gram_hip::Damping damping{};
         for (int i=0;i<batch;++i) {
             if (!counts[i]) throw std::runtime_error("Invalid Gram row count");
             rows.values[i]=counts[i];
-            damping.ratios[i]=0.05;
+            // Match HipEncoder.prepare_batch(samples=...) without materializing
+            // an extra host FP64 Gram. The fixed-ridge default is unchanged.
+            damping.ratios[i]=adaptive ? std::min(1.0,double(n)/counts[i]) : 0.05;
         }
         MARK(0);
         gram_hip::normalize_moments<<<dim3(n/16,n/16,batch),256,0,stream>>>(

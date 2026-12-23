@@ -123,12 +123,19 @@ struct Encoder {
     const U capacity, batch;
     Buffer<float> table, weights, errors, target;
     Buffer<Trial> trials;
+#if TRELLIS_REFINE
+    Buffer<Trial> refined;
+#endif
     Buffer<Block> output;
     Buffer<int> invalid;
     bool ready=false;
     Encoder(U n,U rows,const float* levels,U count) : factor(n,count), capacity(rows), batch(count),
         table(4096), weights(size_t(n)*rows*count), errors(size_t(n)*rows*count),
-        target(rows*64*count), trials(size_t(scale_trials)*rows*count), output(size_t(rows)*n*count/64), invalid(1) {
+        target(rows*64*count), trials(size_t(scale_trials)*rows*count),
+#if TRELLIS_REFINE
+        refined(size_t(scale_trials)*rows*count),
+#endif
+        output(size_t(rows)*n*count/64), invalid(1) {
         HIP_CHECK(hipMemcpy(table.p,levels,4096*sizeof(float),hipMemcpyHostToDevice));
     }
     void encode(const float* input, Block* dst, U rows, bool output_h128=false, bool refit=false) {
@@ -164,6 +171,23 @@ struct Encoder {
             HIP_CHECK(hipGetLastError());
             MARK(9);
             plan.launch(target.p,factor.diagonal+lo,table.p,trials.p,rows,n,batch,stream);
+#if TRELLIS_RERANK || TRELLIS_REFINE
+            const dim3 grid(rows,scale_trials,batch);
+            const float* lower=factor.lower+lo*(n+1);
+            vit::score<<<grid,64,0,stream>>>(target.p,factor.diagonal+lo,table.p,lower,
+                                            trials.p,trials.p,rows,n);
+            HIP_CHECK(hipGetLastError());
+#if TRELLIS_REFINE
+            // Repeat separately for every seed, keeping its original path
+            // on a tie. Commit then selects among all three winners.
+            vit::solve<<<grid,vit::lanes,0,stream>>>(target.p,factor.diagonal+lo,table.p,
+                                                     refined.p,rows,n,trials.p);
+            HIP_CHECK(hipGetLastError());
+            vit::score<<<grid,64,0,stream>>>(target.p,factor.diagonal+lo,table.p,lower,
+                                            refined.p,trials.p,rows,n);
+            HIP_CHECK(hipGetLastError());
+#endif
+#endif
             MARK(10);
             commit<<<dim3(rows,1,batch),64,0,stream>>>(trials.p,table.p,weights.p,errors.p,output.p,rows,n,lo,invalid.p);
             HIP_CHECK(hipGetLastError());
@@ -202,6 +226,16 @@ template<class Fn> const char* guard(Fn fn) noexcept {
 #endif
 #ifdef TRELLIS_TILED
 API U trellis_mode() { return TRELLIS_VITERBI; }
+API U trellis_ablation() {
+    U flags=0;
+#if TRELLIS_RERANK
+    flags|=1;
+#endif
+#if TRELLIS_REFINE
+    flags|=2;
+#endif
+    return flags;
+}
 // Isolated path oracle. No feedback, packing or choice among scales.
 #if TRELLIS_VITERBI
 API const char* viterbi_probe(const float* target, const float* diagonal, const float* levels,
@@ -247,6 +281,12 @@ API const char* prepare_moments(Encoder* e, const float* raw, const U* counts, U
     e->ready=false;
     if (width!=U(e->factor.n) || count!=e->batch) return "Moment shape mismatch";
     return guard([&]{ e->factor.prepare_moments(raw,counts); e->ready=true; });
+}
+API const char* prepare_adaptive_moments(Encoder* e, const float* raw, const U* counts, U width, U count) {
+    if (!e) return "Missing encoder";
+    e->ready=false;
+    if (width!=U(e->factor.n) || count!=e->batch) return "Moment shape mismatch";
+    return guard([&]{ e->factor.prepare_moments(raw,counts,true); e->ready=true; });
 }
 API const char* pack_batch(Encoder* e, const float* src, Block* dst, U rows, U width, U count) {
 #if TRELLIS_VITERBI == 2

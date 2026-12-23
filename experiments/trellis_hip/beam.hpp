@@ -6,7 +6,12 @@ struct WaveSpan { long long begin,end; };
 #endif
 struct Block { unsigned short scale, codes[8]; };
 static_assert(sizeof(Block) == 18);
-struct Trial { float error; U scale; U words[4]; };
+#if TRELLIS_RERANK || TRELLIS_REFINE
+using TrialLoss = double;
+#else
+using TrialLoss = float;
+#endif
+struct Trial { TrialLoss error; U scale; U words[4]; };
 #ifndef TRELLIS_SCALE_TRIALS
 #define TRELLIS_SCALE_TRIALS 3
 #endif
@@ -125,6 +130,9 @@ __device__ inline Trial fit_path(const float* target,const float* diagonal,const
 
 #if TRELLIS_VITERBI
 #include "viterbi.hpp"
+#if TRELLIS_RERANK || TRELLIS_REFINE
+#include "rerank.hpp"
+#endif
 #endif
 
 // Trials for one matrix row run independently. Keep the four survivors
@@ -280,7 +288,12 @@ __global__ void commit(const Trial* trials, const float* table, const float* wei
     errors += offset;
     output += offset/64;
     trials += blockIdx.z*rows*scale_trials;
-    float best=1e30f;
+#if TRELLIS_RERANK || TRELLIS_REFINE
+    // The full-block objective scales with the unnormalized Gram.
+    TrialLoss best=__builtin_inf();
+#else
+    TrialLoss best=1e30f;
+#endif
     U chosen=row;
     for (U t=0;t<scale_trials;++t) {
         U index=t*rows+row;
@@ -293,7 +306,11 @@ __global__ void commit(const Trial* trials, const float* table, const float* wei
     U bits=path.scale ? path.scale : 1;
     Block& out=output[(row*n+lo)/64];
     if (j==0) {
+#if TRELLIS_RERANK || TRELLIS_REFINE
+        if (bits>=0x7c00 || !__builtin_isfinite(best)) atomicExch(invalid,1);
+#else
         if (bits>=0x7c00 || best>=1e30f) atomicExch(invalid,1);
+#endif
         out.scale=bits;
     }
     if (j<8) out.codes[j]=path.words[j/2]>>(16*(j%2));

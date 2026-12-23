@@ -13,9 +13,14 @@ __device__ inline U parent(U low, U record) {
 }
 
 __global__ void solve(const float* target,const float* diagonal,const float* table,
-                      Trial* trials,U rows,U n) {
+                      Trial* trials,U rows,U n
+#if TRELLIS_REFINE
+                      ,const Trial* seeds=nullptr
+#endif
+                      ) {
     const U t=threadIdx.x, row=blockIdx.x;
     const U trial=blockIdx.y, expert=blockIdx.z;
+    const U index=(expert*scale_trials+trial)*rows+row;
     target+=expert*rows*64;
     diagonal+=expert*n;
     __shared__ float costs[2][states], x[64], d[64], scale, energy;
@@ -33,6 +38,9 @@ __global__ void solve(const float* target,const float* diagonal,const float* tab
         for (U j=0;j<64;++j) e=fmaf(x[j],x[j],e);
         energy=e;
         scale=sqrtf(e/64.f)*scale_seed(trial);
+#if TRELLIS_REFINE
+        if (seeds) scale=__half2float(__ushort_as_half(seeds[index].scale));
+#endif
         winner=~0ull;
         pin=0;
     }
@@ -112,8 +120,12 @@ __global__ void solve(const float* target,const float* diagonal,const float* tab
                     }
                     path[k]=word;
                 }
-                trials[(expert*scale_trials+trial)*rows+row]=
-                    fit_path(x,d,table,1,0,energy,path,pin);
+#if TRELLIS_RERANK || TRELLIS_REFINE
+                // The following cooperative fit uses the whole block.
+                for (U k=0;k<4;++k) trials[index].words[k]=path[k];
+#else
+                trials[index]=fit_path(x,d,table,1,0,energy,path,pin);
+#endif
             }
         }
         __syncthreads();

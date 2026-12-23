@@ -108,8 +108,8 @@ class HipEncoder:
         check(error)
         self.ready = True
 
-    def prepare_moments(self, raw, counts):
-        """Normalize FP32 X.T @ X sums on device with Ember's fixed 5% ridge."""
+    def prepare_moments(self, raw, counts, *, adaptive=False):
+        """Normalize FP32 X.T @ X sums on device. Default ridge is 5%."""
         self._check_owner()
         self.ready = False
         if not self.handle:
@@ -122,7 +122,7 @@ class HipEncoder:
                 or np.any(counts < 1) or np.any(counts > 0xffffffff)):
             raise ValueError("Expected one positive uint32 count per matrix")
         counts = np.ascontiguousarray(counts, dtype=np.uint32)
-        fn = self.lib.prepare_moments
+        fn = self.lib.prepare_adaptive_moments if adaptive else self.lib.prepare_moments
         fn.argtypes = [ct.c_void_p, ct.c_void_p, ct.c_void_p, ct.c_uint, ct.c_uint]
         fn.restype = ct.c_char_p
         error = fn(self.handle, raw.ctypes.data, counts.ctypes.data, self._width, self._batch)
