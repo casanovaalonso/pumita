@@ -9,7 +9,13 @@ weight. It needs the fork and its pinned level table. The model card
 includes Windows build and usage instructions. This format is incompatible
 with llama.cpp and the GGUF workflow below.
 
-See the [paired task results and generation speed](experiments/trellis_hip/QWEN_MIXED.md)
+On an RX 9070 XT, H64 generated **92.58 tokens/s** versus **75.27** for
+Caldera STQ (+23.0%) across four prompts with 512 generated tokens each.
+STQ processed the input faster (109.56 vs 101.41 tokens/s). The third
+prompt accounted for 61% of the decode time saved.
+
+See the [controlled speed comparison](experiments/trellis_hip/QWEN_DECODE_512.md),
+[paired task results](experiments/trellis_hip/QWEN_MIXED.md)
 and [separate BF16 fidelity measurements](experiments/trellis_hip/QWEN_CALDERA_RUN.md).
 
 ## GGUF for Vulkan

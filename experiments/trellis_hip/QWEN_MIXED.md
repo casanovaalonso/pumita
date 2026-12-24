@@ -2,7 +2,27 @@
 
 ## Qwen4 development results on RX 9070 XT
 
-| Pack | MMLU | ARC-Challenge | Greedy decode (tokens/s) |
+### Controlled generation speed
+
+On Windows, the same Caldera HIP executable ran STQ, H64, H64 and STQ
+in that order. Each pass started a fresh process, warmed up on a separate
+prompt and generated 512 greedy tokens for each of four 128-token inputs.
+Each model produced 4,096 timed tokens across its two passes.
+
+| Pack | File size | Prefill (tokens/s) | Decode (tokens/s) | Decode (ms/token) |
+|---|---:|---:|---:|---:|
+| Caldera STQ | 28.51 GB | 109.56 | 75.27 | 13.29 |
+| Uniform H64 | 25.32 GB | 101.41 | 92.58 | 10.80 |
+
+H64 generated 23.0% more tokens per second on these prompts. STQ processed
+the input faster. One prompt accounted for 61% of the decode time saved.
+Changing expert placement changed latency while preserving every generated
+token within each model. The mixed pack was outside this comparison.
+See the [per-prompt timings and GPU profile](QWEN_DECODE_512.md).
+
+### Task scores and historical 64-token probes
+
+| Pack | MMLU | ARC-Challenge | 64-token probe (tokens/s) |
 |---|---:|---:|---:|
 | Caldera STQ | 373/456 (81.80%) | 243/256 (94.92%) | 67.71 |
 | H64 (this release) | 369/456 (80.92%) | 243/256 (94.92%) | 67.61 |
@@ -34,8 +54,9 @@ has been established.
 H64 gained 20 correct MMLU responses and lost 24 relative to STQ.
 The difference was −0.88 percentage points (paired bootstrap 95% interval
 −3.73 to +1.76). On ARC, five gains offset five losses. These intervals
-do not establish equivalence. The apparent speed lead at 178 questions
-did not repeat at 712. The mixed pack did not improve accuracy over H64.
+do not establish equivalence. The two short timing probes gave different
+rankings. Use the longer comparison above for generation speed.
+The mixed pack did not improve accuracy over H64.
 
 [Interim measurements](../../results/qwen4-caldera/panel-178.json) ·
 [Final measurements](../../results/qwen4-caldera/panel-712.json)

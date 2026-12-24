@@ -1,5 +1,10 @@
 # Qwen4-35B-A3B full-model benchmarks
 
+For HIP inference with the Caldera fork, see the
+[512-token H64 and STQ comparison](../experiments/trellis_hip/QWEN_DECODE_512.md)
+and [MMLU and ARC-Challenge development subsets](../experiments/trellis_hip/QWEN_MIXED.md).
+The measurements below cover the separate GGUF workflow.
+
 The public weight-only command reduced a 36.08 GB Q4_K_M text model to 25.30 GB on a Radeon RX 9070 XT. That saves **29.88%** of the file. The reference was already quantized. These measurements describe the extra loss from requantization. The first table covers the default conversion only.
 
 | Measurement | Q4_K_M | Trellis2 | Change |
