@@ -1,5 +1,19 @@
 # Quantizame Esta
 
+## Qwen4 for AMD HIP
+
+Download [Qwen4-35B-A3B Trellis H64](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera)
+for the [Caldera fork](https://github.com/casanovaalonso/caldera/tree/e1006451ddb354cc41343a1db717cb2c56a36f1b).
+The 25.32 GB file uses circular Trellis at 2.25 bits per routed expert
+weight. It needs the fork and its pinned level table. The model card
+includes Windows build and usage instructions. This format is incompatible
+with llama.cpp and the GGUF workflow below.
+
+See the [paired task results and generation speed](experiments/trellis_hip/QWEN_MIXED.md)
+and [separate BF16 fidelity measurements](experiments/trellis_hip/QWEN_CALDERA_RUN.md).
+
+## GGUF for Vulkan
+
 Quantize a GGUF model on an AMD GPU using Vulkan, then serve the result with
 the project's patched llama.cpp. The target platform is Windows x64.
 

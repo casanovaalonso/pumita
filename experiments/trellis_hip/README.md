@@ -5,6 +5,9 @@ For the full Qwen4 model, see the [BF16 encoder](QWEN_BF16.md),
 and [rocBLAS parity results](QWEN_ROCBLAS.md). These experiments use
 the Caldera fork and a separate model format.
 
+The [mixed precision experiment](QWEN_MIXED.md) sets a common STQ
+byte ceiling and freezes a paired MMLU and ARC-Challenge panel.
+
 Experimental matrix backend for Windows and Radeon RX 9070 XT (gfx1201).
 It accepts the existing 4,096 FP32 levels, a host FP64 Gram and FP32 weight
 rows. It returns an array of 18-byte GGUF blocks. It does not collect
