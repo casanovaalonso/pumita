@@ -19,6 +19,10 @@ def check_profile(raw):
     pairs = np.frombuffer(raw, "<u2", offset=20, count=20480).reshape(-1, 2)
     if sorted(map(tuple, pairs)) != [(l, e) for l in range(40) for e in range(256)]:
         raise ValueError("Missing or repeated expert")
+    if len(raw) == 81940:
+        inverse = np.frombuffer(raw, "<u4", offset=40980).reshape(40, 256)
+        if not np.array_equal(inverse[pairs[:, 0], pairs[:, 1]], np.arange(len(pairs))):
+            raise ValueError("Expert inverse ranks disagree with the slot order")
 
 
 def check_cache(log, profile):

@@ -9,6 +9,9 @@ The [512-token benchmark](QWEN_DECODE_512.md) compares uniform H64 and
 Caldera STQ, including prefill, decode and the effect of expert placement.
 The [H64 placement study](QWEN_PLACEMENT.md) tests whether calibration
 frequency or grouping frequently coactivated experts improves generation.
+After a [silent failure](QWEN_H64_INCIDENT.md), the [corrected HIP replay](QWEN_H64_REPLAY.md)
+passed parity and improved pooled decode by 3.43%. The local
+[RX 9070 XT launcher](serve_qwen_h64.py) uses frequency by default.
 The [mixed precision experiment](QWEN_MIXED.md) compares three packs
 on paired MMLU and ARC-Challenge development subsets.
 

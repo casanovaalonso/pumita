@@ -1,0 +1,125 @@
+{
+ "checks": [
+  {
+   "case": "HB",
+   "engine": "93a6f6a69b801d3f65433e59bce4f1adb710ca85c3f88fa0b9c24442b7025dc4",
+   "exit": 0,
+   "errors": [],
+   "tokens": 2112,
+   "stdout": "dbebbf26d79ac0e1e9a1905a640e034b6ccd4a59d2dc0aa4ec6d281d18beabec"
+  },
+  {
+   "case": "MBw",
+   "engine": "6e252c71cbbe7de7e4910226c7e235275381f0713c07f170bb175f279e6c9ab1",
+   "exit": 1,
+   "errors": [
+    "ERR verify: missing or invalid mapped token at row 0 (id -1), discard window and restart engine"
+   ],
+   "tokens": 0,
+   "stdout": "970b124e0221063e6e59ec6a3a98f5b232d9c52db348c2ae2eca4fca779ec4d5"
+  },
+  {
+   "case": "CAw",
+   "engine": "1536daf1b1a0afac7401b7ee307eb7ed53a71a1628392af7ba1ff4035c2e018c",
+   "exit": 1,
+   "errors": [
+    "ERR verify: missing or invalid mapped token at row 0 (id -1), discard window and restart engine"
+   ],
+   "tokens": 0,
+   "stdout": "52b0d0081da8406e5b80d6905d37282a99e48fdffcb8646c1ed65cac98d776c4"
+  },
+  {
+   "case": "LBw",
+   "engine": "d1c6547e9b155c3a0c06f78c83a7081b61349e8c656b2eec8eb9940acb0fa5d2",
+   "exit": 1,
+   "errors": [
+    "ERR verify: invalid greedy zero at position 127 nonfinite=0 logit0=0.000000"
+   ],
+   "tokens": 0,
+   "stdout": "6695090905781abacdfdc8ac2a217de52731d179257f357a9e5a39cb06738793"
+  },
+  {
+   "case": "NAw",
+   "engine": "a149b3c2da3e1463111ce4f36bc8aeb6705f6a25f2adda33b814a07977bdbf1a",
+   "exit": 1,
+   "errors": [
+    "ERR verify: invalid greedy zero at position 127 nonfinite=248320 logit0=-nan"
+   ],
+   "tokens": 0,
+   "stdout": "98f277c7007f8b4704e809aef2fb20f8a1e99ed9d25f5ee6afe613b7045af2c7"
+  },
+  {
+   "case": "ZBw",
+   "engine": "43862f8379685a953064c8c7515d07d30e0ada097ad63e00ed455372b1f739b3",
+   "exit": 0,
+   "errors": [],
+   "tokens": 64,
+   "stdout": "9e4c9237dc12c907614a802b042c919b56b0f56fed128093feb315ee93bb3274"
+  },
+  {
+   "case": "YAw",
+   "engine": "4ef41c5bef7d910662088ea77a072bb9b40a65a194c89db4a6859a7aac55b455",
+   "exit": 1,
+   "errors": [],
+   "tokens": 0,
+   "stdout": "a5bcfa3840cb4b63158c1eeb0678f6b127d1aa698f22819dae10f0a2bb2d1298"
+  },
+  {
+   "case": "HA",
+   "engine": "93a6f6a69b801d3f65433e59bce4f1adb710ca85c3f88fa0b9c24442b7025dc4",
+   "exit": 0,
+   "errors": [],
+   "tokens": 2112,
+   "stdout": "3a3de76a25a97c907b1d0e95c2013d7017fb06054d56d6491e6192796dc6ec80"
+  },
+  {
+   "case": "RA",
+   "engine": "ff149e06191567d0af553e495d70f917ab67aa31ef3a2842ddb9de6dececef61",
+   "exit": 0,
+   "errors": [],
+   "tokens": 2112,
+   "stdout": "c958583551da8fd8429f281c48f2e29e3276e22bf5fcb0068fd28a72b632191c"
+  },
+  {
+   "case": "PB",
+   "engine": "3e8c61fe88d686d4fe4896cb799cbd25faaead1aef20aaa7b5ec0d8992974759",
+   "exit": 0,
+   "errors": [],
+   "tokens": 2112,
+   "stdout": "b816b92186af046bb042aacdea4efecb6715568cd4fab016b332afc8e97aca2f"
+  },
+  {
+   "case": "PA",
+   "engine": "3e8c61fe88d686d4fe4896cb799cbd25faaead1aef20aaa7b5ec0d8992974759",
+   "exit": 0,
+   "errors": [],
+   "tokens": 2112,
+   "stdout": "e6cddaf6521c116ca2215fe336709e72482916c491f9872112b9c4eb81eda9b4"
+  }
+ ],
+ "score_hashes": {
+  "00-RA": "a73c0b3252e9cf567977d4731fb0e20fe9a87da17f4b84d8e3e4a91b3dfb63e9",
+  "01-PB": "a73c0b3252e9cf567977d4731fb0e20fe9a87da17f4b84d8e3e4a91b3dfb63e9",
+  "02-PA": "a73c0b3252e9cf567977d4731fb0e20fe9a87da17f4b84d8e3e4a91b3dfb63e9"
+ },
+ "rows": 19,
+ "values": 4718080,
+ "prompts": [
+  "warm",
+  "English0",
+  "Spanish3",
+  "code7",
+  "math2"
+ ],
+ "offsets": [
+  0,
+  32,
+  63,
+  511
+ ],
+ "batch": {
+  "OA": "fc46ce805ea594fba26719dbac191a09ba1750cd027b6aa414d49e858ccea451",
+  "HB": "fc46ce805ea594fba26719dbac191a09ba1750cd027b6aa414d49e858ccea451",
+  "HA": "fc46ce805ea594fba26719dbac191a09ba1750cd027b6aa414d49e858ccea451"
+ }
+}

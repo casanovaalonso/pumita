@@ -2,11 +2,12 @@
 
 This experiment changes the order of the 10,240 routed experts in Caldera's
 device cache. It leaves the model file, router, quantization and HIP kernels
-unchanged. Both new profiles are optional. The shipped order remains the default.
+unchanged. The [local H64 launcher](serve_qwen_h64.py) now uses frequency
+on the tested RX 9070 XT. Pass `--control` for the shipped order.
 
 ## Try the frequency profile
 
-The [Caldera checkout](https://github.com/casanovaalonso/caldera/tree/42bbfe26265de9c16a4d6d0e4f149e8564c7c406)
+The [Caldera checkout](https://github.com/casanovaalonso/caldera/tree/89631f5c44d253d16bfc7ec3ed37cac9829b7625)
 includes the [same file](../../results/qwen4-caldera/h64-frequency.prof).
 Follow the model card's build steps with that checkout. If you already
 use the previous H64 reader, pass an absolute path to the downloaded
@@ -43,7 +44,20 @@ group of eight with coactivation, versus 7.11% with the layer-local
 frequency control. This metric describes layout. It cannot predict how
 many requests hit dedicated memory or how fast the GPU runs.
 
-## Measured effects
+## Independent validation, 24 December 2026
+
+**The corrected replay passed.** The same patched engine produced
+96.8850 tokens/s with the shipped order and 100.2097 with frequency.
+The paired gain was +3.4316% (95% interval +1.9930% to +4.7677%).
+All 135,168 IDs matched prior references. Code and math gained, while
+English and Spanish lost speed on average. See the [replay](QWEN_H64_REPLAY.md)
+and [full rates](../../results/qwen4-caldera/h64-replay-rates.md).
+
+The [first validation](QWEN_H64_INCIDENT.md) failed when one process
+returned only zero IDs. That result remains invalid. The new run used
+the same prompts, a corrected reader and separate evidence.
+
+## Pilot measurements
 
 Three consecutive A-B-B-A runs used the frozen H64 model and Caldera
 reader from the [512-token comparison](QWEN_DECODE_512.md). Each leg
@@ -58,7 +72,7 @@ divided by elapsed decode time, excluding loading and prefill.
 | Frequency → coactivation | 97.72 | 95.30 | −2.48% |
 | Shipped → frequency | 91.03 | 96.68 | +6.21% |
 
-**Try the frequency profile first.** It won both of its direct comparisons.
+Frequency had the higher pooled rate in both pilot comparisons.
 The additional pair counting improved the grouping metric without a
 corresponding speed gain over frequency alone. Prefill changed little in
 the last comparison (101.36 to 101.47 tokens/s).

@@ -18,6 +18,10 @@ def validate(r, count):
     if (r["prompt"] != 128 or r["generated"] != count or len(r["tokens"]) != count
             or r["reused"] or r["finish"] != "length" or not r["decode_ms"] > 0):
         raise ValueError(f"Invalid fixed-length request: {r['protocol']}")
+    # ID 0 is legal. A whole all-zero reply invalidates this fixed benchmark
+    # even if every leg returns the same IDs and a successful DONE.
+    if not any(r["tokens"]):
+        raise ValueError(f"Invalid all-zero reply ({count} tokens): {r['protocol']}")
 
 
 def rate(rows):
@@ -64,11 +68,17 @@ def run(folder, leg, prompts, manifest, engine=ENGINE, profile=None):
             requests = [(j, 512) for j in range(4)]
             for i, count in [(4, 64)] + requests:
                 r = bounded(proc, request, f"GEN {count} temperature=0", prompts[i])
-                validate(r, count)
                 if i == 4:
                     data["warmup"] = r
                 else:
                     data["runs"].append(r)
+                try:
+                    validate(r, count)
+                except ValueError as exc:
+                    path = folder / f"{leg}.invalid.json"
+                    with path.open("x", encoding="utf8") as out:
+                        json.dump(dict(data, error=str(exc), prompt_index=i), out, indent=2)
+                    raise ValueError(f"{leg} prompt {i}: {exc}. See {path}") from exc
                 print(leg, i, count, round(rate([r]), 3), flush=True)
             tail, _ = proc.communicate("QUIT\n", timeout=60)
             if proc.returncode or any(s.startswith("ERR") for s in tail.splitlines()):

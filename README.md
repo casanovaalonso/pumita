@@ -18,19 +18,21 @@ See the [controlled speed comparison](experiments/trellis_hip/QWEN_DECODE_512.md
 [paired task results](experiments/trellis_hip/QWEN_MIXED.md)
 and [separate BF16 fidelity measurements](experiments/trellis_hip/QWEN_CALDERA_RUN.md).
 
-### Optional H64 frequency profile
+### H64 frequency profile
 
 The [frequency profile](results/qwen4-caldera/h64-frequency.prof) changes
-expert placement without changing the model file. On the same four
-development prompts, it generated **96.68 tokens/s versus 91.03** with
-the default order (+6.21%). The output IDs matched on all four prompts.
-One prompt slowed down. This is a separate H64-only comparison.
+expert placement without changing the model file. On one RX 9070 XT,
+the [corrected Caldera reader](https://github.com/casanovaalonso/caldera/commit/89631f5c44d253d16bfc7ec3ed37cac9829b7625) generated
+**100.21 tokens/s with frequency ordering versus 96.89 with the shipped
+order** across 32 prompts (+3.43%, paired 95% interval +1.99% to +4.77%).
+All 135,168 greedy IDs matched the references. Code and math gained while
+English and Spanish lost speed on average.
 
-The linked Caldera revision includes the profile. From its repository
+The local validation launcher uses frequency by default. From the Caldera
 root, append `--expert-profile data/profiles/qwen4-h64-frequency.prof`
-to the H64 engine command. Omit the argument to restore the default.
-See the [placement study](experiments/trellis_hip/QWEN_PLACEMENT.md) for
-per-prompt timings, setup instructions and limitations.
+to the H64 engine command. Omit the argument for the shipped order.
+See the [placement study](experiments/trellis_hip/QWEN_PLACEMENT.md)
+for the earlier parity failure, replay and per-prompt results.
 
 ## GGUF for Vulkan
 

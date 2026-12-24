@@ -1,0 +1,382 @@
+{
+  "normal": 16,
+  "ids": 17408,
+  "results": [
+    {
+      "test": "baseline/00-OB",
+      "engine": "46f4ecb10c7cfb9aec35acecc17b80295117f681d2ed18f1791c196ee2f74278",
+      "exit": 0,
+      "ids": 2112,
+      "errors": [],
+      "decode_ms": [
+        648.4,
+        5085.5,
+        5054.9,
+        5567.2,
+        5064.3
+      ],
+      "prefill_ms": [
+        1328.0,
+        1232.1,
+        1206.3,
+        1443.6,
+        1180.7
+      ],
+      "stdout": "ba1428b12971da90c3df8c3b1dcf4e7c3ba9998245b2e4d6d26d110f0afe2f6b"
+    },
+    {
+      "test": "baseline/01-GA",
+      "engine": "c1b98f8e46ad4ea1ac2e9e905894a4c94c32e1f5f1434a6155ec3fd53312e716",
+      "exit": 0,
+      "ids": 2112,
+      "errors": [],
+      "decode_ms": [
+        638.3,
+        5136.0,
+        5152.9,
+        5448.6,
+        5810.8
+      ],
+      "prefill_ms": [
+        1451.5,
+        1220.2,
+        1230.9,
+        1433.8,
+        1187.3
+      ],
+      "stdout": "6ebcf175e447b7e51b50089adff5ad4ca4ac6cd6609a39f1d3d306cd23e59058"
+    },
+    {
+      "test": "baseline/02-OA",
+      "engine": "46f4ecb10c7cfb9aec35acecc17b80295117f681d2ed18f1791c196ee2f74278",
+      "exit": 0,
+      "ids": 2112,
+      "errors": [],
+      "decode_ms": [
+        657.0,
+        5084.4,
+        5079.5,
+        5411.6,
+        5049.2
+      ],
+      "prefill_ms": [
+        1331.8,
+        1237.0,
+        1207.1,
+        1463.6,
+        1170.5
+      ],
+      "stdout": "0d957124f755747c3e7b974d3f8b8d6761ba8cf0cd71f5c7c9979c71019fb0c6"
+    },
+    {
+      "test": "baseline/03-GB",
+      "engine": "c1b98f8e46ad4ea1ac2e9e905894a4c94c32e1f5f1434a6155ec3fd53312e716",
+      "exit": 0,
+      "ids": 2112,
+      "errors": [],
+      "decode_ms": [
+        663.8,
+        5123.9,
+        5096.2,
+        5078.2,
+        5096.0
+      ],
+      "prefill_ms": [
+        1307.6,
+        1197.8,
+        1236.8,
+        1448.1,
+        1172.7
+      ],
+      "stdout": "4d936667c4e6447ca99f2726676037b95475ee84e2b63a8dbe2b9930d5304624"
+    },
+    {
+      "test": "injected/00-UBw",
+      "engine": "8f30d89afbafaf691ee1004dd77e1c022130b6b65e572734c61f05764e97ee4d",
+      "exit": 0,
+      "ids": 64,
+      "errors": [],
+      "decode_ms": [
+        639.4
+      ],
+      "prefill_ms": [
+        1482.9
+      ],
+      "stdout": "4dbaeb88e9e79952ca82370eb68f1d839f3a5a208560dc33fe51a8ae9e7e31ef"
+    },
+    {
+      "test": "injected/01-SBw",
+      "engine": "7744e932cce3a89cf4f6a6c57950d2544d88bddd585a8fd941e5ae30e7967140",
+      "exit": 1,
+      "ids": 0,
+      "errors": [
+        "ERR verify: missing or invalid mapped token at row 0 (id -1), discard window and restart engine"
+      ],
+      "decode_ms": [],
+      "prefill_ms": [],
+      "stdout": "0da39fe025f1cba7ed8872894b2a87dc51048dc260454996026fc453b39709cc"
+    },
+    {
+      "test": "injected/02-FBw",
+      "engine": "615a88e3a92c00045b7c1115de82afe8eeb2c8f39c2737c53ad0baa5bb1f1282",
+      "exit": 1,
+      "ids": 0,
+      "errors": [
+        "ERR verify: invalid greedy zero at position 127 nonfinite=0 min=-11.326468 max=20.596546 logit0=6.292730"
+      ],
+      "decode_ms": [],
+      "prefill_ms": [],
+      "stdout": "1ba15c77ace3e65d7e4c0ab242d9ee82cfbf23e32ef37682952e58c65f29ab36"
+    },
+    {
+      "test": "injected/03-DB",
+      "engine": "8521bc3f3ccece88b3d4243c9220f1cd1a11b091767e5f75ed6a96c83b89c00e",
+      "exit": 0,
+      "ids": 2112,
+      "errors": [],
+      "decode_ms": [
+        652.5,
+        5226.6,
+        5163.0,
+        5093.8,
+        5359.5
+      ],
+      "prefill_ms": [
+        1324.5,
+        1216.9,
+        1223.7,
+        1471.8,
+        1165.4
+      ],
+      "stdout": "5d8447f1784c5a5c35559e64ef500bbdd5ada87d21e68e1ab031397964190800"
+    },
+    {
+      "test": "injected/04-DA",
+      "engine": "8521bc3f3ccece88b3d4243c9220f1cd1a11b091767e5f75ed6a96c83b89c00e",
+      "exit": 0,
+      "ids": 2112,
+      "errors": [],
+      "decode_ms": [
+        666.9,
+        5281.7,
+        5155.7,
+        5405.1,
+        5100.0
+      ],
+      "prefill_ms": [
+        1329.4,
+        1202.6,
+        1217.3,
+        1450.3,
+        1161.0
+      ],
+      "stdout": "7f0c6258da21d4508f952d575ec3b6a6f1920d9e7d983f3f94b5416918508d64"
+    },
+    {
+      "test": "checked/00-MBw",
+      "engine": "2bd8a25f6e1a89fd13142c3f71fafc4ff1d224a4dc08957a53995b12b8e26cde",
+      "exit": 1,
+      "ids": 0,
+      "errors": [
+        "ERR verify: missing or invalid mapped token at row 0 (id -1), discard window and restart engine"
+      ],
+      "decode_ms": [],
+      "prefill_ms": [],
+      "stdout": "4317ec972e9687dff55023aa94f2124e282c389a1e72ddec83826f93497dabfd"
+    },
+    {
+      "test": "checked/01-LBw",
+      "engine": "3986d29e9540d7958d0dd3028e3e7a933d18959ef1fdec017b8405eeb87ab07b",
+      "exit": 1,
+      "ids": 0,
+      "errors": [
+        "ERR verify: invalid greedy zero at position 127 invalid=0 min=0.000000 max=0.000000 logit0=0.000000"
+      ],
+      "decode_ms": [],
+      "prefill_ms": [],
+      "stdout": "c2dafc04cfb22869d0d94d163153c21e75c73943d47850d66c67a2a87ac3a6fa"
+    },
+    {
+      "test": "checked/02-NBw",
+      "engine": "2aaac58212cb6c38ac627ae4952bbf4066a0de6baf95f71cad10e6c4b742b819",
+      "exit": 1,
+      "ids": 0,
+      "errors": [
+        "ERR verify: invalid greedy zero at position 127 invalid=248320 min=-nan max=-nan logit0=-nan"
+      ],
+      "decode_ms": [],
+      "prefill_ms": [],
+      "stdout": "751b7ce44ce684d0242139ac85348176767d66a6b4f138b171c08db9beb2de7d"
+    },
+    {
+      "test": "checked/03-ZBw",
+      "engine": "071f9f4577115dfab2450fb3033c0b5fde195f2bd538362889e358c8b5db854d",
+      "exit": 0,
+      "ids": 64,
+      "errors": [],
+      "decode_ms": [
+        666.3
+      ],
+      "prefill_ms": [
+        1521.5
+      ],
+      "stdout": "c6a5510a45877d686edb9ed1891a0459ed60707a450a51aa33494939e817a071"
+    },
+    {
+      "test": "checked/04-VB",
+      "engine": "6d6af8eaf1daa72d9628e738105c77413ccdcb53e0863b1a4435794103be5c51",
+      "exit": 0,
+      "ids": 2112,
+      "errors": [],
+      "decode_ms": [
+        647.7,
+        5104.1,
+        5127.0,
+        5112.4,
+        5056.1
+      ],
+      "prefill_ms": [
+        1444.7,
+        1193.9,
+        1232.7,
+        1435.2,
+        1146.4
+      ],
+      "stdout": "3125b621211b3568cfc5320da3efe9e095e7d2cc07a29d4ba5bc1c46d8a7f71b"
+    },
+    {
+      "test": "checked/05-VA",
+      "engine": "6d6af8eaf1daa72d9628e738105c77413ccdcb53e0863b1a4435794103be5c51",
+      "exit": 0,
+      "ids": 2112,
+      "errors": [],
+      "decode_ms": [
+        642.5,
+        5095.0,
+        5091.0,
+        5408.7,
+        5100.8
+      ],
+      "prefill_ms": [
+        1299.9,
+        1203.3,
+        1242.2,
+        1448.0,
+        1152.6
+      ],
+      "stdout": "b0260cad2a74c09641f080f7f59a4d60aecb706fd5ee5a3ab507c7de35308bec"
+    },
+    {
+      "test": "starts/00-VBw",
+      "engine": "6d6af8eaf1daa72d9628e738105c77413ccdcb53e0863b1a4435794103be5c51",
+      "exit": 0,
+      "ids": 64,
+      "errors": [],
+      "decode_ms": [
+        654.3
+      ],
+      "prefill_ms": [
+        1320.8
+      ],
+      "stdout": "979e978ee23a3c06093c0e01e6da599c752e903af726b55c2e34f4164db243ae"
+    },
+    {
+      "test": "starts/01-VAw",
+      "engine": "6d6af8eaf1daa72d9628e738105c77413ccdcb53e0863b1a4435794103be5c51",
+      "exit": 0,
+      "ids": 64,
+      "errors": [],
+      "decode_ms": [
+        639.6
+      ],
+      "prefill_ms": [
+        1437.2
+      ],
+      "stdout": "275f13adc78331809d5a7ce325ec3891ce6c1f6620f3a2481f644c48f2aae1c3"
+    },
+    {
+      "test": "starts/02-VAw",
+      "engine": "6d6af8eaf1daa72d9628e738105c77413ccdcb53e0863b1a4435794103be5c51",
+      "exit": 0,
+      "ids": 64,
+      "errors": [],
+      "decode_ms": [
+        641.5
+      ],
+      "prefill_ms": [
+        1304.5
+      ],
+      "stdout": "836b54858b92d542d845e5f89da5983f4a1222e308355440f3945a570cc1d12d"
+    },
+    {
+      "test": "starts/03-VBw",
+      "engine": "6d6af8eaf1daa72d9628e738105c77413ccdcb53e0863b1a4435794103be5c51",
+      "exit": 0,
+      "ids": 64,
+      "errors": [],
+      "decode_ms": [
+        646.2
+      ],
+      "prefill_ms": [
+        1455.7
+      ],
+      "stdout": "50b5af28acaae0a674f1c91968188e65747c0f36034ff55192f48c6bb84b91d3"
+    },
+    {
+      "test": "starts/04-VAw",
+      "engine": "6d6af8eaf1daa72d9628e738105c77413ccdcb53e0863b1a4435794103be5c51",
+      "exit": 0,
+      "ids": 64,
+      "errors": [],
+      "decode_ms": [
+        644.1
+      ],
+      "prefill_ms": [
+        1447.3
+      ],
+      "stdout": "a89d02cc3b99d0f58f4111362d1748cb3f8e7716affd67a80a2136b1c8d76d47"
+    },
+    {
+      "test": "starts/05-VBw",
+      "engine": "6d6af8eaf1daa72d9628e738105c77413ccdcb53e0863b1a4435794103be5c51",
+      "exit": 0,
+      "ids": 64,
+      "errors": [],
+      "decode_ms": [
+        649.8
+      ],
+      "prefill_ms": [
+        1304.6
+      ],
+      "stdout": "4063f34c1af7fdf3d131229e773fb45d66e33939cebd7e6f419b7fcc7c77e07c"
+    },
+    {
+      "test": "starts/06-VBw",
+      "engine": "6d6af8eaf1daa72d9628e738105c77413ccdcb53e0863b1a4435794103be5c51",
+      "exit": 0,
+      "ids": 64,
+      "errors": [],
+      "decode_ms": [
+        645.3
+      ],
+      "prefill_ms": [
+        1418.3
+      ],
+      "stdout": "0c2b610dc049033898fc10ad48840f2667ddd6df202a0991f35d0892d0158598"
+    },
+    {
+      "test": "starts/07-VAw",
+      "engine": "6d6af8eaf1daa72d9628e738105c77413ccdcb53e0863b1a4435794103be5c51",
+      "exit": 0,
+      "ids": 64,
+      "errors": [],
+      "decode_ms": [
+        638.3
+      ],
+      "prefill_ms": [
+        1344.1
+      ],
+      "stdout": "47e2ada8707042a156d61721d7ce29bdbdbd6fd3a097d21c3827c816a743f904"
+    }
+  ]
+}
