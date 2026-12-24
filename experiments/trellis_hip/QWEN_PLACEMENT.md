@@ -22,9 +22,6 @@ log names the intended profile and reports 10,240 pre-filled slots and
 10,240 resident experts. Removing experts from the device tier can change
 rounding. The results here concern fully populated caches only.
 
-The [independent validation prompt](INDEPENDENT_H64_VALIDATION.md) defines
-a new experiment on unseen inputs. Its results are pending.
-
 ## Method
 
 The fit set contains 262,144 tokens. Each of the 40 BF16 layer captures
@@ -125,7 +122,7 @@ The commands below assume the pinned local inputs from the BF16 fit and
 the H64 panel, the same reader and GPU, and an unused output directory.
 The speed runs used the reader at `e100645`. The later Windows diagnostic
 uses `7a45887`. The local captures and evaluation windows are outside the
-repository. For a new evaluation, use the independent prompt above.
+repository. The precomputed profiles can be used without those files.
 Use the HIP device index for your discrete card. This run used index 1
 with HIP 6.4 on Windows x64, gfx1201. The GPU power limit was not logged.
 

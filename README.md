@@ -29,8 +29,8 @@ One prompt slowed down. This is a separate H64-only comparison.
 The linked Caldera revision includes the profile. From its repository
 root, append `--expert-profile data/profiles/qwen4-h64-frequency.prof`
 to the H64 engine command. Omit the argument to restore the default.
-See the [placement study](experiments/trellis_hip/QWEN_PLACEMENT.md)
-and the [independent validation prompt](experiments/trellis_hip/INDEPENDENT_H64_VALIDATION.md).
+See the [placement study](experiments/trellis_hip/QWEN_PLACEMENT.md) for
+per-prompt timings, setup instructions and limitations.
 
 ## GGUF for Vulkan
 
