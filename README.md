@@ -3,7 +3,7 @@
 ## Qwen4 for AMD HIP
 
 Download [Qwen4-35B-A3B Trellis H64](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera)
-for the [Caldera fork](https://github.com/casanovaalonso/caldera/tree/e1006451ddb354cc41343a1db717cb2c56a36f1b).
+for the [Caldera fork](https://github.com/casanovaalonso/caldera/tree/42bbfe26265de9c16a4d6d0e4f149e8564c7c406).
 The 25.32 GB file uses circular Trellis at 2.25 bits per routed expert
 weight. It needs the fork and its pinned level table. The model card
 includes Windows build and usage instructions. This format is incompatible
@@ -17,6 +17,20 @@ prompt accounted for 61% of the decode time saved.
 See the [controlled speed comparison](experiments/trellis_hip/QWEN_DECODE_512.md),
 [paired task results](experiments/trellis_hip/QWEN_MIXED.md)
 and [separate BF16 fidelity measurements](experiments/trellis_hip/QWEN_CALDERA_RUN.md).
+
+### Optional H64 frequency profile
+
+The [frequency profile](results/qwen4-caldera/h64-frequency.prof) changes
+expert placement without changing the model file. On the same four
+development prompts, it generated **96.68 tokens/s versus 91.03** with
+the default order (+6.21%). The output IDs matched on all four prompts.
+One prompt slowed down. This is a separate H64-only comparison.
+
+The linked Caldera revision includes the profile. From its repository
+root, append `--expert-profile data/profiles/qwen4-h64-frequency.prof`
+to the H64 engine command. Omit the argument to restore the default.
+See the [placement study](experiments/trellis_hip/QWEN_PLACEMENT.md)
+and the [independent validation prompt](experiments/trellis_hip/INDEPENDENT_H64_VALIDATION.md).
 
 ## GGUF for Vulkan
 

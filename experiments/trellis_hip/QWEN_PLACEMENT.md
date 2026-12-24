@@ -4,6 +4,27 @@ This experiment changes the order of the 10,240 routed experts in Caldera's
 device cache. It leaves the model file, router, quantization and HIP kernels
 unchanged. Both new profiles are optional. The shipped order remains the default.
 
+## Try the frequency profile
+
+The [Caldera checkout](https://github.com/casanovaalonso/caldera/tree/42bbfe26265de9c16a4d6d0e4f149e8564c7c406)
+includes the [same file](../../results/qwen4-caldera/h64-frequency.prof).
+Follow the model card's build steps with that checkout. If you already
+use the previous H64 reader, pass an absolute path to the downloaded
+profile. You do not need to recalibrate or quantize the model.
+
+| Working directory | Argument to append to the uniform H64 command |
+|---|---|
+| Caldera root | `--expert-profile data/profiles/qwen4-h64-frequency.prof` |
+| Quantizame Esta root | `--expert-profile results/qwen4-caldera/h64-frequency.prof` |
+
+Omit the argument to return to Caldera's original order. Check that the
+log names the intended profile and reports 10,240 pre-filled slots and
+10,240 resident experts. Removing experts from the device tier can change
+rounding. The results here concern fully populated caches only.
+
+The [independent validation prompt](INDEPENDENT_H64_VALIDATION.md) defines
+a new experiment on unseen inputs. Its results are pending.
+
 ## Method
 
 The fit set contains 262,144 tokens. Each of the 40 BF16 layer captures
@@ -98,10 +119,13 @@ the reference warm-up and all 2,048 measured IDs. It was excluded from the
 placement comparisons. The build reused existing HIP objects for unchanged
 translation units. A clean build on Linux remains unverified.
 
-## Repeating the measurements
+## Replaying the original development runs
 
 The commands below assume the pinned local inputs from the BF16 fit and
 the H64 panel, the same reader and GPU, and an unused output directory.
+The speed runs used the reader at `e100645`. The later Windows diagnostic
+uses `7a45887`. The local captures and evaluation windows are outside the
+repository. For a new evaluation, use the independent prompt above.
 Use the HIP device index for your discrete card. This run used index 1
 with HIP 6.4 on Windows x64, gfx1201. The GPU power limit was not logged.
 
