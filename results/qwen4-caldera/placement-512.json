@@ -1,0 +1,320 @@
+{
+  "schema": 1,
+  "platform": "Windows x64, Radeon RX 9070 XT, HIP 6.4",
+  "caldera": "e1006451ddb354cc41343a1db717cb2c56a36f1b",
+  "model": "H64",
+  "pack_sha256": "26538914d9144684534b92e4fcd90d4316690e596d0ac90277bbbb3e4eb734f3",
+  "engine_sha256": "be4833a4c96c9563d4171f6cc2b0f1916e52a2af23b1f0359509268bf6eec361",
+  "eval_sha256": "46573d363a73bae44f314eb6ebb3ff2092e2fce0b2e8be244b0197c643b71e84",
+  "fit": {
+    "fit_sha256": "72baeb4249e7df55d75b34ff83b7a588194a5cecc0431ae67e2e2217a621f90b",
+    "routes_sha256": "a3767843f22169084e9aa7b5a0414862d2cc402c5ec6d4ab3cf75088d100c74e",
+    "profile_sha256": "ae885f34395e657752a4ac629cc9a93d95639a049bf5a7c7c6a839930933d092",
+    "frequency_pair_fraction": 0.07112420967647008,
+    "cluster_pair_fraction": 0.18281494208744595
+  },
+  "prefix_tokens": 128,
+  "generated_tokens": 512,
+  "prompt_rows": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "identical_to_decode_512": true,
+  "experiments": [
+    {
+      "control": "shipped",
+      "candidate": "coactivation",
+      "runs": [
+        {
+          "leg": "01-h64-A",
+          "decode_ms": [
+            5303.5,
+            5387.2,
+            6259.5,
+            5233.0
+          ],
+          "prefill_ms": [
+            1283.1,
+            1321.7,
+            1264.5,
+            1277.9
+          ]
+        },
+        {
+          "leg": "02-h64-B",
+          "decode_ms": [
+            5303.5,
+            5254.6,
+            5328.9,
+            5237.4
+          ],
+          "prefill_ms": [
+            1261.1,
+            1323.3,
+            1267.8,
+            1192.7
+          ]
+        },
+        {
+          "leg": "03-h64-B",
+          "decode_ms": [
+            5254.8,
+            5275.8,
+            5360.4,
+            5211.3
+          ],
+          "prefill_ms": [
+            1272.9,
+            1315.8,
+            1279.8,
+            1204.6
+          ]
+        },
+        {
+          "leg": "04-h64-A",
+          "decode_ms": [
+            5287.0,
+            5407.2,
+            6178.9,
+            5205.9
+          ],
+          "prefill_ms": [
+            1245.5,
+            1314.7,
+            1255.2,
+            1216.5
+          ]
+        }
+      ],
+      "summary": {
+        "control": {
+          "tokens": 4096,
+          "decode_tps": 92.53945804772471,
+          "prompt_decode_tps": [
+            96.6904301024503,
+            94.86400355740014,
+            82.32570105479805,
+            98.09462682849725
+          ],
+          "prefill_tps": 100.5982847206531
+        },
+        "candidate": {
+          "tokens": 4096,
+          "decode_tps": 97.00023918516011,
+          "prompt_decode_tps": [
+            96.98531013515434,
+            97.24226999924028,
+            95.79673131075,
+            98.00262233579296
+          ],
+          "prefill_tps": 101.2057718916782
+        },
+        "decode_gain_pct": 4.820409835483241,
+        "control_sha256": "ac2ea85465dc54f66cd829cc1d9bbfb322978048c5c14a6d506136bb38c5a40b",
+        "candidate_sha256": "ae885f34395e657752a4ac629cc9a93d95639a049bf5a7c7c6a839930933d092"
+      }
+    },
+    {
+      "control": "frequency",
+      "candidate": "coactivation",
+      "runs": [
+        {
+          "leg": "01-h64-A",
+          "decode_ms": [
+            5238.8,
+            5178.6,
+            5314.2,
+            5321.9
+          ],
+          "prefill_ms": [
+            1258.8,
+            1323.6,
+            1246.2,
+            1217.1
+          ]
+        },
+        {
+          "leg": "02-h64-B",
+          "decode_ms": [
+            5778.8,
+            5230.2,
+            5333.7,
+            5196.8
+          ],
+          "prefill_ms": [
+            1281.0,
+            1326.5,
+            1242.8,
+            1191.9
+          ]
+        },
+        {
+          "leg": "03-h64-B",
+          "decode_ms": [
+            5227.2,
+            5215.5,
+            5278.0,
+            5721.3
+          ],
+          "prefill_ms": [
+            1253.0,
+            1326.1,
+            1260.3,
+            1199.9
+          ]
+        },
+        {
+          "leg": "04-h64-A",
+          "decode_ms": [
+            5200.7,
+            5173.5,
+            5306.4,
+            5182.5
+          ],
+          "prefill_ms": [
+            1260.1,
+            1307.6,
+            1254.2,
+            1195.5
+          ]
+        }
+      ],
+      "summary": {
+        "control": {
+          "tokens": 4096,
+          "decode_tps": 97.71784925304057,
+          "prompt_decode_tps": [
+            98.08898893625174,
+            98.91712792573487,
+            96.41639832024558,
+            97.48295952172424
+          ],
+          "prefill_tps": 101.7579076030249
+        },
+        "candidate": {
+          "tokens": 4096,
+          "decode_tps": 95.29681374544862,
+          "prompt_decode_tps": [
+            93.04015991277485,
+            98.03076864164201,
+            96.49726245559147,
+            93.78921240875243
+          ],
+          "prefill_tps": 101.57218667856965
+        },
+        "decode_gain_pct": -2.47757756243967,
+        "control_sha256": "cf3d8f1ef47fa05a28e37450821ef5f10a17850f20a7f3472c9611fdd16aba9a",
+        "candidate_sha256": "ae885f34395e657752a4ac629cc9a93d95639a049bf5a7c7c6a839930933d092"
+      }
+    },
+    {
+      "control": "shipped",
+      "candidate": "frequency",
+      "runs": [
+        {
+          "leg": "01-h64-A",
+          "decode_ms": [
+            5303.0,
+            5830.5,
+            6192.5,
+            5202.7
+          ],
+          "prefill_ms": [
+            1273.2,
+            1330.9,
+            1277.2,
+            1206.0
+          ]
+        },
+        {
+          "leg": "02-h64-B",
+          "decode_ms": [
+            5217.2,
+            5178.9,
+            5284.5,
+            5747.8
+          ],
+          "prefill_ms": [
+            1270.7,
+            1327.4,
+            1255.3,
+            1231.9
+          ]
+        },
+        {
+          "leg": "03-h64-B",
+          "decode_ms": [
+            5225.2,
+            5190.6,
+            5303.8,
+            5219.6
+          ],
+          "prefill_ms": [
+            1256.8,
+            1313.5,
+            1249.7,
+            1185.9
+          ]
+        },
+        {
+          "leg": "04-h64-A",
+          "decode_ms": [
+            5251.6,
+            5905.1,
+            6088.7,
+            5222.6
+          ],
+          "prefill_ms": [
+            1246.9,
+            1307.1,
+            1259.6,
+            1202.1
+          ]
+        }
+      ],
+      "summary": {
+        "control": {
+          "tokens": 4096,
+          "decode_tps": 91.02889767471838,
+          "prompt_decode_tps": [
+            97.01930911640422,
+            87.25587102491563,
+            83.3794743184705,
+            98.22259311482644
+          ],
+          "prefill_tps": 101.35603286152627
+        },
+        "candidate": {
+          "tokens": 4096,
+          "decode_tps": 96.67764990228382,
+          "prompt_decode_tps": [
+            98.06174825710565,
+            98.7511451853995,
+            96.71052010237716,
+            93.36761675511059
+          ],
+          "prefill_tps": 101.47455208498494
+        },
+        "decode_gain_pct": 6.20544944721908,
+        "control_sha256": "ac2ea85465dc54f66cd829cc1d9bbfb322978048c5c14a6d506136bb38c5a40b",
+        "candidate_sha256": "cf3d8f1ef47fa05a28e37450821ef5f10a17850f20a7f3472c9611fdd16aba9a"
+      }
+    }
+  ],
+  "diagnostic": {
+    "caldera_commit": "7a458872560be17ad88b36d85316f9654347d752",
+    "engine_sha256": "8b2b5235aa97b9db60bc5fbbdbf2b35c9875655a1094352b2e031303403a3d61",
+    "local_usage_gib": [
+      2.65,
+      11.08
+    ],
+    "local_budget_gib": [
+      15.06,
+      10.99
+    ],
+    "tokens_compared": 2048,
+    "token_mismatches": 0
+  }
+}
