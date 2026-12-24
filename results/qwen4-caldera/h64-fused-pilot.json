@@ -1,0 +1,488 @@
+{
+  "indices": [
+    0,
+    1,
+    2,
+    3,
+    64,
+    192,
+    320,
+    448,
+    576,
+    704,
+    832,
+    960,
+    1088,
+    1216,
+    1344,
+    1472,
+    1600,
+    1728,
+    1856,
+    1984
+  ],
+  "rates": {
+    "original": {
+      "decode_tps": 15.602097750799151,
+      "prefill_tps": 94.39353994211021,
+      "scoring_s": 38.84785099999863,
+      "dedicated_bytes": 12701458432
+    },
+    "fused": {
+      "decode_tps": 98.31595522015478,
+      "prefill_tps": 93.52537697850926,
+      "scoring_s": 11.079211050004233,
+      "dedicated_bytes": 12701851648
+    }
+  },
+  "generation": {
+    "same_streams": 1,
+    "streams": 4,
+    "matching_tokens": 147,
+    "positions": 256,
+    "common_prefix": [
+      64,
+      19,
+      15,
+      6
+    ]
+  },
+  "routes": {
+    "decisions": 101600,
+    "changed_ordered": 41204,
+    "changed_sets": 16016,
+    "replaced": 17440,
+    "overlap": 0.9785433070866142,
+    "layers": [
+      {
+        "decisions": 2540,
+        "changed_ordered": 0,
+        "changed_sets": 0,
+        "replaced": 0,
+        "overlap": 1.0
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 16,
+        "changed_sets": 4,
+        "replaced": 4,
+        "overlap": 0.9998031496062992
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 135,
+        "changed_sets": 39,
+        "replaced": 39,
+        "overlap": 0.9980807086614173
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 214,
+        "changed_sets": 62,
+        "replaced": 62,
+        "overlap": 0.9969488188976378
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 256,
+        "changed_sets": 60,
+        "replaced": 60,
+        "overlap": 0.9970472440944882
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 347,
+        "changed_sets": 95,
+        "replaced": 95,
+        "overlap": 0.9953248031496063
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 365,
+        "changed_sets": 94,
+        "replaced": 94,
+        "overlap": 0.9953740157480315
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 429,
+        "changed_sets": 130,
+        "replaced": 130,
+        "overlap": 0.9936023622047244
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 440,
+        "changed_sets": 141,
+        "replaced": 146,
+        "overlap": 0.9928149606299213
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 576,
+        "changed_sets": 182,
+        "replaced": 183,
+        "overlap": 0.990994094488189
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 625,
+        "changed_sets": 197,
+        "replaced": 203,
+        "overlap": 0.990009842519685
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 752,
+        "changed_sets": 229,
+        "replaced": 234,
+        "overlap": 0.988484251968504
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 852,
+        "changed_sets": 256,
+        "replaced": 261,
+        "overlap": 0.9871555118110236
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1014,
+        "changed_sets": 342,
+        "replaced": 350,
+        "overlap": 0.9827755905511811
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 499,
+        "changed_sets": 170,
+        "replaced": 173,
+        "overlap": 0.991486220472441
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 955,
+        "changed_sets": 308,
+        "replaced": 312,
+        "overlap": 0.9846456692913386
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1122,
+        "changed_sets": 399,
+        "replaced": 418,
+        "overlap": 0.9794291338582677
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1227,
+        "changed_sets": 444,
+        "replaced": 466,
+        "overlap": 0.9770669291338583
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 762,
+        "changed_sets": 270,
+        "replaced": 285,
+        "overlap": 0.9859744094488189
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1051,
+        "changed_sets": 369,
+        "replaced": 382,
+        "overlap": 0.9812007874015748
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1179,
+        "changed_sets": 424,
+        "replaced": 443,
+        "overlap": 0.9781988188976378
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1381,
+        "changed_sets": 561,
+        "replaced": 606,
+        "overlap": 0.9701771653543307
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1454,
+        "changed_sets": 565,
+        "replaced": 611,
+        "overlap": 0.9699311023622047
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1611,
+        "changed_sets": 648,
+        "replaced": 721,
+        "overlap": 0.9645177165354331
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1324,
+        "changed_sets": 525,
+        "replaced": 565,
+        "overlap": 0.9721948818897638
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1418,
+        "changed_sets": 542,
+        "replaced": 598,
+        "overlap": 0.9705708661417323
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1328,
+        "changed_sets": 554,
+        "replaced": 616,
+        "overlap": 0.9696850393700788
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1490,
+        "changed_sets": 610,
+        "replaced": 663,
+        "overlap": 0.9673720472440945
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1511,
+        "changed_sets": 620,
+        "replaced": 700,
+        "overlap": 0.9655511811023622
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1523,
+        "changed_sets": 662,
+        "replaced": 735,
+        "overlap": 0.9638287401574803
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1576,
+        "changed_sets": 678,
+        "replaced": 768,
+        "overlap": 0.9622047244094488
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1577,
+        "changed_sets": 651,
+        "replaced": 718,
+        "overlap": 0.9646653543307087
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1557,
+        "changed_sets": 663,
+        "replaced": 747,
+        "overlap": 0.9632381889763779
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1618,
+        "changed_sets": 743,
+        "replaced": 864,
+        "overlap": 0.9574803149606299
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1604,
+        "changed_sets": 712,
+        "replaced": 814,
+        "overlap": 0.9599409448818897
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1546,
+        "changed_sets": 658,
+        "replaced": 759,
+        "overlap": 0.9626476377952756
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1584,
+        "changed_sets": 669,
+        "replaced": 752,
+        "overlap": 0.962992125984252
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1519,
+        "changed_sets": 631,
+        "replaced": 696,
+        "overlap": 0.965748031496063
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1410,
+        "changed_sets": 536,
+        "replaced": 558,
+        "overlap": 0.9725393700787401
+      },
+      {
+        "decisions": 2540,
+        "changed_ordered": 1357,
+        "changed_sets": 573,
+        "replaced": 609,
+        "overlap": 0.9700295275590551
+      }
+    ]
+  },
+  "quality": {
+    "positions": 2540,
+    "first": 128,
+    "vocab": 248320,
+    "window_size": 256,
+    "tokens_sha256": "939eb9d859b116f54f4b34db7d701c331d9d5de09a052874c98d2b9ee02252c5",
+    "ppl_reference": 6.803609048993802,
+    "ppl_candidate": 6.7808232334799525,
+    "windows": [
+      {
+        "nll_reference": 1.3199689030557524,
+        "nll_candidate": 1.3132886987811854,
+        "kl_reference_to_candidate": 0.004881500009636157,
+        "top1_agreement": 0.984251968503937
+      },
+      {
+        "nll_reference": 0.5797201957052722,
+        "nll_candidate": 0.5892354050923314,
+        "kl_reference_to_candidate": 0.001152337460003084,
+        "top1_agreement": 0.984251968503937
+      },
+      {
+        "nll_reference": 0.6590282651755529,
+        "nll_candidate": 0.6529098038611669,
+        "kl_reference_to_candidate": 0.002334602563461447,
+        "top1_agreement": 0.9921259842519685
+      },
+      {
+        "nll_reference": 1.6898647477793345,
+        "nll_candidate": 1.6667054703686246,
+        "kl_reference_to_candidate": 0.009187769827894257,
+        "top1_agreement": 0.9448818897637795
+      },
+      {
+        "nll_reference": 2.076813098294571,
+        "nll_candidate": 2.075110602441499,
+        "kl_reference_to_candidate": 0.008896923141643462,
+        "top1_agreement": 0.9448818897637795
+      },
+      {
+        "nll_reference": 2.00494638537724,
+        "nll_candidate": 2.0167912518833373,
+        "kl_reference_to_candidate": 0.007762684625318492,
+        "top1_agreement": 0.9606299212598425
+      },
+      {
+        "nll_reference": 2.4783651402542355,
+        "nll_candidate": 2.490508677245722,
+        "kl_reference_to_candidate": 0.012470014164114075,
+        "top1_agreement": 0.9606299212598425
+      },
+      {
+        "nll_reference": 2.934571881602486,
+        "nll_candidate": 2.9313623210054365,
+        "kl_reference_to_candidate": 0.01764227554617215,
+        "top1_agreement": 0.9212598425196851
+      },
+      {
+        "nll_reference": 2.519003119757388,
+        "nll_candidate": 2.521680851846155,
+        "kl_reference_to_candidate": 0.012072218263570246,
+        "top1_agreement": 0.889763779527559
+      },
+      {
+        "nll_reference": 2.1446694981600163,
+        "nll_candidate": 2.136758133865723,
+        "kl_reference_to_candidate": 0.009085230812300931,
+        "top1_agreement": 0.8976377952755905
+      },
+      {
+        "nll_reference": 2.3741086204972963,
+        "nll_candidate": 2.3501744945967458,
+        "kl_reference_to_candidate": 0.015087379401802227,
+        "top1_agreement": 0.9448818897637795
+      },
+      {
+        "nll_reference": 1.6108096959138198,
+        "nll_candidate": 1.5896128392708242,
+        "kl_reference_to_candidate": 0.005489996188413551,
+        "top1_agreement": 0.984251968503937
+      },
+      {
+        "nll_reference": 2.600110428371861,
+        "nll_candidate": 2.570900608623442,
+        "kl_reference_to_candidate": 0.012941248166493786,
+        "top1_agreement": 0.9606299212598425
+      },
+      {
+        "nll_reference": 1.5730951100159725,
+        "nll_candidate": 1.5548337789604458,
+        "kl_reference_to_candidate": 0.0111425373013958,
+        "top1_agreement": 0.952755905511811
+      },
+      {
+        "nll_reference": 2.457661856208391,
+        "nll_candidate": 2.4679949307996374,
+        "kl_reference_to_candidate": 0.014611035169478025,
+        "top1_agreement": 0.8976377952755905
+      },
+      {
+        "nll_reference": 1.8620331333440505,
+        "nll_candidate": 1.848491626913226,
+        "kl_reference_to_candidate": 0.010689965882762484,
+        "top1_agreement": 0.9763779527559056
+      },
+      {
+        "nll_reference": 1.4637955591431626,
+        "nll_candidate": 1.4718250248361358,
+        "kl_reference_to_candidate": 0.005797375691459613,
+        "top1_agreement": 0.968503937007874
+      },
+      {
+        "nll_reference": 2.2069624356069215,
+        "nll_candidate": 2.2381576638875633,
+        "kl_reference_to_candidate": 0.0077943372446194975,
+        "top1_agreement": 0.968503937007874
+      },
+      {
+        "nll_reference": 1.3070417356161343,
+        "nll_candidate": 1.3155555163995787,
+        "kl_reference_to_candidate": 0.009194659611450433,
+        "top1_agreement": 0.952755905511811
+      },
+      {
+        "nll_reference": 2.4864944678638192,
+        "nll_candidate": 2.4800726082939613,
+        "kl_reference_to_candidate": 0.012635287052034996,
+        "top1_agreement": 0.9448818897637795
+      }
+    ],
+    "nll_reference": 1.917453213887164,
+    "nll_candidate": 1.914098515448637,
+    "kl_reference_to_candidate": 0.009543468906201235,
+    "top1_agreement": 0.9515748031496063
+  },
+  "paired": {
+    "relative_ppl": -0.0033490777247434265,
+    "ci95": [
+      -0.00987908246874437,
+      0.0032518072628068204
+    ]
+  },
+  "additional_windows": {
+    "relative_ppl": -0.0025374773452507588,
+    "ci95": [
+      -0.010034435334203628,
+      0.0055429619752563235
+    ]
+  }
+}

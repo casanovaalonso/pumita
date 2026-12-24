@@ -1,0 +1,89 @@
+# Qwen4 BF16 teacher and circular Trellis
+
+The local Windows run uses the text backbone of Qwen/Qwen4-35B-A3B at
+`c93e56b88723044caa5fb44d752795e41f7a0cc8`. It reads the Hugging Face
+checkpoint directly. All 33 shard digests, tensor headers and the index
+are checked. The router fingerprint comes from the previously validated
+dense section of the target pack. No STQ expert values enter calibration.
+
+## Inputs
+
+Use the strict local corpus exported by `qwen_bf16_corpus.py`. It has
+1,024 independent calibration windows of 256 tokens each. The 2,048
+evaluation windows are development data used in earlier experiments.
+Each split cycles equally through English prose, mathematics, code and
+Spanish prose. The strict selection replaced four documents from the
+old calibration set. Overlap checks include source identity and runs of
+32 tokens. The IDs are little-endian int32, with a fresh context per row.
+Never copy the three historical Q4 activation traces into this run.
+
+## Local execution
+
+Run from the repository root with the AMD PyTorch interpreter. The tested
+environment has Python 3.12 and PyTorch 2.9.1 for ROCm 7.2. The teacher
+loads Transformers 5.27.1, tokenizers 0.23.3, huggingface-hub 2.8.0,
+safetensors 0.8.0 and kernels 0.19.3 from a separate Python target
+directory at `build/qwen4-bf16-full/runtime`. It uses local files only.
+The HIP 6.4 encoder runs in a separate process with the refined circular
+build under `build/trellis-hip/qwen-quality/refined`. Select the encoder
+device using its own SDK device list. On the tested machine the same RX
+9070 XT is device 0 in PyTorch and device 1 in the HIP 6.4 runtime.
+
+```powershell
+$python = ".venv-agent/Scripts/python.exe"
+& $python -B -m unittest discover -s tests -p "test_qwen_bf16*.py"
+& $python -B experiments/trellis_hip/qwen_bf16_corpus.py --verify
+& $python -B -u experiments/trellis_hip/qwen_bf16_run.py --hip $env:HIP_PATH --encoder-device 1 --batch 16 --wait
+```
+
+The runner holds a Windows file lock. Check the existing worker log
+before resuming. `--wait` checks completed files every minute while
+the BF16 download is still active. The worker does not manage HF
+downloads. Its output directory is `build/qwen4-bf16-full`.
+
+1. First run a four-layer probe on two windows. The probe has its own
+   directory, separate from the 262,144-token teacher captures.
+2. Stream one official Transformers decoder layer at a time in BF16.
+   Preserve all four residual streams between layers. Gather only the
+   requested n-gram rows from the 128 mapped source shards at layer 1.
+   The hook records the exact inputs and top-eight IDs of the actual
+   teacher router. The two alternating residual files allow a restart
+   without retaining 40 copies of the hidden states.
+3. For each expert, compute input and post-SwiGLU moments from its
+   own routed samples. The encoder uses adaptive damping, block
+   scoring, circular Viterbi and scale refinement. An unvisited expert
+   gets the identity prior and appears in the receipt. Each complete
+   layer has 256 experts and occupies 226,492,416 bytes.
+4. Only after verifying all layers, use `banks/manifest.json` with
+   the fork's `tools/convert/trellis_h64.py` and the verified full STQ
+   base. This replaces only the routed experts. The shared experts,
+   embeddings, n-gram table, attention, head and other retained sections
+   come from the base. The 2.25-bit rate applies only to routed weights.
+
+The two-layer synthetic parity test compares router inputs, expert IDs and
+the final hidden states against an ordinary Transformers forward. It does
+not measure model quality. Teacher capture, actual encoding, pack loading,
+generation and paired metrics must each be established independently.
+
+## Paired development comparison
+
+The BF16 reference uses an independent pass through the development
+windows. After releasing the encoder's GPU lock, run
+`qwen_bf16_reference.py` in the same teacher environment as
+`qwen_bf16_forward.py`. It caches only two alternating residuals and
+the final BF16 output of the hyper-connection mixer. Use
+`--rows FILE --start N --count 16` to project a small range with
+`lm_head.weight`. Input IDs are never sampled from either model.
+
+Use the native Caldera quality interface with `score=128 score_top=0`
+on the same windows. Each row scores the next token, giving 127 targets
+per window and 260,096 targets across 2,048 windows. The binary format
+is a little-endian int64 source position, int32 target and 248,320
+FP32 log probabilities. Compare matching chunks with
+`qwen_bf16_metrics.compare`. It checks alignment and normalization and
+computes full-vocabulary KL from the reference to the candidate in
+FP64. Aggregate negative log likelihood over positions before computing
+perplexity. Keep per-window statistics for paired comparisons. These
+are development measurements. The BF16 path uses PyTorch and both
+quantized paths use Caldera, so comparisons to BF16 include runtime
+numerics and changes to weights outside the routed bank.

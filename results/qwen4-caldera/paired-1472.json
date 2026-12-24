@@ -1,0 +1,39 @@
+{
+  "windows": 1472,
+  "total": 2048,
+  "metrics": {
+    "bf16_to_stq": {
+      "positions": 186944,
+      "ppl_reference": 4.9980230107701,
+      "ppl_candidate": 5.052557520383815,
+      "nll_reference": 1.6090424363977807,
+      "nll_candidate": 1.6198945547699382,
+      "kl_reference_to_candidate": 0.08205275770554726,
+      "top1_agreement": 0.8987129835672715
+    },
+    "bf16_to_h64": {
+      "positions": 186944,
+      "ppl_reference": 4.9980230107701,
+      "ppl_candidate": 5.094471168752653,
+      "nll_reference": 1.6090424363977807,
+      "nll_candidate": 1.6281558671272802,
+      "kl_reference_to_candidate": 0.16854937751396418,
+      "top1_agreement": 0.8580270027387881
+    },
+    "stq_to_h64": {
+      "positions": 186944,
+      "ppl_reference": 5.052557520383815,
+      "ppl_candidate": 5.094471168752653,
+      "nll_reference": 1.6198945547699382,
+      "nll_candidate": 1.6281558671272802,
+      "kl_reference_to_candidate": 0.18009674059377592,
+      "top1_agreement": 0.8543093118794933
+    }
+  },
+  "h64_transition": {
+    "start": 1344,
+    "control": "d406f98829c7b789e085616952255533165079907a940e7674cf4c109b949630",
+    "candidate": "9984ad1e2f2276e1a69180062c52eeff826f60ab36a71a78dc0abfd6a0e293aa",
+    "receipt": "550580b7d554233899eb8a327cb17f035ce1aa6cc7b083f13612a8dc7b124a1d"
+  }
+}

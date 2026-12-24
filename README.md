@@ -230,3 +230,9 @@ matrix encoder, CPU checks and reproduction commands. Its [circular
 Viterbi experiments](experiments/trellis_hip/QUALITY.md) use a different
 decoder from the public GGUF path. They measure isolated expert layers.
 The default converter output format is unchanged.
+
+The [Qwen4 Caldera report](experiments/trellis_hip/QWEN_CALDERA_RUN.md)
+compares two readers on the same full H64 model. The fused reader reached
+98.32 tokens/s versus 15.60 on four prompts on an RX 9070 XT. Three of
+four continuations changed. The report separately tracks the partial
+BF16, STQ and H64 comparison using the original and direct readers.

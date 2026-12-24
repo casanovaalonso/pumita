@@ -1,6 +1,7 @@
 # Preserve the exact bytes of references, measurements and third-party code.
 refs/** -text
 results/** -text
+results/qwen4-caldera/h64-fused-pilot.json whitespace=cr-at-eol
 tools/vendor/** -text
 deps/sources.lock.json text eol=lf
 deps/*.patch text eol=lf whitespace=-blank-at-eol
@@ -21,3 +22,8 @@ tests/reference/fit_grid.py text eol=lf
 *.bin binary
 *.pt binary
 *.xor.z binary
+# Preserve evaluation script hashes across Windows and Unix checkouts.
+experiments/trellis_hip/qwen_bf16_*.py text eol=lf
+experiments/trellis_hip/qwen_caldera_*.py text eol=lf
+experiments/trellis_hip/qwen_h64_switch.py text eol=lf
+experiments/trellis_hip/qwen_fused_eval.py text eol=lf
