@@ -62,7 +62,11 @@ python -IB "$c/tests/kernels/test_h64_wmma.py" $table
 ```
 
 The build script configures the 7.2.1 compiler, device libraries, HIP
-platform and CMake search path in its child processes. It selects only
+platform and CMake search path in its child processes. It removes inherited
+CFLAGS, CXXFLAGS, CPPFLAGS, LDFLAGS, CL, _CL_, LINK, _LINK_ and
+CMAKE_TOOLCHAIN_FILE from those children while retaining the Visual Studio
+INCLUDE, LIB and LIBPATH settings. Use a fresh build tree: CMake can retain
+flags already cached by an earlier configure. It selects only
 gfx1201 and Qwen4, checks imports, puts the matching `amdhip64_7.dll`
 beside the test executables and the server, runs the CPU tests (including greedy ID validation) and
 writes `h64-build.json` in the build tree. Windows may resolve a DLL from

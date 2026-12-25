@@ -11,7 +11,7 @@ from qwen_hip_sdk import check_sdk
 
 TABLE = Path(__file__).resolve().parents[2]/"formats/trellis-h64-v1/levels.f32le"
 TESTS = ("expert_layout_test", "trellis_h64_cpu", "trellis_h64_parity", "trellis_h64_grouped",
-         "qwen4exp_mapped_picks_test", "gdn_hip_rounding")
+         "qwen4exp_mapped_picks_test", "qwen4exp_pin_plan_test", "gdn_hip_rounding")
 
 
 def digest(path):
@@ -44,6 +44,12 @@ def toolchain(sdk):
     env = dict(os.environ, HIP_PATH=str(sdk), ROCM_PATH=str(sdk), HIP_PLATFORM="amd",
                HIPCXX=str(clang/"clang++.exe"), CMAKE_PREFIX_PATH=root,
                HIP_DEVICE_LIB_PATH=libraries.as_posix(), HIPFLAGS=subprocess.list2cmdline(flags))
+    # CMake initializes cached flags and its toolchain from the inherited shell.
+    # MSVC also reads CL/LINK variables independently of the CMake recipe.
+    # Preserve the developer shell's INCLUDE/LIB/LIBPATH and tool discovery.
+    for key in ("CFLAGS", "CXXFLAGS", "CPPFLAGS", "LDFLAGS", "CL", "_CL_",
+                "LINK", "_LINK_", "CMAKE_TOOLCHAIN_FILE"):
+        env.pop(key, None)
     env["PATH"] = os.pathsep.join([str(sdk/"bin"), str(clang), env["PATH"]])
     return env, runtime
 
@@ -101,7 +107,7 @@ def main():
             raise ValueError(f"Unexpected HIP imports in {binary}")
     for directory in (engine.parent, build):
         stage_runtime(runtime, directory)
-    run("ctest", "--test-dir", build, "-R", "^(expert_layout_test|trellis_h64_(cpu|mode)|qwen4exp_mapped_picks_test)$",
+    run("ctest", "--test-dir", build, "-R", "^(expert_layout_test|trellis_h64_(cpu|mode)|qwen4exp_(mapped_picks|pin_plan)_test)$",
         "--no-tests=error", "--output-on-failure")
     files = (engine, runtime, sdk/"bin/libhipblaslt.dll", sdk/"bin/amd_comgr0702.dll",
              compiler, TABLE, *(build/(name+".exe") for name in TESTS))
