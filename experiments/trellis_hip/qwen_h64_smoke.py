@@ -19,23 +19,87 @@ def cases():
     return json.loads(raw)
 
 
-def checked_reply(case, ids, done):
+class ParityError(ValueError):
+    """A failed request with machine-readable, zero-based parity evidence."""
+
+    def __init__(self, message, diagnostic):
+        self.diagnostic = diagnostic
+        super().__init__(message + ": " + json.dumps(diagnostic, sort_keys=True))
+
+
+def ids_sha256(ids):
+    try:
+        return sha256(struct.pack(f"<{len(ids)}i", *ids)).hexdigest()
+    except (struct.error, OverflowError):
+        return None
+
+
+def authenticated_history(source):
+    """Read optional ID evidence; the preserved fixture remains the oracle."""
+    path = Path(source)
+    if path.is_dir():
+        path = path / "server.out"
+    requests, ids = [], []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        fields = line.split()
+        if fields and fields[0] == "T":
+            if len(fields) != 2:
+                raise ValueError("Malformed historical token")
+            ids.append(int(fields[1]))
+        elif fields and fields[0] == "DONE":
+            requests.append(ids)
+            ids = []
+    fixture = cases()
+    if ids or len(requests) != len(fixture):
+        raise ValueError("Incomplete historical stdout")
+    for case, ids in zip(fixture, requests):
+        if (len(ids) != case["length"] or
+                not all(0 <= i < 248320 for i in ids) or
+                ids_sha256(ids) != case["sha256"]):
+            raise ValueError(f"Unauthenticated historical IDs: {case['name']}")
+    return {case["name"]: ids for case, ids in zip(fixture, requests)}
+
+
+def parity_diagnostic(case, ids, expected_ids=None):
     n = case["length"]
+    if expected_ids is not None and (len(expected_ids) != n or
+            ids_sha256(expected_ids) != case["sha256"]):
+        raise ValueError(f"Unauthenticated historical IDs: {case['name']}")
+    first = None
+    if expected_ids is not None:
+        for step in range(max(len(ids), n)):
+            observed = ids[step] if step < len(ids) else None
+            expected = expected_ids[step] if step < n else None
+            if observed != expected:
+                first = dict(step=step, observed_id=observed, expected_id=expected)
+                break
+    return dict(name=case["name"], observed_count=len(ids), expected_count=n,
+                sha256=ids_sha256(ids), expected_sha256=case["sha256"],
+                all_zero=bool(ids) and not any(ids),
+                first_length_error=min(len(ids), n) if len(ids) != n else None,
+                historical_ids_available=expected_ids is not None,
+                first_difference=first)
+
+
+def checked_reply(case, ids, done, expected_ids=None):
+    n = case["length"]
+    diagnostic = parity_diagnostic(case, ids, expected_ids)
     if len(ids) != n or not all(0 <= i < 248320 for i in ids):
-        raise ValueError(f"{case['name']}: wrong generation length or out-of-range ID")
+        raise ParityError(f"{case['name']}: wrong generation length or out-of-range ID", diagnostic)
     if not any(ids):
-        raise ValueError(f"{case['name']}: all-zero generation")
+        raise ParityError(f"{case['name']}: all-zero generation", diagnostic)
     if (len(done) != 17 or done[:3] != ["DONE", str(n), "128"] or
             done[5:9] != ["length", "0", "0", "0"] or done[14:] != ["128", "0", str(n)] or
             not all(math.isfinite(float(x)) and float(x) > 0 for x in done[3:5])):
-        raise ValueError(f"{case['name']}: unexpected DONE {done}")
-    digest = sha256(struct.pack(f"<{n}i", *ids)).hexdigest()
+        raise ParityError(f"{case['name']}: unexpected DONE {done}", diagnostic)
+    digest = diagnostic["sha256"]
     if digest != case["sha256"]:
-        raise ValueError(f"{case['name']}: output mismatch {digest}")
+        raise ParityError(f"{case['name']}: output mismatch {digest}", diagnostic)
     return dict(name=case["name"], count=n, sha256=digest)
 
 
-def exercise(child, raw):
+def exercise(child, raw, historical_stdout=None):
+    history = authenticated_history(historical_stdout) if historical_stdout is not None else {}
     def read():
         line = child.stdout.readline()
         raw.write(line)
@@ -67,12 +131,13 @@ def exercise(child, raw):
         while True:
             fields = read()
             if fields[0] == "DONE":
-                results.append(checked_reply(case, ids, fields))
+                results.append(checked_reply(case, ids, fields, history.get(case["name"])))
                 break
             if fields[0] == "T" and len(fields) == 2:
                 ids.append(int(fields[1]))
                 if len(ids) > case["length"]:
-                    raise ValueError("Extra generated token")
+                    raise ParityError("Extra generated token",
+                                      parity_diagnostic(case, ids, history.get(case["name"])))
             elif fields != ["RESUME", "0"] and fields != ["REUSED", "0"] and fields[0] != "PP":
                 raise ValueError(f"Unexpected fields {fields}")
     send("QUIT")
@@ -88,7 +153,7 @@ def valid_runtime(versions):
     return versions == ["70253.21"]
 
 
-def smoke(argv, cwd, env, out):
+def smoke(argv, cwd, env, out, historical_stdout=None):
     out.mkdir(parents=True, exist_ok=False)
     report = dict(passed=False, argv=argv, cwd=str(cwd), visible=env["HIP_VISIBLE_DEVICES"],
                   fixture_sha256=FIXTURE_SHA256)
@@ -101,7 +166,7 @@ def smoke(argv, cwd, env, out):
             timer = Timer(300, child.kill)
             timer.start()
             try:
-                report["requests"] = exercise(child, raw)
+                report["requests"] = exercise(child, raw, historical_stdout)
             finally:
                 timer.cancel()
                 if child.poll() is None:
@@ -117,6 +182,8 @@ def smoke(argv, cwd, env, out):
         report["passed"] = True
     except Exception as exc:
         report["error"] = str(exc)
+        if isinstance(exc, ParityError):
+            report["parity_failure"] = exc.diagnostic
         raise
     finally:
         (out/"result.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

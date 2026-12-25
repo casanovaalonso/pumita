@@ -45,17 +45,24 @@ history at revision b04361f. The frozen test vectors are unchanged.
 
 ## Five-request regression
 
-**Known failure on both tested builds (7.2.0.dev0 and 7.2.1).** The reference IDs
-are frozen from HIP 6.4. On the RX 9070 XT the first control warm-up
-difference was at zero-based index 11 (2321 to 22561). In a separate
-diagnostic with top-five log probabilities, the two profiles on 7.2.1 agreed
-on all 2,112 IDs. That does not clear the cross-version regression.
-Keep the original digests and preserve failed logs. Do not rank speed
-or promote this build while equivalence is unresolved.
+The reference IDs are frozen from HIP 6.4. Earlier HIP 7.2.1 builds
+could produce token 22561 instead of 2321 at zero-based warm-up step
+11. Both profiles agreed with each other even when the fixture failed.
+Use a build with the recurrent normalization rounding fix and run
+the GPU rounding test, the five requests and the [fixed-prefix
+comparison](QWEN_H64_WINDOWS.md#fixed-prefix-check-across-profiles).
+Keep the original digests and preserve failed logs.
 
 ```powershell
 python -B experiments/trellis_hip/serve_qwen_h64.py @launch --smoke D:\checks\frequency-01
 ```
+
+To locate the first differing token, optionally append
+`--historical-stdout <path>` pointing to an archived server.out or its
+directory. The launcher checks all five archived sequences against
+the fixture before using them for diagnostics. A failed result records
+the observed and expected counts, digests and whether all IDs were zero.
+Without authenticated IDs a digest cannot identify the differing token.
 
 Use a new directory each time. This test expects the RX 9070 XT, 10,240
 resident experts, one-token windows and no prompt reuse. It records both

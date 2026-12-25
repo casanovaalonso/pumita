@@ -4,6 +4,7 @@ import io
 from pathlib import Path
 import struct
 import sys
+import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
@@ -52,3 +53,84 @@ class SmokeTests(unittest.TestCase):
         for data, code in ((self.data, 1), (self.data+b"T 1\n", 0), (self.data[:100], 0)):
             with self.assertRaises(ValueError):
                 self.exercise(data, code)
+
+
+    def test_hash_only_failure_does_not_invent_token_evidence(self):
+        with self.assertRaises(smoke.ParityError) as caught:
+            self.exercise(self.data.replace(b"T 42", b"T 41"))
+        diagnostic = caught.exception.diagnostic
+        self.assertIsNone(diagnostic["first_difference"])
+        self.assertFalse(diagnostic["historical_ids_available"])
+        self.assertEqual(diagnostic["expected_sha256"], self.case["sha256"])
+        self.assertEqual(diagnostic["sha256"], smoke.ids_sha256([0, 41]))
+        self.assertIsNone(diagnostic["first_length_error"])
+        self.assertFalse(diagnostic["all_zero"])
+
+    def test_exact_difference_and_lengths(self):
+        done = self.data.splitlines()[-1].decode().split()
+        for ids, step, observed, expected, length_error in (
+                ([0, 41], 1, 41, 42, None),
+                ([0], 1, None, 42, 1),
+                ([0, 42, 7], 2, 7, None, 2),
+                ([], 0, None, 0, 0),
+                ([0, 0], 1, 0, 42, None)):
+            with self.subTest(ids=ids), self.assertRaises(smoke.ParityError) as caught:
+                smoke.checked_reply(self.case, ids, done, [0, 42])
+            diagnostic = caught.exception.diagnostic
+            self.assertEqual(diagnostic["first_difference"],
+                             dict(step=step, observed_id=observed, expected_id=expected))
+            self.assertEqual(diagnostic["first_length_error"], length_error)
+            self.assertEqual(diagnostic["all_zero"], bool(ids) and not any(ids))
+            self.assertEqual(diagnostic["sha256"], smoke.ids_sha256(ids))
+
+    def test_authenticate_history_file_and_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "server.out"
+            path.write_bytes(self.data)
+            with patch.object(smoke, "cases", return_value=[self.case]):
+                for source in (path, Path(directory)):
+                    self.assertEqual(smoke.authenticated_history(source), {"test": [0, 42]})
+                    child = Mock(stdout=io.BytesIO(self.data.replace(b"T 42", b"T 41")),
+                                 stdin=io.BytesIO())
+                    with self.assertRaises(smoke.ParityError) as caught:
+                        smoke.exercise(child, io.BytesIO(), source)
+                    self.assertEqual(caught.exception.diagnostic["first_difference"],
+                                     dict(step=1, observed_id=41, expected_id=42))
+                for data in (self.data.replace(b"T 42", b"T 41"),
+                             self.data.replace(b"T 42", b"T 42 17"),
+                             self.data.replace(b"T 42", b"T -1"),
+                             self.data.replace(b"T 42\n", b""),
+                             self.data.replace(b"DONE", b"MISSING"),
+                             self.data + b"T 5\n", self.data + self.data):
+                    path.write_bytes(data)
+                    with self.subTest(data=data), self.assertRaises(ValueError):
+                        smoke.authenticated_history(path)
+
+    def test_untrusted_ids_cannot_be_a_diagnostic_oracle(self):
+        with self.assertRaisesRegex(ValueError, "Unauthenticated historical IDs"):
+            smoke.parity_diagnostic(self.case, [0, 41], [0, 41])
+
+    def test_extra_token_has_length_evidence(self):
+        with self.assertRaises(smoke.ParityError) as caught:
+            self.exercise(self.data.replace(b"T 42", b"T 42\nT 7"))
+        self.assertEqual(caught.exception.diagnostic["first_length_error"], 2)
+        self.assertEqual(caught.exception.diagnostic["observed_count"], 3)
+
+    def test_report_preserves_failed_request_diagnostic(self):
+        diagnostic = smoke.parity_diagnostic(self.case, [0, 41], [0, 42])
+        child = Mock()
+        child.__enter__ = Mock(return_value=child)
+        child.__exit__ = Mock(return_value=False)
+        child.wait.return_value = 0
+        with tempfile.TemporaryDirectory() as directory:
+            engine = Path(directory) / "engine"
+            engine.write_bytes(b"not executed")
+            out = Path(directory) / "report"
+            with patch.object(smoke.subprocess, "Popen", return_value=child), \
+                    patch.object(smoke, "Timer"), \
+                    patch.object(smoke, "exercise", side_effect=smoke.ParityError("mismatch", diagnostic)):
+                with self.assertRaises(smoke.ParityError):
+                    smoke.smoke([str(engine)], directory, {"HIP_VISIBLE_DEVICES": "0"}, out)
+            report = smoke.json.loads((out / "result.json").read_text())
+            self.assertFalse(report["passed"])
+            self.assertEqual(report["parity_failure"], diagnostic)

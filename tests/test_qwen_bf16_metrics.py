@@ -81,6 +81,8 @@ class ReceiptQuality(Quality):
         self.assertEqual(result["windows"], [0, 1])
         self.assertEqual(result["h64"]["positions"], 4)
         self.assertIn("Not established", result["reference_provenance"])
+        self.assertEqual(result["paired_intervals"]["windows"], 2)
+        self.assertEqual(result["paired_intervals"]["metrics"]["ppl_h64_over_stq"]["estimate"], 1.)
         self.assertEqual(result["h64"]["score_hash"], digest(self.folders["h64"]/"rows.bin"))
 
     def test_receipt_failures(self):
@@ -125,3 +127,40 @@ class ReceiptQuality(Quality):
         with self.assertRaises(FileExistsError):
             main(argv)
         self.assertEqual(out.read_bytes(), before)
+
+
+class PairedIntervals(unittest.TestCase):
+    def test_matches_reference_algorithm_and_deterministic(self):
+        from qwen_bf16_metrics import paired_intervals
+        fields = ("nll_candidate", "kl_reference_to_candidate", "top1_agreement")
+        a = [dict(zip(fields, row)) for row in ((1.2, .3, .8), (2., .1, .7), (1.7, .4, .9))]
+        b = [dict(zip(fields, row)) for row in ((1., .2, .9), (1.8, .2, .8), (2., .2, .8))]
+        result = paired_intervals(a, b, draws=301)
+        self.assertEqual(result, paired_intervals(a, b, draws=301))
+        self.assertEqual((result["seed"], result["draws"], result["windows"], result["confidence"]),
+                         (9070, 301, 3, .95))
+        self.assertIsNone(result["warning"])
+        indices = np.random.default_rng(9070).integers(3, size=(301, 3))
+        for field in fields:
+            diff = np.array([x[field]-y[field] for x, y in zip(a, b)])
+            estimate, boot = diff.mean(), diff[indices].mean(axis=1)
+            name = field
+            if field == "nll_candidate":
+                name, estimate, boot = "ppl_h64_over_stq", np.exp(estimate), np.exp(boot)
+            lo, hi = np.quantile(boot, [.025, .975])
+            self.assertEqual(result["metrics"][name], dict(estimate=estimate, lo=lo, hi=hi))
+
+    def test_single_window_and_rejections(self):
+        from qwen_bf16_metrics import paired_intervals
+        row = dict(nll_candidate=1., kl_reference_to_candidate=.2, top1_agreement=.9)
+        result = paired_intervals([row], [row], draws=5)
+        self.assertIn("One window", result["warning"])
+        for metric in result["metrics"].values():
+            self.assertEqual(metric["lo"], metric["estimate"])
+            self.assertEqual(metric["hi"], metric["estimate"])
+        for a, b, kwargs in (([], [], {}), ([row], [], {}), ([{}], [row], {}),
+                             ([dict(row, nll_candidate=float("nan"))], [row], {}),
+                             ([row], [row], {"draws": 0}), ([row], [row], {"seed": -1}),
+                             ([row], [row], {"draws": True})):
+            with self.subTest(a=a, b=b, kwargs=kwargs), self.assertRaises(ValueError):
+                paired_intervals(a, b, **kwargs)

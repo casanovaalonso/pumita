@@ -16,15 +16,15 @@ absent. The PyTorch PLE tests run separately in the teacher environment.
 
 ```powershell
 python -I -m pip install --only-binary=:all: --require-hashes -r requirements/h64-cpu-win.lock
-python -EBs -m unittest tests.test_qwen_bf16_corpus tests.test_qwen_bf16_encode tests.test_qwen_bf16_metrics tests.test_qwen_bf16_pipeline tests.test_qwen_bf16_resume tests.test_qwen_bf16_shards tests.test_qwen_hip_sdk tests.test_qwen_moments_build tests.test_qwen_moment_parity tests.test_qwen_rocblas
+python -EBs -m unittest tests.test_qwen_bf16_corpus tests.test_qwen_bf16_encode tests.test_qwen_bf16_metrics tests.test_qwen_caldera_pairs tests.test_qwen_bf16_pipeline tests.test_qwen_bf16_resume tests.test_qwen_bf16_shards tests.test_qwen_bf16_verify_banks tests.test_qwen_hip_sdk tests.test_qwen_moments_build tests.test_qwen_moment_parity tests.test_qwen_rocblas
 python -EBs -m unittest discover -s tests -p 'test_qwen_h64*.py'
 ```
 
 ## Build Caldera
 
-Use a dedicated checkout of the Caldera H64 engineering branch at
-`78e8b3866b495aa6a98ef43296f4e6ecfd35aef6` or a compatible descendant.
-The earlier public fork lacks the required Release test for mapped picks. Use the same HIP 7.2.1 development SDK for
+Use a dedicated Caldera checkout. The paired revision
+`a43d13cc5d8330f9fb888d9141db8b48be600625` includes the HIP GDN rounding
+fix, the `gdn_hip_rounding` test target and post-graph error handling. Use the same HIP 7.2.1 development SDK for
 both builds. A PyTorch installation alone is insufficient. Use the [AMD Windows 7.2.1 packages](https://rocm.docs.amd.com/projects/radeon-ryzen/en/docs-7.2.1/docs/install/installrad/windows/install-pytorch.html)
 for the reference development environment. The SDK lock covers the four AMD
 packages only. It does not install PyTorch, a driver or a system-wide SDK.
@@ -33,9 +33,8 @@ reports 70253211 and hipBLASLt reports 100202 (1.2.2, revision 98f923c854).
 The incompatible 7.2.0.dev0 preview reported 70226024 and 100200. Keep their output trees
 separate. Record the actual DLL hashes for each run.
 
-**Migration status.** The 7.2.1 BF16 teacher reproduced all three layer-zero
-capture digests on 1,024 windows. Its HIP encoder reproduced the reference bank and the grouped GPU reader passed the real-layer check.
-The full server still differs from the frozen HIP 6.4 reference.
+The greedy fixture and the fixed-prefix score file have independent
+historical digests. Both tests must pass before comparing performance.
 See [the regression](QWEN_H64_SERVE.md#five-request-regression).
 
 In a fresh CPython 3.12 x64 environment use the following commands.
@@ -106,6 +105,8 @@ to this particular test will fail the one-layer layout check.
 
 ```powershell
 $env:HIP_VISIBLE_DEVICES = '0'
+& "$b/gdn_hip_rounding.exe"
+if ($LASTEXITCODE) { throw 'GDN rounding check failed or device not supported' }
 & "$b/trellis_h64_parity.exe" $table
 & "$b/trellis_h64_grouped.exe"
 $fixture = Join-Path $b layer0.basalt
@@ -130,17 +131,23 @@ ordinal. Set `$results` to an unused directory outside the work tree.
 $env:H64_WORK = (Resolve-Path build/qwen4-bf16-full).Path
 $env:H64_CALDERA = $c
 $env:HIP_VISIBLE_DEVICES = '0'
-python -EBs experiments/trellis_hip/qwen_caldera_eval.py --model h64 --profile "$c/data/profiles/qwen4exp-40x256.prof" --count 4 --out "$results/A"
+python -EBs experiments/trellis_hip/qwen_caldera_eval.py --model h64 --profile "$c/data/profiles/qwen4exp-40x256.prof" --count 4 --max-context 1024 --historical-parity --out "$results/A"
 if ($LASTEXITCODE) { throw 'Control scoring failed' }
-python -EBs experiments/trellis_hip/qwen_caldera_eval.py --model h64 --profile results/qwen4-caldera/h64-frequency.prof --count 4 --out "$results/B"
+python -EBs experiments/trellis_hip/qwen_caldera_eval.py --model h64 --profile results/qwen4-caldera/h64-frequency.prof --count 4 --max-context 1024 --historical-parity --out "$results/B"
 if ($LASTEXITCODE) { throw 'Frequency scoring failed' }
 if ((Get-FileHash "$results/A/rows.bin").Hash -ne (Get-FileHash "$results/B/rows.bin").Hash) { throw 'Different full scores' }
 ```
 
 Check both run.json receipts for the same model, engine and SDK. Each
 binary contains 508 positions from four development windows with all
-248,320 vocabulary entries per position. This compares the profiles on
-the selected build only. Keep the cross-version greedy test separate.
+248,320 vocabulary entries per position. With `--historical-parity`
+each run must also match SHA-256
+`6e6f16f842b9e6ae684bbb7910899b0526b5d360747c962e6f7ca9ecb888ba48`
+from the archived HIP 6.4 control. This includes the position, target
+and FP32 log probabilities. A mismatch retains the observed digest,
+raw file and failed run receipt. The optional check pins the first
+four development windows, full residency and a 1,024-token context.
+Keep the separate cross-version greedy test.
 The paired BF16 comparison requires a new 7.2.1 reference and accepts
 H64_TEACHER_RUNTIME for the isolated teacher packages.
 
@@ -179,6 +186,10 @@ if ($LASTEXITCODE) { throw 'Comparison failed' }
 This checks candidate receipts and complete log-probability rows. Record
 the teacher's stage receipts and binary hash separately to establish
 which reference was supplied. Keep the inputs immutable during scoring.
+The report uses a paired bootstrap over windows with seed 9070 and
+10,000 resamples. It reports KL and top-1 differences (H64 minus STQ)
+and the H64/STQ perplexity ratio. A single window cannot estimate
+between-window uncertainty. These intervals describe this input sample.
 The probe limits the backbone inputs and uses separate stage receipts.
 Batch shape can affect rounding. These reused windows are for diagnosis
 and cannot serve as a held-out evaluation or complete reference.

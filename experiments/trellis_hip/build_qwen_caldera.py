@@ -10,7 +10,8 @@ import subprocess
 from qwen_hip_sdk import check_sdk
 
 TABLE = Path(__file__).resolve().parents[2]/"formats/trellis-h64-v1/levels.f32le"
-TESTS = ("trellis_h64_cpu", "trellis_h64_parity", "trellis_h64_grouped", "qwen4exp_mapped_picks_test")
+TESTS = ("trellis_h64_cpu", "trellis_h64_parity", "trellis_h64_grouped",
+         "qwen4exp_mapped_picks_test", "gdn_hip_rounding")
 
 
 def digest(path):

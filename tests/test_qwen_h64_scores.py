@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -55,7 +56,7 @@ class HybridScoreTests(unittest.TestCase):
         return dict(protocol=done, prompt=129, generated=127, finish="length", reused=0,
                     tokens=[1]*127, wall_s=0.01)
 
-    def fixture(self, root, *, avx2=True, log=None):
+    def fixture(self, root, *, avx2=True, log=None, ready_context=512):
         import serve_qwen_h64 as serving
         engine, pack, profile = (root/name for name in ("basalt.exe", "pack", "frequency.prof"))
         for path in (engine, pack, profile):
@@ -83,7 +84,7 @@ class HybridScoreTests(unittest.TestCase):
                    "token graph hit path: 8192 resident experts, decided on the device\n"
                    "resident RAM mode: experts (page-locked); adaptive swaps off\n")
         proc = MagicMock()
-        proc.stdout = iter(["READY 512 stop\n"])
+        proc.stdout = iter([f"READY {ready_context} stop\n"])
         proc.returncode = 0
         proc.poll.return_value = 0
 
@@ -102,6 +103,34 @@ class HybridScoreTests(unittest.TestCase):
 
         self.enterContext(patch.object(evaluator, "request", side_effect=request))
         return out, engine, profile, config, popen
+
+    def test_historical_distribution_gate(self):
+        log = ("9070 XT / runtime 70253.21\nfrequency.prof: 10240 ranked pairs\n"
+               "pre-filled 10240 of 10240 slots\ntoken graph hit path: 10240 resident experts,\n")
+        good = hashlib.sha256(b"12345678"*4).hexdigest()
+        for expected in (good, "0"*64):
+            with self.subTest(expected=expected), tempfile.TemporaryDirectory() as tmp:
+                out, engine, profile, _, popen = self.fixture(Path(tmp), log=log, ready_context=1024)
+                with patch.object(evaluator, "ENGINE", engine), patch.object(evaluator, "HISTORICAL_ROWS", expected):
+                    def run():
+                        return evaluator.run("h64", out, 0, 4, False, monitor=False,
+                                             profile=profile, max_context=1024, historical_parity=True)
+                    if expected == good:
+                        self.assertTrue(run()["passed"])
+                    else:
+                        with self.assertRaisesRegex(ValueError, "Historical score mismatch"):
+                            run()
+                    report = json.loads((out/"run.json").read_bytes())
+                    self.assertEqual(report["passed"], expected == good)
+                    self.assertEqual(report["reference_rows_sha256"], expected)
+                    self.assertEqual(report["rows_sha256"], good)
+                    self.assertIn("--eos-ids", popen.call_args.args[0])
+
+    def test_historical_requires_original_geometry(self):
+        for start, count, context in ((1, 4, 1024), (0, 1, 1024), (0, 4, 512)):
+            with self.assertRaisesRegex(ValueError, "Historical parity"):
+                evaluator.run("h64", Path("unused"), start, count, False, profile=Path("control"),
+                              historical_parity=True, max_context=context)
 
     def test_hybrid_done_counts_and_timings(self):
         check_scores(self.reply(), hybrid=True)
@@ -215,3 +244,47 @@ class HybridScoreTests(unittest.TestCase):
                     evaluator.run("h64", out, 0, 1, False, profile=profile,
                                   monitor=False, engine=engine, slots=8192)
                 popen.assert_not_called()
+
+
+    def test_selected_context_is_launched_and_scores_are_unchanged(self):
+        for context in (512, 1024):
+            with self.subTest(context=context), tempfile.TemporaryDirectory() as tmp:
+                out, engine, profile, _, popen = self.fixture(Path(tmp), ready_context=context)
+                report = evaluator.run("h64", out, 0, 1, False, profile=profile,
+                                       monitor=False, engine=engine, slots=8192, max_context=context)
+                self.assertTrue(report["passed"])
+                argv = popen.call_args.args[0]
+                self.assertEqual(argv[argv.index("--max-context")+1], str(context))
+                evaluator.request.assert_called_once()
+                command = evaluator.request.call_args.args[1]
+                self.assertEqual(command, "GEN 1 score=128 score_top=0 ppl_t=16")
+                self.assertEqual(len(evaluator.request.call_args.args[2]), 256)
+
+    def test_ready_must_match_selected_context(self):
+        for selected, ready in ((512, 1024), (1024, 512)):
+            with self.subTest(selected=selected), tempfile.TemporaryDirectory() as tmp:
+                out, engine, profile, _, _ = self.fixture(Path(tmp), ready_context=ready)
+                with self.assertRaisesRegex(ValueError, "Unexpected server context"):
+                    evaluator.run("h64", out, 0, 1, False, profile=profile,
+                                  monitor=False, engine=engine, slots=8192, max_context=selected)
+                evaluator.request.assert_not_called()
+                self.assertFalse(json.loads((out/"run.json").read_bytes())["passed"])
+
+    def test_invalid_context_fails_before_launch(self):
+        for context in (0, 513, 2048, True, 512.0, "1024"):
+            with self.subTest(context=context), patch.object(evaluator.subprocess, "Popen") as launch:
+                with self.assertRaisesRegex(ValueError, "max-context"):
+                    evaluator.run("h64", Path("unused"), 0, 1, False,
+                                  monitor=False, max_context=context)
+                launch.assert_not_called()
+
+    def test_cli_exposes_context_choices_and_rejects_other_values(self):
+        command = [sys.executable, "-EBs", str(Path(evaluator.__file__).resolve())]
+        help_result = subprocess.run(command + ["--help"], capture_output=True, text=True)
+        self.assertEqual(help_result.returncode, 0, help_result.stderr)
+        self.assertIn("--max-context {512,1024}", help_result.stdout)
+        invalid = subprocess.run(command + ["--model", "h64", "--out", "unused",
+                                            "--max-context", "513"],
+                                 capture_output=True, text=True)
+        self.assertEqual(invalid.returncode, 2)
+        self.assertIn("invalid choice", invalid.stderr)

@@ -51,6 +51,15 @@ class ServeTests(unittest.TestCase):
         with patch.object(sys, "argv", ["serve_qwen_h64.py", *args]):
             return server.main()
 
+    def test_archive_only_applies_to_smoke(self):
+        with self.assertRaises(SystemExit):
+            self.invoke([*self.args, "--historical-stdout", "archive"])
+        with patch("qwen_h64_smoke.smoke", return_value=0) as regression:
+            self.assertEqual(self.invoke([*self.args, "--smoke", "report",
+                                          "--historical-stdout", "archive"]), 0)
+            self.assertEqual(regression.call_args.kwargs["historical_stdout"], Path("archive"))
+        self.launch.assert_not_called()
+
     def test_check_only(self):
         self.assertEqual(self.invoke([*self.args, "--check-only"]), 0)
         self.launch.assert_not_called()

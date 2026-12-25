@@ -57,6 +57,51 @@ def compare(reference: Path, candidate: Path, tokens: np.ndarray, *, first=128, 
                 windows=[summarize(row/per) for row in sums], **summarize(mean))
 
 
+def paired_intervals(h64_windows, stq_windows, *, seed=9070, draws=10000):
+    """Paired window bootstrap of H64 minus STQ, using percentile intervals.
+
+    Invalid inputs raise ValueError; a single window produces a degenerate
+    interval and an explicit warning. Bootstrap indices are generated in
+    batches, retaining only the three vectors required for quantiles.
+    """
+    if (type(seed) is not int or seed < 0 or type(draws) is not int
+            or not 1 <= draws <= 1000000):
+        raise ValueError("Invalid bootstrap seed or draws")
+    try:
+        if not h64_windows or len(h64_windows) != len(stq_windows):
+            raise ValueError("Invalid paired windows")
+        fields = ("nll_candidate", "kl_reference_to_candidate", "top1_agreement")
+        diff = np.array([[a[f] - b[f] for f in fields]
+                         for a, b in zip(h64_windows, stq_windows, strict=True)], dtype=np.float64)
+    except (TypeError, KeyError, OverflowError) as exc:
+        raise ValueError("Invalid paired window data") from exc
+    if not np.isfinite(diff).all():
+        raise ValueError("Invalid paired window data: non-finite difference")
+    count = len(diff)
+    rng = np.random.default_rng(seed)
+    boot = np.empty((draws, 3), dtype=np.float64)
+    batch = max(1, min(256, 1000000 // count))
+    for start in range(0, draws, batch):
+        end = min(start + batch, draws)
+        indices = rng.integers(count, size=(end-start, count))
+        # Keep the reduction order fixed as the batch size changes.
+        for column in range(3):
+            boot[start:end, column] = diff[:, column][indices].mean(axis=1)
+    estimates = np.array([diff[:, column].mean() for column in range(3)])
+    with np.errstate(over="ignore", invalid="ignore"):
+        estimates[0] = np.exp(estimates[0])
+        boot[:, 0] = np.exp(boot[:, 0])
+    if not np.isfinite(estimates).all() or not np.isfinite(boot).all():
+        raise ValueError("Invalid paired window data: non-finite interval")
+    metrics = {}
+    for column, field in enumerate(("ppl_h64_over_stq", *fields[1:])):
+        lo, hi = np.quantile(boot[:, column], [.025, .975])
+        metrics[field] = dict(estimate=float(estimates[column]), lo=float(lo), hi=float(hi))
+    return dict(seed=seed, draws=draws, windows=count, confidence=0.95,
+                method="paired window bootstrap, percentile", metrics=metrics,
+                warning="One window: interval is degenerate and cannot measure between-window uncertainty" if count == 1 else None)
+
+
 def digest(path):
     """Hash files incrementally; score dumps can be many GiB."""
     with Path(path).open("rb") as stream:
@@ -128,6 +173,7 @@ def compare_runs(reference, h64, stq, corpus, *, first=128, vocab=248320, window
         result[model].update(score_hash=receipt["rows_sha256"], run_sha256=receipt_hash,
                              receipt={k: receipt[k] for k in ("model", "bytes", "model_sha256", "engine_sha256",
                                        "profile_sha256", "sdk", "start", "count", "passed", "exit", "eval_sha256")})
+    result["paired_intervals"] = paired_intervals(result["h64"]["windows"], result["stq"]["windows"])
     return result
 
 

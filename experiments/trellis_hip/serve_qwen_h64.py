@@ -110,6 +110,8 @@ def main():
     mode.add_argument("--smoke", type=Path, help="Record a 5-request regression in a new directory")
     mode.add_argument("--check-only", action="store_true", help="Verify inputs without starting Caldera")
     parser.add_argument("--local", action="store_true", required=True, help="Local HIP 7.2.1 build")
+    parser.add_argument("--historical-stdout", type=Path,
+                        help="Optional archived server.out for first differing IDs during --smoke")
     local = parser.add_argument_group("local build")
     local.add_argument("--engine", type=Path)
     local.add_argument("--engine-sha256")
@@ -122,6 +124,8 @@ def main():
     args = parser.parse_args()
     required = (args.engine, args.engine_sha256, args.model, args.profile,
                 args.hip_bin, args.hip_visible_devices, args.gpu)
+    if args.historical_stdout is not None and not args.smoke:
+        parser.error("--historical-stdout requires --smoke")
     if None in required:
         parser.error("--local requires all local build options except --cwd")
     argv, cwd, hip, visible = local_launch(args)
@@ -132,7 +136,7 @@ def main():
     env = launch_environment(hip, visible)
     if args.smoke:
         from qwen_h64_smoke import smoke
-        return smoke(argv, cwd, env, args.smoke)
+        return smoke(argv, cwd, env, args.smoke, historical_stdout=args.historical_stdout)
     return subprocess.call(argv, cwd=cwd, env=env)
 
 

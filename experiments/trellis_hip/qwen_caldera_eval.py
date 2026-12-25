@@ -13,7 +13,7 @@ import numpy as np
 
 from qwen_bf16_encode import ROOT, digest
 
-from serve_qwen_h64 import SDK_DLLS, evaluation_environment
+from serve_qwen_h64 import CONTROL, DIGESTS, FREQUENCY, MODEL, SDK_DLLS, evaluation_environment, verify_digest
 
 WORK = Path(os.environ.get("H64_WORK", ROOT/"build/qwen4-bf16-full")).resolve()
 FORK = Path(os.environ.get("H64_CALDERA", ROOT/"build/caldera-fork")).resolve()
@@ -23,6 +23,8 @@ MODELS = {"h64": WORK/"Qwen4-35B-A3B-Trellis-H64.basalt",
                       ROOT/"build/Qwen4-Caldera-STQ3/Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt")).resolve()}
 EVAL = "46573d363a73bae44f314eb6ebb3ff2092e2fce0b2e8be244b0197c643b71e84"
 WINDOW_BYTES = 127*(12+4*248320)
+# Archived 6.4 control, first four development windows, all FP32 log probabilities.
+HISTORICAL_ROWS = "6e6f16f842b9e6ae684bbb7910899b0526b5d360747c962e6f7ca9ecb888ba48"
 
 
 def measure(process, stop, peaks):
@@ -86,14 +88,19 @@ def check_scores(reply, *, hybrid=False):
             raise ValueError(f"Unexpected hybrid traffic: {done}")
 
 
-def run(model, folder, start, count, generate, *, profile=None, monitor=True, engine=None, slots=None):
+def run(model, folder, start, count, generate, *, profile=None, monitor=True, engine=None, slots=None,
+        max_context=512, historical_parity=False):
+    if historical_parity and (model != "h64" or slots is not None or not profile or generate
+                              or (start, count, max_context) != (0, 4, 1024)):
+        raise ValueError("Historical parity requires H64, profile, context 1024 and windows 0-3 only")
+    if type(max_context) is not int or max_context not in (512, 1024):
+        raise ValueError("Choose --max-context 512 or 1024")
     if engine is not None and slots is None:
         raise ValueError("--engine requires --slots")
     engine = engine or ENGINE
     decoder, config, placement = None, None, []
     if slots is not None:
         from qwen_h64_hybrid import placement_flags
-        from serve_qwen_h64 import DIGESTS, FREQUENCY, MODEL, verify_digest
         if model != "h64" or not profile:
             raise ValueError("Hybrid scoring needs H64 and a frequency profile")
         if type(slots) is not int:
@@ -119,15 +126,22 @@ def run(model, folder, start, count, generate, *, profile=None, monitor=True, en
     rows = folder/"rows.bin"
     pack = MODELS[model]
     args = [str(engine), "--serve", "--model", str(pack), "--gpu", "0",
-            "--max-context", "512", "--prompt-cache", "0", "--spec", "0",
+            "--max-context", str(max_context), "--prompt-cache", "0", "--spec", "0",
             "--ple-io", "direct", "--ppl-out", str(rows)]
     if profile:
         args += ["--expert-profile", str(profile)]
+    if historical_parity:
+        args += ["--eos-ids", "248319"]
     args += placement
     report = dict(passed=False, model=model, bytes=pack.stat().st_size, engine_sha256=digest(engine),
                   model_sha256=digest(pack), profile_sha256=digest(profile) if profile else None,
                   argv=args, sdk=SDK_DLLS, visible=env["HIP_VISIBLE_DEVICES"],
                   eval_sha256=EVAL, start=start, count=count, generation=[], scores=[], peaks={})
+    if historical_parity:
+        if (report["model_sha256"] != DIGESTS[MODEL] or
+                report["profile_sha256"] not in (DIGESTS[CONTROL], DIGESTS[FREQUENCY])):
+            raise ValueError("Unexpected historical model or profile")
+        report["reference_rows_sha256"] = HISTORICAL_ROWS
     if decoder:
         if report["model_sha256"] != DIGESTS[MODEL]:
             raise ValueError("Wrong official H64 pack")
@@ -142,7 +156,7 @@ def run(model, folder, start, count, generate, *, profile=None, monitor=True, en
             meter.start()
         try:
             ready, _ = receive(proc, "READY")
-            if ready != ["READY", "512", "stop"]:
+            if ready != ["READY", str(max_context), "stop"]:
                 raise ValueError(f"Unexpected server context: {ready}")
             report["load_s"] = perf_counter()-begin
             print(model, "ready", report["load_s"], flush=True)
@@ -195,7 +209,16 @@ def run(model, folder, start, count, generate, *, profile=None, monitor=True, en
         raise ValueError("Selected expert profile missing from Caldera log")
     if "9070 XT" not in text or "/ runtime 70253.21" not in text:
         raise ValueError("Expected RX 9070 XT and HIP 7.2.1 in the Caldera log")
-    report.update(passed=True, rows_sha256=digest(rows))
+    report["rows_sha256"] = digest(rows)
+    if historical_parity:
+        if ("pre-filled 10240 of 10240 slots" not in text or
+                "token graph hit path: 10240 resident experts," not in text):
+            raise ValueError("Historical comparison requires full GPU residency")
+        if report["rows_sha256"] != HISTORICAL_ROWS:
+            report["error"] = "Historical score mismatch"
+            (folder/"run.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+            raise ValueError(report["error"])
+    report["passed"] = True
     (folder/"run.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
 
@@ -207,11 +230,14 @@ if __name__ == "__main__":
     p.add_argument("--model", choices=MODELS, required=True)
     p.add_argument("--start", type=int, default=0)
     p.add_argument("--count", type=int, default=4)
+    p.add_argument("--max-context", type=int, choices=(512, 1024), default=512)
     p.add_argument("--profile", type=Path)
     p.add_argument("--engine", type=Path, help="Override the executable for staged hybrid checks")
     p.add_argument("--slots", type=int, help="Use a fixed partial H64 expert cache")
     p.add_argument("--monitor", action="store_true", help="Collect optional Windows counters from tools")
     p.add_argument("--generate", action="store_true")
+    p.add_argument("--historical-parity", action="store_true",
+                   help="Require exact 6.4 log probabilities on windows 0-3 with --max-context 1024")
     a = p.parse_args()
     if not (0 <= a.start and 1 <= a.count <= 64 and a.start+a.count <= 2048):
         p.error("Invalid evaluation range")
@@ -221,4 +247,5 @@ if __name__ == "__main__":
         msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
         run(a.model, a.out.resolve(), a.start, a.count, a.generate,
             profile=a.profile.resolve() if a.profile else None, monitor=a.monitor,
-            engine=a.engine.resolve() if a.engine else None, slots=a.slots)
+            engine=a.engine.resolve() if a.engine else None, slots=a.slots, max_context=a.max_context,
+            historical_parity=a.historical_parity)
