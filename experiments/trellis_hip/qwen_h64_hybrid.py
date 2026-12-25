@@ -7,14 +7,10 @@ from pathlib import Path
 import subprocess
 from threading import Timer
 
+from qwen_h64_contract import digest
 from qwen_h64_smoke import FIXTURE_SHA256, cases
 from serve_qwen_h64 import (DIGESTS, FREQUENCY, MODEL, SDK_DLLS, evaluation_environment,
                             serve_command, verify_digest, verify_size)
-
-
-def digest(path):
-    with path.open('rb') as stream:
-        return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
 def checked_request(lines, n):
