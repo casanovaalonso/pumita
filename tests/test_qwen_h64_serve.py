@@ -60,6 +60,27 @@ class ServeTests(unittest.TestCase):
             self.assertEqual(regression.call_args.kwargs["historical_stdout"], Path("archive"))
         self.launch.assert_not_called()
 
+    def test_d275_verifies_separate_size_and_digest(self):
+        args = [*self.args, "--pack", "d275"]
+        with self.assertRaisesRegex(ValueError, "size"):
+            self.invoke(args)
+        with patch.object(server, "D275_SIZE", self.model.stat().st_size):
+            with self.assertRaisesRegex(ValueError, "Unverified"):
+                self.invoke(args)
+            with patch.dict(server.DIGESTS, {server.D275: server.DIGESTS[server.MODEL]}):
+                self.assertEqual(self.invoke([*args, "--check-only"]), 0)
+                self.launch.assert_not_called()
+                self.assertEqual(self.invoke(args), 7)
+                argv, = self.launch.call_args.args
+                self.assertEqual(argv[argv.index("--eos-ids")+1], "248046")
+                self.assertEqual(argv[argv.index("--ple-io")+1], "direct")
+                self.assertEqual(argv[argv.index("--prefill")+1], "256")
+
+    def test_d275_rejects_uniform_regression(self):
+        with self.assertRaises(SystemExit):
+            self.invoke([*self.args, "--pack", "d275", "--smoke", "new"])
+        self.launch.assert_not_called()
+
     def test_check_only(self):
         self.assertEqual(self.invoke([*self.args, "--check-only"]), 0)
         self.launch.assert_not_called()

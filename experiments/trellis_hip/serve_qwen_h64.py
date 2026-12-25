@@ -1,4 +1,4 @@
-"""Serve the official Qwen4 H64 pack with a local Caldera HIP 7.2.1 build."""
+"""Serve a pinned Qwen4 H64 pack with a local Caldera HIP 7.2.1 build."""
 import argparse
 import hashlib
 import os
@@ -14,7 +14,9 @@ SDK_DLLS = {
     "libhipblaslt.dll": "5230784003cb8083dc786c74a31e02ba8c9ec4204c31b8c62a44cd5f800ceeca",
     "amd_comgr0702.dll": "2ff49a5f98fd994038df49ca8887167d3fb7297e0d44b07db845f527588fe3e1",
 }
+D275 = "d275"
 DIGESTS = {
+    D275: "e1eed0da8419714b5cfad3271d80eaf62e1b830138e1f6350db9f32d417bce23",
     CONTROL: "ac2ea85465dc54f66cd829cc1d9bbfb322978048c5c14a6d506136bb38c5a40b",
     FREQUENCY: "cf3d8f1ef47fa05a28e37450821ef5f10a17850f20a7f3472c9611fdd16aba9a",
     MODEL: "26538914d9144684534b92e4fcd90d4316690e596d0ac90277bbbb3e4eb734f3",
@@ -22,17 +24,21 @@ DIGESTS = {
 
 
 MODEL_SIZE = 25322475195
+D275_SIZE = 27337869216
 
 
-def serve_command(engine, model, profile, gpu):
-    return [str(engine), "--serve", "--model", str(model), "--gpu", str(gpu),
+def serve_command(engine, model, profile, gpu, *, pack=MODEL):
+    argv = [str(engine), "--serve", "--model", str(model), "--gpu", str(gpu),
             "--expert-profile", str(profile),
             "--max-context", "1024", "--prompt-cache", "0", "--spec", "0",
-            "--ple-io", "direct", "--eos-ids", "248319"]
+            "--ple-io", "direct"]
+    if pack == D275:
+        return argv + ["--prefill", "256", "--eos-ids", "248046"]  # Qwen4 <|im_end|>
+    return argv + ["--eos-ids", "248319"]
 
 
-def verify_size(model):
-    if model.stat().st_size != MODEL_SIZE:
+def verify_size(model, pack=MODEL):
+    if model.stat().st_size != (D275_SIZE if pack == D275 else MODEL_SIZE):
         raise ValueError(f"Unexpected H64 pack size: {model}")
 
 
@@ -96,11 +102,12 @@ def local_launch(args):
     digest = args.engine_sha256.lower()
     if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
         raise ValueError("Expected a 64-digit hexadecimal --engine-sha256")
-    verify_size(model)
+    pack = D275 if args.pack == D275 else MODEL
+    verify_size(model, pack)
     verify_digest(engine, digest)
     verify_digest(profile, DIGESTS[CONTROL if args.control else FREQUENCY])
-    verify_digest(model, DIGESTS[MODEL])
-    return serve_command(engine, model, profile, args.gpu), cwd, hip, args.hip_visible_devices
+    verify_digest(model, DIGESTS[pack])
+    return serve_command(engine, model, profile, args.gpu, pack=pack), cwd, hip, args.hip_visible_devices
 
 
 def main():
@@ -116,6 +123,8 @@ def main():
     local.add_argument("--engine", type=Path)
     local.add_argument("--engine-sha256")
     local.add_argument("--model", type=Path)
+    local.add_argument("--pack", choices=("uniform", D275), default="uniform",
+                       help="Expected official pack (default: uniform H64)")
     local.add_argument("--profile", type=Path)
     local.add_argument("--hip-bin", type=Path, help="HIP 7.2.1 SDK bin directory")
     local.add_argument("--hip-visible-devices")
@@ -124,6 +133,8 @@ def main():
     args = parser.parse_args()
     required = (args.engine, args.engine_sha256, args.model, args.profile,
                 args.hip_bin, args.hip_visible_devices, args.gpu)
+    if args.pack == D275 and args.smoke:
+        parser.error("--smoke uses the uniform H64 fixture; use --check-only for D275")
     if args.historical_stdout is not None and not args.smoke:
         parser.error("--historical-stdout requires --smoke")
     if None in required:
