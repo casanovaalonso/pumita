@@ -2,6 +2,7 @@
 from hashlib import file_digest, sha256
 import json
 import math
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -82,7 +83,14 @@ def exercise(child, raw):
     return results
 
 
-def smoke(argv, cwd, env, out):
+def valid_runtime(versions, legacy):
+    # Caldera prints the HIP integer using CUDA's /1000 and /10 formatting.
+    if legacy:
+        return versions == ["60450.10"]
+    return len(versions) == 1 and re.fullmatch(r"702\d{2}\.\d{1,2}", versions[0]) is not None
+
+
+def smoke(argv, cwd, env, out, *, legacy=False):
     out.mkdir(parents=True, exist_ok=False)
     report = dict(passed=False, argv=argv, cwd=str(cwd), visible=env["HIP_VISIBLE_DEVICES"],
                   fixture_sha256=FIXTURE_SHA256)
@@ -102,8 +110,10 @@ def smoke(argv, cwd, env, out):
                     child.kill()
                 report["exit"] = child.wait()
         log = (out/"server.err").read_text(errors="replace")
-        if "runtime 60450.10" not in log:
-            raise ValueError("Expected the validated HIP 6.4 runtime 60450.10")
+        versions = re.findall(r"/ runtime (\d+\.\d+)\b", log)
+        report["runtime"] = versions
+        if not valid_runtime(versions, legacy):
+            raise ValueError(f"Unexpected HIP runtime: {versions}")
         if not all(s in log for s in ("9070 XT", "10240 ranked pairs", "10240 resident experts")):
             raise ValueError("Missing card, profile or residency evidence")
         report["passed"] = True

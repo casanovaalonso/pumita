@@ -10,6 +10,7 @@ from time import perf_counter
 
 import numpy as np
 
+from qwen_hip_sdk import check_encoder_imports, load_runtime
 from qwen_h64 import (BATCH, SIZE, TABLE_SHA256, check_repeat, encode, hidden, moment,
                       open_encoders)
 from qwen_bf16_shards import (EXPERTS, LAYERS, MID, REVISION, WIDTH, _unique,
@@ -158,6 +159,12 @@ def encode_layer(directory, gu, down, x, rows, counts, expected_dll):
 def run(args):
     if args.capture.resolve() == args.out.resolve():
         raise ValueError("Use separate capture and output directories")
+    # Keep the explicitly loaded runtime alive throughout both HIP sessions.
+    hip_bin = Path(os.environ["HIP_PATH"]).resolve()/"bin"
+    with os.add_dll_directory(str(hip_bin)):
+        runtime, version = load_runtime(hip_bin)
+        _encoder = check_encoder_imports(args.encoder/"trellis_tiled.dll")
+    print("HIP runtime", version, runtime._name, flush=True)
     inv = load_inventory(args.root, args.inventory)
     gu, down, router = layer_weights(args.root, inv, args.layer)
     x, ids, meta = read_capture(args.capture, inv, args.layer)
@@ -165,6 +172,7 @@ def run(args):
     counts = np.array(list(map(len, rows)))
     shards = {Path(t.filename).name for t in (gu, down, router)}
     meta.update(format="trellis-h64-circular-v1", source="BF16", captures="BF16",
+                hip_runtime=version, hip_sha256=digest(Path(runtime._name)),
                 encoder_sha256=digest(args.encoder/"trellis_tiled.dll"), table_sha256=TABLE_SHA256,
                 shard_sha256={k: inv["shards"][k]["sha256"] for k in sorted(shards)},
                 router_sha256=sha256(router).hexdigest(), calibration_counts=counts.tolist(),
@@ -185,5 +193,5 @@ if __name__ == "__main__":
     for name in ("root", "inventory", "capture", "out"):
         parser.add_argument("--"+name, type=Path, required=True)
     parser.add_argument("--layer", type=int, required=True, choices=range(LAYERS))
-    parser.add_argument("--encoder", type=Path, default=ROOT/"build/trellis-hip/qwen-quality/refined")
+    parser.add_argument("--encoder", type=Path, default=ROOT/"build/trellis-hip/qwen-quality/hip72/refined")
     run(parser.parse_args())

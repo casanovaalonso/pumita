@@ -1,48 +1,57 @@
 # Serve the official Qwen4 H64 pack with a local Caldera build
 
-Run from the Quantizame Esta root with Python 3.11 or later. Set the paths
-to your Caldera executable, official H64 pack and HIP 6 SDK binaries.
+Use the recommended `--local` mode from the Quantizame Esta root with
+Python 3.11 or later. Set the paths to your Caldera executable, official
+H64 pack and HIP 7.2 SDK binaries.
 Use the SHA256 recorded when you built the executable. Follow the
 [Windows guide](QWEN_H64_WINDOWS.md) to place the matching SDK copy of
-`amdhip64_6.dll` next to it. Windows can resolve the system DLL before
-searching PATH. The smoke check requires the validated runtime 60450.10.
+`amdhip64_7.dll` next to it. Windows can resolve the system DLL before
+searching PATH. Use the same SDK for the build and the launch.
 
 ```powershell
-$engine = 'C:\Caldera\build\basalt.exe'
+$engine = 'C:\Caldera\bin\basalt.exe'
 $engineHash = '<64 hexadecimal digits from the build>'
 $model = 'D:\models\Qwen4-35B-A3B-Trellis-H64.basalt'
-$hip = 'C:\Program Files\AMD\ROCm\6.4\bin'
+$hip = 'C:\ROCm\py72\_rocm_sdk_devel\bin'
 $launch = @(
     '--local', '--engine', $engine, '--engine-sha256', $engineHash,
     '--model', $model, '--profile', 'results/qwen4-caldera/h64-frequency.prof',
-    '--hip-bin', $hip, '--hip-visible-devices', '1', '--gpu', '0'
+    '--hip-bin', $hip, '--hip-visible-devices', '0', '--gpu', '0'
 )
 python -B experiments/trellis_hip/serve_qwen_h64.py @launch --check-only
 ```
 
 The check reads the entire 25,322,475,195-byte pack and verifies its SHA256
 and the frequency profile against the launcher pins. It checks the engine
-against your digest and looks for `amdhip64_6.dll` and `hipblaslt.dll` in
-the SDK directory. It exits before starting Caldera or opening a GPU.
-The launcher rejects adjacent copies of these two DLLs if their hashes
-differ from those in the selected directory. This is not a trace of loaded
-modules. Record actual loaded modules when validating a deployment.
+against your digest and reads the major and minor version from
+`include/hip/hip_version.h` under the SDK root. It requires HIP 7.2 and
+nonempty `amdhip64_7.dll` and `libhipblaslt.dll` in the SDK bin directory.
+The check exits before starting Caldera or opening a GPU.
+The adjacent HIP DLL must match the SDK copy byte for byte. If the engine
+directory also contains `libhipblaslt.dll`, its hash must match too.
 
 To start the stdio server, run the same command without `--check-only`.
 Every local launch repeats the checks. Caldera runs from the executable
 directory unless you pass `--cwd` with another directory. The launcher
 prepends the SDK directory to the child process PATH.
 
-The example exposes physical HIP device 1 as logical device 0. With
+The example exposes physical HIP device 0 as logical device 0. With
 `--hip-visible-devices 3,1 --gpu 1`, Caldera selects physical device 1.
 Choose the indices for your machine.
 
-Omitting `--local` and its options selects the historical pinned setup.
+Only `--legacy-64` selects the legacy pinned HIP 6.4 setup.
 That mode supports `--control` for the shipped A profile and `--verify-model`
 for a full pack hash. In both modes `--check-only` includes the full hash.
 
-
 ## Five-request regression
+
+**Known failure on the tested 7.2.0.dev0 build.** The reference IDs
+are frozen from HIP 6.4. On the RX 9070 XT the first control warm-up
+difference was at zero-based index 11 (2321 to 22561). In a separate
+diagnostic with top-five log probabilities, the two 7.2 profiles agreed
+on all 2,112 IDs. That does not clear the cross-version regression.
+Keep the original digests and preserve failed logs. Do not rank speed
+or promote this build while equivalence is unresolved.
 
 ```powershell
 python -B experiments/trellis_hip/serve_qwen_h64.py @launch --smoke D:\checks\frequency-01

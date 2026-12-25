@@ -1,0 +1,103 @@
+"""Build the Qwen4 H64 Caldera reader in an x64 Windows developer shell."""
+import argparse
+from hashlib import file_digest
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+
+from qwen_hip_sdk import check_sdk
+
+TABLE = Path(__file__).resolve().parents[2]/"formats/trellis-h64-v1/levels.f32le"
+TESTS = ("trellis_h64_cpu", "trellis_h64_parity", "trellis_h64_grouped")
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def stage_runtime(runtime, directory):
+    """Do not replace an unrelated runtime already beside an executable."""
+    dest = directory/runtime.name
+    if not dest.exists():
+        with runtime.open("rb") as source, dest.open("xb") as target:
+            shutil.copyfileobj(source, target)
+    if digest(dest) != digest(runtime):
+        raise ValueError(f"Conflicting runtime in {directory}. Use a fresh checkout and output.")
+
+
+def toolchain(sdk):
+    root = sdk.as_posix()
+    clang = sdk/"lib/llvm/bin"
+    libraries = sdk/"lib/llvm/amdgcn/bitcode"
+    runtime = check_sdk(sdk/"bin")
+    for item in (clang/"clang.exe", clang/"clang++.exe", sdk/"lib/amdhip64.lib",
+                 sdk/"bin/libhipblaslt.dll", sdk/"lib/cmake/hip/hip-config.cmake",
+                 sdk/"lib/cmake/hipblaslt/hipblaslt-config.cmake", libraries):
+        if not item.exists():
+            raise ValueError(f"Incomplete 7.2 development SDK: missing {item}")
+    flags = [f"--rocm-path={root}", f"--hip-path={root}",
+             f"--rocm-device-lib-path={libraries.as_posix()}"]
+    env = dict(os.environ, HIP_PATH=str(sdk), ROCM_PATH=str(sdk), HIP_PLATFORM="amd",
+               HIPCXX=str(clang/"clang++.exe"), CMAKE_PREFIX_PATH=root,
+               HIP_DEVICE_LIB_PATH=libraries.as_posix(), HIPFLAGS=subprocess.list2cmdline(flags))
+    env["PATH"] = os.pathsep.join([str(sdk/"bin"), str(clang), env["PATH"]])
+    return env, runtime
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sdk", type=Path, required=True)
+    parser.add_argument("--caldera", type=Path, required=True, help="Dedicated Caldera checkout")
+    parser.add_argument("--out", type=Path, required=True, help="Dedicated Ninja build tree")
+    parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument("--configure-only", action="store_true")
+    args = parser.parse_args()
+    sdk, source, build = (path.resolve() for path in (args.sdk, args.caldera, args.out))
+    if args.jobs < 1 or not (source/"cmake/trellis_h64_mode.cmake").is_file() or source == build:
+        parser.error("Expected Caldera H64 sources, a separate build tree and positive job count")
+    env, runtime = toolchain(sdk)
+    compiler = Path(env["HIPCXX"])
+    cache = build/"CMakeCache.txt"
+    if cache.exists():
+        old = cache.read_text(encoding="utf-8").splitlines()
+        for key, expected in (("CMAKE_HOME_DIRECTORY", source), ("CMAKE_HIP_COMPILER", compiler)):
+            paths = [line.split("=", 1)[1] for line in old if line.startswith(key+":")]
+            if len(paths) != 1 or Path(paths[0]) != expected:
+                parser.error(f"{key} changed. Use a new build tree.")
+    for directory in (source/"bin", build):
+        if (directory/runtime.name).exists():
+            stage_runtime(runtime, directory)
+
+    def run(*argv):
+        subprocess.run(argv, env=env, check=True)
+
+    run("cmake", "-G", "Ninja", "-S", source, "-B", build,
+        "-DCMAKE_BUILD_TYPE=Release", f"-DCMAKE_C_COMPILER={compiler.with_name('clang.exe')}",
+        f"-DCMAKE_CXX_COMPILER={compiler}", f"-DCMAKE_HIP_COMPILER={compiler}",
+        f"-DCMAKE_HIP_COMPILER_ROCM_ROOT={sdk.as_posix()}",
+        "-DBASALT_HIP_ARCHES=gfx1201", "-DCMAKE_HIP_ARCHITECTURES=gfx1201",
+        "-DBASALT_BACKEND=HIP", "-DBASALT_MODELS=qwen4exp", f"-DBASALT_H64_TABLE={TABLE}",
+        "-DBASALT_H64_DECODE=AUTO", "-DBUILD_TESTING=ON", "-DBASALT_BUILD_BENCH=OFF")
+    if args.configure_only:
+        return
+    run("cmake", "--build", build, "--target", *TESTS, "basalt", "-j", str(args.jobs))
+    engine = source/"bin/basalt.exe"
+    for binary in [engine, *(build/(name+".exe") for name in TESTS)]:
+        imports = subprocess.check_output(["dumpbin", "/dependents", binary], env=env).lower()
+        if b"amdhip64_6.dll" in imports or (binary == engine and b"amdhip64_7.dll" not in imports):
+            raise ValueError(f"Unexpected HIP imports in {binary}")
+    for directory in (engine.parent, build):
+        stage_runtime(runtime, directory)
+    run("ctest", "--test-dir", build, "-R", "^trellis_h64_(cpu|mode)$",
+        "--no-tests=error", "--output-on-failure")
+    files = (engine, runtime, sdk/"bin/libhipblaslt.dll", compiler, TABLE)
+    report = {str(path): digest(path) for path in files}
+    (build/"h64-build.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print("Basalt SHA-256", report[str(engine)])
+
+
+if __name__ == "__main__":
+    main()

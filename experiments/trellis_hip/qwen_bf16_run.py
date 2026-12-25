@@ -13,6 +13,7 @@ import time
 
 from qwen_bf16_shards import verify_inventory
 from qwen_h64 import load_levels
+from qwen_hip_sdk import check_sdk
 from qwen_bf16_encode import FIT_SHA256, TABLE_SHA256, atomic_write
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -72,9 +73,10 @@ def prepare_inputs(args, out):
     encoder = args.encoder.resolve()
     hip = args.hip.resolve()
     runtime = (args.teacher_runtime or out/"runtime").resolve()
-    for path in (encoder/"trellis_tiled.dll", hip/"bin"/"amdhip64_6.dll"):
-        if not path.is_file() or not path.stat().st_size:
-            raise ValueError(f"Missing or empty dependency: {path}")
+    check_sdk(hip/"bin")
+    library = encoder/"trellis_tiled.dll"
+    if not library.is_file() or not library.stat().st_size:
+        raise ValueError(f"Missing or empty dependency: {library}")
     if args.teacher_runtime and not runtime.is_dir():
         raise ValueError(f"Missing teacher runtime: {runtime}")
     if not re.fullmatch(r"[0-9]+", args.encoder_device):
@@ -87,7 +89,7 @@ def prepare_inputs(args, out):
     teacher = base.copy()
     teacher.pop("HIP_VISIBLE_DEVICES", None)
     teacher["PYTHONPATH"] = os.pathsep.join(map(str, [runtime, SCRIPTS, ROOT]))
-    enc = dict(base, HIP_VISIBLE_DEVICES=args.encoder_device, HIP_PATH=str(hip),
+    enc = dict(base, HIP_VISIBLE_DEVICES=args.encoder_device, HIP_PATH=str(hip), ROCM_PATH=str(hip),
                PYTHONPATH=str(SCRIPTS))
     enc["PATH"] = str(hip/"bin") + os.pathsep + enc["PATH"]
     call("qwen_bf16_corpus.py", teacher, mode, "--out", corpus)
@@ -143,9 +145,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=ROOT/"build/Qwen4-35B-A3B-BF16")
     p.add_argument("--out", type=Path, default=ROOT/"build/qwen4-bf16-full")
-    p.add_argument("--hip", type=Path, required=True, help="HIP SDK for the compiled encoder")
+    p.add_argument("--hip", type=Path, required=True, help="HIP 7.2 SDK for the compiled encoder")
     p.add_argument("--encoder-device", required=True, help="HIP device for the compiled encoder")
-    p.add_argument("--encoder", type=Path, default=ROOT/"build/trellis-hip/qwen-quality/refined",
+    p.add_argument("--encoder", type=Path, default=ROOT/"build/trellis-hip/qwen-quality/hip72/refined",
                    help="Directory containing the refined circular trellis_tiled.dll")
     p.add_argument("--teacher-runtime", type=Path, help="Local Python packages for the teacher")
     p.add_argument("--corpus-export", type=Path,

@@ -21,7 +21,10 @@ class Pipeline(unittest.TestCase):
                               hip=self.out/"hip", teacher_runtime=self.out/"teacher",
                               corpus_export=self.out/"export", check_inputs=True, batch=16)
         self.args.teacher_runtime.mkdir()
-        for path in (self.args.encoder/"trellis_tiled.dll", self.args.hip/"bin"/"amdhip64_6.dll"):
+        self.header = self.args.hip/"include/hip/hip_version.h"
+        self.header.parent.mkdir(parents=True)
+        self.header.write_text("#define HIP_VERSION_MAJOR 7\n#define HIP_VERSION_MINOR 2\n")
+        for path in (self.args.encoder/"trellis_tiled.dll", self.args.hip/"bin"/"amdhip64_7.dll"):
             path.parent.mkdir(parents=True)
             path.write_bytes(b"fixture")
 
@@ -31,6 +34,14 @@ class Pipeline(unittest.TestCase):
         scan.assert_not_called()
         call.assert_called_once()
         self.assertEqual(call.call_args.args[2:], ("--verify-export", "--out", self.args.corpus_export))
+
+    def test_reject_other_sdk_before_starting_a_worker(self):
+        for major, minor in [(6, 4), (7, 1), (7, 20)]:
+            self.header.write_text(f"#define HIP_VERSION_MAJOR {major}\n#define HIP_VERSION_MINOR {minor}\n")
+            with self.subTest(major=major, minor=minor), patch.object(runner, "call") as call, \
+                    self.assertRaisesRegex(ValueError, "HIP SDK"):
+                runner.prepare_inputs(self.args, self.out)
+            call.assert_not_called()
 
     def test_source_mode_and_separate_environments(self):
         self.args.corpus_export = None

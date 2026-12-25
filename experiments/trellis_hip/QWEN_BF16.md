@@ -38,7 +38,7 @@ Never copy the three historical Q4 activation traces into this run.
 
 ## Run with a verified export
 
-Use [the HIP 6.4 build](QWEN_H64_BUILD.md) for the refined encoder.
+Use [the HIP 7.2 build](QWEN_H64_BUILD.md) for the refined encoder.
 With the [three pinned corpus files](QWEN_BF16_CORPUS.md) available locally,
 run this from the repository root in PowerShell. Use absolute paths on
 your own machine. The example uses separate input and output trees.
@@ -47,8 +47,8 @@ your own machine. The example uses separate input and output trees.
 $worker = @(
   '--root', 'D:\models\Qwen4-35B-A3B-BF16',
   '--out', 'D:\work\qwen4',
-  '--hip', $env:HIP_PATH, '--encoder-device', '1',
-  '--encoder', 'build/trellis-hip/qwen-quality/refined',
+  '--hip', $env:HIP_PATH, '--encoder-device', '0',
+  '--encoder', 'build/trellis-hip/qwen-quality/hip72/refined',
   '--teacher-runtime', 'D:\envs\teacher-packages',
   '--corpus-export', 'D:\data\corpus'
 )
@@ -78,16 +78,17 @@ environment has Python 3.12 and PyTorch 2.9.1 for ROCm 7.2. The teacher
 loads Transformers 5.27.1, tokenizers 0.23.3, huggingface-hub 2.8.0,
 safetensors 0.8.0 and kernels 0.19.3 from a separate Python target
 directory at `build/qwen4-bf16-full/runtime`. It uses local files only.
-The HIP 6.4 encoder runs in a separate process with the refined circular
-build under `build/trellis-hip/qwen-quality/refined`. Select the encoder
+The HIP 7.2 encoder runs in a separate process with the refined circular
+build under `build/trellis-hip/qwen-quality/hip72/refined`. Select the encoder
 device using its own SDK device list. On the tested machine the same RX
-9070 XT is device 0 in PyTorch and device 1 in the HIP 6.4 runtime.
+9070 XT is device 0 in both PyTorch and the tested HIP 7.2 runtime.
+It was device 1 in the earlier HIP 6.4 SDK. Verify the PCI address before a run.
 
 ```powershell
-$python = ".venv-agent/Scripts/python.exe"
+$python = (Get-Command python).Source
 & $python -B -m unittest discover -s tests -p "test_qwen_bf16*.py"
 & $python -B experiments/trellis_hip/qwen_bf16_corpus.py --verify
-& $python -B -u experiments/trellis_hip/qwen_bf16_run.py --hip $env:HIP_PATH --encoder-device 1 --batch 16 --wait
+& $python -B -u experiments/trellis_hip/qwen_bf16_run.py --hip $env:HIP_PATH --encoder-device 0 --batch 16 --wait
 ```
 
 The runner holds a Windows file lock. Check the existing worker log

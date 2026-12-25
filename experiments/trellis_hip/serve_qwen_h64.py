@@ -1,4 +1,4 @@
-"""Start the pinned or locally built Caldera Qwen4 H64 stdio server."""
+"""Serve Qwen4 H64 with a local Caldera HIP 7.2 build (--local). Historical HIP 6.4 runs require --legacy-64."""
 import argparse
 import hashlib
 import os
@@ -6,10 +6,13 @@ from pathlib import Path
 import subprocess
 import sys
 
+from qwen_hip_sdk import check_sdk
+
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "build"
 ENGINE = BUILD / "h64-pinned/H.exe"
 MODEL = BUILD / "qwen4-bf16-full/Qwen4-35B-A3B-Trellis-H64.basalt"
+# Legacy replay inputs. Local builds use the caller-supplied SDK.
 HIP = Path("C:/Program Files/AMD/ROCm/6.4/bin")
 CONTROL = BUILD / "h64-candidate-src/data/profiles/qwen4exp-40x256.prof"
 FREQUENCY = ROOT / "results/qwen4-caldera/h64-frequency.prof"
@@ -65,13 +68,14 @@ def local_launch(args):
     cwd = args.cwd.resolve(strict=True) if args.cwd else engine.parent
     if not cwd.is_dir() or not hip.is_dir():
         raise ValueError("Expected directories for --cwd and --hip-bin")
-    for name in ("amdhip64_6.dll", "hipblaslt.dll"):
-        library = hip / name
-        if not library.is_file() or not library.stat().st_size:
-            raise ValueError(f"Missing or empty HIP dependency: {library}")
-        adjacent = engine.parent / name
+    runtime = check_sdk(hip)
+    blas = hip / "libhipblaslt.dll"
+    if not blas.is_file() or not blas.stat().st_size:
+        raise ValueError(f"Missing or empty HIP dependency: {blas}")
+    for library in (runtime, blas):
+        adjacent = engine.parent / library.name
         # Windows checks System32 before PATH. Bind HIP locally as in the pinned run.
-        if name == "amdhip64_6.dll" and not adjacent.is_file():
+        if library == runtime and not adjacent.is_file():
             raise ValueError(f"Place the SDK copy beside the executable: {adjacent}")
         if adjacent.is_file() and not adjacent.samefile(library):
             with library.open("rb") as stream:
@@ -98,13 +102,15 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--smoke", type=Path, help="Record a 5-request regression in a new directory")
     mode.add_argument("--check-only", action="store_true", help="Verify inputs without starting Caldera")
-    parser.add_argument("--local", action="store_true", help="Use a local Caldera build and always hash the pack")
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--local", action="store_true", help="Use a HIP 7.2 Caldera build and hash the pack")
+    target.add_argument("--legacy-64", action="store_true", help="Reproduce the original pinned HIP 6.4 setup")
     local = parser.add_argument_group("local build")
     local.add_argument("--engine", type=Path)
     local.add_argument("--engine-sha256")
     local.add_argument("--model", type=Path)
     local.add_argument("--profile", type=Path)
-    local.add_argument("--hip-bin", type=Path)
+    local.add_argument("--hip-bin", type=Path, help="HIP 7.2 SDK bin directory")
     local.add_argument("--hip-visible-devices")
     local.add_argument("--gpu", type=int, help="Logical index into the visible devices")
     local.add_argument("--cwd", type=Path, help="Caldera working directory (default: engine directory)")
@@ -125,9 +131,11 @@ def main():
         print("H64 inputs verified", file=sys.stderr)
         return 0
     env = dict(os.environ, HIP_VISIBLE_DEVICES=visible, PATH=str(hip) + os.pathsep + os.environ["PATH"])
+    if args.local:
+        env.update(HIP_PATH=str(hip.parent), ROCM_PATH=str(hip.parent))
     if args.smoke:
         from qwen_h64_smoke import smoke
-        return smoke(argv, cwd, env, args.smoke)
+        return smoke(argv, cwd, env, args.smoke, legacy=args.legacy_64)
     return subprocess.call(argv, cwd=cwd, env=env)
 
 

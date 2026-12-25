@@ -20,11 +20,14 @@ class ServeTests(unittest.TestCase):
         self.engine = root / "Caldera local.exe"
         self.model = root / "pack.basalt"
         self.profile = root / "frequency.prof"
-        self.hip = root / "HIP bin"
-        self.hip.mkdir()
-        for dll in ("amdhip64_6.dll", "hipblaslt.dll"):
+        self.hip = root / "HIP SDK" / "bin"
+        self.hip.mkdir(parents=True)
+        self.header = self.hip.parent / "include/hip/hip_version.h"
+        self.header.parent.mkdir(parents=True)
+        self.header.write_text("#define HIP_VERSION_MAJOR 7\n#define HIP_VERSION_MINOR 2\n")
+        for dll in ("amdhip64_7.dll", "libhipblaslt.dll"):
             (self.hip / dll).write_bytes(b"fixture")
-        (root / "amdhip64_6.dll").write_bytes(b"fixture")
+        (root / "amdhip64_7.dll").write_bytes(b"fixture")
         for path in (self.engine, self.model, self.profile):
             path.write_bytes(path.name.encode())
         self.args = [
@@ -85,8 +88,29 @@ class ServeTests(unittest.TestCase):
                 self.invoke(args)
         self.launch.assert_not_called()
 
+    def test_reject_wrong_sdk_version(self):
+        for major, minor in ((6, 4), (7, 1), (7, 20), (8, 2)):
+            self.header.write_text(f"#define HIP_VERSION_MAJOR {major}\n#define HIP_VERSION_MINOR {minor}\n")
+            with self.subTest(major=major, minor=minor), self.assertRaises(ValueError):
+                self.invoke([*self.args, "--check-only"])
+        self.header.unlink()
+        with self.assertRaises((ValueError, FileNotFoundError)):
+            self.invoke(self.args)
+        self.launch.assert_not_called()
+
+    def test_reject_missing_or_conflicting_blas(self):
+        library = self.hip / "libhipblaslt.dll"
+        library.unlink()
+        with self.assertRaisesRegex(ValueError, "libhipblaslt"):
+            self.invoke(self.args)
+        library.write_bytes(b"fixture")
+        (self.engine.parent / library.name).write_bytes(b"wrong")
+        with self.assertRaisesRegex(ValueError, "Unverified"):
+            self.invoke(self.args)
+        self.launch.assert_not_called()
+
     def test_reject_conflicting_runtime(self):
-        adjacent = self.engine.parent / "amdhip64_6.dll"
+        adjacent = self.engine.parent / "amdhip64_7.dll"
         adjacent.unlink()
         with self.assertRaisesRegex(ValueError, "beside"):
             self.invoke([*self.args, "--check-only"])
@@ -104,13 +128,16 @@ class ServeTests(unittest.TestCase):
         with patch.dict(server.DIGESTS, {server.CONTROL: server.DIGESTS[server.FREQUENCY]}):
             self.assertEqual(self.invoke([*self.args, "--control"]), 7)
 
-    def test_pinned_defaults_and_full_check(self):
+    def test_explicit_legacy_and_full_check(self):
         with patch.object(server, "verify") as verify:
-            self.assertEqual(self.invoke([]), 7)
+            with self.assertRaises(SystemExit):
+                self.invoke([])
+            self.launch.assert_not_called()
+            self.assertEqual(self.invoke(["--legacy-64"]), 7)
             verify.assert_called_once_with(False, False)
             self.assertEqual(self.launch.call_args.args[0], server.command())
             self.assertEqual(self.launch.call_args.kwargs["env"]["HIP_VISIBLE_DEVICES"], "1")
             self.launch.reset_mock()
-            self.assertEqual(self.invoke(["--control", "--check-only"]), 0)
+            self.assertEqual(self.invoke(["--legacy-64", "--control", "--check-only"]), 0)
             verify.assert_called_with(True, True)
             self.launch.assert_not_called()

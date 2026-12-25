@@ -1,6 +1,6 @@
 # Qwen4 H64 on the RX 9070 XT
 
-This path targets Windows x64, one gfx1201 card, HIP SDK 6.4 and Caldera.
+This path targets Windows x64, one gfx1201 card, HIP SDK 7.2 and Caldera.
 The legacy GGUF and Vulkan experiments are independent of these commands.
 Run commands from the Quantizame Esta root. Use an x64 Visual Studio
 developer PowerShell with CMake and Ninja. Check the exit status after each
@@ -22,35 +22,48 @@ python -EBs -m unittest discover -s tests -p 'test_qwen_h64*.py'
 
 ## Build Caldera
 
-Use the [corrected Caldera source](https://github.com/casanovaalonso/caldera/tree/89631f5c44d253d16bfc7ec3ed37cac9829b7625)
-in a sibling directory. The extra HIP compiler definition enables the
-synchronised warp built-ins on SDK 6.4. The table activates the circular
-reader. Confirm `AUTO -> 4 for gfx1201` in the configure log.
+Use a dedicated checkout of the [corrected Caldera fork](https://github.com/casanovaalonso/caldera/tree/89631f5c44d253d16bfc7ec3ed37cac9829b7625)
+or its H64 engineering branch. Use the same HIP 7.2 development SDK for
+both builds. A PyTorch installation alone is insufficient. The tested
+Windows x64 development package is `rocm-sdk-devel 7.2.0.dev0`, with
+AMD Clang 22, MSVC 14.50 and Ninja. Results from this preview apply to
+that toolchain. Other 7.2 distributions need their own validation.
+The installed development headers report HIP 7.2.26024 and hipBLASLt
+1.2.0. The [general ROCm 7.2 notes](https://rocm.docs.amd.com/en/docs-7.2.0/about/release-notes.html)
+list hipBLASLt 1.2.1. Check the [Windows notes](https://rocm.docs.amd.com/projects/install-on-windows/en/latest/about/releasenotes.html)
+and record the actual module hashes for each run.
+
+**Migration status.** The HIP 7.2 layer-zero encoder reproduced the
+reference bank and the grouped GPU reader passed the real-layer check.
+The full server still differs from the frozen HIP 6.4 reference.
+See [the regression](QWEN_H64_SERVE.md#five-request-regression).
+
+With the matching ROCm development packages already installed in a
+dedicated CPython 3.12 environment, initialize the development tree and
+select it for the current developer shell. For an already expanded SDK,
+set `HIP_PATH` directly to its root instead. Use a short local path.
 
 ```powershell
-$env:HIP_PATH = 'C:\Program Files\AMD\ROCm\6.4'
-$env:PATH = "$env:HIP_PATH\bin;$env:PATH"
-$env:HIPCXX = "$env:HIP_PATH\bin\clang++.exe"
+python -B -m rocm_sdk init
+$env:HIP_PATH = (python -B -m rocm_sdk path --root)
+$env:PATH = "$env:HIP_PATH\bin;$env:HIP_PATH\lib\llvm\bin;$env:PATH"
 $table = (Resolve-Path formats/trellis-h64-v1/levels.f32le).Path
 $c = (Resolve-Path ../caldera).Path
-$b = Join-Path $PWD build/caldera-h64
-cmake -G Ninja -S $c -B $b -DCMAKE_BUILD_TYPE=Release `
-  -DCMAKE_C_COMPILER=clang.exe -DCMAKE_CXX_COMPILER=clang++.exe `
-  -DCMAKE_HIP_COMPILER=clang++.exe -DCMAKE_HIP_FLAGS=-DHIP_ENABLE_WARP_SYNC_BUILTINS `
-  -DBASALT_HIP_ARCHES=gfx1201 -DCMAKE_HIP_ARCHITECTURES=gfx1201 `
-  -DBASALT_BACKEND=HIP -DBASALT_MODELS=qwen4exp "-DBASALT_H64_TABLE=$table" `
-  -DBASALT_H64_DECODE=AUTO -DBUILD_TESTING=ON -DBASALT_BUILD_BENCH=OFF
-cmake --build $b --target trellis_h64_cpu trellis_h64_parity trellis_h64_grouped basalt -j 3
-# In fresh output directories place the SDK runtime beside each executable.
-# File.Copy refuses to overwrite an existing DLL. For a rebuild compare its hash.
-foreach ($dir in @("$c/bin", $b)) {
-  [IO.File]::Copy("$env:HIP_PATH/bin/amdhip64_6.dll", "$dir/amdhip64_6.dll")
-}
-ctest --test-dir $b -R '^trellis_h64_(cpu|mode)$' --no-tests=error --output-on-failure
+$b = Join-Path $PWD build/caldera-h64-hip72
+python -EBs experiments/trellis_hip/build_qwen_caldera.py --caldera $c --sdk $env:HIP_PATH --out $b
 python -IB "$c/tools/convert/test_trellis_h64.py"
 python -IB "$c/tests/kernels/test_h64_windows.py"
 python -IB "$c/tests/kernels/test_h64_wmma.py" $table
 ```
+
+The build script configures the 7.2 compiler, device libraries, HIP
+platform and CMake search path in its child processes. It selects only
+gfx1201 and Qwen4, checks imports, puts the matching `amdhip64_7.dll`
+beside the test executables and the server, runs the CPU tests and
+writes `h64-build.json` in the build tree. Windows may resolve a DLL from
+System32 ahead of PATH. Use a fresh checkout and output tree when changing
+SDKs. Keep the SDK installed for hipBLASLt and its device libraries.
+Confirm `AUTO -> 4 for gfx1201` in the configure log.
 
 The default Basalt executable is `bin/basalt.exe` under the Caldera source tree.
 Use [the launcher](QWEN_H64_SERVE.md) with the official pack for
@@ -89,7 +102,7 @@ fixture generated from the verified banks above. Passing a full model
 to this particular test will fail the one-layer layout check.
 
 ```powershell
-$env:HIP_VISIBLE_DEVICES = '1'
+$env:HIP_VISIBLE_DEVICES = '0'
 & "$b/trellis_h64_parity.exe" $table
 & "$b/trellis_h64_grouped.exe"
 $fixture = Join-Path $b layer0.basalt

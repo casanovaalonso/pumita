@@ -6,27 +6,39 @@ endif()
 file(TO_CMAKE_PATH "$ENV{HIP_PATH}" sdk)
 set(version_header "${sdk}/include/hip/hip_version.h")
 if(NOT EXISTS "${version_header}")
-    message(FATAL_ERROR "Set HIP_PATH to the Windows HIP 6.4 SDK directory")
+    message(FATAL_ERROR "Set HIP_PATH to the Windows HIP 7.2 SDK directory")
 endif()
-file(STRINGS "${version_header}" major REGEX "^#define HIP_VERSION_MAJOR +6$")
-file(STRINGS "${version_header}" minor REGEX "^#define HIP_VERSION_MINOR +4$")
+file(STRINGS "${version_header}" major REGEX "^#define HIP_VERSION_MAJOR +7$")
+file(STRINGS "${version_header}" minor REGEX "^#define HIP_VERSION_MINOR +2$")
 if(NOT major OR NOT minor)
-    message(FATAL_ERROR "Expected HIP 6.4 in ${sdk}")
+    message(FATAL_ERROR "Expected HIP 7.2 in ${sdk}")
 endif()
 
+if(NOT EXISTS "${sdk}/bin/amdhip64_7.dll")
+    message(FATAL_ERROR "Missing HIP 7 runtime in ${sdk}/bin")
+endif()
+find_program(dumpbin dumpbin REQUIRED)
+
 if(NOT DEFINED OUT)
-    set(OUT "${CMAKE_CURRENT_LIST_DIR}/../../build/trellis-hip/qwen-quality/refined")
+    set(OUT "${CMAKE_CURRENT_LIST_DIR}/../../build/trellis-hip/qwen-quality/hip72/refined")
 endif()
 get_filename_component(out_dir "${OUT}" ABSOLUTE)
 # Discard experiment switches and cached SDK paths, including HIP_CLANG.
 execute_process(
     COMMAND "${CMAKE_COMMAND}" -S "${CMAKE_CURRENT_LIST_DIR}" -B "${out_dir}" -G Ninja
             -UTRELLIS_* -UHIP_* "-DHIP_ROOT:PATH=${sdk}" -DHIP_ARCH=gfx1201
-            -DHIP64_MSVC_GUARDS=ON -DTRELLIS_SOLVE_ROWS=ON
+            -DHIP64_MSVC_GUARDS=OFF -DTRELLIS_SOLVE_ROWS=ON
             -DTRELLIS_VITERBI=circular -DTRELLIS_RERANK=ON -DTRELLIS_REFINE=ON
     COMMAND_ERROR_IS_FATAL ANY)
 execute_process(
     COMMAND "${CMAKE_COMMAND}" --build "${out_dir}" --target trellis_tiled --verbose
     COMMAND_ERROR_IS_FATAL ANY)
+execute_process(
+    COMMAND "${dumpbin}" /dependents "${out_dir}/trellis_tiled.dll"
+    OUTPUT_VARIABLE imports COMMAND_ERROR_IS_FATAL ANY)
+string(TOLOWER "${imports}" imports)
+if(NOT imports MATCHES "amdhip64_7[.]dll" OR imports MATCHES "amdhip64_6[.]dll")
+    message(FATAL_ERROR "Unexpected encoder runtime dependencies: ${imports}")
+endif()
 file(SHA256 "${out_dir}/trellis_tiled.dll" digest)
 message(STATUS "${out_dir}/trellis_tiled.dll SHA256 ${digest}")

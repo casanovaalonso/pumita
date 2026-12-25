@@ -31,6 +31,12 @@ class SmokeTests(unittest.TestCase):
         self.assertEqual([c["length"] for c in cases], [64]+[512]*4)
         self.assertTrue(all(0 <= i < 248320 for c in cases for i in c["prompt"]))
 
+    def test_runtime_family(self):
+        self.assertTrue(smoke.valid_runtime(["70226.2"], False))
+        self.assertTrue(smoke.valid_runtime(["60450.10"], True))
+        for bad in ([], ["60450.10"], ["60551.38"], ["70126.2"], ["70226.2"]*2):
+            self.assertFalse(smoke.valid_runtime(bad, False))
+
     def test_single_zero_is_legal(self):
         self.assertEqual(self.exercise(self.data)[0]["count"], 2)
         self.assertTrue(self.child.stdin.getvalue().endswith(b"\nQUIT\n"))

@@ -3,7 +3,7 @@
 ## Qwen4 for AMD HIP
 
 Start with the [Windows H64 build and validation guide](experiments/trellis_hip/QWEN_H64_WINDOWS.md)
-for Caldera, HIP, the BF16 encoder and the portable five-request regression.
+for Caldera, HIP 7.2, the BF16 encoder and the portable five-request regression.
 
 Download [Qwen4-35B-A3B Trellis H64](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera)
 for the [Caldera fork](https://github.com/casanovaalonso/caldera/tree/89631f5c44d253d16bfc7ec3ed37cac9829b7625).
@@ -11,6 +11,10 @@ The 25.32 GB file uses circular Trellis at 2.25 bits per routed expert
 weight. It needs the fork and its pinned level table. The model card
 includes Windows build and usage instructions. This format is incompatible
 with llama.cpp and the GGUF workflow below.
+
+**HIP 7.2 is a migration candidate.** The Windows development build
+failed the strict HIP 6.4 output regression. See the [five-request check](experiments/trellis_hip/QWEN_H64_SERVE.md#five-request-regression)
+before interpreting the historical measurements below.
 
 On an RX 9070 XT, H64 generated **92.58 tokens/s** versus **75.27** for
 Caldera STQ (+23.0%) across four prompts with 512 generated tokens each.
@@ -31,7 +35,7 @@ order** across 32 prompts (+3.43%, paired 95% interval +1.99% to +4.77%).
 All 135,168 greedy IDs matched the references. Code and math gained while
 English and Spanish lost speed on average.
 
-The local validation launcher uses frequency by default. From the Caldera
+The HIP 7.2 validation launcher uses frequency by default. The results above were obtained with HIP 6.4. From the Caldera
 root, append `--expert-profile data/profiles/qwen4-h64-frequency.prof`
 to the H64 engine command. Omit the argument for the shipped order.
 See the [placement study](experiments/trellis_hip/QWEN_PLACEMENT.md)

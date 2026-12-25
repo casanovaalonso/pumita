@@ -7,7 +7,7 @@ El intervalo emparejado del 95 % fue de +1,99 % a +4,77 %.
 Los 64 procesos terminaron con código 0 y los 135.168 IDs coincidieron
 con las referencias anteriores, incluidos 4.096 de calentamiento.
 
-## Uso local
+## Reproducción histórica con HIP 6.4
 
 Desde la raíz del repositorio en este equipo, el [lanzador](serve_qwen_h64.py)
 inicia el servidor de entrada y salida estándar de Basalt. Usa el modelo
@@ -18,7 +18,7 @@ Con `--control` selecciona A. Con `--verify-model` lee
 también el modelo completo para comprobar su SHA-256 antes de arrancar.
 
 ```powershell
-& .venv-agent/Scripts/python.exe experiments/trellis_hip/serve_qwen_h64.py
+& .venv-agent/Scripts/python.exe experiments/trellis_hip/serve_qwen_h64.py --legacy-64
 ```
 
 El lanzador comprueba el tamaño del modelo y los hashes del motor, perfil
