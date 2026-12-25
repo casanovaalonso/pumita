@@ -85,6 +85,32 @@ class ReceiptQuality(Quality):
         self.assertEqual(result["paired_intervals"]["metrics"]["ppl_h64_over_stq"]["estimate"], 1.)
         self.assertEqual(result["h64"]["score_hash"], digest(self.folders["h64"]/"rows.bin"))
 
+    def test_optional_mixed_pack(self):
+        import json
+        from qwen_bf16_metrics import compare_runs, digest
+        folder = self.root/"mixed"
+        folder.mkdir()
+        (folder/"rows.bin").write_bytes(self.test.read_bytes())
+        pack = self.root/"candidate.basalt"
+        pack.write_bytes(b"synthetic third model")
+        path = folder/"run.json"
+        rec = json.loads((self.folders["h64"]/"run.json").read_bytes())
+        rec.update(model="mixed", model_sha256=digest(pack), bytes=pack.stat().st_size)
+        path.write_text(json.dumps(rec))
+        def evaluate():
+            return compare_runs(self.ref, self.folders["h64"], self.folders["stq"], self.corpus,
+                                first=1, vocab=2, window_size=4, mixed=folder, mixed_pack=pack)
+        for record in evaluate()["mixed_vs"].values():
+            self.assertEqual(record["metrics"]["ppl_mixed_over_control"]["estimate"], 1.)
+            self.assertEqual(record["metrics"]["kl_reference_to_candidate"]["estimate"], 0.)
+        path.write_text(json.dumps(dict(rec, engine_sha256="b"*64)))
+        with self.assertRaises(ValueError):
+            evaluate()
+        path.write_text(json.dumps(rec))
+        pack.write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            evaluate()
+
     def test_receipt_failures(self):
         import json
         path = self.folders["stq"]/"run.json"

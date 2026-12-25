@@ -109,7 +109,8 @@ def digest(path):
         return file_digest(stream, "sha256").hexdigest()
 
 
-def compare_runs(reference, h64, stq, corpus, *, first=128, vocab=248320, window_size=256):
+def compare_runs(reference, h64, stq, corpus, *, first=128, vocab=248320, window_size=256,
+                 mixed=None, mixed_pack=None):
     """Validate candidate receipts and compare supplied reference bytes on CPU.
 
     A reference digest identifies supplied bytes, not their BF16 provenance.
@@ -130,7 +131,16 @@ def compare_runs(reference, h64, stq, corpus, *, first=128, vocab=248320, window
         raise ValueError("Wrong int32 corpus size")
     corpus_hash = digest(corpus)
     records = {}
-    for model, folder in (("h64", Path(h64)), ("stq", Path(stq))):
+    folders = {"h64": Path(h64), "stq": Path(stq)}
+    if (mixed is None) != (mixed_pack is None):
+        raise ValueError("Supply both the mixed score folder and its pack")
+    if mixed is not None:
+        identity = digest(mixed_pack), Path(mixed_pack).stat().st_size
+        if identity in packs.values():
+            raise ValueError("Expected a distinct mixed model")
+        folders["mixed"] = Path(mixed)
+        packs["mixed"] = identity
+    for model, folder in folders.items():
         receipt = json.loads((folder/"run.json").read_bytes())
         if receipt.get("passed") is not True or type(receipt.get("exit")) is not int or receipt["exit"] != 0:
             raise ValueError(f"Unsuccessful {model} receipt")
@@ -156,9 +166,9 @@ def compare_runs(reference, h64, stq, corpus, *, first=128, vocab=248320, window
         if rows.stat().st_size != expected or digest(rows) != receipt["rows_sha256"]:
             raise ValueError("Score size or digest mismatch")
         records[model] = (receipt, rows, digest(folder/"run.json"))
-    a, b = records["h64"][0], records["stq"][0]
+    a = records["h64"][0]
     for field in ("start", "count", "engine_sha256", "profile_sha256", "sdk", "eval_sha256"):
-        if a[field] != b[field]:
+        if any(a[field] != rec[field] for rec, _, _ in records.values()):
             raise ValueError(f"Candidate receipts disagree on {field}")
     if reference.stat().st_size != records["h64"][1].stat().st_size:
         raise ValueError("Wrong reference score size")
@@ -174,6 +184,14 @@ def compare_runs(reference, h64, stq, corpus, *, first=128, vocab=248320, window
                              receipt={k: receipt[k] for k in ("model", "bytes", "model_sha256", "engine_sha256",
                                        "profile_sha256", "sdk", "start", "count", "passed", "exit", "eval_sha256")})
     result["paired_intervals"] = paired_intervals(result["h64"]["windows"], result["stq"]["windows"])
+    if mixed is not None:
+        result["mixed_vs"] = {}
+        for control in ("h64", "stq"):
+            stats = paired_intervals(result["mixed"]["windows"], result[control]["windows"])
+            fields = stats["metrics"]
+            fields["ppl_mixed_over_control"] = fields.pop("ppl_h64_over_stq")
+            stats["difference"] = "mixed minus " + control
+            result["mixed_vs"][control] = stats
     return result
 
 
@@ -183,6 +201,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="CPU comparison of BF16 reference rows against validated H64/STQ receipts")
     for option in ("reference", "h64", "stq", "corpus", "out"):
         parser.add_argument("--"+option, type=Path, required=True)
+    parser.add_argument("--mixed", type=Path, help="Optional third Caldera scores directory")
+    parser.add_argument("--mixed-pack", type=Path, help="Verify mixed identity against this model")
     parser.add_argument("--first", type=int, default=128)
     parser.add_argument("--vocab", type=int, default=248320)
     parser.add_argument("--window-size", type=int, default=256)
@@ -190,7 +210,8 @@ def main(argv=None):
     if args.out.exists():
         raise FileExistsError(args.out)
     result = compare_runs(args.reference, args.h64, args.stq, args.corpus,
-                          first=args.first, vocab=args.vocab, window_size=args.window_size)
+                          first=args.first, vocab=args.vocab, window_size=args.window_size,
+                          mixed=args.mixed, mixed_pack=args.mixed_pack)
     # Serialize before opening, and never overwrite a previous report.
     text = json.dumps(result, indent=2, allow_nan=False)+"\n"
     with args.out.open("x", encoding="utf-8") as stream:

@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from qwen_caldera_tasks import VOCAB, encode, load_items, record
-from qwen_task_data import EXPANDED_SHA, SMOKE_SHA
+from qwen_task_data import EXPANDED_SHA, MMLU_456_SHA, SMOKE_SHA
 
 
 def paired(reference, candidate):
@@ -63,7 +63,7 @@ def read_run(folder, inputs, checkpoint=None):
 
 def compare(inputs, runs, checkpoint=None):
     raw = inputs.read_bytes()
-    if sha256(raw).hexdigest() not in (SMOKE_SHA, EXPANDED_SHA):
+    if sha256(raw).hexdigest() not in (SMOKE_SHA, EXPANDED_SHA, MMLU_456_SHA):
         raise ValueError("Unregistered development panel")
     names = ("stq", "h64", "mixed")
     if checkpoint and (checkpoint != 178 or sha256(b"".join(raw.splitlines(keepends=True)[:178])).hexdigest() != SMOKE_SHA):

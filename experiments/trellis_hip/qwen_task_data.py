@@ -201,6 +201,20 @@ def prepare(expanded=False):
     return payload, report
 
 
+MMLU_456_SHA = "8a23f3098c5c60b01caa766baf75afff4d040a20a52633a7d814610f6f594ac1"
+
+
+def mmlu_subset(payload):
+    """Filter the locked expanded panel, preserving every question and its original order."""
+    if sha256(payload).hexdigest() != EXPANDED_SHA:
+        raise ValueError("Expected the frozen 712-question panel")
+    raw = b"".join(line for line in payload.splitlines(keepends=True)
+                   if json.loads(line)["task"] == "mmlu")
+    if sha256(raw).hexdigest() != MMLU_456_SHA:
+        raise ValueError("Wrong MMLU subset")
+    return raw
+
+
 def export(out, payload, report, verify):
     inputs, manifest = out / "inputs.jsonl", out / "manifest.json"
     if not verify:
@@ -217,7 +231,16 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path)
     parser.add_argument("--expanded", action="store_true", help="712 prompts including the first 178")
     parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--mmlu-from", type=Path, help="Extract 456 MMLU prompts from frozen expanded inputs.jsonl")
     args = parser.parse_args()
+    if args.mmlu_from:
+        if not args.out or args.expanded or args.verify:
+            parser.error("--mmlu-from requires --out FILE and no other panel options")
+        raw = mmlu_subset(args.mmlu_from.read_bytes())
+        with args.out.open("xb") as f:
+            f.write(raw)
+        print("456 MMLU questions", MMLU_456_SHA)
+        sys.exit(0)
     payload, report = prepare(args.expanded)
     export(args.out or (OUT / "expanded" if args.expanded else OUT), payload, report, args.verify)
     print(report["tasks"], report["prompt_tokens"], "tokens, longest", report["longest"],

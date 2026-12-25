@@ -322,3 +322,5 @@ a deployed mixed format or language quality.
 
 For a byte-checked trial of higher precision in selected down matrices,
 see the [fixed-route mixed probe](QWEN_H64_MIXED_PROBE.md).
+For executable per-expert packs including gate and up, see the
+[H64 mixed pack workflow](QWEN_H64_MIXED.md).

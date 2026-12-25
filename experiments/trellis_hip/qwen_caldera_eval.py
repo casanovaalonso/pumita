@@ -132,7 +132,7 @@ def check_scores(reply, *, hybrid=False):
 
 
 def run(model, folder, start, count, generate, *, profile=None, monitor=True, engine=None, slots=None,
-        max_context=512, historical_parity=False, timeout_s=600):
+        max_context=512, historical_parity=False, timeout_s=600, mixed_pack=None, mixed_sha256=None):
     if (isinstance(timeout_s, bool) or not isinstance(timeout_s, (int, float))
             or not 0 < timeout_s <= threading.TIMEOUT_MAX):
         raise ValueError(f"Choose a positive --timeout-s up to {threading.TIMEOUT_MAX:g}")
@@ -173,7 +173,14 @@ def run(model, folder, start, count, generate, *, profile=None, monitor=True, en
     if folder.exists():
         raise FileExistsError(folder)
     rows = folder/"rows.bin"
-    pack = MODELS[model]
+    if model == "mixed":
+        if not mixed_pack or not mixed_sha256:
+            raise ValueError("Mixed scoring needs a pack and expected SHA-256")
+        pack = Path(mixed_pack).resolve()
+    else:
+        if mixed_pack is not None or mixed_sha256 is not None:
+            raise ValueError("Mixed arguments require --model mixed")
+        pack = MODELS[model]
     args = [str(engine), "--serve", "--model", str(pack), "--gpu", "0",
             "--max-context", str(max_context), "--prompt-cache", "0", "--spec", "0",
             "--ple-io", "direct", "--ppl-out", str(rows)]
@@ -186,6 +193,8 @@ def run(model, folder, start, count, generate, *, profile=None, monitor=True, en
                   model_sha256=digest(pack), profile_sha256=digest(profile) if profile else None,
                   argv=args, sdk=SDK_DLLS, visible=env["HIP_VISIBLE_DEVICES"],
                   eval_sha256=EVAL, start=start, count=count, timeout_s=timeout_s, generation=[], scores=[], peaks={})
+    if model == "mixed" and report["model_sha256"] != mixed_sha256:
+        raise ValueError("Incorrect mixed pack SHA-256")
     if historical_parity:
         if (report["model_sha256"] != DIGESTS[MODEL] or
                 report["profile_sha256"] not in (DIGESTS[CONTROL], DIGESTS[FREQUENCY])):
@@ -318,7 +327,9 @@ if __name__ == "__main__":
     import msvcrt
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--model", choices=MODELS, required=True)
+    p.add_argument("--model", choices=(*MODELS, "mixed"), required=True)
+    p.add_argument("--mixed-pack", type=Path)
+    p.add_argument("--mixed-sha256")
     p.add_argument("--start", type=int, default=0)
     p.add_argument("--count", type=int, default=4)
     p.add_argument("--max-context", type=int, choices=(512, 1024), default=512)
@@ -340,4 +351,5 @@ if __name__ == "__main__":
         run(a.model, a.out.resolve(), a.start, a.count, a.generate,
             profile=a.profile.resolve() if a.profile else None, monitor=a.monitor,
             engine=a.engine.resolve() if a.engine else None, slots=a.slots, max_context=a.max_context,
-            historical_parity=a.historical_parity, timeout_s=a.timeout_s)
+            historical_parity=a.historical_parity, timeout_s=a.timeout_s,
+            mixed_pack=a.mixed_pack, mixed_sha256=a.mixed_sha256)
