@@ -45,7 +45,7 @@ for a full pack hash. In both modes `--check-only` includes the full hash.
 
 ## Five-request regression
 
-**Known failure on the tested 7.2.0.dev0 build.** The reference IDs
+**Known failure on both tested builds (7.2.0.dev0 and 7.2.1).** The reference IDs
 are frozen from HIP 6.4. On the RX 9070 XT the first control warm-up
 difference was at zero-based index 11 (2321 to 22561). In a separate
 diagnostic with top-five log probabilities, the two 7.2 profiles agreed

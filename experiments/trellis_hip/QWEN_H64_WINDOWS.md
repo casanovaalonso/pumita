@@ -32,7 +32,7 @@ reports 70253211 and hipBLASLt reports 100202 (1.2.2, revision 98f923c854).
 The earlier preview reported 70226024 and 100200. Keep their output trees
 separate. Record the actual DLL hashes for each run.
 
-**Migration status.** The HIP 7.2 layer-zero encoder reproduced the
+**Migration status.** The HIP 7.2.1 layer-zero encoder reproduced the
 reference bank and the grouped GPU reader passed the real-layer check.
 The full server still differs from the frozen HIP 6.4 reference.
 See [the regression](QWEN_H64_SERVE.md#five-request-regression).
