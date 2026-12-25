@@ -8,15 +8,12 @@ import subprocess
 import sys
 import tempfile
 
-from qwen_bf16_shards import _unique
-from qwen_bf16_verify_banks import digest, reference
+from qwen_h64_contract import BANK_BYTES, digest, reference, unique_object
 from serve_qwen_h64 import SDK_DLLS, evaluation_environment, verify_digest
-
-BANK_BYTES = 256 * 3 * 2048 * 512 // 64 * 18
 
 
 def load(path):
-    return json.loads(path.read_bytes(), object_pairs_hook=_unique)
+    return json.loads(path.read_bytes(), object_pairs_hook=unique_object)
 
 
 def write(path, record):

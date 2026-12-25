@@ -23,8 +23,9 @@ python -EBs -m unittest discover -s tests -p 'test_qwen_h64*.py'
 ## Build Caldera
 
 Use a dedicated Caldera checkout. The paired revision
-`a43d13cc5d8330f9fb888d9141db8b48be600625` includes the HIP GDN rounding
-fix, the `gdn_hip_rounding` test target and post-graph error handling. Use the same HIP 7.2.1 development SDK for
+`751c395a0983b88072f3ac0a36992d57183eeed8` includes the HIP GDN rounding
+fix, the `gdn_hip_rounding` test target, post-graph error handling and
+CPU expert-layout checks in the HIP build. Use the same HIP 7.2.1 development SDK for
 both builds. A PyTorch installation alone is insufficient. Use the [AMD Windows 7.2.1 packages](https://rocm.docs.amd.com/projects/radeon-ryzen/en/docs-7.2.1/docs/install/installrad/windows/install-pytorch.html)
 for the reference development environment. The SDK lock covers the four AMD
 packages only. It does not install PyTorch, a driver or a system-wide SDK.
@@ -86,10 +87,22 @@ STQ PAIR1 base for the sections outside the routed experts.
 $banks = 'D:\work\qwen4\banks'
 $base = 'D:\models\Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt'
 $pack = 'D:\models\reconstructed.basalt'
+python -IBS experiments/trellis_hip/qwen_h64_contract.py --banks $banks --manifest-sha256 906c675cd7ddd375053c55fd24bd811e6d06dd7069d3de8ee9229e63177aeb4c
+if ($LASTEXITCODE) { throw 'Official bank digest check failed' }
 python -IB "$c/tools/convert/trellis_h64.py" --source $banks --check-layer 0
+if ($LASTEXITCODE) { throw 'Caldera layer check failed' }
 python -IB "$c/tools/convert/trellis_h64.py" --source $banks --base $base --out $pack
+if ($LASTEXITCODE) { throw 'Packaging failed' }
 Get-FileHash -Algorithm SHA256 $pack
 ```
+
+The bank check uses only the standard library. The pinned digest above
+identifies the exact original manifest bytes, including whitespace. For a
+new export use its independently recorded digest. Omitting the pin checks
+internal consistency only. The reader also checks scale bits and the
+converter binds non-expert sections to the base header. Use a new output
+directory when the verification code changes. Old verification receipts
+cannot authorize reuse with a different implementation.
 
 The official uniform pack has 25,322,475,195 bytes and SHA-256
 `26538914d9144684534b92e4fcd90d4316690e596d0ac90277bbbb3e4eb734f3`.

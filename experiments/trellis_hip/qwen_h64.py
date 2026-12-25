@@ -9,12 +9,9 @@ from time import perf_counter as clock
 import numpy as np
 
 from hip_encoder import HipEncoder
-from qwen_bf16_shards import MID, WIDTH
+from qwen_h64_contract import LEVELS, MATRIX_BYTES as SIZE, MID, TABLE_SHA256, WIDTH
 
 BATCH = 16
-SIZE = WIDTH * MID // 64 * 18
-LEVELS = Path(__file__).resolve().parents[2] / "formats/trellis-h64-v1/levels.f32le"
-TABLE_SHA256 = "ccf5da1fcfc0fc380f2d51db3054ed2da64ea109a046a8523e7c1946a86d039f"
 
 
 def load_levels(path=LEVELS):
@@ -41,6 +38,16 @@ def check_repeat(a, b):
 
 def encode(session, w, gram, counts, refit=False, adaptive=False, device_adaptive=False,
            output_h128=False):
+    # Zero means an unseen expert and uses the caller's identity moment.
+    # Reject corrupt counts before clipping: negative counts are not unseen data.
+    counts = np.asarray(counts)
+    if (counts.shape != (BATCH,) or counts.dtype.kind not in "iu"
+            or np.any(counts < 0) or np.any(counts > 0xffffffff)):
+        raise ValueError("Expected one nonnegative uint32 calibration count per expert")
+    gram = np.asarray(gram)
+    if (gram.ndim != 3 or gram.shape[0] != BATCH or gram.shape[1] != gram.shape[2]
+            or gram.dtype.kind != "f" or not np.isfinite(gram).all()):
+        raise ValueError("Expected finite square moment matrices per expert")
     start = clock()
     n = counts.clip(min=1)
     if adaptive:

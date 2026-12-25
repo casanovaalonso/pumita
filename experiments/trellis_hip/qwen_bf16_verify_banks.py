@@ -1,37 +1,17 @@
 """Re-encode one layer at a time and compare against read-only historical banks."""
 import argparse
-import hashlib
 import json
 from pathlib import Path
-import re
 import shutil
 
 from qwen_bf16_run import (BASE_HEADER, FIT_SHA256, TABLE_SHA256, call, check_chain,
                            check_sdk, log, prepare_inputs, verify_inventory)
 from qwen_bf16_encode import atomic_write
-from qwen_bf16_shards import _unique
-
-
-def digest(path):
-    with path.open('rb') as f:
-        return hashlib.file_digest(f, 'sha256').hexdigest()
+from qwen_h64_contract import digest, reference, unique_object
 
 
 def load(path):
-    return json.loads(path.read_bytes(), object_pairs_hook=_unique)
-
-
-def reference(folder):
-    path = folder / 'manifest.json'
-    manifest = load(path)
-    if (manifest.get('format') != 'trellis-h64-circular-v1'
-        or manifest.get('table_sha256') != TABLE_SHA256
-        or manifest.get('base_header_sha256') != BASE_HEADER
-        or set(manifest.get('layers', {})) != {str(i) for i in range(40)}
-        or any(not isinstance(v, str) or not re.fullmatch('[0-9a-f]{64}', v)
-               for v in manifest['layers'].values())):
-        raise ValueError('Invalid historical manifest')
-    return manifest, digest(path)
+    return json.loads(path.read_bytes(), object_pairs_hook=unique_object)
 
 
 def compare(folder, manifest, layer, actual):
@@ -65,12 +45,14 @@ def check_space(out, layer):
 
 
 def check_receipt(rec, identity, i, cap):
-    encoder = rec.get('encoder', {})
+    encoder = rec.get('encoder')
+    if not isinstance(encoder, dict):
+        raise ValueError(f'Invalid encoder receipt at layer {i}')
     for key, value in dict(layer=i, hip_sha256=identity['hip_sha256'], hip_runtime=70253211,
                            encoder_sha256=identity['encoder_sha256'], table_sha256=TABLE_SHA256,
                            bank_sha256=rec['bank_sha256'], inputs_sha256=cap['inputs_sha256'],
                            ids_sha256=cap['ids_sha256'], fit_sha256=FIT_SHA256).items():
-        if encoder.get(key) != value:
+        if type(encoder.get(key)) is not type(value) or encoder[key] != value:
             raise ValueError(f'Verification receipt mismatch at layer {i}: {key}')
 
 
@@ -94,7 +76,7 @@ def run(args):
                     scripts={name: digest(Path(__file__).parent / name) for name in (
                         'qwen_bf16_verify_banks.py', 'qwen_bf16_run.py', 'qwen_bf16_forward.py',
                         'qwen_bf16_encode.py', 'qwen_bf16_shards.py', 'qwen_bf16_ple.py',
-                        'qwen_h64.py', 'qwen_hip_sdk.py')})
+                        'qwen_h64.py', 'qwen_hip_sdk.py', 'qwen_h64_contract.py', 'hip_encoder.py')})
     if marker.exists():
         if any((out / d).is_symlink() or (out / d).is_junction()
                for d in ('capture', 'banks', 'verified')):
@@ -123,7 +105,8 @@ def run(args):
             if not path.exists():
                 continue
             rec = load(path)
-            if i != completed or rec.get('layer') != i or rec.get('manifest_sha256') != manifest_hash:
+            if (not isinstance(rec, dict) or type(rec.get('layer')) is not int
+                    or i != completed or rec['layer'] != i or rec.get('manifest_sha256') != manifest_hash):
                 raise ValueError('Invalid verification receipt chain')
             compare(history, manifest, i, rec.get('bank_sha256'))
             cap = load(out / 'capture' / f'layer-{i:02}.json')

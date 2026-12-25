@@ -54,3 +54,43 @@ class ResumeTests(unittest.TestCase):
             self.write(1, **kwargs)
             with self.assertRaises(ValueError):
                 check_chain(self.folder, self.base, 16, self.base["fit_sha256"])
+
+    def test_reject_equal_values_with_wrong_json_types(self):
+        for key, value in (("layer", False), ("batch", 16.0), ("tokens", 262144.0),
+                           ("teacher", 1), ("torch", ["torch"]), ("transformers", {})):
+            self.write(0, **{key: value})
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                check_chain(self.folder, self.base, 16, self.base["fit_sha256"])
+
+    def test_reject_malformed_receipts_with_value_error(self):
+        path = self.folder/"layer-00.json"
+        for value in (None, [], "receipt", 42):
+            path.write_text(json.dumps(value))
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "JSON object"):
+                check_chain(self.folder, self.base, 16, self.base["fit_sha256"])
+        for value in (None, 42, [], "invalid"):
+            self.write(0, residual_sha256=value)
+            with self.subTest(residual=value), self.assertRaisesRegex(ValueError, "residual digest"):
+                check_chain(self.folder, self.base, 16, self.base["fit_sha256"])
+        self.write(0)
+        record = json.loads(path.read_bytes())
+        del record["residual_sha256"]
+        path.write_text(json.dumps(record))
+        with self.assertRaisesRegex(ValueError, "residual digest"):
+            check_chain(self.folder, self.base, 16, self.base["fit_sha256"])
+
+    def test_reject_duplicate_receipt_keys(self):
+        path = self.folder/"layer-00.json"
+        record = path.read_text()
+        path.write_text(record[:-1] + ', "layer": 0}')
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+            check_chain(self.folder, self.base, 16, self.base["fit_sha256"])
+
+
+    def test_require_explicit_null_parent_for_first_layer(self):
+        path = self.folder/"layer-00.json"
+        record = json.loads(path.read_bytes())
+        del record["parent_residual"]
+        path.write_text(json.dumps(record))
+        with self.assertRaisesRegex(ValueError, "Incompatible capture chain"):
+            check_chain(self.folder, self.base, 16, self.base["fit_sha256"])

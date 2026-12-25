@@ -10,6 +10,7 @@ from time import perf_counter
 
 import numpy as np
 
+from qwen_h64_contract import FORMAT
 from qwen_hip_sdk import check_encoder_imports, load_runtime
 from qwen_h64 import (BATCH, SIZE, TABLE_SHA256, check_repeat, encode, hidden, moment,
                       open_encoders)
@@ -171,7 +172,7 @@ def run(args):
     rows = routed_rows(ids)
     counts = np.array(list(map(len, rows)))
     shards = {Path(t.filename).name for t in (gu, down, router)}
-    meta.update(format="trellis-h64-circular-v1", source="BF16", captures="BF16",
+    meta.update(format=FORMAT, source="BF16", captures="BF16",
                 hip_runtime=version, hip_sha256=digest(Path(runtime._name)),
                 encoder_sha256=digest(args.encoder/"trellis_tiled.dll"), table_sha256=TABLE_SHA256,
                 shard_sha256={k: inv["shards"][k]["sha256"] for k in sorted(shards)},

@@ -11,14 +11,14 @@ import subprocess
 import sys
 import time
 
-from qwen_bf16_shards import verify_inventory
+from qwen_bf16_shards import _unique, verify_inventory
 from qwen_h64 import load_levels
+from qwen_h64_contract import BASE_HEADER, FORMAT, reference, validate_manifest
 from qwen_hip_sdk import check_sdk
 from qwen_bf16_encode import FIT_SHA256, TABLE_SHA256, atomic_write
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = Path(__file__).resolve().parent
-BASE_HEADER = "e4a5e833d00a5ab76a8179b61ea30707bae0999deb68bd9b3a9ca4d1a17d2700"
 
 
 def log(*message):
@@ -54,17 +54,20 @@ def check_chain(directory, inv, batch, fit, *, teacher_hip=None):
         path = directory / f"layer-{i:02}.json"
         if not path.exists():
             continue
-        record = json.loads(path.read_bytes())
+        record = json.loads(path.read_bytes(), object_pairs_hook=_unique)
+        if not isinstance(record, dict):
+            raise ValueError(f"Invalid capture receipt at layer {i}: expected a JSON object")
         if i == 0:
             for key in ("teacher", "torch", "transformers"):
-                if not record.get(key):
+                if not isinstance(record.get(key), str) or not record[key]:
                     raise ValueError(f"Missing teacher provenance: {key}")
                 expected.setdefault(key, record[key])
         fields = dict(expected, layer=i, parent_residual=parent)
-        if i != completed or any(k not in record or record[k] != v for k, v in fields.items()):
+        if i != completed or any(k not in record or type(record[k]) is not type(v) or record[k] != v
+                                 for k, v in fields.items()):
             raise ValueError(f"Incompatible capture chain at layer {i}")
-        parent = record["residual_sha256"]
-        if not re.fullmatch("[0-9a-f]{64}", parent):
+        parent = record.get("residual_sha256")
+        if not isinstance(parent, str) or not re.fullmatch("[0-9a-f]{64}", parent):
             raise ValueError(f"Invalid residual digest at layer {i}")
         completed += 1
     return completed
@@ -130,16 +133,17 @@ def run(args, root, out):
                  "--stop", i+1, "--batch", args.batch)
         call("qwen_bf16_encode.py", enc, "--root", root, "--inventory", inventory,
              "--capture", out/"capture", "--layer", i, "--out", banks, "--encoder", encoder)
-        receipt = json.loads((banks/f"layer-{i:02}.json").read_bytes())
+        receipt = json.loads((banks/f"layer-{i:02}.json").read_bytes(), object_pairs_hook=_unique)
         hashes[str(i)] = receipt["bank_sha256"]
         log("Ready", i, hashes[str(i)], "unseen", receipt["unseen"])
     if check_chain(out/"capture", inv, args.batch, FIT_SHA256, teacher_hip=teacher_hip) != 40:
         raise ValueError("Missing teacher receipt")
-    payload = dict(format="trellis-h64-circular-v1", table_sha256=TABLE_SHA256,
+    payload = dict(format=FORMAT, table_sha256=TABLE_SHA256,
                    base_header_sha256=BASE_HEADER, layers=hashes)
+    validate_manifest(payload)
     target = banks/"manifest.json"
     if target.exists():
-        if json.loads(target.read_bytes()) != payload:
+        if reference(banks)[0] != payload:
             raise ValueError("Existing manifest disagrees with validated layers")
     else:
         atomic_write(target, json.dumps(payload, indent=2).encode())

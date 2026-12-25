@@ -166,6 +166,20 @@ class SimulatedRun(unittest.TestCase):
             verify.run(self.args)
         self.assertFalse(self.calls)
 
+    def test_equal_but_wrong_receipt_types_never_resume(self):
+        verify.run(self.args)
+        self.calls.clear()
+        path = self.args.out/'verified'/'layer-00.json'
+        original = path.read_bytes()
+        for target, key, wrong in (('root', 'layer', False), ('encoder', 'hip_runtime', 70253211.0),
+                                   ('root', 'encoder', None)):
+            record = json.loads(original)
+            (record if target == 'root' else record[target])[key] = wrong
+            path.write_text(json.dumps(record))
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'receipt'):
+                verify.run(self.args)
+            self.assertFalse(self.calls)
+
     def test_bad_receipt_rejected_before_child(self):
         verify.run(self.args)
         self.calls.clear()

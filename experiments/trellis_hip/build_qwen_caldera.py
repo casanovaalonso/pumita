@@ -10,7 +10,7 @@ import subprocess
 from qwen_hip_sdk import check_sdk
 
 TABLE = Path(__file__).resolve().parents[2]/"formats/trellis-h64-v1/levels.f32le"
-TESTS = ("trellis_h64_cpu", "trellis_h64_parity", "trellis_h64_grouped",
+TESTS = ("expert_layout_test", "trellis_h64_cpu", "trellis_h64_parity", "trellis_h64_grouped",
          "qwen4exp_mapped_picks_test", "gdn_hip_rounding")
 
 
@@ -98,7 +98,7 @@ def main():
             raise ValueError(f"Unexpected HIP imports in {binary}")
     for directory in (engine.parent, build):
         stage_runtime(runtime, directory)
-    run("ctest", "--test-dir", build, "-R", "^(trellis_h64_(cpu|mode)|qwen4exp_mapped_picks_test)$",
+    run("ctest", "--test-dir", build, "-R", "^(expert_layout_test|trellis_h64_(cpu|mode)|qwen4exp_mapped_picks_test)$",
         "--no-tests=error", "--output-on-failure")
     files = (engine, runtime, sdk/"bin/libhipblaslt.dll", sdk/"bin/amd_comgr0702.dll",
              compiler, TABLE, *(build/(name+".exe") for name in TESTS))

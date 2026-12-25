@@ -13,7 +13,7 @@ import numpy as np
 
 from qwen_bf16_encode import TOP_K, bf16, check_bank, digest, require_fields
 from qwen_bf16_shards import EXPERTS, LAYERS, MID, WIDTH, _unique, layer_weights, load_inventory
-from qwen_bf16_verify_banks import reference
+from qwen_h64_contract import reference
 from qwen_h64 import SIZE, TABLE_SHA256, load_levels
 from qwen_moment_parity import _circular
 
