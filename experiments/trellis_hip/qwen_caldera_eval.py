@@ -12,8 +12,10 @@ import numpy as np
 
 from qwen_bf16_encode import ROOT, digest
 
-WORK = ROOT/"build/qwen4-bf16-full"
-FORK = ROOT/"build/caldera-fork"
+from serve_qwen_h64 import SDK_DLLS, evaluation_environment
+
+WORK = Path(os.environ.get("H64_WORK", ROOT/"build/qwen4-bf16-full")).resolve()
+FORK = Path(os.environ.get("H64_CALDERA", ROOT/"build/caldera-fork")).resolve()
 ENGINE = FORK/"bin/basalt.exe"
 MODELS = {"h64": WORK/"Qwen4-35B-A3B-Trellis-H64.basalt",
           "stq": ROOT/"build/Qwen4-Caldera-STQ3/Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt"}
@@ -65,42 +67,66 @@ def request(process, command, ids):
                 reused=int(w[8]), tokens=tokens, protocol=w)
 
 
-def run(model, folder, start, count, generate):
-    from tokenizers import Tokenizer
+def check_scores(reply):
+    done = reply["protocol"]
+    if (len(done) != 17 or done[5:9] != ["length", "0", "0", "0"]
+            or done[14:] != ["129", "0", "127"]
+            or reply["prompt"] != 129 or reply["generated"] != 127 or reply["finish"] != "length"
+            or reply["reused"] or len(reply["tokens"]) != 127 or not any(reply["tokens"])
+            or not all(0 <= token < 248320 for token in reply["tokens"])):
+        raise ValueError(f"Unexpected forced score response: {reply['protocol']}")
+
+
+def run(model, folder, start, count, generate, *, profile=None, monitor=True):
+    env = evaluation_environment(ENGINE)
     path = WORK/"corpus/eval.i32"
-    if digest(path) != EVAL or os.environ.get("HIP_VISIBLE_DEVICES") != "1":
-        raise ValueError("Check evaluation inputs and the HIP 6.4 adapter index")
+    if not 0 <= start < start+count <= 2048 or count > 64:
+        raise ValueError("Invalid evaluation range")
+    if digest(path) != EVAL:
+        raise ValueError("Check evaluation inputs")
     data = np.fromfile(path, dtype="<i4").reshape(2048, 256)
+    if monitor:
+        # Windows counters are optional. Fail before launch if the tool is missing.
+        import bench_package
     folder.mkdir(parents=True, exist_ok=False)
     rows = folder/"rows.bin"
     pack = MODELS[model]
     args = [str(ENGINE), "--serve", "--model", str(pack), "--gpu", "0",
             "--max-context", "512", "--prompt-cache", "0", "--spec", "0",
             "--ple-io", "direct", "--ppl-out", str(rows)]
-    report = dict(model=model, bytes=pack.stat().st_size, engine_sha256=digest(ENGINE),
+    if profile:
+        args += ["--expert-profile", str(profile)]
+    report = dict(passed=False, model=model, bytes=pack.stat().st_size, engine_sha256=digest(ENGINE),
+                  model_sha256=digest(pack), profile_sha256=digest(profile) if profile else None,
+                  argv=args, sdk=SDK_DLLS, visible=env["HIP_VISIBLE_DEVICES"],
                   eval_sha256=EVAL, start=start, count=count, generation=[], scores=[], peaks={})
     with (folder/"engine.log").open("xb") as log:
         begin = perf_counter()
-        proc = subprocess.Popen(args, cwd=FORK, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        proc = subprocess.Popen(args, cwd=FORK, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                 stderr=log, text=True, encoding="utf-8", errors="replace", bufsize=1)
         stop = threading.Event()
         meter = threading.Thread(target=measure, args=(proc, stop, report["peaks"]), daemon=True)
-        meter.start()
+        if monitor:
+            meter.start()
         try:
-            receive(proc, "READY")
+            ready, _ = receive(proc, "READY")
+            if ready != ["READY", "512", "stop"]:
+                raise ValueError(f"Unexpected server context: {ready}")
             report["load_s"] = perf_counter()-begin
             print(model, "ready", report["load_s"], flush=True)
             if generate:
+                from tokenizers import Tokenizer
                 tok = Tokenizer.from_file(str(ROOT/"build/Qwen4-35B-A3B-BF16/tokenizer-compat/tokenizer.json"))
                 for i in [0, 1, 2, 3]:
                     reply = request(proc, "GEN 64 temperature=0", data[i, :128])
-                    if not reply["tokens"] or reply["prompt"] != 128 or reply["reused"]:
+                    if not any(reply["tokens"]) or reply["prompt"] != 128 or reply["reused"]:
                         raise ValueError(f"Unexpected generation: {reply}")
                     reply.update(window=i, continuation=tok.decode(reply["tokens"]))
                     report["generation"].append(reply)
                     print(model, i, reply["protocol"], flush=True)
             for i, ids in enumerate(data[start:start+count]):
                 reply = request(proc, "GEN 1 score=128 score_top=0 ppl_t=16", ids)
+                check_scores(reply)
                 if rows.stat().st_size != (i+1)*WINDOW_BYTES:
                     raise ValueError(f"Unexpected score length: {rows.stat().st_size}")
                 report["scores"].append(reply["wall_s"])
@@ -116,10 +142,19 @@ def run(model, folder, start, count, generate):
                         proc.kill()
                     proc.wait()
             stop.set()
-            meter.join()
+            if monitor:
+                meter.join()
+            report["exit"] = proc.returncode
             (folder/"run.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     if proc.returncode:
         raise RuntimeError(f"Engine exit {proc.returncode}")
+    text = (folder/"engine.log").read_text(errors="replace")
+    if profile and f"{profile.name}: 10240 ranked pairs" not in text:
+        raise ValueError("Selected expert profile missing from Caldera log")
+    if "9070 XT" not in text or "/ runtime 70253.21" not in text:
+        raise ValueError("Expected RX 9070 XT and HIP 7.2.1 in the Caldera log")
+    report.update(passed=True, rows_sha256=digest(rows))
+    (folder/"run.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
 
 
@@ -130,10 +165,13 @@ if __name__ == "__main__":
     p.add_argument("--model", choices=MODELS, required=True)
     p.add_argument("--start", type=int, default=0)
     p.add_argument("--count", type=int, default=4)
+    p.add_argument("--profile", type=Path)
+    p.add_argument("--monitor", action="store_true", help="Collect optional Windows counters from tools")
     p.add_argument("--generate", action="store_true")
     a = p.parse_args()
     if not (0 <= a.start and 1 <= a.count <= 64 and a.start+a.count <= 2048):
         p.error("Invalid evaluation range")
     with (WORK/"gpu.lock").open("r+b") as lock:
         msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-        run(a.model, a.out.resolve(), a.start, a.count, a.generate)
+        run(a.model, a.out.resolve(), a.start, a.count, a.generate,
+            profile=a.profile.resolve() if a.profile else None, monitor=a.monitor)

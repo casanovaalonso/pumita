@@ -9,17 +9,10 @@ con las referencias anteriores, incluidos 4.096 de calentamiento.
 
 ## Reproducción histórica con HIP 6.4
 
-Desde la raíz del repositorio en este equipo, el [lanzador](serve_qwen_h64.py)
-inicia el servidor de entrada y salida estándar de Basalt. Usa el modelo
-H64, la tarjeta HIP 1 visible como 0 y contexto 1024. Requiere los binarios
-locales validados. Los ejecutables y el modelo no se distribuyen en este repositorio.
-Para otra compilación se puede seguir la [guía del perfil](QWEN_PLACEMENT.md#try-the-frequency-profile).
-Con `--control` selecciona A. Con `--verify-model` lee
-también el modelo completo para comprobar su SHA-256 antes de arrancar.
-
-```powershell
-& .venv-agent/Scripts/python.exe experiments/trellis_hip/serve_qwen_h64.py --legacy-64
-```
+La revisión histórica `b04361f` conserva la receta con HIP 6.4.
+Para ejecutar la versión de ingeniería usa [la guía de HIP 7.2.1](QWEN_H64_WINDOWS.md)
+y [el lanzador actual](QWEN_H64_SERVE.md). Los datos siguientes corresponden
+exclusivamente al ensayo histórico.
 
 El lanzador comprueba el tamaño del modelo y los hashes del motor, perfil
 y bibliotecas. Se probaron ambos modos con un calentamiento real de 64 IDs.

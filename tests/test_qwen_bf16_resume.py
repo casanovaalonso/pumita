@@ -28,6 +28,21 @@ class ResumeTests(unittest.TestCase):
     def test_chain(self):
         self.assertEqual(check_chain(self.folder, self.base, 16, self.base["fit_sha256"]), 2)
 
+    def test_production_requires_matching_teacher_build(self):
+        def check():
+            return check_chain(self.folder, self.base, 16, self.base["fit_sha256"], teacher_hip="a"*64)
+        (self.folder/"layer-01.json").unlink()
+        with self.assertRaises(ValueError):
+            check()
+        self.write(0, torch="2.9.1+rocm7.2.1", hip_runtime=70253211, hip_sha256="a"*64)
+        self.assertEqual(check(), 1)
+        for key, value in (("torch", "2.9.1+rocmsdk20260116"), ("hip_runtime", 70226024),
+                           ("hip_sha256", "b"*64)):
+            provenance = dict(torch="2.9.1+rocm7.2.1", hip_runtime=70253211, hip_sha256="a"*64)
+            self.write(0, **{**provenance, key: value})
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                check()
+
     def test_gap(self):
         self.write(3)
         with self.assertRaises(ValueError):

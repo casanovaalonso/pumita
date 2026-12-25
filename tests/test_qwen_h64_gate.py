@@ -13,8 +13,8 @@ import numpy as np
 
 class H64GateTests(unittest.TestCase):
     def test_local_default_changes_only_the_profile(self):
-        primary = server.command()
-        control = server.command(control=True)
+        primary = server.serve_command("engine", "model", server.FREQUENCY, 0)
+        control = server.serve_command("engine", "model", server.CONTROL, 0)
         i = primary.index("--expert-profile") + 1
         self.assertEqual(primary[i], str(server.FREQUENCY))
         self.assertEqual(control[i], str(server.CONTROL))

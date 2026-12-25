@@ -34,8 +34,8 @@ EXPECTED = {
 }
 
 
-def pinned(name):
-    data = (BUILD / name).read_bytes()
+def pinned(name, build=None):
+    data = ((BUILD if build is None else build) / name).read_bytes()
     if sha256(data).hexdigest() != PINS[name]:
         raise ValueError(f"Unexpected source digest for {name}")
     return data
@@ -76,9 +76,9 @@ class Exclusions:
         self.grams.update(grams)
 
 
-def exclusions():
+def exclusions(build=None):
     block = Exclusions()
-    prior = json.loads(pinned("moe35-data/originals.json"))["records"]
+    prior = json.loads(pinned("moe35-data/originals.json", build))["records"]
     for row in prior:
         # Older records have no origin field. Code IDs retain the owner and repository.
         if row["id"].startswith("git:"):
@@ -87,11 +87,11 @@ def exclusions():
         if "origin" in row:
             block.keys.add(("project", _project(row["origin"])))
         block.grams.update(spans(pack(row["tokens"])))
-    raw = pinned("trellis-hip/qwen-three/fresh/ids.bin")
+    raw = pinned("trellis-hip/qwen-three/fresh/ids.bin", build)
     if struct.unpack_from("<4i", raw) != (248320, 256, 128, 127):
         raise ValueError("Invalid trace token header")
     pool = [WINDOW.pack(*r) for r in WINDOW.iter_unpack(raw[16:])]
-    selected = json.loads(pinned("trellis-hip/qwen-three/fresh/manifest.json"))
+    selected = json.loads(pinned("trellis-hip/qwen-three/fresh/manifest.json", build))
     candidates = {sha256(w).hexdigest(): w for w in pool[88:]}
     for window in pool[:88] + [candidates[r["tokens_sha256"]] for r in selected]:
         block.grams.update(spans(window))
@@ -119,10 +119,11 @@ def materialize(name, manifest, texts, block, encode=None):
     return bytes(payload)
 
 
-def prepare(encode=None):
-    fit = json.loads(pinned("ldlq35/largefit/strict/manifest.json"))
-    dev = json.loads(pinned("expanded-data/strict/originals.json"))
-    old = json.loads(pinned("ldlq35/largefit/manifest.json"))
+def prepare(encode=None, build=None):
+    build = BUILD if build is None else build
+    fit = json.loads(pinned("ldlq35/largefit/strict/manifest.json", build))
+    dev = json.loads(pinned("expanded-data/strict/originals.json", build))
+    old = json.loads(pinned("ldlq35/largefit/manifest.json", build))
     earlier = {r["id"]: r for r in old["records"]}
     current = {r["id"]: r for r in fit["records"]}
     removed = sorted(earlier.keys() - current.keys())
@@ -135,11 +136,11 @@ def prepare(encode=None):
                   previous_fit=dict(removed=removed, added=sorted(current.keys() - earlier.keys())),
                   exclusions=dict(prior_qwen4_windows=236, prior_layer_windows=88+48,
                                   shared_32_token_spans=0, shared_fit_eval_origins=0))
-    block = exclusions()
+    block = exclusions(build)
     arrays = {}
-    docs = BUILD / "expanded-data/strict/docs"
+    docs = build / "expanded-data/strict/docs"
     for name, manifest, texts in (
-        ("fit", fit, (BUILD / "ldlq35/largefit/strict/fit.txt").read_bytes().splitlines()),
+        ("fit", fit, (build / "ldlq35/largefit/strict/fit.txt").read_bytes().splitlines()),
         ("eval", dev, ((docs / f"{i:04d}.txt").read_bytes() for i in range(2048))),
     ):
         start = len(block.grams)
@@ -189,12 +190,15 @@ def verify_export(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--source-build", type=Path, help="Historical build directory containing pinned inputs")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--verify", action="store_true", help="Reconstruct from historical inputs and compare")
     modes.add_argument("--verify-export", action="store_true", help="Check pinned export only, without sources")
     parser.add_argument("--tokenizer", type=Path, help="Require a local tokenizer-compat/tokenizer.json")
     args = parser.parse_args()
     if args.verify_export:
+        if args.source_build:
+            parser.error("--source-build requires historical reconstruction")
         if args.tokenizer:
             parser.error("--tokenizer requires source texts. Use --verify --tokenizer PATH")
         try:
@@ -205,16 +209,18 @@ def main():
         return
     if not args.verify and args.out.exists():
         parser.error("Choose a new output directory or use --verify")
+    compat = (args.source_build / "Qwen4-35B-A3B-BF16/tokenizer-compat/tokenizer.json"
+              if args.source_build is not None else COMPAT)
     encode = None
-    if args.tokenizer or COMPAT.exists():
+    if args.tokenizer or compat.exists():
         from tokenizers import Tokenizer
-        path = args.tokenizer or COMPAT
+        path = args.tokenizer or compat
         tokenizer = Tokenizer.from_file(str(path))
         print("Checking local tokenizer", file_digest(path))
         encode = lambda text: tokenizer.encode(text, add_special_tokens=False).ids
     else:
         print("Using pinned token windows. Run --verify --tokenizer PATH when tokenizer-compat is available.")
-    arrays, report = prepare(encode)
+    arrays, report = prepare(encode, args.source_build)
     if args.verify:
         manifest = args.out / "manifest.json"
         if json.loads(manifest.read_bytes()) != report:

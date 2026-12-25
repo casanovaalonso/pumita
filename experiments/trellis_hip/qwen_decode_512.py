@@ -7,10 +7,10 @@ from time import perf_counter
 
 import numpy as np
 
-from qwen_caldera_eval import EVAL, MODELS, ROOT, WORK, digest, receive, request
+from qwen_caldera_eval import ENGINE, EVAL, MODELS, ROOT, WORK, digest, receive, request
 from qwen_caldera_tasks import bounded, exclusive, file_identity
+from serve_qwen_h64 import evaluation_environment
 
-ENGINE = ROOT / "build/caldera-fast/bin/basalt-mixed.exe"
 LEGS = ("01-stq", "02-h64", "03-h64", "04-stq", "05-stq-profile", "06-h64-profile")
 
 
@@ -58,7 +58,7 @@ def run(folder, leg, prompts, manifest, engine=ENGINE, profile=None):
     print(leg, "loading", flush=True)
     t = perf_counter()
     with (folder / f"{leg}.log").open("xb") as log, subprocess.Popen(
-            args, cwd=ENGINE.parents[1], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            args, cwd=ENGINE.parents[1], env=evaluation_environment(engine), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=log, text=True, encoding="utf-8", errors="replace", bufsize=1) as proc:
         try:
             ready, _ = bounded(proc, receive, "READY")

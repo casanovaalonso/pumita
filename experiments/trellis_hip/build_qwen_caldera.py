@@ -10,7 +10,7 @@ import subprocess
 from qwen_hip_sdk import check_sdk
 
 TABLE = Path(__file__).resolve().parents[2]/"formats/trellis-h64-v1/levels.f32le"
-TESTS = ("trellis_h64_cpu", "trellis_h64_parity", "trellis_h64_grouped")
+TESTS = ("trellis_h64_cpu", "trellis_h64_parity", "trellis_h64_grouped", "qwen4exp_mapped_picks_test")
 
 
 def digest(path):
@@ -34,10 +34,10 @@ def toolchain(sdk):
     libraries = sdk/"lib/llvm/amdgcn/bitcode"
     runtime = check_sdk(sdk/"bin")
     for item in (clang/"clang.exe", clang/"clang++.exe", sdk/"lib/amdhip64.lib",
-                 sdk/"bin/libhipblaslt.dll", sdk/"lib/cmake/hip/hip-config.cmake",
+                 sdk/"bin/libhipblaslt.dll", sdk/"bin/amd_comgr0702.dll", sdk/"lib/cmake/hip/hip-config.cmake",
                  sdk/"lib/cmake/hipblaslt/hipblaslt-config.cmake", libraries):
         if not item.exists():
-            raise ValueError(f"Incomplete 7.2 development SDK: missing {item}")
+            raise ValueError(f"Incomplete 7.2.1 development SDK: missing {item}")
     flags = [f"--rocm-path={root}", f"--hip-path={root}",
              f"--rocm-device-lib-path={libraries.as_posix()}"]
     env = dict(os.environ, HIP_PATH=str(sdk), ROCM_PATH=str(sdk), HIP_PLATFORM="amd",
@@ -91,9 +91,10 @@ def main():
             raise ValueError(f"Unexpected HIP imports in {binary}")
     for directory in (engine.parent, build):
         stage_runtime(runtime, directory)
-    run("ctest", "--test-dir", build, "-R", "^trellis_h64_(cpu|mode)$",
+    run("ctest", "--test-dir", build, "-R", "^(trellis_h64_(cpu|mode)|qwen4exp_mapped_picks_test)$",
         "--no-tests=error", "--output-on-failure")
-    files = (engine, runtime, sdk/"bin/libhipblaslt.dll", compiler, TABLE)
+    files = (engine, runtime, sdk/"bin/libhipblaslt.dll", sdk/"bin/amd_comgr0702.dll",
+             compiler, TABLE, *(build/(name+".exe") for name in TESTS))
     report = {str(path): digest(path) for path in files}
     (build/"h64-build.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("Basalt SHA-256", report[str(engine)])

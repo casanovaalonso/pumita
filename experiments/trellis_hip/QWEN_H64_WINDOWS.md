@@ -1,6 +1,6 @@
 # Qwen4 H64 on the RX 9070 XT
 
-This path targets Windows x64, one gfx1201 card, HIP SDK 7.2 and Caldera.
+This path targets Windows x64, one gfx1201 card, HIP SDK 7.2.1 and Caldera.
 The legacy GGUF and Vulkan experiments are independent of these commands.
 Run commands from the Quantizame Esta root. Use an x64 Visual Studio
 developer PowerShell with CMake and Ninja. Check the exit status after each
@@ -16,24 +16,25 @@ absent. The PyTorch PLE tests run separately in the teacher environment.
 
 ```powershell
 python -I -m pip install --only-binary=:all: --require-hashes -r requirements/h64-cpu-win.lock
-python -EBs -m unittest tests.test_qwen_bf16_corpus tests.test_qwen_bf16_encode tests.test_qwen_bf16_metrics tests.test_qwen_bf16_pipeline tests.test_qwen_bf16_resume tests.test_qwen_bf16_shards
+python -EBs -m unittest tests.test_qwen_bf16_corpus tests.test_qwen_bf16_encode tests.test_qwen_bf16_metrics tests.test_qwen_bf16_pipeline tests.test_qwen_bf16_resume tests.test_qwen_bf16_shards tests.test_qwen_hip_sdk tests.test_qwen_moments_build tests.test_qwen_moment_parity tests.test_qwen_rocblas
 python -EBs -m unittest discover -s tests -p 'test_qwen_h64*.py'
 ```
 
 ## Build Caldera
 
-Use a dedicated checkout of the [corrected Caldera fork](https://github.com/casanovaalonso/caldera/tree/89631f5c44d253d16bfc7ec3ed37cac9829b7625)
-or its H64 engineering branch. Use the same HIP 7.2 development SDK for
+Use a dedicated checkout of the Caldera H64 engineering branch at
+`78e8b3866b495aa6a98ef43296f4e6ecfd35aef6` or a compatible descendant.
+The earlier public fork lacks the required Release test for mapped picks. Use the same HIP 7.2.1 development SDK for
 both builds. A PyTorch installation alone is insufficient. Use the [AMD Windows 7.2.1 packages](https://rocm.docs.amd.com/projects/radeon-ryzen/en/docs-7.2.1/docs/install/installrad/windows/install-pytorch.html)
 for the reference development environment. The SDK lock covers the four AMD
 packages only. It does not install PyTorch, a driver or a system-wide SDK.
 The tested setup used AMD Clang 22, MSVC 14.50 and Ninja. Its HIP runtime
 reports 70253211 and hipBLASLt reports 100202 (1.2.2, revision 98f923c854).
-The earlier preview reported 70226024 and 100200. Keep their output trees
+The incompatible 7.2.0.dev0 preview reported 70226024 and 100200. Keep their output trees
 separate. Record the actual DLL hashes for each run.
 
-**Migration status.** The HIP 7.2.1 layer-zero encoder reproduced the
-reference bank and the grouped GPU reader passed the real-layer check.
+**Migration status.** The 7.2.1 BF16 teacher reproduced all three layer-zero
+capture digests on 1,024 windows. Its HIP encoder reproduced the reference bank and the grouped GPU reader passed the real-layer check.
 The full server still differs from the frozen HIP 6.4 reference.
 See [the regression](QWEN_H64_SERVE.md#five-request-regression).
 
@@ -58,10 +59,10 @@ python -IB "$c/tests/kernels/test_h64_windows.py"
 python -IB "$c/tests/kernels/test_h64_wmma.py" $table
 ```
 
-The build script configures the 7.2 compiler, device libraries, HIP
+The build script configures the 7.2.1 compiler, device libraries, HIP
 platform and CMake search path in its child processes. It selects only
 gfx1201 and Qwen4, checks imports, puts the matching `amdhip64_7.dll`
-beside the test executables and the server, runs the CPU tests and
+beside the test executables and the server, runs the CPU tests (including greedy ID validation) and
 writes `h64-build.json` in the build tree. Windows may resolve a DLL from
 System32 ahead of PATH. Use a fresh checkout and output tree when changing
 SDKs. Keep the SDK installed for hipBLASLt and its device libraries.
@@ -117,3 +118,28 @@ The real-layer test compares intermediate and output activations and
 checks the FP16 prefill weights. Its default inputs are unit vectors.
 It does not replace a paired comparison against BF16 or a controlled
 end-to-end benchmark.
+
+## Fixed-prefix check across profiles
+
+Use the H64 work directory containing the official pack, `gpu.lock` and
+the verified `corpus/eval.i32`. Set H64_CALDERA to the checkout whose
+`bin/basalt.exe` was built above. Confirm the adapter before assigning its
+ordinal. Set `$results` to an unused directory outside the work tree.
+
+```powershell
+$env:H64_WORK = (Resolve-Path build/qwen4-bf16-full).Path
+$env:H64_CALDERA = $c
+$env:HIP_VISIBLE_DEVICES = '0'
+python -EBs experiments/trellis_hip/qwen_caldera_eval.py --model h64 --profile "$c/data/profiles/qwen4exp-40x256.prof" --count 4 --out "$results/A"
+if ($LASTEXITCODE) { throw 'Control scoring failed' }
+python -EBs experiments/trellis_hip/qwen_caldera_eval.py --model h64 --profile results/qwen4-caldera/h64-frequency.prof --count 4 --out "$results/B"
+if ($LASTEXITCODE) { throw 'Frequency scoring failed' }
+if ((Get-FileHash "$results/A/rows.bin").Hash -ne (Get-FileHash "$results/B/rows.bin").Hash) { throw 'Different full scores' }
+```
+
+Check both run.json receipts for the same model, engine and SDK. Each
+binary contains 508 positions from four development windows with all
+248,320 vocabulary entries per position. This compares the profiles on
+the selected build only. Keep the cross-version greedy test separate.
+The paired BF16 comparison requires a new 7.2.1 reference and accepts
+H64_TEACHER_RUNTIME for the isolated teacher packages.

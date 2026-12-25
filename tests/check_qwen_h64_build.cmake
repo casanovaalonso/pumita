@@ -4,18 +4,25 @@ set(src "${CMAKE_CURRENT_LIST_DIR}/../experiments/trellis_hip")
 string(RANDOM LENGTH 12 suffix)
 set(out "${CMAKE_CURRENT_BINARY_DIR}/build/h64 check ${suffix}")
 find_program(dumpbin dumpbin REQUIRED)
-# Reject old SDKs before configuration, even without a second installation.
+# Reject legacy, preview, and incomplete 7.2 headers before configuration.
 set(old "${out}/old-sdk")
 file(MAKE_DIRECTORY "${old}/include/hip")
-file(WRITE "${old}/include/hip/hip_version.h"
-     "#define HIP_VERSION_MAJOR 6\n#define HIP_VERSION_MINOR 4\n")
-execute_process(
-    COMMAND "${CMAKE_COMMAND}" -E env "HIP_PATH=${old}"
-            "${CMAKE_COMMAND}" "-DOUT=${out}/rejected" -P "${src}/build_qwen_h64.cmake"
-    RESULT_VARIABLE status ERROR_VARIABLE error)
-if(status EQUAL 0 OR NOT error MATCHES "Expected HIP 7[.]2" OR EXISTS "${out}/rejected")
-    message(FATAL_ERROR "HIP 6.4 rejection failed: ${error}")
-endif()
+foreach(patch legacy 26024 53212 missing)
+    set(header "#define HIP_VERSION_MAJOR 7\n#define HIP_VERSION_MINOR 2\n")
+    if(patch STREQUAL "legacy")
+        set(header "#define HIP_VERSION_MAJOR 6\n#define HIP_VERSION_MINOR 4\n")
+    elseif(NOT patch STREQUAL "missing")
+        string(APPEND header "#define HIP_VERSION_PATCH ${patch}\n")
+    endif()
+    file(WRITE "${old}/include/hip/hip_version.h" "${header}")
+    execute_process(
+        COMMAND "${CMAKE_COMMAND}" -E env "HIP_PATH=${old}"
+                "${CMAKE_COMMAND}" "-DOUT=${out}/rejected" -P "${src}/build_qwen_h64.cmake"
+        RESULT_VARIABLE status ERROR_VARIABLE error)
+    if(status EQUAL 0 OR NOT error MATCHES "Expected HIP 7[.]2[.]1" OR EXISTS "${out}/rejected")
+        message(FATAL_ERROR "HIP patch ${patch} rejection failed: ${error}")
+    endif()
+endforeach()
 
 # Seed a conflicting experiment in a disposable build directory.
 execute_process(

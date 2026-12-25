@@ -2,6 +2,7 @@
 from contextlib import redirect_stderr
 from hashlib import sha256
 from io import StringIO
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -24,8 +25,10 @@ class ServeTests(unittest.TestCase):
         self.hip.mkdir(parents=True)
         self.header = self.hip.parent / "include/hip/hip_version.h"
         self.header.parent.mkdir(parents=True)
-        self.header.write_text("#define HIP_VERSION_MAJOR 7\n#define HIP_VERSION_MINOR 2\n")
-        for dll in ("amdhip64_7.dll", "libhipblaslt.dll"):
+        self.header.write_text("#define HIP_VERSION_MAJOR 7\n#define HIP_VERSION_MINOR 2\n#define HIP_VERSION_PATCH 53211\n")
+        pins = {name: sha256(b"fixture").hexdigest() for name in server.SDK_DLLS}
+        self.enterContext(patch.dict(server.SDK_DLLS, pins))
+        for dll in server.SDK_DLLS:
             (self.hip / dll).write_bytes(b"fixture")
         (root / "amdhip64_7.dll").write_bytes(b"fixture")
         for path in (self.engine, self.model, self.profile):
@@ -57,7 +60,7 @@ class ServeTests(unittest.TestCase):
         argv, = self.launch.call_args.args
         self.assertEqual(argv, [
             str(self.engine), "--serve", "--model", str(self.model), "--gpu", "1",
-            "--expert-profile", str(self.profile), *server.command()[8:],
+            "--expert-profile", str(self.profile), *server.serve_command(self.engine, self.model, self.profile, 1)[8:],
         ])
         self.assertEqual(self.launch.call_args.kwargs["cwd"], self.engine.parent)
         env = self.launch.call_args.kwargs["env"]
@@ -109,6 +112,18 @@ class ServeTests(unittest.TestCase):
             self.invoke(self.args)
         self.launch.assert_not_called()
 
+    def test_evaluator_checks_same_runtime_and_accepts_explicit_device_zero(self):
+        with patch.dict(os.environ, HIP_PATH=str(self.hip.parent), HIP_VISIBLE_DEVICES="0"):
+            env = server.evaluation_environment(self.engine)
+            self.assertEqual(env["HIP_VISIBLE_DEVICES"], "0")
+            self.assertEqual(env["PATH"].split(os.pathsep)[0], str(self.hip))
+            for device in ("", "0,1", "-1", "٣"):
+                with patch.dict(os.environ, HIP_VISIBLE_DEVICES=device), self.assertRaises(ValueError):
+                    server.evaluation_environment(self.engine)
+            (self.hip/"libhipblaslt.dll").write_bytes(b"preview")
+            with self.assertRaisesRegex(ValueError, "Unverified"):
+                server.evaluation_environment(self.engine)
+
     def test_reject_conflicting_runtime(self):
         adjacent = self.engine.parent / "amdhip64_7.dll"
         adjacent.unlink()
@@ -128,16 +143,17 @@ class ServeTests(unittest.TestCase):
         with patch.dict(server.DIGESTS, {server.CONTROL: server.DIGESTS[server.FREQUENCY]}):
             self.assertEqual(self.invoke([*self.args, "--control"]), 7)
 
-    def test_explicit_legacy_and_full_check(self):
-        with patch.object(server, "verify") as verify:
+    def test_no_legacy_launch(self):
+        for args in ([], ["--legacy-64"], [*self.args, "--legacy-64"]):
             with self.assertRaises(SystemExit):
-                self.invoke([])
-            self.launch.assert_not_called()
-            self.assertEqual(self.invoke(["--legacy-64"]), 7)
-            verify.assert_called_once_with(False, False)
-            self.assertEqual(self.launch.call_args.args[0], server.command())
-            self.assertEqual(self.launch.call_args.kwargs["env"]["HIP_VISIBLE_DEVICES"], "1")
-            self.launch.reset_mock()
-            self.assertEqual(self.invoke(["--legacy-64", "--control", "--check-only"]), 0)
-            verify.assert_called_with(True, True)
-            self.launch.assert_not_called()
+                self.invoke(args)
+        self.launch.assert_not_called()
+
+    def test_reject_swapped_sdk_libraries(self):
+        for name in server.SDK_DLLS:
+            path = self.hip / name
+            path.write_bytes(b"preview")
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "Unverified"):
+                self.invoke([*self.args, "--check-only"])
+            path.write_bytes(b"fixture")
+        self.launch.assert_not_called()

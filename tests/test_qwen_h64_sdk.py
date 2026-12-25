@@ -16,7 +16,7 @@ class ToolchainTests(unittest.TestCase):
         self.root = Path(temp.name).resolve()
         self.sdk = self.root/"sdk with spaces"
         self.runtime = self.sdk/"bin/amdhip64_7.dll"
-        for path in ("bin/amdhip64_7.dll", "bin/libhipblaslt.dll", "lib/amdhip64.lib",
+        for path in ("bin/amdhip64_7.dll", "bin/libhipblaslt.dll", "bin/amd_comgr0702.dll", "lib/amdhip64.lib",
                      "lib/llvm/bin/clang.exe", "lib/llvm/bin/clang++.exe",
                      "lib/cmake/hip/hip-config.cmake", "lib/cmake/hipblaslt/hipblaslt-config.cmake",
                      "include/hip/hip_version.h"):
@@ -25,7 +25,7 @@ class ToolchainTests(unittest.TestCase):
             p.write_bytes(b"sdk")
         (self.sdk/"lib/llvm/amdgcn/bitcode").mkdir(parents=True)
         (self.sdk/"include/hip/hip_version.h").write_text(
-            "#define HIP_VERSION_MAJOR 7\n#define HIP_VERSION_MINOR 2\n")
+            "#define HIP_VERSION_MAJOR 7\n#define HIP_VERSION_MINOR 2\n#define HIP_VERSION_PATCH 53211\n")
 
     def test_isolated_compiler(self):
         before = os.environ.copy()

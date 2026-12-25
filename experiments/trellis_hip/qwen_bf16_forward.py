@@ -2,6 +2,7 @@
 import argparse
 from hashlib import file_digest, sha256
 import json
+import os
 from pathlib import Path
 from time import perf_counter
 
@@ -146,8 +147,19 @@ def capture(args, inv, cfg, rope, windows, directory, i, common, previous):
     return record
 
 
+def teacher_runtime():
+    from qwen_hip_sdk import load_runtime
+    if str(torch.__version__) != "2.9.1+rocm7.2.1":
+        raise ValueError(f"Expected AMD torch 2.9.1+rocm7.2.1, got {torch.__version__}")
+    hip_bin = Path(os.environ["HIP_PATH"]).resolve()/"bin"
+    with os.add_dll_directory(str(hip_bin)):
+        hip, hip_version = load_runtime(hip_bin)
+    return hip_version, digest(Path(hip._name))
+
+
 @torch.inference_mode()
 def run(args):
+    hip_version, hip_sha256 = teacher_runtime()
     inv = load_inventory(args.root, args.out/"inventory.json")
     cfg = q.Qwen4MoeTextConfig.from_pretrained(args.root, local_files_only=True)
     cfg._attn_implementation = cfg._experts_implementation = "eager"
@@ -164,6 +176,7 @@ def run(args):
     common = dict(revision=inv["revision"], index_sha256=inv["index_sha256"],
                   fit_sha256=sha256(windows).hexdigest(), tokens=windows.size, batch=args.batch,
                   torch=str(torch.__version__), transformers=transformers.__version__,
+                  hip_runtime=hip_version, hip_sha256=hip_sha256,
                   teacher="Qwen4MoeTextDecoderLayer BF16 eager, 256-token unpadded windows")
     rope = q.Qwen4MoeTextRotaryEmbedding(cfg).to("cuda")
     previous = None

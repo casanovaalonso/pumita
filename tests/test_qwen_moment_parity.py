@@ -10,8 +10,26 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "experiments/trellis_hip"))
-sys.path.insert(0, str(ROOT / "tests/reference"))
 import qwen_moment_parity as parity
+
+
+class CircularTests(unittest.TestCase):
+    def test_independent_serial_decoder_including_first_five_states(self):
+        blocks = np.random.default_rng(721).integers(0, 256, (32, 18), dtype="u1")
+        blocks[:, :2] = [0, 56]  # 0.5 in little-endian FP16
+        table = np.arange(4096, dtype="f")
+        expected = []
+        for block in blocks:
+            word = int.from_bytes(block[2:].tobytes(), "little")
+            state = 0
+            for step in range(59, 64):
+                state = 4 * state + ((word >> (2 * step)) & 3)
+            row = []
+            for step in range(64):
+                state = (4 * state + ((word >> (2 * step)) & 3)) % 4096
+                row.append(0.5 * state)
+            expected.append(row)
+        np.testing.assert_array_equal(parity._circular(blocks, table), expected)
 
 
 class GramTests(unittest.TestCase):

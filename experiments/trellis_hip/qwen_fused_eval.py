@@ -100,8 +100,7 @@ def exclusive(boundary):
     with (pairs/"pairs.lock").open("r+b") as p, (WORK/"gpu.lock").open("r+b") as gpu:
         for lock in (p,gpu):
             msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-        if os.environ.get("HIP_VISIBLE_DEVICES") != "1":
-            raise ValueError("Expected the HIP 6.4 discrete adapter")
+        reader.evaluation_environment(ORIGINAL)
         if read(pairs/"progress.json")["windows"] != boundary:
             raise ValueError("Unexpected evaluation boundary")
         checks = read(WORK/f"pause-{boundary}.json")
@@ -120,7 +119,7 @@ def trace_leg(out, mode):
     exe = FORK/f"bin/basalt-trace{mode}run.exe"
     out.mkdir(exist_ok=False)
     rows, routes = out/"rows.bin", out/"routes.bin"
-    env = dict(os.environ, BASALT_H64_TRACE_FILE=str(routes))
+    env = dict(reader.evaluation_environment(exe), BASALT_H64_TRACE_FILE=str(routes))
     args = [exe, "--serve", "--model", reader.MODELS["h64"], "--gpu", "0",
             "--max-context", "512", "--prompt-cache", "0", "--spec", "0",
             "--ple-io", "direct", "--ppl-out", rows]

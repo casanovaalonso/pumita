@@ -32,11 +32,12 @@ from qwen_bf16_encode import (EXPERTS, MID, ROOT, SIZE, TABLE_SHA256, TOKENS, WI
                               resume, routed_rows)
 from qwen_bf16_shards import LAYERS, _unique, layer_weights, load_inventory
 from qwen_moment_parity import compare_grams, compare_packed
+from qwen_h64 import BATCH, load_levels
+from qwen_hip_sdk import check_encoder_imports, load_runtime
 
-BATCH = 16
 WORK = ROOT / "build/qwen4-bf16-full"
-DLL = ROOT / "build/trellis-hip/qwen-rocblas/qwen_rocblas.dll"
-CONTROL = ROOT / "build/trellis-hip/qwen-quality/refined"
+DLL = ROOT / "build/trellis-hip/qwen-rocblas721/qwen_rocblas.dll"
+CONTROL = ROOT / "build/trellis-hip/qwen-quality/hip721/refined"
 
 
 @contextmanager
@@ -89,8 +90,11 @@ class Resident:
         self.table = np.ascontiguousarray(table, dtype="<f4")
         if self.table.shape != (4096,) or sha256(self.table).hexdigest() != TABLE_SHA256:
             raise ValueError("Unexpected Trellis table")
-        with os.add_dll_directory(str(Path(os.environ["HIP_PATH"])/"bin")):
-            self.dll = lib = ct.CDLL(str(path.resolve()))
+        hip_bin = Path(os.environ["HIP_PATH"]).resolve()/"bin"
+        with os.add_dll_directory(str(hip_bin)):
+            self.hip, self.version = load_runtime(hip_bin)
+            self.blas = ct.WinDLL(str(hip_bin/"rocblas.dll"))
+            self.dll = lib = check_encoder_imports(path)
         if lib.trellis_mode() != 2 or lib.trellis_ablation() != 3:
             raise ValueError("Expected circular Trellis with reranking and refinement")
         p, u = ct.c_void_p, ct.c_uint32
@@ -141,7 +145,7 @@ def smoke(device):
 
 
 def probe(device, gu, x, rows, counts):
-    from qwen_three import hidden, moment
+    from qwen_h64 import hidden, moment
     order = np.argsort(counts, kind="stable")
     chosen = order[[0, len(order)//2, -1]]
     sample = [rows[i] for i in chosen]
@@ -186,25 +190,27 @@ def inputs(work, root, layer):
     counts = np.array(list(map(len, rows)))
     shards = {Path(t.filename).name for t in (gu, down, router)}
     meta.update(format="trellis-h64-circular-v1", source="BF16", captures="BF16",
-                encoder_sha256=digest(CONTROL/"trellis_tiled.dll"), table_sha256=TABLE_SHA256,
+                table_sha256=TABLE_SHA256,
                 shard_sha256={k: inv["shards"][k]["sha256"] for k in sorted(shards)},
                 router_sha256=sha256(router).hexdigest(), calibration_counts=counts.tolist(),
                 unseen=np.flatnonzero(counts == 0).tolist(), mode=3, device_adaptive=True,
                 bank_sha256=manifest["layers"][str(layer)])
-    if not resume(work/"banks", meta):
+    record = resume(work/"banks", meta)
+    if not record:
         raise ValueError("Missing reference bank")
     reference = np.memmap(work/"banks"/f"layer-{layer:02}.bin", mode="r",
                           dtype="u1", shape=(EXPERTS, 3, SIZE))
+    meta["reference_encoder_sha256"] = record["encoder_sha256"]
     return gu, down, x, rows, counts, reference, meta
 
 
 def benchmark(args):
     settings = environment(os.environ)
-    from qwen_three import BATCH as active_batch, TABLE
-    if active_batch != BATCH:
-        raise ValueError("Unexpected reference batch size")
-    gu, down, x, rows, counts, reference, meta = inputs(WORK, args.root, args.layer)
-    device = Resident(args.dll, TABLE)
+    gu, down, x, rows, counts, reference, meta = inputs(args.work, args.root, args.layer)
+    device = Resident(args.dll, load_levels())
+    meta.update(encoder_sha256=digest(args.encoder/"trellis_tiled.dll"),
+                hip_runtime=device.version, hip_sha256=digest(Path(device.hip._name)),
+                rocblas_sha256=digest(Path(device.blas._name)))
     smoke(device)
     result = dict(control=meta, candidate_sha256=digest(args.dll), numpy=np.__version__,
                   environment=settings, samples=[], probe=probe(device, gu, x, rows, counts))
@@ -214,7 +220,7 @@ def benchmark(args):
         names = ["control", "serial", "overlap"]
         for name in names[i%3:] + names[:i%3]:
             if name == "control":
-                bank, times = encode_layer(CONTROL, gu, down, x, rows, counts, meta["encoder_sha256"])
+                bank, times = encode_layer(args.encoder, gu, down, x, rows, counts, meta["encoder_sha256"])
                 times["seconds"] = times["seconds_with_moments_and_first_batch_repeat"]
                 if not np.array_equal(bank, reference):
                     raise ValueError("Fresh control did not reproduce the saved bank")
@@ -242,11 +248,13 @@ def benchmark(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=ROOT/"build/Qwen4-35B-A3B-BF16")
+    p.add_argument("--work", type=Path, default=WORK)
+    p.add_argument("--encoder", type=Path, default=CONTROL)
     p.add_argument("--dll", type=Path, default=DLL)
     p.add_argument("--layer", type=int, required=True, choices=range(LAYERS))
     p.add_argument("--rounds", type=int, default=3, choices=range(1, 11))
     p.add_argument("--report", type=Path, required=True)
     args = p.parse_args()
-    validate_report(args.report, WORK)
-    with exclusive(WORK):
+    validate_report(args.report, args.work)
+    with exclusive(args.work):
         benchmark(args)

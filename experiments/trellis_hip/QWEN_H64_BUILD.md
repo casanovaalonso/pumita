@@ -2,7 +2,7 @@
 
 Open an x64 Visual Studio developer shell with MSVC, dumpbin, the Windows SDK,
 CMake 3.24 or newer and Ninja on PATH. Set HIP_PATH to the Windows HIP
-SDK 7.2 root. The example uses an already initialized ROCm 7.2.1
+SDK 7.2.1 root. The example uses an already initialized ROCm 7.2.1
 development SDK staged outside the checkout. See [SDK setup](QWEN_H64_WINDOWS.md#build-caldera). Adjust the path to your SDK.
 The tested layout has `lib/llvm/bin/clang++.exe`, `lib/llvm/amdgcn/bitcode`,
 `include/hip/hip_version.h`, `lib/amdhip64.lib` and `bin/amdhip64_7.dll`.
@@ -26,10 +26,10 @@ Pass that directory to the encoder via `--encoder`. Use a dedicated
 directory. The script resets cached HIP and Trellis options on each
 configuration. Use a fresh directory after changing compilers or SDKs.
 
-The script checks for HIP 7.2 headers, requires the HIP 7 runtime in
+The script checks for HIP 7.2.1 headers (patch 53211), requires the HIP 7 runtime in
 the SDK and checks the linked DLL imports with dumpbin. It disables
 `HIP64_MSVC_GUARDS`. The previous HIP 6.4 recipe is preserved in commit
-`a8cc751`. Keep HIP_PATH set to the same 7.2 root when running the encoder.
+`a8cc751`. Keep HIP_PATH set to the same 7.2.1 root when running the encoder.
 
 The script builds only the existing `trellis_tiled` target with Ninja.
 It selects gfx1201, circular Viterbi, reranking, refinement, three scale

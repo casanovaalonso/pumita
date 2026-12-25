@@ -78,7 +78,8 @@ class TaskTests(unittest.TestCase):
         (self.root/"paired-development").mkdir()
         (self.root/"paired-development/pairs.lock").touch()
         self.enterContext(patch.object(tasks, "WORK", self.root))
-        self.enterContext(patch.dict(os.environ, HIP_VISIBLE_DEVICES="1"))
+        self.enterContext(patch.dict(os.environ, HIP_VISIBLE_DEVICES="0"))
+        self.enterContext(patch.object(tasks, "evaluation_environment", side_effect=lambda _: os.environ.copy()))
         start = subprocess.Popen
 
         def fake_engine(args, **kwargs):
@@ -168,7 +169,7 @@ class TaskTests(unittest.TestCase):
             self.evaluate()
 
     def test_wrong_adapter_and_busy_lock_rejected(self):
-        with patch.dict(os.environ, HIP_VISIBLE_DEVICES="0"), self.assertRaises(ValueError):
+        with patch.dict(os.environ, HIP_VISIBLE_DEVICES="0,1"), self.assertRaises(ValueError):
             self.evaluate()
         for name in ("gpu.lock", "paired-development/pairs.lock"):
             with self.subTest(lock=name), (self.root/name).open("r+b") as lock:

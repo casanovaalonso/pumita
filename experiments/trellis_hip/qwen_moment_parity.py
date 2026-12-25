@@ -1,11 +1,9 @@
 """CPU diagnostics for Qwen input/hidden moments and circular H64 banks.
 
-Changed blocks use the NumPy oracle on the encoder's tests/reference path.
+Changed blocks use the pinned codebook and a circular NumPy decoder.
 No HIP library or device is needed.
 """
 import math
-import os
-from pathlib import Path
 
 import numpy as np
 
@@ -66,20 +64,20 @@ def compare_grams(reference, candidate):
 
 
 def _levels():
-    from trellis import read_levels
-    source = Path(os.environ.get("QWEN_LLAMA_SOURCE", Path(__file__).resolve().parents[3] / "llama.cpp"))
-    return read_levels((source / "ggml/src/trellis2-table.inc").read_bytes())
+    from qwen_h64 import load_levels
+    return load_levels()
 
 
 def _circular(blocks, table):
-    from trellis import decode
-    states, scales, values = decode(blocks, table)
-    # The oracle resets at block boundaries. Complete its first five
-    # 12-bit windows with the missing symbols from the end of this block.
-    tail = states[:, -1:] << np.arange(2, 12, 2, dtype="u2")
-    first = states[:, :5] | (tail & 4095)
-    values[:, :5] = table[first] * scales.view("<f2").astype("f")[:, None]
-    return values
+    scale_bits = blocks[:, 0].astype("<u2") | (blocks[:, 1].astype("<u2") << 8)
+    if np.any((scale_bits == 0) | (scale_bits >= 0x7c00)):
+        raise ValueError("Expected positive finite FP16 scales")
+    # Four two-bit symbols per byte, least significant pair first.
+    pairs = ((blocks[:, 2:, None] >> np.array([0, 2, 4, 6], "u1")) & 3).reshape(-1, 64)
+    states = pairs.astype("<u2")
+    for lag in range(1, 6):
+        states |= np.roll(pairs, lag, axis=1).astype("<u2") << (2 * lag)
+    return table[states] * scale_bits.view("<f2").astype("<f4")[:, None]
 
 
 def compare_packed(reference, candidate):

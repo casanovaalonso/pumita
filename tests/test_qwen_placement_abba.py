@@ -40,6 +40,7 @@ class PlacementABBA(unittest.TestCase):
 
     def test_invalid_reply_retained_without_rate_or_retry(self):
         leg = mock_leg(5000)
+        self.enterContext(patch.object(decode, "evaluation_environment", return_value={}))
         for warm in (True, False):
             replies = [leg["warmup"]] if warm else [leg["warmup"], *leg["runs"][:2]]
             replies[-1] = dict(replies[-1], tokens=[0] * replies[-1]["generated"])

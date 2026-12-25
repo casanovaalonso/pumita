@@ -16,6 +16,7 @@ from qwen_bf16_encode import atomic_write, digest
 from qwen_bf16_metrics import normalized
 from qwen_bf16_shards import _unique
 from qwen_caldera_eval import WORK, receive, request
+from serve_qwen_h64 import SDK_DLLS, evaluation_device, evaluation_environment
 
 VOCAB = 248320
 ROW = np.dtype([("pos", "<i8"), ("target", "<i4"), ("lp", "<f4", (VOCAB,))])
@@ -37,8 +38,7 @@ def locked(path):
 @contextmanager
 def exclusive():
     """Keep the paired runner's lock order even between its GPU jobs."""
-    if os.environ.get("HIP_VISIBLE_DEVICES") != "1":
-        raise ValueError("Expected the HIP 6.4 discrete adapter (HIP_VISIBLE_DEVICES=1)")
+    evaluation_device()
     with locked(WORK/"paired-development/pairs.lock"), locked(WORK/"gpu.lock"):
         yield
 
@@ -139,7 +139,7 @@ def generation_probe(proc, run_hash):
     runs = []
     for row in np.frombuffer(data, dtype="<i4").reshape(2048, 256)[:4]:
         r = bounded(proc, request, "GEN 64 temperature=0", row[:128])
-        if (r["prompt"] != 128 or r["reused"] or len(r["tokens"]) != r["generated"]
+        if (r["prompt"] != 128 or r["reused"] or not any(r["tokens"]) or len(r["tokens"]) != r["generated"]
                 or not 1 <= r["generated"] <= 64 or not r["decode_ms"] > 0):
             raise ValueError("Invalid generation measurement")
         runs.append(r)
@@ -152,7 +152,7 @@ def evaluate_chunk(engine, model, out, max_context, items, stream, run_hash, che
         rows = Path(scratch)/"rows.bin"
         args = [engine, "--serve", "--model", model, "--gpu", "0", "--max-context", str(max_context),
                 "--prompt-cache", "0", "--spec", "0", "--ple-io", "direct", "--ppl-out", rows]
-        with subprocess.Popen(args, cwd=engine.parents[1], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        with subprocess.Popen(args, cwd=engine.parents[1], env=evaluation_environment(engine), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                               stderr=log, text=True, encoding="utf-8", errors="replace", bufsize=1) as proc:
             try:
                 ready, _ = bounded(proc, receive, "READY")
@@ -195,7 +195,8 @@ def run(inputs, engine, model, out, *, max_context=512, stop=None, measure=False
     if not 1 <= stop <= len(items):
         raise ValueError("Invalid stopping point")
     with exclusive():
-        identity = dict(schema=1, engine_sha256=digest(engine), model_sha256=digest(model),
+        identity = dict(schema=1, sdk=SDK_DLLS, visible=evaluation_device(),
+                        engine_sha256=digest(engine), model_sha256=digest(model),
                         inputs_sha256=sha256(data).hexdigest(), max_context=max_context,
                         count=len(items), vocab=VOCAB)
         check_files()

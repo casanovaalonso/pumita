@@ -9,7 +9,7 @@ import torch
 import transformers
 
 from qwen_bf16_forward import (PREFIX, WIDTH, WINDOW, as_raw, digest, forward_window,
-                               load_inventory, load_layer, q, tensor)
+                               load_inventory, load_layer, q, teacher_runtime, tensor)
 from qwen_bf16_encode import atomic_write
 
 EVAL = "46573d363a73bae44f314eb6ebb3ff2092e2fce0b2e8be244b0197c643b71e84"
@@ -78,6 +78,7 @@ def advance(root, inv, cfg, device, rope, data, tokens, batch, layer_id, previou
 
 @torch.inference_mode()
 def run(args):
+    hip_version, hip_sha256 = teacher_runtime()
     inv = load_inventory(args.root, args.out/"inventory.json")
     path = args.out/"corpus"/"eval.i32"
     if digest(path) != EVAL:
@@ -97,6 +98,7 @@ def run(args):
         receipt = data/f"stage-{i:02}.json"
         identity = dict(layer=i, eval_sha256=EVAL, index_sha256=inv["index_sha256"],
                         revision=inv["revision"], parent=previous, batch=args.batch,
+                        hip_runtime=hip_version, hip_sha256=hip_sha256,
                         torch=str(torch.__version__), transformers=transformers.__version__)
         if receipt.exists():
             record = json.loads(receipt.read_bytes())

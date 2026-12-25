@@ -38,7 +38,7 @@ Never copy the three historical Q4 activation traces into this run.
 
 ## Run with a verified export
 
-Use [the HIP 7.2 build](QWEN_H64_BUILD.md) for the refined encoder.
+Use [the HIP 7.2.1 build](QWEN_H64_BUILD.md) for the refined encoder.
 With the [three pinned corpus files](QWEN_BF16_CORPUS.md) available locally,
 run this from the repository root in PowerShell. Use absolute paths on
 your own machine. The example uses separate input and output trees.
@@ -74,14 +74,25 @@ the rebuilt DLL produces the same symbols.
 ## Local execution
 
 Run from the repository root with the AMD PyTorch interpreter. The tested
-environment has Python 3.12 and PyTorch 2.9.1 for ROCm 7.2. The teacher
+environment has Python 3.12 and PyTorch 2.9.1+rocm7.2.1. Install the
+[SDK packages](QWEN_H64_WINDOWS.md) first. In a separate teacher environment
+with the Python dependencies installed, pin the AMD wheel with
+
+```powershell
+python -m pip install --no-deps --require-hashes -r requirements/h64-teacher721-win.lock
+```
+
+This lock covers the AMD wheel only. Use a fresh output directory for
+production. The teacher checks the torch build and the loaded HIP DLL
+against the selected SDK. Resume requires the same DLL digest and runtime
+70253211 in each receipt. The teacher
 loads Transformers 5.27.1, tokenizers 0.23.3, huggingface-hub 2.8.0,
 safetensors 0.8.0 and kernels 0.19.3 from a separate Python target
 directory at `build/qwen4-bf16-full/runtime`. It uses local files only.
-The HIP 7.2 encoder runs in a separate process with the refined circular
+The HIP 7.2.1 encoder runs in a separate process with the refined circular
 build under `build/trellis-hip/qwen-quality/hip721/refined`. Select the encoder
 device using its own SDK device list. On the tested machine the same RX
-9070 XT is device 0 in both PyTorch and the tested HIP 7.2 runtime.
+9070 XT is device 0 in both PyTorch and the tested HIP 7.2.1 runtime.
 It was device 1 in the earlier HIP 6.4 SDK. Verify the PCI address before a run.
 
 ```powershell

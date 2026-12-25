@@ -43,11 +43,11 @@ def execute(name, folder, start, switch=None):
     if name == "bf16":
         path = folder/"bf16.bin"
         env.pop("HIP_VISIBLE_DEVICES", None)
-        env["PYTHONPATH"] = os.pathsep.join(map(str, (WORK/"runtime", HERE)))
-        args = [HERE/"qwen_bf16_reference.py", "--rows", path]
+        runtime = Path(env.get("H64_TEACHER_RUNTIME", WORK/"runtime"))
+        env["PYTHONPATH"] = os.pathsep.join(map(str, (runtime, Path(env["HIP_PATH"]).parent, HERE)))
+        args = [HERE/"qwen_bf16_reference.py", "--rows", path, "--out", WORK]
     else:
         path = folder/name/"rows.bin"
-        env["HIP_VISIBLE_DEVICES"] = "1"
         env["PYTHONPATH"] = os.pathsep.join(map(str, (HERE, ROOT/"tools")))
         args = [HERE/"qwen_caldera_eval.py", "--model", name, "--out", folder/name]
         if direct:
@@ -68,10 +68,16 @@ def run(stop, transition=None):
     eval_path = WORK/"corpus/eval.i32"
     hidden = WORK/"reference/hidden.bf16"
     last = json.loads((WORK/"reference/stage-39.json").read_bytes())
+    from serve_qwen_h64 import SDK_DLLS, evaluation_environment
+    env = evaluation_environment(ENGINE)
+    if (last.get("hip_runtime") != 70253211 or last.get("hip_sha256") != SDK_DLLS["amdhip64_7.dll"]
+            or last.get("torch") != "2.9.1+rocm7.2.1"):
+        raise ValueError("Regenerate the BF16 evaluation reference with ROCm 7.2.1")
     if digest(eval_path) != EVAL or not hidden.exists() or hidden.stat().st_size != TOTAL*256*2048*2:
         raise ValueError("Missing reference or development data")
     tokens = np.fromfile(eval_path, dtype="<i4").reshape(TOTAL, 256)
-    identity = dict(engine=digest(ENGINE), eval_sha256=EVAL, teacher=last["sha256"],
+    identity = dict(sdk=SDK_DLLS, visible=env["HIP_VISIBLE_DEVICES"],
+                    engine=digest(ENGINE), eval_sha256=EVAL, teacher=last["sha256"],
                     manifest=digest(WORK/"banks/manifest.json"),
                     packs={key: [path.stat().st_size, path.stat().st_mtime_ns] for key, path in MODELS.items()},
                     readers={file: digest(HERE/file) for file in ("qwen_bf16_metrics.py",

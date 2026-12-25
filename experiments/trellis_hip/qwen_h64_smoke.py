@@ -83,14 +83,12 @@ def exercise(child, raw):
     return results
 
 
-def valid_runtime(versions, legacy):
+def valid_runtime(versions):
     # Caldera prints the HIP integer using CUDA's /1000 and /10 formatting.
-    if legacy:
-        return versions == ["60450.10"]
-    return len(versions) == 1 and re.fullmatch(r"702\d{2}\.\d{1,2}", versions[0]) is not None
+    return versions == ["70253.21"]
 
 
-def smoke(argv, cwd, env, out, *, legacy=False):
+def smoke(argv, cwd, env, out):
     out.mkdir(parents=True, exist_ok=False)
     report = dict(passed=False, argv=argv, cwd=str(cwd), visible=env["HIP_VISIBLE_DEVICES"],
                   fixture_sha256=FIXTURE_SHA256)
@@ -112,7 +110,7 @@ def smoke(argv, cwd, env, out, *, legacy=False):
         log = (out/"server.err").read_text(errors="replace")
         versions = re.findall(r"/ runtime (\d+\.\d+)\b", log)
         report["runtime"] = versions
-        if not valid_runtime(versions, legacy):
+        if not valid_runtime(versions):
             raise ValueError(f"Unexpected HIP runtime: {versions}")
         if not all(s in log for s in ("9070 XT", "10240 ranked pairs", "10240 resident experts")):
             raise ValueError("Missing card, profile or residency evidence")

@@ -2,7 +2,7 @@
 
 Use the recommended `--local` mode from the Quantizame Esta root with
 Python 3.11 or later. Set the paths to your Caldera executable, official
-H64 pack and HIP 7.2 SDK binaries.
+H64 pack and HIP 7.2.1 SDK binaries.
 Use the SHA256 recorded when you built the executable. Follow the
 [Windows guide](QWEN_H64_WINDOWS.md) to place the matching SDK copy of
 `amdhip64_7.dll` next to it. Windows can resolve the system DLL before
@@ -24,7 +24,7 @@ python -B experiments/trellis_hip/serve_qwen_h64.py @launch --check-only
 The check reads the entire 25,322,475,195-byte pack and verifies its SHA256
 and the frequency profile against the launcher pins. It checks the engine
 against your digest and reads the major and minor version from
-`include/hip/hip_version.h` under the SDK root. It requires HIP 7.2 and
+`include/hip/hip_version.h` under the SDK root. It requires the pinned HIP 7.2.1 build and
 nonempty `amdhip64_7.dll` and `libhipblaslt.dll` in the SDK bin directory.
 The check exits before starting Caldera or opening a GPU.
 The adjacent HIP DLL must match the SDK copy byte for byte. If the engine
@@ -39,16 +39,16 @@ The example exposes physical HIP device 0 as logical device 0. With
 `--hip-visible-devices 3,1 --gpu 1`, Caldera selects physical device 1.
 Choose the indices for your machine.
 
-Only `--legacy-64` selects the legacy pinned HIP 6.4 setup.
-That mode supports `--control` for the shipped A profile and `--verify-model`
-for a full pack hash. In both modes `--check-only` includes the full hash.
+The launcher checks the pinned HIP runtime, hipBLASLt and COMGR from
+the 7.2.1 Windows lock. Historical 6.4 tooling remains in the project
+history at revision b04361f. The frozen test vectors are unchanged.
 
 ## Five-request regression
 
 **Known failure on both tested builds (7.2.0.dev0 and 7.2.1).** The reference IDs
 are frozen from HIP 6.4. On the RX 9070 XT the first control warm-up
 difference was at zero-based index 11 (2321 to 22561). In a separate
-diagnostic with top-five log probabilities, the two 7.2 profiles agreed
+diagnostic with top-five log probabilities, the two profiles on 7.2.1 agreed
 on all 2,112 IDs. That does not clear the cross-version regression.
 Keep the original digests and preserve failed logs. Do not rank speed
 or promote this build while equivalence is unresolved.

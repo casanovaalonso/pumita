@@ -123,6 +123,20 @@ class PortableExportTests(unittest.TestCase):
             with self.assertRaisesRegex(FileNotFoundError, "historical inputs"):
                 corpus.main()
 
+    def test_explicit_historical_source_is_used(self):
+        source = self.root / "historical"
+        args = ["corpus", "--out", str(self.root), "--verify", "--source-build", str(source)]
+        def check_source(_encode, build):
+            self.assertEqual(build, source)
+            raise FileNotFoundError("historical inputs")
+        with patch.object(corpus, "BUILD", corpus.BUILD), patch.object(corpus, "prepare", side_effect=check_source), \
+                patch("sys.argv", args), redirect_stdout(StringIO()):
+            with self.assertRaisesRegex(FileNotFoundError, "historical inputs"):
+                corpus.main()
+        with patch("sys.argv", ["corpus", "--verify-export", "--source-build", str(source)]), \
+                redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            corpus.main()
+
     def test_missing_and_truncated_files(self):
         for name in ("manifest.json", "fit.i32", "eval.i32"):
             with self.subTest(name=name):

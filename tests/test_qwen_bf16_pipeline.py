@@ -23,7 +23,7 @@ class Pipeline(unittest.TestCase):
         self.args.teacher_runtime.mkdir()
         self.header = self.args.hip/"include/hip/hip_version.h"
         self.header.parent.mkdir(parents=True)
-        self.header.write_text("#define HIP_VERSION_MAJOR 7\n#define HIP_VERSION_MINOR 2\n")
+        self.header.write_text("#define HIP_VERSION_MAJOR 7\n#define HIP_VERSION_MINOR 2\n#define HIP_VERSION_PATCH 53211\n")
         for path in (self.args.encoder/"trellis_tiled.dll", self.args.hip/"bin"/"amdhip64_7.dll"):
             path.parent.mkdir(parents=True)
             path.write_bytes(b"fixture")

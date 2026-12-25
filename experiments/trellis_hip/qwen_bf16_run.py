@@ -42,11 +42,13 @@ def main(args):
         run(args, root, out)
 
 
-def check_chain(directory, inv, batch, fit):
+def check_chain(directory, inv, batch, fit, *, teacher_hip=None):
     """Reject orphaned captures before the worker can reuse any bank."""
     completed = 0
     expected = dict(batch=batch, tokens=262144, fit_sha256=fit, revision=inv["revision"],
                     index_sha256=inv["index_sha256"])
+    if teacher_hip is not None:
+        expected.update(torch="2.9.1+rocm7.2.1", hip_runtime=70253211, hip_sha256=teacher_hip)
     parent = None
     for i in range(40):
         path = directory / f"layer-{i:02}.json"
@@ -57,9 +59,9 @@ def check_chain(directory, inv, batch, fit):
             for key in ("teacher", "torch", "transformers"):
                 if not record.get(key):
                     raise ValueError(f"Missing teacher provenance: {key}")
-                expected[key] = record[key]
+                expected.setdefault(key, record[key])
         fields = dict(expected, layer=i, parent_residual=parent)
-        if i != completed or any(record[k] != v for k, v in fields.items()):
+        if i != completed or any(k not in record or record[k] != v for k, v in fields.items()):
             raise ValueError(f"Incompatible capture chain at layer {i}")
         parent = record["residual_sha256"]
         if not re.fullmatch("[0-9a-f]{64}", parent):
@@ -86,9 +88,10 @@ def prepare_inputs(args, out):
     mode = "--verify-export" if args.corpus_export else "--verify"
     base = os.environ.copy()
     base.update(OPENBLAS_NUM_THREADS="4", OMP_NUM_THREADS="6", HF_HUB_OFFLINE="1")
-    teacher = base.copy()
+    teacher = dict(base, HIP_PATH=str(hip), ROCM_PATH=str(hip))
+    teacher["PATH"] = str(hip/"bin") + os.pathsep + base["PATH"]
     teacher.pop("HIP_VISIBLE_DEVICES", None)
-    teacher["PYTHONPATH"] = os.pathsep.join(map(str, [runtime, SCRIPTS, ROOT]))
+    teacher["PYTHONPATH"] = os.pathsep.join(map(str, [runtime, hip.parent, SCRIPTS, ROOT]))
     enc = dict(base, HIP_VISIBLE_DEVICES=args.encoder_device, HIP_PATH=str(hip), ROCM_PATH=str(hip),
                PYTHONPATH=str(SCRIPTS))
     enc["PATH"] = str(hip/"bin") + os.pathsep + enc["PATH"]
@@ -112,13 +115,15 @@ def run(args, root, out):
         time.sleep(60)
     if shutil.disk_usage(out).free < 70 * 2**30 and not (out/"capture").exists():
         raise RuntimeError("Insufficient space for 40 teacher captures, rolling states and banks")
+    with check_sdk(args.hip.resolve()/"bin").open("rb") as file:
+        teacher_hip = hashlib.file_digest(file, "sha256").hexdigest()
+    check_chain(out/"capture", inv, args.batch, FIT_SHA256, teacher_hip=teacher_hip)
     forward = ("--root", root, "--out", out, "--corpus", corpus)
     # Exercise Gated DeltaNet, on-demand PLE and full attention before the full sweep.
     call("qwen_bf16_forward.py", teacher, *forward,
          "--windows", 2, "--stop", 4, "--batch", 2)
     banks = out/"banks"
     hashes = {}
-    check_chain(out/"capture", inv, args.batch, FIT_SHA256)
     for i in range(40):
         if not (out/"capture"/f"layer-{i:02}.json").exists():
             call("qwen_bf16_forward.py", teacher, *forward,
@@ -128,7 +133,7 @@ def run(args, root, out):
         receipt = json.loads((banks/f"layer-{i:02}.json").read_bytes())
         hashes[str(i)] = receipt["bank_sha256"]
         log("Ready", i, hashes[str(i)], "unseen", receipt["unseen"])
-    if check_chain(out/"capture", inv, args.batch, FIT_SHA256) != 40:
+    if check_chain(out/"capture", inv, args.batch, FIT_SHA256, teacher_hip=teacher_hip) != 40:
         raise ValueError("Missing teacher receipt")
     payload = dict(format="trellis-h64-circular-v1", table_sha256=TABLE_SHA256,
                    base_header_sha256=BASE_HEADER, layers=hashes)
@@ -145,7 +150,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=ROOT/"build/Qwen4-35B-A3B-BF16")
     p.add_argument("--out", type=Path, default=ROOT/"build/qwen4-bf16-full")
-    p.add_argument("--hip", type=Path, required=True, help="HIP 7.2 SDK for the compiled encoder")
+    p.add_argument("--hip", type=Path, required=True, help="HIP 7.2.1 SDK for the compiled encoder")
     p.add_argument("--encoder-device", required=True, help="HIP device for the compiled encoder")
     p.add_argument("--encoder", type=Path, default=ROOT/"build/trellis-hip/qwen-quality/hip721/refined",
                    help="Directory containing the refined circular trellis_tiled.dll")

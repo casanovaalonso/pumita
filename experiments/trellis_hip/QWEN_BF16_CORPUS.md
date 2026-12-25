@@ -38,9 +38,12 @@ claims independently or grant redistribution rights.
 ## Historical reconstruction
 
 ~~~powershell
-python -B experiments/trellis_hip/qwen_bf16_corpus.py --verify --out C:/data/corpus
+python -B experiments/trellis_hip/qwen_bf16_corpus.py --verify --source-build C:/historical/build --out C:/data/corpus
 ~~~
 
+The optional --source-build selects the historical build tree independently of
+the output directory; without it the repository build directory is used.
+--verify-export does not use historical sources and rejects this option.
 This requires the historical build tree with the six pinned inputs,
 fit.txt and 2048 evaluation documents. It reconstructs the arrays, checks
 source hashes, domain order and overlap exclusions, and compares parsed
