@@ -112,8 +112,61 @@ Do not reuse token IDs from another model. Keep evaluation documents separate.
 
 ## Collecting real teacher captures
 
-The wheel reads captures; it does not install or run the Mistral teacher.
-Use the separately provisioned
+### Local text teacher on ROCm
+
+The checkout includes an experimental text-only teacher. The Pumita wheel
+does not depend on PyTorch. Prepare two independent corpora as above, one in
+`windows` and another in `heldout`. Keep source documents disjoint and check for
+overlap before tokenization. Exact duplicate token windows across the combined
+inputs are rejected. Use a fresh output directory for each run.
+
+Run from the checkout using a separate Python 3.12 environment with NumPy,
+Pumita on the import path and PyTorch for ROCm (tested with 2.9.1+rocm7.2.1).
+The first visible HIP device is used. Then run the sample in the ordinary
+Pumita HIP environment with the [native encoder](pumita-build.md) built.
+
+```powershell
+$env:PYTHONPATH = "$PWD/src"
+python -m scripts.nano_text.capture nano windows capture --heldout heldout --batch 32
+# After successful capture, switch to the Pumita HIP environment.
+python -m scripts.mistral_sample nano capture build/native/encoders formats/trellis-h64-v1/levels.f32le sample
+```
+
+The teacher verifies the pinned source and streams blocks. It retains three
+BF16 residual streams for all tokens on the GPU. This uses 18,432 bytes per
+token before temporary buffers. Reducing the batch size shrinks temporary
+buffers. Reduce the number of documents to shrink the persistent state.
+Each corpus needs 87,136 bytes of disk per token for 28 activation and route
+pairs, plus file headers and receipts. Record document order and batch size.
+Expert projections group tokens within each batch, keeping fit and held-out
+batches separate. Pooling tokens across the entire corpus can change BF16
+rounding and later routing decisions. Changing batch size, document order
+or backend may still change results.
+
+Text attention uses every causal key
+for these short windows (at most 256 tokens, sparse top-k 2048). Temporary
+right padding is discarded before routing. The shortcut reads the residual
+before the mixer. The shared FFN reads the updated residual. The forward pass
+includes the shared experts, excludes vision and multi-token prediction, and
+captures only the routed expert boundary.
+
+The teacher reconstructs MXFP4 expert weights, uses the checkpoint's BF16
+linear weights directly, and computes routing and recurrent accumulation in
+FP32. It omits runtime FP8 projection, activation and cache rounding. Routes
+can therefore differ from native inference. The next-token check on up to
+four fit documents compares the correct labels with shifted labels. It
+catches gross failures and cannot establish parity with the official runtime.
+
+Only use a run with `capture/complete.json`. Partial runs may contain individual
+layer files. The calibration dataset is `capture/fit`; keep `capture/dev` out
+of calibration. The sample writes `sample/stats.json` and compares four fixed
+experts with and without calibration at 2.25 bpw. Its cosine and relative L2
+are over flattened FP32 expert outputs on held-out routed rows. Missing rows
+are reported. These are local diagnostics, not model-level scores.
+
+### External teacher
+
+An alternative is the separately provisioned
 [Mistral-maintained inference implementation](https://github.com/mistral/Mistral5-NemoChonk-Preview/tree/16916ca8d880553d3fa46e40715654c1b6d2f2c3)
 and an ordinary forward pass over representative calibration data. Instrument
 the routed MoE boundary so each batch records both:
@@ -226,5 +279,5 @@ launched with the Qwen4 Caldera export command.
 CPU fixtures verify the native file layout, nibble order, UE8M0 group scales,
 source integrity, capture receipts, empty routes and adapter-owned moments.
 Optional HIP tests cover both native matrix shapes and a small synthetic archive.
-Model-level validation still requires actual teacher captures and a compatible runtime. Shared experts, hybrid
+Model-level validation of the requantized model still requires a compatible runtime. Shared experts, hybrid
 attention, vision, MTP and latent projections are outside this routed archive.
