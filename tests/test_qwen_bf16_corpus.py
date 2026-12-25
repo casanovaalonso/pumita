@@ -1,4 +1,6 @@
+from contextlib import redirect_stderr, redirect_stdout
 from hashlib import sha256
+from io import StringIO
 import json
 from pathlib import Path
 import tempfile
@@ -83,6 +85,85 @@ class CorpusTests(unittest.TestCase):
             self.assertEqual(report[name]["windows"], count)
         self.assertEqual(report["previous_fit"]["removed"],
                          ["general:406402", "math:45815", "math:78744", "math:98158"])
+
+
+class PortableExportTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name) / "corpus"
+        self.fit = corpus.pack(list(range(256))) + bytes(1023 * corpus.WINDOW.size)
+        self.eval_data = corpus.pack([42]*256) * 2048
+        arrays = dict(fit=self.fit, eval=self.eval_data)
+        pins = {k: sha256(v).hexdigest() for k, v in arrays.items()}
+        self.report = dict(tokenizer="synthetic", tokenizer_dll_sha256="b"*64,
+                           source_sha256={"source": "a"*64}, domain_cycle=list(corpus.DOMAINS))
+        for name, data in arrays.items():
+            self.report[name] = dict(file=f"{name}.i32", windows=len(data)//1024, sha256=pins[name])
+        digest = corpus.export(self.root, arrays, self.report)
+        self.enterContext(patch.object(corpus, "EXPECTED", pins))
+        self.enterContext(patch.object(corpus, "EXPORT_MANIFEST_SHA256", digest))
+
+    def test_portable_and_historical_modes_are_separate(self):
+        with patch.object(corpus, "prepare", side_effect=FileNotFoundError("historical inputs")), \
+                patch.object(corpus, "COMPAT", self.root / "manifest.json"):
+            self.assertEqual(corpus.verify_export(self.root), self.report)
+            args = ["corpus", "--out", str(self.root)]
+            with patch("sys.argv", args + ["--verify-export"]), redirect_stdout(StringIO()) as out:
+                corpus.main()
+            self.assertIn("export only", out.getvalue())
+            for flags in (["--verify"], ["--tokenizer", "fake"]):
+                with patch("sys.argv", args + ["--verify-export", *flags]), redirect_stderr(StringIO()):
+                    with self.assertRaises(SystemExit) as exc:
+                        corpus.main()
+                    self.assertNotEqual(exc.exception.code, 0)
+        with patch.object(corpus, "prepare", side_effect=FileNotFoundError("historical inputs")), \
+                patch.object(corpus, "COMPAT", self.root / "absent"), \
+                patch("sys.argv", args + ["--verify"]), redirect_stdout(StringIO()):
+            with self.assertRaisesRegex(FileNotFoundError, "historical inputs"):
+                corpus.main()
+
+    def test_missing_and_truncated_files(self):
+        for name in ("manifest.json", "fit.i32", "eval.i32"):
+            with self.subTest(name=name):
+                path = self.root / name
+                data = path.read_bytes()
+                path.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    corpus.verify_export(self.root)
+                path.write_bytes(data[:-1])
+                with self.assertRaisesRegex(ValueError, name):
+                    corpus.verify_export(self.root)
+                path.write_bytes(data)
+
+    def test_swapped_splits_changed_bytes_and_reordered_rows(self):
+        fit, dev = self.root / "fit.i32", self.root / "eval.i32"
+        fit.write_bytes(self.eval_data)
+        dev.write_bytes(self.fit)
+        with self.assertRaisesRegex(ValueError, "fit.i32.*bytes"):
+            corpus.verify_export(self.root)
+        fit.write_bytes(self.fit)
+        dev.write_bytes(self.eval_data[:-1] + b"1")
+        with self.assertRaisesRegex(ValueError, "eval.i32.*SHA-256"):
+            corpus.verify_export(self.root)
+        dev.write_bytes(self.eval_data)
+        fit.write_bytes(self.fit[1024:] + self.fit[:1024])
+        with self.assertRaisesRegex(ValueError, "fit.i32.*SHA-256"):
+            corpus.verify_export(self.root)
+        self.report["fit"]["sha256"] = corpus.file_digest(fit)
+        (self.root / "manifest.json").write_text(json.dumps(self.report, sort_keys=True, separators=(",", ":")))
+        with self.assertRaisesRegex(ValueError, "manifest.json"):
+            corpus.verify_export(self.root)
+
+    def test_manifest_changes_even_with_intact_payloads(self):
+        for field, value in (("domain_cycle", list(reversed(corpus.DOMAINS))),
+                             ("tokenizer", "other"), ("tokenizer_dll_sha256", "c"*64),
+                             ("source_sha256", {}), ("fit", dict(self.report["fit"], file="../other"))):
+            with self.subTest(field=field):
+                altered = dict(self.report, **{field: value})
+                (self.root / "manifest.json").write_text(json.dumps(altered, sort_keys=True, separators=(",", ":")))
+                with self.assertRaisesRegex(ValueError, "manifest.json"):
+                    corpus.verify_export(self.root)
 
 
 if __name__ == "__main__":

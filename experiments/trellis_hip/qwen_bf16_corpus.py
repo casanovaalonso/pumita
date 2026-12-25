@@ -25,6 +25,9 @@ PINS = {
     "trellis-hip/qwen-three/fresh/ids.bin": "310fc57893d9356ce980b315771e96712ed627e793f243b130696097527cad32",
     "trellis-hip/qwen-three/fresh/manifest.json": "3bd294b14111ef6e208c355f96ff188e92f3ebaf81ab051ea4edda58c17bf1e7",
 }
+# Pin the exact canonical write_once output, including tokenizer metadata,
+# domain order, exclusion claims, source digests and both split descriptors.
+EXPORT_MANIFEST_SHA256 = "fccb8115a1a92507c4cb08962dbe8c2886f642132b080803c701e39f0217d7aa"
 EXPECTED = {
     "fit": "72baeb4249e7df55d75b34ff83b7a588194a5cecc0431ae67e2e2217a621f90b",
     "eval": "46573d363a73bae44f314eb6ebb3ff2092e2fce0b2e8be244b0197c643b71e84",
@@ -162,12 +165,44 @@ def export(out, arrays, report):
     return write_once(out / "manifest.json", report)
 
 
+def verify_export(path):
+    """Check identity of the three exported files without reconstructing the sources."""
+    root = Path(path)
+    manifest = root / "manifest.json"
+    raw = manifest.read_bytes()
+    actual = sha256(raw).hexdigest()
+    if actual != EXPORT_MANIFEST_SHA256:
+        raise ValueError(f"{manifest}: expected SHA-256 {EXPORT_MANIFEST_SHA256}, got {actual}")
+    report = json.loads(raw)
+    for name, windows in (("fit", 1024), ("eval", 2048)):
+        payload = root / f"{name}.i32"
+        expected_size = windows * WINDOW.size
+        size = payload.stat().st_size
+        if size != expected_size:
+            raise ValueError(f"{payload}: expected {expected_size} bytes, got {size}")
+        actual = file_digest(payload)
+        if actual != EXPECTED[name]:
+            raise ValueError(f"{payload}: expected SHA-256 {EXPECTED[name]}, got {actual}")
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=OUT)
-    parser.add_argument("--verify", action="store_true", help="Read back an existing export without writing")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--verify", action="store_true", help="Reconstruct from historical inputs and compare")
+    modes.add_argument("--verify-export", action="store_true", help="Check pinned export only, without sources")
     parser.add_argument("--tokenizer", type=Path, help="Require a local tokenizer-compat/tokenizer.json")
     args = parser.parse_args()
+    if args.verify_export:
+        if args.tokenizer:
+            parser.error("--tokenizer requires source texts. Use --verify --tokenizer PATH")
+        try:
+            verify_export(args.out)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        print("Verified export only (no source reconstruction)", args.out, EXPORT_MANIFEST_SHA256)
+        return
     if not args.verify and args.out.exists():
         parser.error("Choose a new output directory or use --verify")
     encode = None
