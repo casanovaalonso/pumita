@@ -40,6 +40,21 @@ class ToolchainTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Incomplete"):
             toolchain(self.sdk)
 
+    def test_configure_only_stages_the_diagnostic_runtime(self):
+        from unittest.mock import patch
+        import build_qwen_caldera as builder
+        source, build = self.root/"caldera", self.root/"diagnostics"
+        (source/"cmake").mkdir(parents=True)
+        (source/"cmake/trellis_h64_mode.cmake").touch()
+        build.mkdir()
+        argv = ["build", "--sdk", str(self.sdk), "--caldera", str(source),
+                "--out", str(build), "--configure-only"]
+        with patch.object(sys, "argv", argv), patch.object(builder.subprocess, "run") as invoke:
+            builder.main()
+            invoke.assert_called_once()
+        self.assertEqual((build/self.runtime.name).read_bytes(), self.runtime.read_bytes())
+        self.assertFalse((source/"bin").exists())
+
     def test_do_not_replace_existing_runtime(self):
         stage_runtime(self.runtime, self.root)
         staged = self.root/self.runtime.name

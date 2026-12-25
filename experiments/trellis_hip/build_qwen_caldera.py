@@ -89,6 +89,9 @@ def main():
     if args.cpu_avx2 and "BASALT_H64_CPU_AVX2:BOOL=ON" not in cache.read_text(encoding="utf-8").splitlines():
         raise ValueError("This Caldera checkout does not support the AVX2 experiment")
     if args.configure_only:
+        # A later standalone Ninja test build needs the same app-local runtime
+        # as the full build. Windows may resolve a system DLL before PATH.
+        stage_runtime(runtime, build)
         return
     run("cmake", "--build", build, "--target", *TESTS, "basalt", "-j", str(args.jobs))
     engine = source/"bin/basalt.exe"

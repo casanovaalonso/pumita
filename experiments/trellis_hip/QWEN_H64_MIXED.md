@@ -10,6 +10,10 @@ snapshot, inventory, H64 manifest, per-layer calibration receipts and the
 Q4 DLL. It does not import Caldera. The packer lives in the matching
 Caldera checkout and takes the original uniform H64 model as the base.
 Build Caldera with its H64 table, then run the CPU and grouped HIP tests.
+For a separate diagnostic tree, run build_qwen_caldera.py with the
+same SDK and --configure-only to stage the verified runtime. Reconfigure
+that tree with -DBASALT_H64_DIAGNOSTICS=ON, build trellis_h64_grouped
+and run its --decode-check mode.
 
 ## Policy and bytes
 
