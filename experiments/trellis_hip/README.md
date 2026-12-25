@@ -1,4 +1,13 @@
-# Resident Trellis LDLQ on HIP
+# Trellis on AMD HIP
+
+**[Run H64 or D275 on Windows](../../docs/qwen4-amd-windows.md)** ·
+[Build and validate](QWEN_H64_WINDOWS.md) · [Quantize a mixed pack](QWEN_H64_MIXED.md) ·
+[Compare with STQ](QWEN_D275.md#development-measurements)
+
+The current Qwen4 release uses ROCm/HIP 7.2.1 and Caldera.
+The HIP 6.4 setup further down reproduces earlier matrix experiments.
+
+## Resident Trellis LDLQ research
 
 For the full Qwen4 model, see the [BF16 encoder](QWEN_BF16.md),
 [Caldera reader pilot and partial STQ comparison](QWEN_CALDERA_RUN.md)

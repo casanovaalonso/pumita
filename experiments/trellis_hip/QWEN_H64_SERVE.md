@@ -1,11 +1,12 @@
-# Serve the official Qwen4 H64 pack with a local Caldera build
+# Uniform H64 regression and token protocol
 
-The example below serves uniform H64. For the mixed release follow the
-[D275 instructions](QWEN_D275.md) with `--pack d275` and the mixed reader.
-The launcher rejects the uniform smoke fixture for that pack.
+For **chat with text**, follow the [Windows walkthrough](../../docs/qwen4-amd-windows.md#chat-over-http).
+This page describes the low-level `--serve` token protocol for uniform H64.
+For [D275](QWEN_D275.md) use `--pack d275 --control` with its own fixture
+and the shipped control profile. The same HIP 7.2.1 executable reads both packs.
 
-Use the recommended `--local` mode from the Quantizame Esta root with
-Python 3.11 or later. Set the paths to your Caldera executable, official
+Run `--local` from the Quantizame Esta root with
+Python 3.12. Set the paths to your Caldera executable, official
 H64 pack and HIP 7.2.1 SDK binaries.
 Use the SHA256 recorded when you built the executable. Follow the
 [Windows guide](QWEN_H64_WINDOWS.md) to place the matching SDK copy of

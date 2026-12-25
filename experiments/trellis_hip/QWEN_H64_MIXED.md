@@ -16,7 +16,7 @@ that tree with -DBASALT_H64_DIAGNOSTICS=ON, build trellis_h64_grouped
 and run its --decode-check mode.
 
 The [published D275 configuration](QWEN_D275.md) uses P=128 and F=32.
-The worked example below uses P=64 and F=16.
+The commands below use the D275 configuration.
 
 ## Policy and bytes
 
@@ -45,6 +45,11 @@ headers. The 40-layer routed payload is 10066391040 bytes. File sizes
 also depend on metadata and other sections. This policy does not use
 STQ quantization or an STQ importance estimator.
 
+At P=128 and F=32 (D275), 192 of 768 matrices per layer receive Q4.
+The routed payload is 40 × (128 × 884736 + 96 × 1146896 + 32 × 1671216)
+= 11,073,085,440 bytes. Divide by 40 × 256 × 3 × 2048 × 512 weights
+and multiply by eight for 2.7500305 bits per weight including headers.
+
 ## Reproduce
 
 Run in a configured x64 developer PowerShell from the quantizer root.
@@ -59,9 +64,9 @@ $tools = "experiments/trellis_hip"
 $c = $env:H64_CALDERA
 $source = Join-Path $out "selected"
 $pack = Join-Path $out "qwen4-mixed.basalt"
-& $py -EBs "$tools/qwen_h64_mixed_encode.py" --root $bf16 --inventory $inventory --banks $banks --dll $dll --out $source --premium 64 --full 16
+& $py -EBs "$tools/qwen_h64_mixed_encode.py" --root $bf16 --inventory $inventory --banks $banks --dll $dll --out $source --premium 128 --full 32
 if ($LASTEXITCODE) { throw "Encode failed" }
-& $py -EBs "$c/tools/convert/trellis_h64_mixed.py" --base $uniform --source $source --premium 64 --out $pack
+& $py -EBs "$c/tools/convert/trellis_h64_mixed.py" --base $uniform --source $source --premium 128 --out $pack
 if ($LASTEXITCODE) { throw "Packing failed" }
 $sha = (Get-FileHash -LiteralPath $pack).Hash.ToLowerInvariant()
 & "$build/trellis_h64_cpu.exe" --verify-mixed $pack

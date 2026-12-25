@@ -1,0 +1,185 @@
+# Run Qwen4 H64 or D275 on Windows
+
+[Choose a pack](../README.md#choose-one-model) · [Build once](#prepare-the-build) · [Download](#download-one-pack) · [Verify](#select-the-physical-gpu-and-verify) · [Chat](#chat-over-http) · [Restart](#restart-in-a-new-terminal)
+
+One Caldera build serves either **H64 uniform** (25.32 GB) or **D275 mixed**
+(27.34 GB). Both are self-contained `.basalt` model files. Running one
+requires the HIP reader and server, with no separate tokenizer, calibration
+data, PyTorch, Vulkan SDK or llama.cpp installation.
+
+Tested on native Windows 11 x64, one RX 9070 XT (gfx1201, 16 GiB),
+32 GiB system RAM and AMD display driver **32.0.32031.5009**.
+This is the tested driver version, not a minimum requirement. **7.2.1**
+refers to the ROCm/HIP development SDK. The build targets gfx1201 only.
+Allow space for the SDK, build tree, one pack and download cache on an SSD.
+
+## Prepare the build
+
+Use an AMD driver compatible with your card and SDK. Install Git, CPython 3.12 x64 with the Python launcher, Visual Studio
+C++ Build Tools with the Windows SDK, CMake 3.24+ and Ninja. Use **x64
+Developer PowerShell** with MSVC (`cl`), CMake and Ninja on PATH.
+Run `Get-Command cl, cmake, ctest, ninja, git, py` to check the shell.
+The reference build used MSVC 14.50 and AMD Clang 22. Check
+[AMD's Windows setup](https://rocm.docs.amd.com/projects/radeon-ryzen/en/docs-7.2.1/docs/install/installrad/windows/install-pytorch.html)
+for driver compatibility. The commands below install the pinned AMD SDK
+packages into a dedicated environment.
+
+Start in a short, writable folder with no spaces. Run the blocks in order
+in the same shell unless explicitly directed otherwise. The default branches contain the tested code.
+For exact replay, the code revisions were
+[Quantizame Esta c0de8ac](https://github.com/casanovaalonso/quantizame-esta/tree/c0de8ac4c61611d7a9cf02c9d3174e25b196caad)
+and [Caldera ed77722](https://github.com/casanovaalonso/caldera/tree/ed77722b483ab5a00b07909e5e3551a20ed19eec).
+The optional checkout lines reproduce those revisions.
+
+```powershell
+git clone https://github.com/casanovaalonso/quantizame-esta.git
+if ($LASTEXITCODE) { throw 'Quantizame clone failed' }
+git clone https://github.com/casanovaalonso/caldera.git
+if ($LASTEXITCODE) { throw 'Caldera clone failed' }
+Set-Location quantizame-esta
+# git checkout --detach c0de8ac4c61611d7a9cf02c9d3174e25b196caad
+# git -C ../caldera checkout --detach ed77722b483ab5a00b07909e5e3551a20ed19eec
+py -3.12 -m venv .venv
+if ($LASTEXITCODE) { throw 'Python 3.12 environment creation failed' }
+$python = (Resolve-Path .venv/Scripts/python.exe).Path
+& $python -I -m pip install setuptools==80.10.1 wheel
+if ($LASTEXITCODE) { throw 'setuptools installation failed' }
+& $python -I -m pip install --no-deps --no-build-isolation --require-hashes -r requirements/h64-rocm721-win.lock
+if ($LASTEXITCODE) { throw 'SDK installation failed' }
+& $python -B -m rocm_sdk init
+if ($LASTEXITCODE) { throw 'SDK initialization failed' }
+$env:HIP_PATH = (& $python -B -m rocm_sdk path --root).Trim()
+if ($LASTEXITCODE -or !$env:HIP_PATH) { throw 'SDK path query failed' }
+$env:PATH = "$env:HIP_PATH/bin;$env:HIP_PATH/lib/llvm/bin;$env:PATH"
+$c = (Resolve-Path ../caldera).Path
+$b = Join-Path $PWD 'build/caldera-h64-hip721'
+& $python -EBs experiments/trellis_hip/build_qwen_caldera.py --caldera $c --sdk $env:HIP_PATH --out $b
+if ($LASTEXITCODE) { throw 'Caldera build or CPU checks failed' }
+$engine = Join-Path $c 'bin/basalt.exe'
+$engineHash = (Get-Content "$b/h64-build.json" -Raw | ConvertFrom-Json).$engine
+if (!$engineHash) { throw 'Missing built engine hash' }
+```
+
+Confirm `AUTO -> 4 for gfx1201` in the configure log. The script selects HIP, gfx1201 and Qwen4, stages the matching HIP runtime
+beside the executables, checks imports, runs CPU checks and records hashes.
+Use a new build tree when changing SDK or source. It does not prove GPU
+parity. See the [detailed build guide](../experiments/trellis_hip/QWEN_H64_WINDOWS.md).
+
+## Download one pack
+
+[Install the Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/en/guides/cli)
+in this environment and choose **one** value for `$pack`:
+
+```powershell
+& $python -m pip install -U huggingface_hub
+if ($LASTEXITCODE) { throw 'Hugging Face CLI installation failed' }
+$hf = (Resolve-Path .venv/Scripts/hf.exe).Path
+$pack = 'd275' # or 'uniform'
+if ($pack -eq 'd275') {
+    $file = 'Qwen4-H64-Mixed-3x275.basalt'
+    $expected = 'e1eed0da8419714b5cfad3271d80eaf62e1b830138e1f6350db9f32d417bce23'
+} elseif ($pack -eq 'uniform') {
+    $file = 'Qwen4-35B-A3B-Trellis-H64.basalt'
+    $expected = '26538914d9144684534b92e4fcd90d4316690e596d0ac90277bbbb3e4eb734f3'
+} else { throw 'Choose d275 or uniform' }
+& $hf download casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera $file --revision 55f8e1c7653bc1cfdf9eeb1345263dbaa144b01e --local-dir ./weights
+if ($LASTEXITCODE) { throw 'Download failed' }
+$model = (Resolve-Path (Join-Path 'weights' $file)).Path
+if ((Get-FileHash -Algorithm SHA256 $model).Hash -ne $expected) { throw 'Pack hash mismatch' }
+```
+
+The SHA-256 check reads the whole file. It identifies the official pack;
+keep the selected file and do not download the other one unless you need it.
+
+## Select the physical GPU and verify
+
+Read `device#` beside **AMD Radeon RX 9070 XT** in the unmasked listing.
+If your PC has an integrated GPU too, check the PCI bus ID. `--gpu 0` below is the
+logical index after exposing exactly that one physical device. Check the
+name and PCI identity in the engine logs as well.
+
+```powershell
+Remove-Item Env:HIP_VISIBLE_DEVICES -ErrorAction SilentlyContinue
+& "$env:HIP_PATH/bin/hipInfo.exe"
+if ($LASTEXITCODE) { throw 'HIP device query failed' }
+```
+
+Set `$physical` to the ordinal you just found. A first run uses the
+control profile for both packs. Use a fresh output directory for each smoke.
+
+```powershell
+$physical = '0' # Replace with the observed HIP ordinal.
+$experts = Join-Path $c 'data/profiles/qwen4exp-40x256.prof'
+$launch = @('--local', '--pack', $pack, '--control',
+    '--engine', $engine, '--engine-sha256', $engineHash,
+    '--model', $model, '--profile', $experts, '--hip-bin', "$env:HIP_PATH/bin",
+    '--hip-visible-devices', $physical, '--gpu', '0')
+& $python -EBs experiments/trellis_hip/serve_qwen_h64.py @launch --check-only
+if ($LASTEXITCODE) { throw 'Input verification failed' }
+& $python -EBs experiments/trellis_hip/serve_qwen_h64.py @launch --smoke "build/smoke-$pack-01"
+if ($LASTEXITCODE) { throw 'Smoke failed; inspect result.json and server logs' }
+```
+
+`--check-only` checks pinned pack, profile, SDK DLLs and the recorded engine
+hash without starting the GPU. The smoke runs five fixed requests and checks
+2,112 output IDs against the fixture for the chosen pack, the device/runtime,
+protocol and full residency. An exact historical mismatch is a failed smoke,
+not proof of a particular cause. D275 smoke uses stop ID 248319 for that
+fixture; ordinary D275 serving uses 248046. The optional
+`--historical-stdout PATH` authenticates a matching archived output before
+reporting the first differing ID. See [uniform regression](../experiments/trellis_hip/QWEN_H64_SERVE.md#five-request-regression)
+and [D275 details](../experiments/trellis_hip/QWEN_D275.md).
+
+## Chat over HTTP
+
+Once the smoke passes, start the local HTTP server. The server reads
+the tokenizer from the pack. Both models answered the example request
+below on the reference machine. That checks the text path separately from
+the fixed-token regression.
+
+```powershell
+& $python -m pip install -r "$c/requirements.txt"
+if ($LASTEXITCODE) { throw 'Server dependency installation failed' }
+$env:HIP_VISIBLE_DEVICES = $physical
+& $engine serve $model --python $python --host 127.0.0.1 --port 8080 --gpu 0 --expert-profile $experts --max-context 1024 --prefill 256 --prompt-cache 0 --spec 0 --ple-io direct --alias qwen4
+```
+
+Wait for `weights  loaded`. Open [the local interface](http://127.0.0.1:8080/)
+or send a request from a **second PowerShell** on this PC:
+
+```powershell
+$body = @{ model = 'qwen4'; messages = @(@{role='user'; content='Say hello in one short sentence.'}); max_tokens = 64; temperature = 0 } | ConvertTo-Json -Depth 6
+$response = Invoke-RestMethod -Uri http://127.0.0.1:8080/v1/chat/completions -Method Post -ContentType 'application/json' -Body $body
+$response.choices[0].message.content
+```
+
+The example returned `Hello!` on both packs. A chat answer can vary. The server
+listens only on this computer. Use Ctrl+C in the first shell to stop it.
+See [Caldera's server guide](https://github.com/casanovaalonso/caldera/blob/main/docs/running.md)
+for additional options.
+
+## Restart in a new terminal
+
+From the Quantizame Esta directory, choose the same filename and physical
+device as before. The SDK and dependencies are already installed.
+
+```powershell
+$python = (Resolve-Path .venv/Scripts/python.exe).Path
+$env:HIP_PATH = (& $python -B -m rocm_sdk path --root).Trim()
+$env:PATH = "$env:HIP_PATH/bin;$env:HIP_PATH/lib/llvm/bin;$env:PATH"
+$env:HIP_VISIBLE_DEVICES = '0' # Your physical HIP ordinal
+$c = (Resolve-Path ../caldera).Path
+$model = (Resolve-Path weights/Qwen4-H64-Mixed-3x275.basalt).Path # Or weights/Qwen4-35B-A3B-Trellis-H64.basalt
+$experts = (Resolve-Path "$c/data/profiles/qwen4exp-40x256.prof").Path
+& "$c/bin/basalt.exe" serve $model --python $python --host 127.0.0.1 --port 8080 --gpu 0 --expert-profile $experts --max-context 1024 --prefill 256 --prompt-cache 0 --spec 0 --ple-io direct --alias qwen4
+```
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Missing DLL or incompatible HIP version | Restore the SDK paths, use the staged `amdhip64_7.dll` beside the executable and rebuild in a fresh directory after changing SDKs. |
+| Cannot load the pack or the hash differs | Check the selected file and use the pinned reader with its level table. Keep the executable under Caldera's `bin` alongside the source checkout. |
+| Memory pressure or expert spill | Keep `--ple-io direct` and context 1024. Direct reads leave the 10.73 GiB n-gram table on SSD. Close other GPU workloads before checking full residency. |
+| Smoke failure or all-zero output | Keep `result.json`, `server.out` and `server.err` in the smoke directory. Check device, runtime and pack before interpreting timings. |
+| The terminal shows `READY` and expects token IDs | Use `serve` for HTTP. The validation launcher uses `--serve`, the low-level stdin/stdout protocol. Send `QUIT` to stop it. |

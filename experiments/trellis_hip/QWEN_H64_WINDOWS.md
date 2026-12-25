@@ -22,13 +22,12 @@ python -EBs -m unittest discover -s tests -p 'test_qwen_h64*.py'
 
 ## Build Caldera
 
-Use a dedicated Caldera checkout. For [D275](QWEN_D275.md), check out
-`374cd6670a7bfdaaecdc72fb30dbb2bde7bf3f5d` in Caldera. It adds
-the mixed v8 reader to the uniform baseline. The paired uniform revision
-`751c395a0983b88072f3ac0a36992d57183eeed8` includes the HIP GDN rounding
-fix, the `gdn_hip_rounding` test target, post-graph error handling and
-CPU expert-layout checks in the HIP build. Use the same HIP 7.2.1 development SDK for
-both builds. A PyTorch installation alone is insufficient. Use the [AMD Windows 7.2.1 packages](https://rocm.docs.amd.com/projects/radeon-ryzen/en/docs-7.2.1/docs/install/installrad/windows/install-pytorch.html)
+For a first installation, follow [the Windows walkthrough](../../docs/qwen4-amd-windows.md).
+One dedicated [Caldera checkout](https://github.com/casanovaalonso/caldera/tree/ed77722b483ab5a00b07909e5e3551a20ed19eec)
+builds both uniform H64 and [D275](QWEN_D275.md). The reader includes
+the HIP GDN rounding fix, the mixed v8 loader, post-graph error handling
+and host memory checks. Use HIP 7.2.1 for both packs.
+A PyTorch installation alone is insufficient. Use the [AMD Windows 7.2.1 packages](https://rocm.docs.amd.com/projects/radeon-ryzen/en/docs-7.2.1/docs/install/installrad/windows/install-pytorch.html)
 for the reference development environment. The SDK lock covers the four AMD
 packages only. It does not install PyTorch, a driver or a system-wide SDK.
 The tested setup used AMD Clang 22, MSVC 14.50 and Ninja. Its HIP runtime
@@ -75,10 +74,10 @@ SDKs. Keep the SDK installed for hipBLASLt and its device libraries.
 Confirm `AUTO -> 4 for gfx1201` in the configure log.
 
 The default Basalt executable is `bin/basalt.exe` under the Caldera source tree.
-Use [the launcher](QWEN_H64_SERVE.md) with the official pack for
-inference. It needs neither the teacher nor the quantizer toolchain.
-Record the executable and loaded runtime hashes for each build. Use
-`--smoke` on both profiles before comparing performance.
+Use [the HTTP server](../../docs/qwen4-amd-windows.md#chat-over-http) for text and
+[the protocol launcher](QWEN_H64_SERVE.md) for regression checks.
+Record the executable and loaded runtime hashes for each build. For uniform H64 use
+`--smoke` on both profiles before comparing performance. D275 uses the control profile.
 
 ## Generate the routed experts
 
