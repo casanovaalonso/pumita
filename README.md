@@ -2,8 +2,11 @@
 
 ## Qwen4 for AMD HIP
 
+Start with the [Windows H64 build and validation guide](experiments/trellis_hip/QWEN_H64_WINDOWS.md)
+for Caldera, HIP, the BF16 encoder and the portable five-request regression.
+
 Download [Qwen4-35B-A3B Trellis H64](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera)
-for the [Caldera fork](https://github.com/casanovaalonso/caldera/tree/42bbfe26265de9c16a4d6d0e4f149e8564c7c406).
+for the [Caldera fork](https://github.com/casanovaalonso/caldera/tree/89631f5c44d253d16bfc7ec3ed37cac9829b7625).
 The 25.32 GB file uses circular Trellis at 2.25 bits per routed expert
 weight. It needs the fork and its pinned level table. The model card
 includes Windows build and usage instructions. This format is incompatible

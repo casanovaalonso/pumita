@@ -1,0 +1,2 @@
+# Qwen4 H64 offline CPU checks, CPython 3.12 Windows x64
+numpy==2.4.1 --hash=sha256:e1a27bb1b2dee45a2a53f5ca6ff2d1a7f135287883a1689e930d44d1ff296c87
