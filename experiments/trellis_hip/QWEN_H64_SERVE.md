@@ -5,7 +5,7 @@ This page describes the low-level `--serve` token protocol for uniform H64.
 For [D275](QWEN_D275.md) use `--pack d275 --control` with its own fixture
 and the shipped control profile. The same HIP 7.2.1 executable reads both packs.
 
-Run `--local` from the Quantizame Esta root with
+Run `--local` from the Pumita root with
 Python 3.12. Set the paths to your Caldera executable, official
 H64 pack and HIP 7.2.1 SDK binaries.
 Use the SHA256 recorded when you built the executable. Follow the
@@ -16,7 +16,7 @@ searching PATH. Use the same SDK for the build and the launch.
 ```powershell
 $engine = 'C:\Caldera\bin\basalt.exe'
 $engineHash = '<64 hexadecimal digits from the build>'
-$model = 'D:\models\Qwen4-35B-A3B-Trellis-H64.basalt'
+$model = 'D:\models\Qwen4-35B-A3B-Pumita-2.25bpw.basalt'
 $hip = 'C:\ROCm\py721\_rocm_sdk_devel\bin'
 $launch = @(
     '--local', '--engine', $engine, '--engine-sha256', $engineHash,

@@ -2,7 +2,7 @@
 
 This path targets Windows x64, one gfx1201 card, HIP SDK 7.2.1 and Caldera.
 The legacy GGUF and Vulkan experiments are independent of these commands.
-Run commands from the Quantizame Esta root. Use an x64 Visual Studio
+Run commands from the Pumita root. Use an x64 Visual Studio
 developer PowerShell with CMake and Ninja. Check the exit status after each
 command and keep the build directories separate.
 
@@ -23,7 +23,7 @@ python -EBs -m unittest discover -s tests -p 'test_qwen_h64*.py'
 ## Build Caldera
 
 For a first installation, follow [the Windows walkthrough](../../docs/qwen4-amd-windows.md).
-One dedicated [Caldera checkout](https://github.com/casanovaalonso/caldera/tree/ed77722b483ab5a00b07909e5e3551a20ed19eec)
+One dedicated [Caldera checkout](https://github.com/casanovaalonso/caldera/tree/22db2815c8ce6fe5fae3a5c533d522aee2075ec2)
 builds both uniform H64 and [D275](QWEN_D275.md). The reader includes
 the HIP GDN rounding fix, the mixed v8 loader, post-graph error handling
 and host memory checks. Use HIP 7.2.1 for both packs.

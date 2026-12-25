@@ -1,4 +1,4 @@
-# Quantizame Esta · Qwen4 on AMD Radeon
+# Pumita · Qwen4 on AMD Radeon
 
 Run **Qwen4-35B-A3B** locally on a 16 GiB Radeon. This project quantizes
 the routed experts from BF16 and publishes two ready-to-use model files.
@@ -6,15 +6,18 @@ Our [Caldera fork](https://github.com/casanovaalonso/caldera) reads both
 formats with the same HIP build and serves a local chat API.
 
 **[Install and chat on Windows](docs/qwen4-amd-windows.md)** ·
-[Model files](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera/tree/main) ·
+[Pumita 2.25 files](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw) · [Pumita 2.75 files](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw) ·
 [Measurements and limitations](experiments/trellis_hip/QWEN_D275.md#development-measurements)
 
 ## Choose one model
 
 | Pack | Routed bits/weight | File size | When to choose it |
 | --- | ---: | ---: | --- |
-| [H64 uniform](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera/blob/main/Qwen4-35B-A3B-Trellis-H64.basalt) | 2.25 | 25.32 GB | Start here for the smaller download and more VRAM headroom. |
-| [D275 mixed](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera/blob/main/Qwen4-H64-Mixed-3x275.basalt) | 2.75 | 27.34 GB | Spend 2.02 GB more on higher precision for frequently used experts. It tracked BF16 more closely in our tests. |
+| [Pumita 2.25 · H64 uniform](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw/blob/main/Qwen4-35B-A3B-Pumita-2.25bpw.basalt) | 2.25 | 25.32 GB | Start here for the smaller download and more VRAM headroom. |
+| [Pumita 2.75 · D275 mixed](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw/blob/main/Qwen4-35B-A3B-Pumita-2.75bpw.basalt) | 2.75 | 27.34 GB | Spend 2.02 GB more on higher precision for frequently used experts. It tracked BF16 more closely in our tests. |
+
+Already have H64 or D275? [The migration table](docs/qwen4-amd-windows.md#existing-installations)
+maps the old filenames to Pumita. The weights and checksums are unchanged.
 
 Both packs contain the tokenizer. To run one, you need neither the original BF16
 checkpoint nor calibration data. The [Windows guide](docs/qwen4-amd-windows.md)
@@ -80,5 +83,4 @@ longer contexts and concurrent requests need their own checks.
 
 The root `quantize.py` and `quantize.cmd` belong to the older GGUF workflow.
 Use the HIP guides above for these two releases. See [third-party notices](THIRD_PARTY_NOTICES.md)
-for attribution and the [model card](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera)
-for the pack license.
+for attribution and the [pack license](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw/blob/main/LICENSE).

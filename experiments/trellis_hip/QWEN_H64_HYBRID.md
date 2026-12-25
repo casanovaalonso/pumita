@@ -8,7 +8,7 @@ between the two builds. The tests run with the pinned ROCm 7.2.1 stack.
 
 ## Build and stage the two executables
 
-Run in the Quantizame Esta root with an x64 developer PowerShell.
+Run in the Pumita root with an x64 developer PowerShell.
 Set `$c` to the Caldera directory, `$b` to its dedicated Ninja output
 directory, `$stage` to a new directory and `$model` to the official pack.
 The server executable is overwritten by the second build, so save each

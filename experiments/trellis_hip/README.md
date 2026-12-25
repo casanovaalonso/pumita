@@ -1,4 +1,4 @@
-# Trellis on AMD HIP
+# Pumita and Trellis on AMD HIP
 
 **[Run H64 or D275 on Windows](../../docs/qwen4-amd-windows.md)** ·
 [Build and validate](QWEN_H64_WINDOWS.md) · [Quantize a mixed pack](QWEN_H64_MIXED.md) ·

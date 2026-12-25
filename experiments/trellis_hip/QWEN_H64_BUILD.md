@@ -7,7 +7,7 @@ development SDK staged outside the checkout. See [SDK setup](QWEN_H64_WINDOWS.md
 The tested layout has `lib/llvm/bin/clang++.exe`, `lib/llvm/amdgcn/bitcode`,
 `include/hip/hip_version.h`, `lib/amdhip64.lib` and `bin/amdhip64_7.dll`.
 The build used VS 2026 Build Tools, MSVC 14.50 and CMake 4.1.
-From the Quantizame Esta repository root in Developer PowerShell, run
+From the Pumita repository root in Developer PowerShell, run
 
 ```powershell
 $env:HIP_PATH = (Resolve-Path ../build/py721/_rocm_sdk_devel).Path

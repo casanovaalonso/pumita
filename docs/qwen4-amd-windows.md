@@ -1,8 +1,8 @@
-# Run Qwen4 H64 or D275 on Windows
+# Run Qwen4 with Pumita on Windows
 
 [Choose a pack](../README.md#choose-one-model) · [Build once](#prepare-the-build) · [Download](#download-one-pack) · [Verify](#select-the-physical-gpu-and-verify) · [Chat](#chat-over-http) · [Restart](#restart-in-a-new-terminal)
 
-One Caldera build serves either **H64 uniform** (25.32 GB) or **D275 mixed**
+One Caldera build serves either **Pumita 2.25 (uniform H64)** (25.32 GB) or **Pumita 2.75 (mixed D275)**
 (27.34 GB). Both are self-contained `.basalt` model files. Running one
 requires the HIP reader and server, with no separate tokenizer, calibration
 data, PyTorch, Vulkan SDK or llama.cpp installation.
@@ -12,6 +12,24 @@ Tested on native Windows 11 x64, one RX 9070 XT (gfx1201, 16 GiB),
 This is the tested driver version, not a minimum requirement. **7.2.1**
 refers to the ROCm/HIP development SDK. The build targets gfx1201 only.
 Allow space for the SDK, build tree, one pack and download cache on an SSD.
+
+## Existing installations
+
+The two Pumita releases preserve the original bytes. Choose by layout.
+The launcher checks the contents, so you can keep the old file and set
+`$model` to its absolute path. Alternatively rename the file locally to
+match the guide. Skip the download if you already have the matching file.
+
+| Previous filename | Current filename | Launcher |
+| --- | --- | --- |
+| `Qwen4-35B-A3B-Trellis-H64.basalt` | [`Qwen4-35B-A3B-Pumita-2.25bpw.basalt`](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw) | `--pack uniform` |
+| `Qwen4-H64-Mixed-3x275.basalt` | [`Qwen4-35B-A3B-Pumita-2.75bpw.basalt`](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw) | `--pack d275 --control` |
+
+The [original downloads](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera/tree/main) remain available for pinned
+workflows. If your clone points to the former GitHub repository, run
+`git remote set-url origin https://github.com/casanovaalonso/pumita.git`
+from that checkout. Its directory can keep its existing name. Adjust sibling
+paths in examples if needed.
 
 ## Prepare the build
 
@@ -27,18 +45,18 @@ packages into a dedicated environment.
 Start in a short, writable folder with no spaces. Run the blocks in order
 in the same shell unless explicitly directed otherwise. The default branches contain the tested code.
 For exact replay, the code revisions were
-[Quantizame Esta c0de8ac](https://github.com/casanovaalonso/quantizame-esta/tree/c0de8ac4c61611d7a9cf02c9d3174e25b196caad)
-and [Caldera ed77722](https://github.com/casanovaalonso/caldera/tree/ed77722b483ab5a00b07909e5e3551a20ed19eec).
+[Pumita 725c8fa](https://github.com/casanovaalonso/pumita/tree/725c8faf3e94348ecf11ef407522c021779f72f3)
+and [Caldera 22db281](https://github.com/casanovaalonso/caldera/tree/22db2815c8ce6fe5fae3a5c533d522aee2075ec2).
 The optional checkout lines reproduce those revisions.
 
 ```powershell
-git clone https://github.com/casanovaalonso/quantizame-esta.git
+git clone https://github.com/casanovaalonso/pumita.git
 if ($LASTEXITCODE) { throw 'Quantizame clone failed' }
 git clone https://github.com/casanovaalonso/caldera.git
 if ($LASTEXITCODE) { throw 'Caldera clone failed' }
-Set-Location quantizame-esta
-# git checkout --detach c0de8ac4c61611d7a9cf02c9d3174e25b196caad
-# git -C ../caldera checkout --detach ed77722b483ab5a00b07909e5e3551a20ed19eec
+Set-Location pumita
+# git checkout --detach 725c8faf3e94348ecf11ef407522c021779f72f3
+# git -C ../caldera checkout --detach 22db2815c8ce6fe5fae3a5c533d522aee2075ec2
 py -3.12 -m venv .venv
 if ($LASTEXITCODE) { throw 'Python 3.12 environment creation failed' }
 $python = (Resolve-Path .venv/Scripts/python.exe).Path
@@ -76,13 +94,17 @@ if ($LASTEXITCODE) { throw 'Hugging Face CLI installation failed' }
 $hf = (Resolve-Path .venv/Scripts/hf.exe).Path
 $pack = 'd275' # or 'uniform'
 if ($pack -eq 'd275') {
-    $file = 'Qwen4-H64-Mixed-3x275.basalt'
+    $repo = 'casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw'
+    $revision = '9e708489955a6a05e8de3a15028e3c99ff9ecf8a'
+    $file = 'Qwen4-35B-A3B-Pumita-2.75bpw.basalt'
     $expected = 'e1eed0da8419714b5cfad3271d80eaf62e1b830138e1f6350db9f32d417bce23'
 } elseif ($pack -eq 'uniform') {
-    $file = 'Qwen4-35B-A3B-Trellis-H64.basalt'
+    $repo = 'casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw'
+    $revision = '44417fb084ab5f0c48e40c7c23231a4e2ea079b8'
+    $file = 'Qwen4-35B-A3B-Pumita-2.25bpw.basalt'
     $expected = '26538914d9144684534b92e4fcd90d4316690e596d0ac90277bbbb3e4eb734f3'
 } else { throw 'Choose d275 or uniform' }
-& $hf download casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera $file --revision 55f8e1c7653bc1cfdf9eeb1345263dbaa144b01e --local-dir ./weights
+& $hf download $repo $file --revision $revision --local-dir ./weights
 if ($LASTEXITCODE) { throw 'Download failed' }
 $model = (Resolve-Path (Join-Path 'weights' $file)).Path
 if ((Get-FileHash -Algorithm SHA256 $model).Hash -ne $expected) { throw 'Pack hash mismatch' }
@@ -160,7 +182,7 @@ for additional options.
 
 ## Restart in a new terminal
 
-From the Quantizame Esta directory, choose the same filename and physical
+From the Pumita directory, choose the same filename and physical
 device as before. The SDK and dependencies are already installed.
 
 ```powershell
@@ -169,7 +191,7 @@ $env:HIP_PATH = (& $python -B -m rocm_sdk path --root).Trim()
 $env:PATH = "$env:HIP_PATH/bin;$env:HIP_PATH/lib/llvm/bin;$env:PATH"
 $env:HIP_VISIBLE_DEVICES = '0' # Your physical HIP ordinal
 $c = (Resolve-Path ../caldera).Path
-$model = (Resolve-Path weights/Qwen4-H64-Mixed-3x275.basalt).Path # Or weights/Qwen4-35B-A3B-Trellis-H64.basalt
+$model = (Resolve-Path weights/Qwen4-35B-A3B-Pumita-2.75bpw.basalt).Path # Or weights/Qwen4-35B-A3B-Pumita-2.25bpw.basalt
 $experts = (Resolve-Path "$c/data/profiles/qwen4exp-40x256.prof").Path
 & "$c/bin/basalt.exe" serve $model --python $python --host 127.0.0.1 --port 8080 --gpu 0 --expert-profile $experts --max-context 1024 --prefill 256 --prompt-cache 0 --spec 0 --ple-io direct --alias qwen4
 ```

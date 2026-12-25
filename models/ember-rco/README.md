@@ -5,7 +5,7 @@ base_model_relation: quantized
 language:
 - en
 pipeline_tag: text-generation
-library_name: quantizame-esta
+library_name: pumita
 tags:
 - quantized
 - moe
@@ -19,13 +19,13 @@ tags:
 
 A **1.07 GB** mixed-precision checkpoint for English text and code
 completion, built from [Ember-2B-base](https://huggingface.co/Liquor-06/Ember-2B-base/tree/469b555a1583042b7cc22fb81b91322b81fc9843)
-with [quantizame-esta](https://github.com/casanovaalonso/quantizame-esta).
+with [Pumita](https://github.com/casanovaalonso/pumita).
 The original model has 1.97 billion parameters, with about 390 million
 active per token. This is the base model. It has no chat template or
 instruction tuning.
 
 **Use the included runner.** This custom safetensors layout requires
-the quantizame-esta reader. Standard Transformers loaders, llama.cpp,
+the Pumita reader. Standard Transformers loaders, llama.cpp,
 GGUF tools and hosted inference widgets cannot load it directly.
 The reader expands weights to FP32 before inference. Allow at least 16 GB
 of available system RAM for the short CPU example. The file size does
@@ -48,7 +48,7 @@ $py = ".\.venv\Scripts\python.exe"
 The first run downloads pinned Git sources into .ember-runtime under
 the working directory. Review the runner and sources before executing
 them. It checks the SHA-256 of the checkpoint, tokenizer and metadata.
-It imports the [packed reader](https://github.com/casanovaalonso/quantizame-esta/blob/da61f9b6215f330a75354fd3cbc5a6c59586f36a/tests/reference/ember_packed.py),
+It imports the [packed reader](https://github.com/casanovaalonso/pumita/blob/da61f9b6215f330a75354fd3cbc5a6c59586f36a/tests/reference/ember_packed.py),
 [Ember's runtime](https://github.com/Zihao-Wu06/Ember-2B-base/tree/0a490ae4a41762ec437693d39aed460c231e6a61)
 and the [GGML block codecs](https://github.com/casanovaalonso/llama.cpp/tree/3b72f5d9390999bf31b2484505f71a2c08d704c5/gguf-py).
 No original FP32 weight shards, calibration data or compiler are needed.
@@ -108,7 +108,7 @@ establish an improvement.
   KL from FP32 was 0.028304 nats per target. These are development
   measurements. Long-context retrieval was not validated for this export.
 
-See [benchmark results and hashes](./benchmarks.json) for the numerical
+See [benchmark results and hashes](https://huggingface.co/casanovalonso/Ember-2B-base-Trellis-LDLQ-RCO/blob/main/benchmarks.json) for the numerical
 record. Generated code may be incorrect or unsafe. Review it before use.
 
 ## Format and provenance

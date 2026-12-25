@@ -1,6 +1,6 @@
-# D275 for Qwen4-35B-A3B on AMD
+# Pumita 2.75 bpw (D275) for Qwen4-35B-A3B on AMD
 
-[Download the mixed pack](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera/blob/main/Qwen4-H64-Mixed-3x275.basalt)
+[Download the mixed pack](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw/blob/main/Qwen4-35B-A3B-Pumita-2.75bpw.basalt)
 for the [mixed Caldera reader](https://github.com/casanovaalonso/caldera/blob/main/docs/trellis-h64-mixed.md).
 The pack is 27,337,869,216 bytes. Its SHA-256 is
 `e1eed0da8419714b5cfad3271d80eaf62e1b830138e1f6350db9f32d417bce23`.

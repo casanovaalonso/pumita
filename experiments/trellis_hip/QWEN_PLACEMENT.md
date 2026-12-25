@@ -16,7 +16,7 @@ profile. You do not need to recalibrate or quantize the model.
 | Working directory | Argument to append to the uniform H64 command |
 |---|---|
 | Caldera root | `--expert-profile data/profiles/qwen4-h64-frequency.prof` |
-| Quantizame Esta root | `--expert-profile results/qwen4-caldera/h64-frequency.prof` |
+| Pumita root | `--expert-profile results/qwen4-caldera/h64-frequency.prof` |
 
 Omit the argument to return to Caldera's original order. Check that the
 log names the intended profile and reports 10,240 pre-filled slots and

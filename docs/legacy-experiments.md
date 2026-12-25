@@ -183,7 +183,7 @@ Both projects use 4,096-state trellises. Our focus is Windows, AMD Vulkan
 and GGUF inference through a patched llama.cpp. The comparison below uses
 our combined variant and LookAtMyQuant's Qwen4 v4 14.0 GB release.
 
-| Feature | Quantizame Esta | LookAtMyQuant |
+| Feature | Pumita | LookAtMyQuant |
 |---|---|---|
 | Starting weights | Already quantized Q4_K_M GGUF | Original BF16 weights |
 | Routed experts | Fixed 2.25 bits per weight | Average 2.97 for gate/up and 3.08 for down |
