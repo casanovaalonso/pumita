@@ -47,3 +47,81 @@ class Quality(unittest.TestCase):
             self.test.write_bytes(bad)
             with self.assertRaises(ValueError):
                 self.score()
+
+
+class ReceiptQuality(Quality):
+    def setUp(self):
+        super().setUp()
+        import json
+        from qwen_bf16_metrics import digest
+        from serve_qwen_h64 import DIGESTS, MODEL_SIZE, SDK_DLLS
+        self.corpus = self.root/"eval.i32"
+        self.tokens.astype("<i4").tofile(self.corpus)
+        self.folders = {}
+        for model, pack, size in (("h64", DIGESTS["model"], MODEL_SIZE),
+                                  ("stq", "68764eee99973f03d2e5a1a52f89d29207b8abf6f7c2b84c7f9f8319d48b8703", 28514016766)):
+            folder = self.root/model
+            folder.mkdir()
+            (folder/"rows.bin").write_bytes(self.test.read_bytes())
+            record = dict(passed=True, exit=0, model=model, bytes=size, model_sha256=pack,
+                          engine_sha256="1"*64, profile_sha256=DIGESTS["control"], sdk=SDK_DLLS,
+                          eval_sha256=digest(self.corpus), rows_sha256=digest(folder/"rows.bin"), start=0, count=2)
+            (folder/"run.json").write_text(json.dumps(record), encoding="utf-8")
+            self.folders[model] = folder
+
+    def compare_runs(self):
+        from qwen_bf16_metrics import compare_runs
+        return compare_runs(self.ref, self.folders["h64"], self.folders["stq"], self.corpus,
+                            first=1, vocab=2, window_size=4)
+
+    def test_receipt_success(self):
+        from qwen_bf16_metrics import digest
+        result = self.compare_runs()
+        self.assertEqual(result["teacher_rows"], digest(self.ref))
+        self.assertEqual(result["windows"], [0, 1])
+        self.assertEqual(result["h64"]["positions"], 4)
+        self.assertIn("Not established", result["reference_provenance"])
+        self.assertEqual(result["h64"]["score_hash"], digest(self.folders["h64"]/"rows.bin"))
+
+    def test_receipt_failures(self):
+        import json
+        path = self.folders["stq"]/"run.json"
+        original = json.loads(path.read_bytes())
+        for key, bad in (("passed", False), ("passed", 1), ("exit", 1), ("exit", False),
+                         ("model", "h64"), ("bytes", 1), ("model_sha256", "0"*64),
+                         ("engine_sha256", "2"*64), ("engine_sha256", "invalid"),
+                         ("profile_sha256", "0"*64), ("sdk", {}), ("eval_sha256", "0"*64),
+                         ("rows_sha256", "0"*64), ("start", True), ("start", 1), ("count", 0)):
+            with self.subTest(field=key, bad=bad):
+                path.write_text(json.dumps(dict(original, **{key: bad})), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    self.compare_runs()
+        path.write_text(json.dumps(original), encoding="utf-8")
+        rows = self.folders["stq"]/"rows.bin"
+        rows.write_bytes(rows.read_bytes()[:-1])
+        with self.assertRaises(ValueError):
+            self.compare_runs()
+
+    def test_reference_and_corpus_failures(self):
+        original = self.ref.read_bytes()
+        self.ref.write_bytes(original[:-1])
+        with self.assertRaises(ValueError):
+            self.compare_runs()
+        self.ref.write_bytes(original)
+        self.corpus.write_bytes(self.corpus.read_bytes()+b"x")
+        with self.assertRaises(ValueError):
+            self.compare_runs()
+
+    def test_cli_and_exclusive_output(self):
+        import json
+        from qwen_bf16_metrics import main
+        out = self.root/"report.json"
+        argv = ["--reference", str(self.ref), "--h64", str(self.folders["h64"]),
+                "--stq", str(self.folders["stq"]), "--corpus", str(self.corpus), "--out", str(out),
+                "--first", "1", "--vocab", "2", "--window-size", "4"]
+        main(argv)
+        self.assertEqual(json.loads(out.read_bytes())["stq"]["positions"], 4)
+        before = out.read_bytes()
+        with self.assertRaises(FileExistsError):
+            main(argv)
+        self.assertEqual(out.read_bytes(), before)

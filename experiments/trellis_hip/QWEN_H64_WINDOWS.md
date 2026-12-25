@@ -169,10 +169,41 @@ foreach ($model in 'h64','stq') {
 }
 ```
 
-Compare each rows.bin with bf16.bin using
-`qwen_bf16_metrics.compare(reference, candidate, tokens)`. Pass paths
-and the first four rows of eval.i32 reshaped to (2048, 256) as little-endian
-int32. Check the corpus, profile and engine hashes in the receipts.
+Run the paired CPU comparison from the same directory.
+
+```powershell
+python -EBs "$tools/qwen_bf16_metrics.py" --reference "$probe/bf16.bin" --h64 "$probe/h64" --stq "$probe/stq" --corpus "$env:H64_WORK/corpus/eval.i32" --out "$probe/metrics.json"
+if ($LASTEXITCODE) { throw 'Comparison failed' }
+```
+
+This checks candidate receipts and complete log-probability rows. Record
+the teacher's stage receipts and binary hash separately to establish
+which reference was supplied. Keep the inputs immutable during scoring.
 The probe limits the backbone inputs and uses separate stage receipts.
 Batch shape can affect rounding. These reused windows are for diagnosis
 and cannot serve as a held-out evaluation or complete reference.
+
+## Resume a full development comparison with smaller temporary files
+
+Use a dedicated H64_WORK with verified corpus, inventory, banks, packs
+and the complete 7.2.1 reference (all 2,048 windows, batch 16). Set
+H64_BF16_ROOT to the original BF16 snapshot, H64_TEACHER_RUNTIME to
+the isolated teacher directory, H64_CALDERA to the built checkout,
+H64_STQ_PACK to the STQ pack and HIP_PATH to the pinned SDK.
+Use one device and one job. Do not mix the jobs above with this run.
+
+```powershell
+python -EBs "$tools/qwen_caldera_pairs.py" --chunk-size 4 --stop 4
+if ($LASTEXITCODE) { throw 'First segment failed' }
+python -EBs "$tools/qwen_caldera_pairs.py" --chunk-size 4 --stop 2048
+```
+
+Each window needs 127 × (12 + 4 × 248320) bytes per model. The disk
+guard adds 12 GiB to three simultaneous score files. At four windows
+the minimum is 13.41 GiB, compared with 34.56 GiB for 64. Smaller
+segments require more engine launches. They leave the BF16 backbone
+batch size and the scoring positions unchanged. Use a power of two
+from 1 through 64 and a stop aligned to it. Each smaller size has a
+separate checkpoint directory. A reader transition requires the original
+64-window protocol. Keep each run on a fixed revision. A source change
+can invalidate existing checkpoints even when the arithmetic is unchanged.

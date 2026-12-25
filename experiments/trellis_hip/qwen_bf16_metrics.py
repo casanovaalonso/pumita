@@ -55,3 +55,102 @@ def compare(reference: Path, candidate: Path, tokens: np.ndarray, *, first=128, 
                 tokens_sha256=sha256(tokens.astype("<i4").tobytes()).hexdigest(),
                 ppl_reference=float(np.exp(mean[0])), ppl_candidate=float(np.exp(mean[1])),
                 windows=[summarize(row/per) for row in sums], **summarize(mean))
+
+
+def digest(path):
+    """Hash files incrementally; score dumps can be many GiB."""
+    with Path(path).open("rb") as stream:
+        from hashlib import file_digest
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def compare_runs(reference, h64, stq, corpus, *, first=128, vocab=248320, window_size=256):
+    """Validate candidate receipts and compare supplied reference bytes on CPU.
+
+    A reference digest identifies supplied bytes, not their BF16 provenance.
+    No model runtime, torch, or GPU library is imported by this entry point.
+    """
+    import json
+    import re
+    from serve_qwen_h64 import DIGESTS, MODEL, MODEL_SIZE, SDK_DLLS
+
+    packs = {"h64": (DIGESTS[MODEL], MODEL_SIZE),
+             # Published STQ identity: results/qwen4-caldera/panel-712.json.
+             "stq": ("68764eee99973f03d2e5a1a52f89d29207b8abf6f7c2b84c7f9f8319d48b8703", 28514016766)}
+    reference, corpus = Path(reference), Path(corpus)
+    if (type(window_size) is not int or window_size < 2 or type(first) is not int
+            or not 0 <= first < window_size-1 or type(vocab) is not int or vocab < 1):
+        raise ValueError("Invalid score dimensions")
+    if not corpus.stat().st_size or corpus.stat().st_size % (4*window_size):
+        raise ValueError("Wrong int32 corpus size")
+    corpus_hash = digest(corpus)
+    records = {}
+    for model, folder in (("h64", Path(h64)), ("stq", Path(stq))):
+        receipt = json.loads((folder/"run.json").read_bytes())
+        if receipt.get("passed") is not True or type(receipt.get("exit")) is not int or receipt["exit"] != 0:
+            raise ValueError(f"Unsuccessful {model} receipt")
+        if receipt.get("model") != model:
+            raise ValueError(f"Wrong model in {model} receipt")
+        if (receipt.get("model_sha256"), receipt.get("bytes")) != packs[model]:
+            raise ValueError(f"Unknown {model} pack identity")
+        for field in ("engine_sha256", "model_sha256", "profile_sha256", "eval_sha256", "rows_sha256"):
+            if not isinstance(receipt.get(field), str) or not re.fullmatch("[0-9a-f]{64}", receipt[field]):
+                raise ValueError(f"Invalid {field}")
+        if receipt.get("sdk") != SDK_DLLS:
+            raise ValueError("Unknown SDK identity")
+        if receipt["profile_sha256"] not in (DIGESTS["control"], DIGESTS["frequency"]):
+            raise ValueError("Unknown profile identity")
+        if receipt["eval_sha256"] != corpus_hash:
+            raise ValueError("Corpus digest mismatch")
+        start, count = receipt.get("start"), receipt.get("count")
+        if (type(start) is not int or type(count) is not int or start < 0 or count < 1
+                or start+count > corpus.stat().st_size//(4*window_size)):
+            raise ValueError("Invalid score range")
+        expected = count*(window_size-1-first)*(12+4*vocab)
+        rows = folder/"rows.bin"
+        if rows.stat().st_size != expected or digest(rows) != receipt["rows_sha256"]:
+            raise ValueError("Score size or digest mismatch")
+        records[model] = (receipt, rows, digest(folder/"run.json"))
+    a, b = records["h64"][0], records["stq"][0]
+    for field in ("start", "count", "engine_sha256", "profile_sha256", "sdk", "eval_sha256"):
+        if a[field] != b[field]:
+            raise ValueError(f"Candidate receipts disagree on {field}")
+    if reference.stat().st_size != records["h64"][1].stat().st_size:
+        raise ValueError("Wrong reference score size")
+    with corpus.open("rb") as stream:
+        stream.seek(a["start"]*window_size*4)
+        tokens = np.fromfile(stream, dtype="<i4", count=a["count"]*window_size).reshape(a["count"], window_size)
+    result = dict(schema=1, teacher_rows=digest(reference),
+                  reference_provenance="Not established; digest identifies supplied reference bytes only",
+                  windows=list(range(a["start"], a["start"]+a["count"])), eval_sha256=corpus_hash)
+    for model, (receipt, rows, receipt_hash) in records.items():
+        result[model] = compare(reference, rows, tokens, first=first, vocab=vocab)
+        result[model].update(score_hash=receipt["rows_sha256"], run_sha256=receipt_hash,
+                             receipt={k: receipt[k] for k in ("model", "bytes", "model_sha256", "engine_sha256",
+                                       "profile_sha256", "sdk", "start", "count", "passed", "exit", "eval_sha256")})
+    return result
+
+
+def main(argv=None):
+    import argparse
+    import json
+    parser = argparse.ArgumentParser(description="CPU comparison of BF16 reference rows against validated H64/STQ receipts")
+    for option in ("reference", "h64", "stq", "corpus", "out"):
+        parser.add_argument("--"+option, type=Path, required=True)
+    parser.add_argument("--first", type=int, default=128)
+    parser.add_argument("--vocab", type=int, default=248320)
+    parser.add_argument("--window-size", type=int, default=256)
+    args = parser.parse_args(argv)
+    if args.out.exists():
+        raise FileExistsError(args.out)
+    result = compare_runs(args.reference, args.h64, args.stq, args.corpus,
+                          first=args.first, vocab=args.vocab, window_size=args.window_size)
+    # Serialize before opening, and never overwrite a previous report.
+    text = json.dumps(result, indent=2, allow_nan=False)+"\n"
+    with args.out.open("x", encoding="utf-8") as stream:
+        stream.write(text)
+    return result
+
+
+if __name__ == "__main__":
+    main()
