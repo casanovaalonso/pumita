@@ -85,8 +85,7 @@ def run(args, root, out):
     teacher["PYTHONPATH"] = os.pathsep.join(map(str, [out/"runtime", SCRIPTS, ROOT]))
     hip = args.hip.resolve()
     enc = dict(base, HIP_VISIBLE_DEVICES=args.encoder_device, HIP_PATH=str(hip),
-               PYTHONPATH=os.pathsep.join(map(str, [SCRIPTS, ROOT/"tools", ROOT/"tests/reference",
-                                                      ROOT.parent/"llama.cpp/gguf-py"])))
+               PYTHONPATH=str(SCRIPTS))
     enc["PATH"] = str(hip/"bin") + os.pathsep + enc["PATH"]
     call("qwen_bf16_corpus.py", teacher, "--verify", "--out", out/"corpus")
     # Exercise Gated DeltaNet, on-demand PLE and full attention before the full sweep.

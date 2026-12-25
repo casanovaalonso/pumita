@@ -10,14 +10,14 @@ from time import perf_counter
 
 import numpy as np
 
+from qwen_h64 import (BATCH, SIZE, TABLE_SHA256, check_repeat, encode, hidden, moment,
+                      open_encoders)
 from qwen_bf16_shards import (EXPERTS, LAYERS, MID, REVISION, WIDTH, _unique,
                               layer_weights, load_inventory)
 
 ROOT = Path(__file__).resolve().parents[2]
 FIT_SHA256 = "72baeb4249e7df55d75b34ff83b7a588194a5cecc0431ae67e2e2217a621f90b"
-TABLE_SHA256 = "ccf5da1fcfc0fc380f2d51db3054ed2da64ea109a046a8523e7c1946a86d039f"
 TOKENS, TOP_K = 262144, 8
-SIZE = WIDTH * MID // 64 * 18
 
 
 def digest(path):
@@ -126,11 +126,6 @@ def publish(out, meta, bank):
 
 
 def encode_layer(directory, gu, down, x, rows, counts, expected_dll):
-    from qwen_three import (BATCH, TABLE, check_repeat, encode, hidden, moment,
-                            open_encoders)
-
-    if sha256(TABLE).hexdigest() != TABLE_SHA256:
-        raise ValueError("Unexpected trellis levels")
     start = perf_counter()
     bank = np.empty((EXPERTS, 3, SIZE), "u1")
     costs = np.zeros(2)

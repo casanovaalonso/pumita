@@ -13,10 +13,10 @@ from time import perf_counter as clock
 import gguf
 import numpy as np
 from down_target import compensate
-from hip_encoder import HipEncoder
+from qwen_h64 import BATCH, encode, load_levels, moment, open_encoders
 from local_gain import fit_expert, fit_mixture
 from qwen_layer import (TRAIN, WIDTH, MID, N, SIZE, NAMES, routing, hidden, weights,
-                        accumulate, errors, window_errors, levels, check_repeat)
+                        accumulate, errors, window_errors, check_repeat)
 from qwen_widths import digest, verify
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,8 +26,7 @@ TRAIN_HASH = {
     18: "0e5aeaf9e2d4f0adc16c4ff6da2410fcd79217c52701010ded3c21cc0d0fae09",
     33: "767212618de2ae6246ee5d4c6d39030251280b8f10843897d61e83b13a3bb509",
 }
-TABLE = np.ascontiguousarray(levels(), dtype="f")
-BATCH = 16
+TABLE = load_levels()
 FRESH = 48 * 256
 
 
@@ -52,10 +51,6 @@ def decode(packed, width, *, circular=False):
     if decoder(circular)(packed.ctypes.data, TABLE.ctypes.data, len(y), width, y.ctypes.data):
         raise ValueError("Invalid scale")
     return y
-
-
-def moment(x):
-    return x.T @ x if len(x) else np.eye(x.shape[1], dtype="f")
 
 
 def metrics(ref, candidate):
@@ -128,32 +123,6 @@ def correction(gate_up, d, samples, teacher):
         else:
             target[j], raw[j] = d[j], np.eye(MID)
     return target, raw
-
-
-def encode(session, w, gram, counts, refit=False, adaptive=False, device_adaptive=False,
-           output_h128=False):
-    start = clock()
-    n = counts.clip(min=1)
-    if adaptive:
-        normalized = gram.astype("d") / n[:, None, None]
-        session.prepare_batch((normalized + normalized.swapaxes(1,2)) * .5, samples=n)
-    else:
-        session.prepare_moments(gram, n, adaptive=device_adaptive)
-    t = clock()
-    packed = session.encode_batch(w, refit=refit, output_h128=output_h128)
-    done = clock()
-    return packed.reshape(BATCH, -1, SIZE), np.array([t-start, done-t])
-
-
-def open_encoders(stack, directory, flag, *, circular=False):
-    dll = directory / "trellis_tiled.dll"
-    pair = [stack.enter_context(HipEncoder(dll, n, rows, TABLE, batch_size=BATCH, circular=circular))
-            for n, rows in ((WIDTH, 2*MID), (MID, WIDTH))]
-    lib = pair[0].lib
-    verify(pair[0].search_mode == (2 if circular else 1) and
-           getattr(lib, "trellis_ablation", lambda: 0)() == flag,
-           f"Wrong HIP mode in {directory}")
-    return pair, digest(dll)
 
 
 def score(packed, dev, banks, *, unpack=None):

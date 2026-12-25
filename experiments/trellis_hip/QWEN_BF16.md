@@ -6,6 +6,25 @@ checkpoint directly. All 33 shard digests, tensor headers and the index
 are checked. The router fingerprint comes from the previously validated
 dense section of the target pack. No STQ expert values enter calibration.
 
+## Offline H64 bank check
+
+From the repository root, run `python -I -B tests/test_qwen_h64_core.py`
+with Python 3.12 and NumPy. This uses synthetic inputs and a stand-in for
+the HIP encoder. It checks the Python preparation, session checks and
+bank layout without model files, a GPU or a sibling llama.cpp checkout.
+Real encoded bytes and GPU parity require separate tests.
+
+The BF16 bank encoder and the Caldera build can use the same
+[`levels.f32le`](../../formats/trellis-h64-v1/levels.f32le). Pass its
+absolute path as `BASALT_H64_TABLE` when configuring Caldera. The 4,096
+little-endian float32 values come from `ggml/src/trellis2-table.inc` in
+[the original patch](../../results/trellis-amd/trellis2-decode.patch).
+Both sides require SHA-256
+`ccf5da1fcfc0fc380f2d51db3054ed2da64ea109a046a8523e7c1946a86d039f`.
+The historical GGUF studies still have their own dependencies. Full
+reproduction needs the original calibration inputs and teacher. Packaging
+still needs the STQ base for sections outside the expert banks.
+
 ## Inputs
 
 Use the strict local corpus exported by `qwen_bf16_corpus.py`. It has

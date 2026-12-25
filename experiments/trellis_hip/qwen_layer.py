@@ -10,6 +10,7 @@ from time import perf_counter as clock
 import gguf
 import numpy as np
 from hip_encoder import HipEncoder
+from qwen_h64 import check_repeat, hidden
 from qwen3_trellis import levels
 import trellis
 
@@ -27,11 +28,6 @@ def routing(x, router, k=8):
     return ids, p / p.sum(axis=1, keepdims=True)
 
 
-def hidden(x, gate, up):
-    v = x @ gate.T
-    return (v / (1 + np.exp(-np.clip(v, -80, 80)))) * (x @ up.T)
-
-
 def accumulate(out, indices, probs, y):
     out[indices] += probs[:, None] * y
 
@@ -42,11 +38,6 @@ def errors(ref, cand):
     if not (np.isfinite(na + nb) and na > 0 and nb > 0):
         raise ValueError("Invalid output")
     return dict(relative_l2=float(np.linalg.norm(a - b) / na), cosine=float(a @ b / (na * nb)))
-
-
-def check_repeat(a, b):
-    if not np.array_equal(a, b):
-        raise ValueError(f"{np.count_nonzero(a != b)} mismatched bytes")
 
 
 def window_errors(ref, cand):
