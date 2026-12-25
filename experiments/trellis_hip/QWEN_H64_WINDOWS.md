@@ -319,3 +319,6 @@ with the BF16 source and measures the residual output error. These
 effects interact and cannot be summed. The `weighted_restore_*` metrics
 apply the same substitutions before summing the routed outputs. They do not measure free routing,
 a deployed mixed format or language quality.
+
+For a byte-checked trial of higher precision in selected down matrices,
+see the [fixed-route mixed probe](QWEN_H64_MIXED_PROBE.md).
