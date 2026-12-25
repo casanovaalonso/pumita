@@ -1,6 +1,6 @@
-"""Geometry and exchange types shared by all routed gate/up/down adapters."""
+"""Geometry and exchange types shared by all routed adapters."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
@@ -26,9 +26,15 @@ class ModelSpec:
     width: int
     mid: int
     top_k: int
+    roles: tuple[str, ...] = ROLES
 
     def __post_init__(self):
-        if any(type(v) is not int or v < 1 for v in asdict(self).values()):
+        if isinstance(self.roles, list):  # JSON arrays
+            object.__setattr__(self, "roles", tuple(self.roles))
+        if self.roles not in (ROLES, ("up", "down")):
+            raise ValueError("Expected gate/up/down or up/down projections in order")
+        dimensions = (self.layers, self.experts, self.width, self.mid, self.top_k)
+        if any(type(v) is not int or v < 1 for v in dimensions):
             raise ValueError("Model dimensions must be positive integers")
         if self.top_k > self.experts:
             raise ValueError("top_k exceeds expert count")
@@ -41,7 +47,7 @@ class ModelSpec:
                 yield ExpertSpec(layer, expert)
 
     def shape(self, role):
-        if role not in ROLES:
+        if role not in self.roles:
             raise ValueError(f"Unknown projection {role}")
         return (self.width, self.mid) if role == "down" else (self.mid, self.width)
 
@@ -66,7 +72,8 @@ class Adapter(Protocol):
 
     def counts(self, layer: int) -> list[int]: ...
     def activations(self, key: ExpertSpec) -> "np.ndarray": ...
-    def weights(self, key: ExpertSpec) -> tuple["np.ndarray", "np.ndarray", "np.ndarray"]: ...
+    def weights(self, key: ExpertSpec) -> tuple["np.ndarray", ...]: ...
+    def moments(self, x: "np.ndarray", weights: tuple) -> tuple["np.ndarray", ...]: ...
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,6 @@
 # Pumita · MoE quantization for AMD Radeon
 
-Pumita compresses the gate, up and down matrices of routed SwiGLU experts.
+Pumita compresses the matrices of routed experts in mixture-of-experts (MoE) models.
 Choose uniform H64, allocate Q4 by calibration frequency or provide an explicit
 per-projection plan. The Python library handles geometry and storage decisions.
 HIP 7.2.1 encodes the weights. The Caldera fork is an optional export and
@@ -28,9 +28,16 @@ verify and resume a job. New architectures can provide arrays or implement a
 [model adapter](docs/pumita-architecture.md). Geometry is configurable across
 models, with a common shape across layers of a given model.
 
-**Current support.** This is an alpha. Qwen4-35B-A3B is the first complete
-integration. The generic input is a set of matrices plus captured routed
-activations. Other architectures still need a matching teacher and reader.
+## Supported inputs
+
+| Source | Routed projections | Output |
+| --- | --- | --- |
+| [Qwen4-35B-A3B BF16](docs/pumita-qwen4.md) | Gate, up and down with SwiGLU | Expert archive and optional Caldera pack |
+| [Mistral 5 Nano preview](docs/pumita-mistral5-nano.md) | MXFP4 up and down with clamped squared ReLU | Experimental expert archive, requires external teacher captures |
+| [NumPy arrays](docs/pumita-architecture.md#array-interchange) | SwiGLU, variable geometry | Expert archive |
+
+Only Qwen4 has a complete inference path here. Mistral needs a separate runtime
+and quality validation. This is an alpha.
 The hardware target is Windows x64 with one Radeon RX 9070 XT (gfx1201).
 
 ## Run Qwen4 instead

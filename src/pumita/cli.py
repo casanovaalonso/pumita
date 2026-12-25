@@ -9,8 +9,8 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from .adapters.arrays import ArrayAdapter, array_spec, example
-from .adapters.qwen4 import Qwen4Adapter, inspect_model
+from .adapters import reader
+from .adapters.arrays import example
 from .calibration import calibrate, load_stats
 from .core import QuantizationConfig
 from .pipeline import quantize, verify_export
@@ -52,6 +52,7 @@ def parser():
     encode.add_argument("--calibration", type=Path, required=True)
     encode.add_argument("--encoder-dir", type=Path, required=True)
     encode.add_argument("--output", type=Path, required=True)
+    encode.add_argument("--batch-size", type=int, default=1, help="Experts per HIP batch (1-32)")
     encode.add_argument("--device", type=int, help="Physical HIP ordinal")
     for p in (collect, encode):
         p.add_argument("source", type=Path)
@@ -60,7 +61,9 @@ def parser():
     for p in (encode, plan):
         p.add_argument("--bpw", type=float, default=2.25)
         p.add_argument("--policy", choices=("uniform", "mixed-down", "mixed-expert", "explicit"))
-        p.add_argument("--explicit", type=Path, help="JSON mapping layer:expert to gate/up/down codecs")
+        p.add_argument(
+            "--explicit", type=Path, help="JSON mapping layer:expert to codecs in projection order"
+        )
     export = command("export", "Write a Qwen4 Caldera file with compatible dense and tokenizer sections")
     export.add_argument("source", type=Path)
     export.add_argument("--format", choices=("caldera",), default="caldera")
@@ -71,12 +74,7 @@ def parser():
 
 
 def _adapter(args):
-    dataset = args.dataset or args.source
-    if (args.source / "moe.json").is_file():
-        return ArrayAdapter(args.source, dataset)
-    if not args.inventory or not args.dataset:
-        raise ValueError("Qwen4 needs --inventory and --dataset with BF16 teacher captures")
-    return Qwen4Adapter(args.source, args.inventory, dataset)
+    return reader(args.source).open_adapter(args.source, dataset=args.dataset, inventory=args.inventory)
 
 
 def _config(args):
@@ -94,7 +92,7 @@ def _run_encoder(args, stats, config, plan):
     libs = []
     if plan.q4_matrices:
         libs.append(folder / "qwen_mixed_probe.dll")
-    if plan.q4_matrices < 3 * stats.spec.layers * stats.spec.experts:
+    if plan.q4_matrices < len(stats.spec.roles) * stats.spec.layers * stats.spec.experts:
         libs.append(folder / "trellis_tiled.dll")
     if (
         not (args.output / "run.json").exists()
@@ -129,7 +127,9 @@ def _run_encoder(args, stats, config, plan):
         )
     )
     with HipQuantizer(folder, table) as encoder:
-        manifest = quantize(source, stats, config, encoder, args.output, encoder_identity=identity)
+        manifest = quantize(
+            source, stats, config, encoder, args.output, encoder_identity=identity, batch_size=args.batch_size
+        )
     return dict(
         manifest=str(args.output / "manifest.json"),
         fingerprint=manifest.fingerprint,
@@ -143,7 +143,7 @@ def run(args):
         example(args.destination)
         return dict(source=str(args.destination))
     if args.action == "inspect":
-        spec = array_spec(args.source) if (args.source / "moe.json").is_file() else inspect_model(args.source)
+        spec = reader(args.source).inspect_model(args.source)
         return asdict(spec)
     if args.action == "calibrate":
         stats = calibrate(_adapter(args), args.output)
@@ -160,7 +160,9 @@ def run(args):
     if args.action == "export":
         from .exporters.caldera import export
 
-        verify_export(args.source)
+        manifest = verify_export(args.source)
+        if "gate" not in manifest["spec"].get("roles", ["gate"]):
+            raise ValueError("Caldera export requires Qwen4 gate/up/down experts")
         path = export(args.source, args.output, caldera=args.caldera, base=args.base, table=level_table())
         return dict(pack=str(path))
     if args.action == "verify" and args.source:

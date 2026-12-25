@@ -91,7 +91,7 @@ To build a local Windows kit after validating a native build:
 
 ```powershell
 python -m pip wheel . --no-deps --no-build-isolation --wheel-dir dist
-python scripts/bundle_pumita.py --wheel dist/pumita-1.0.0a1-py3-none-any.whl --build build --out dist/pumita-1.0.0a1-win-x64.zip
+python scripts/bundle_pumita.py --wheel dist/pumita-1.0.0a2-py3-none-any.whl --build build --out dist/pumita-1.0.0a2-win-x64.zip
 ```
 
 The kit includes no model, AMD runtime or Python dependency wheels. Install

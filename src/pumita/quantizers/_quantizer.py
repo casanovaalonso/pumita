@@ -73,7 +73,7 @@ class HipQuantizer:
         if self._closed:
             return
         self._check()
-        for _, session in self._sessions.values():
+        for _, session, _ in self._sessions.values():
             session.close()
         self._sessions.clear()
         self._q4 = self._q4_lib = None
@@ -117,15 +117,40 @@ class HipQuantizer:
             raw = np.eye(cols, dtype="f") if count == 0 else np.ascontiguousarray(g, dtype="f")
         if not np.isfinite(raw).all():
             raise ValueError("Activation second moment exceeds FP32 range")
+        return self.encode_h64_batch(w[None], raw[None], [count])[0].tobytes()
+
+    def encode_h64_batch(self, weights, grams, counts):
+        """One independent adaptive factorization per expert, shared across its rows."""
+        self._check()
+        weights, grams, counts = map(np.asarray, (weights, grams, counts))
+        if weights.ndim != 3 or weights.dtype != np.float32 or not np.isfinite(weights).all():
+            raise ValueError("Expected finite FP32 expert weights")
+        n, rows, cols = weights.shape
+        matrix_bytes(rows, cols, "h64")
+        if not 1 <= n <= 32 or rows > 65535 or cols > 16384 or n * cols * max(cols, rows) >= 2**32:
+            raise ValueError("Batch exceeds HIP H64 workspace limits")
+        if (
+            grams.shape != (n, cols, cols)
+            or grams.dtype != np.float32
+            or not np.isfinite(grams).all()
+            or counts.shape != (n,)
+            or counts.dtype.kind not in "iu"
+            or np.any(counts < 0)
+            or np.any(counts > 0xFFFFFFFF)
+        ):
+            raise ValueError("Invalid activation moments or counts")
+        if np.any(counts == 0):
+            grams = grams.copy()
+            grams[counts == 0] = np.eye(cols, dtype="f")
         previous = self._sessions.get(cols)
-        if previous is None or previous[0] < rows:
+        if previous is None or previous[0] < rows or previous[2] != n:
             if previous is not None:
                 previous[1].close()
                 del self._sessions[cols]
             session = HipEncoder(
-                self.encoder_dir / "trellis_tiled.dll", cols, rows, self._levels, circular=True
+                self.encoder_dir / "trellis_tiled.dll", cols, rows, self._levels, batch_size=n, circular=True
             )
-            self._sessions[cols] = (rows, session)
+            self._sessions[cols] = (rows, session, n)
         session = self._sessions[cols][1]
-        session.prepare_moments(raw[None], np.array([max(1, count)], dtype="uint32"), adaptive=True)
-        return session.encode(w).tobytes()
+        session.prepare_moments(grams, counts.clip(min=1), adaptive=True)
+        return session.encode_batch(weights)

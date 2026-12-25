@@ -5,6 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
+from pumita.calibration import swiglu_moments
+
 from ..core import ROLES, ModelSpec
 from ..storage import atomic, canonical, digest, fingerprint, read
 
@@ -13,11 +15,25 @@ def array_spec(source: Path):
     description = read(source / "moe.json")
     if description.get("format") != "pumita-arrays-v1":
         raise ValueError("Unsupported array input")
-    return ModelSpec(**description["spec"])
+    spec = ModelSpec(**description["spec"])
+    if spec.roles != ROLES:
+        raise ValueError("pumita-arrays-v1 requires SwiGLU gate/up/down")
+    return spec
+
+
+inspect_model = array_spec
+
+
+def open_adapter(source, dataset=None, inventory=None):
+    if inventory is not None:
+        raise ValueError("Array inputs do not use --inventory")
+    return ArrayAdapter(source, dataset or source)
 
 
 class ArrayAdapter:
     """One file per expert plus a single shared input and routing array per layer."""
+
+    moments = staticmethod(swiglu_moments)
 
     def __init__(self, source: Path, dataset: Path):
         self.spec = array_spec(source)
@@ -96,6 +112,8 @@ class ArrayAdapter:
 
 def example(directory: Path, spec=ModelSpec(2, 4, 256, 128, 2), *, seed=9070):
     """Write synthetic SwiGLU projections and teacher routes, without a model download."""
+    if spec.roles != ROLES:
+        raise ValueError("pumita-arrays-v1 requires SwiGLU gate/up/down")
     directory.mkdir(parents=True, exist_ok=False)
     rng = np.random.default_rng(seed)
     for key in spec.keys():

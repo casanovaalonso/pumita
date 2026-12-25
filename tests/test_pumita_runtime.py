@@ -60,3 +60,144 @@ class RuntimeTests(unittest.TestCase):
         with patch.object(local, "devices", return_value={0: {}, 1: {}}):
             with self.assertRaises(ValueError):
                 local.select_device(self.root, None)
+
+    def local_args(self, model=None, sha=None):
+        return Namespace(
+            pack="local", action="install", caldera=None, sdk=None, device=None, file=model, sha256=sha
+        )
+
+    def register_local(self):
+        model = self.root / "reencoded-with-meta.basalt"
+        model.write_bytes(b"local Qwen4 pack with its own meta section")
+        expected = hashlib.sha256(model.read_bytes()).hexdigest()
+        local.run(self.local_args(model, expected))
+        return model, expected
+
+    def test_explicit_local_registration_preserves_existing_configuration(self):
+        config = dict(
+            models={"2.75": "official.basalt"},
+            sdk="existing-sdk",
+            caldera="existing-caldera",
+            engine_sha256="existing-engine",
+            device=1,
+        )
+        local.atomic(self.root / "config.json", local.canonical(config))
+        with (
+            patch.object(local, "download", side_effect=AssertionError("No local download")),
+            patch.object(local, "urlopen", side_effect=AssertionError("No local network")),
+        ):
+            model, sha = self.register_local()
+        actual = local.read(self.root / "config.json")
+        for field in ("sdk", "caldera", "engine_sha256", "device"):
+            self.assertEqual(actual[field], config[field])
+        self.assertEqual(actual["models"]["2.75"], "official.basalt")
+        self.assertEqual(actual["active"], "local")
+        self.assertEqual(
+            actual["models"]["local"],
+            dict(file=str(model), bytes=model.stat().st_size, sha256=sha, origin="local", pack="d275"),
+        )
+        listing = local.run(Namespace(action="models"))
+        self.assertFalse(listing["local"]["official"])
+        self.assertEqual(listing["local"]["origin"], "local")
+        self.assertIn("Custom", listing["local"]["label"])
+        self.assertTrue(listing["2.75"]["official"])
+
+    def test_local_registration_requires_file_and_digest_without_fallback(self):
+        model = self.root / "local.basalt"
+        model.write_bytes(self.bytes)
+        for source, sha in ((None, self.sha), (model, None), (model, "xyz"), (model, "a" * 63)):
+            with (
+                self.subTest(source=source, sha=sha),
+                patch.object(local, "download", side_effect=AssertionError),
+                self.assertRaisesRegex(ValueError, "requires --file"),
+            ):
+                local.run(self.local_args(source, sha))
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            local.run(self.local_args(model, "0" * 64))
+        self.assertFalse((self.root / "config.json").exists())
+        local.run(self.local_args(model, self.sha.upper()))
+        self.assertEqual(local.read(self.root / "config.json")["models"]["local"]["sha256"], self.sha)
+
+    def test_official_install_cannot_override_pinned_digest(self):
+        model = self.root / "different.basalt"
+        model.write_bytes(b"local!")
+        args = Namespace(
+            pack="2.75",
+            action="install",
+            caldera=None,
+            sdk=None,
+            device=None,
+            file=model,
+            sha256=hashlib.sha256(b"local!").hexdigest(),
+        )
+        with self.assertRaisesRegex(ValueError, "official pack hashes are pinned"):
+            local.run(args)
+        args.sha256 = None
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            local.run(args)
+
+    def local_launcher(self):
+        model, sha = self.register_local()
+        caldera = self.root / "caldera"
+        engine = caldera / "bin/basalt.exe"
+        profile = caldera / "data/profiles/qwen4exp-40x256.prof"
+        engine.parent.mkdir(parents=True)
+        profile.parent.mkdir(parents=True)
+        engine.write_bytes(b"trusted engine")
+        profile.write_bytes(b"control profile")
+        cfg = local.read(self.root / "config.json")
+        cfg.update(caldera=str(caldera), engine_sha256=local.digest(engine), sdk="existing-sdk")
+        local.atomic(self.root / "config.json", local.canonical(cfg))
+        self.enterContext(patch.object(local, "hip_root", return_value=self.root / "sdk"))
+        select = self.enterContext(patch.object(local, "select_device", return_value=0))
+        self.enterContext(patch.object(local, "engine_env", return_value={"test": "environment"}))
+        self.enterContext(patch.object(local.reader, "verify_libraries"))
+        self.enterContext(patch.dict(local.reader.DIGESTS, {local.reader.CONTROL: local.digest(profile)}))
+        launch = self.enterContext(patch.object(local.subprocess, "run"))
+        return model, sha, select, launch
+
+    def test_local_chat_and_serve_use_existing_launcher(self):
+        model, _, _, launch = self.local_launcher()
+        for action in ("chat", "serve"):
+            local.run(Namespace(action=action, pack=None, device=None, port=8080))
+            command = launch.call_args.args[0]
+            self.assertEqual(command[1:3], ["serve", str(model)])
+            self.assertEqual(command[command.index("--host") + 1], "127.0.0.1")
+            self.assertEqual(command[command.index("--alias") + 1], "qwen4")
+            self.assertEqual("--open" in command, action == "chat")
+            self.assertEqual(launch.call_args.kwargs["env"], {"test": "environment"})
+
+    def test_local_digest_checked_before_each_launch(self):
+        model, _, select, launch = self.local_launcher()
+        args = Namespace(action="serve", pack="local", device=None, port=8080)
+        local.run(args)
+        self.assertEqual(launch.call_count, 1)
+        model.write_bytes(b"X" * model.stat().st_size)
+        with self.assertRaisesRegex(ValueError, "Unverified H64 input"):
+            local.run(args)
+        self.assertEqual(launch.call_count, 1)
+        self.assertEqual(select.call_count, 1)
+        model.write_bytes(b"short")
+        with self.assertRaisesRegex(ValueError, "Invalid pack length"):
+            local.run(args)
+
+    def test_local_verify_and_benchmark_never_claim_official_parity(self):
+        self.register_local()
+        with (
+            patch.object(local, "hip_root", side_effect=AssertionError("No runtime needed")),
+            patch.object(local, "smoke", side_effect=AssertionError("No official oracle")),
+        ):
+            for action in ("verify", "benchmark"):
+                for pack in (None, "local"):
+                    with self.assertRaisesRegex(ValueError, "Local packs have no pinned regression oracle"):
+                        local.run(Namespace(action=action, pack=pack, device=None))
+
+    def test_parser_exposes_local_registration_and_selection(self):
+        from pumita.cli import parser
+
+        parsed = parser().parse_args(["install", "local", "--file", "custom.basalt", "--sha256", self.sha])
+        self.assertEqual(
+            (parsed.pack, parsed.file, parsed.sha256), ("local", Path("custom.basalt"), self.sha)
+        )
+        for action in ("chat", "serve", "verify", "benchmark"):
+            self.assertEqual(parser().parse_args([action, "--pack", "local"]).pack, "local")

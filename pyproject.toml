@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pumita"
-version = "1.0.0a1"
-description = "AMD HIP quantization for routed gate/up/down experts"
+version = "1.0.0a2"
+description = "AMD HIP quantization for routed MoE experts"
 requires-python = ">=3.12"
 dependencies = ["numpy>=2.4.1,<3"]
 readme = "README.md"
@@ -22,7 +22,7 @@ chat = [
 
 [tool.setuptools]
 package-dir = {"" = "src", "pumita.levels" = "formats/trellis-h64-v1"}
-packages = ["pumita", "pumita.adapters", "pumita.adapters.qwen4", "pumita.calibration",
+packages = ["pumita", "pumita.adapters", "pumita.adapters.qwen4", "pumita.adapters.mistral5_nano", "pumita.calibration",
             "pumita.policies", "pumita.quantizers", "pumita.exporters",
             "pumita.exporters.caldera", "pumita.runtime", "pumita.levels"]
 

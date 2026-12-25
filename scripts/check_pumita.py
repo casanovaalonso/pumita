@@ -106,7 +106,7 @@ sys.meta_path.insert(0, NoExternalPlugin())
 def no_device_library(*args, **kwargs):
     raise AssertionError('Import attempted to load a device library')
 ctypes.CDLL = no_device_library
-for name in ('pumita.adapters.arrays', 'pumita.adapters.qwen4',
+for name in ('pumita.adapters.arrays', 'pumita.adapters.qwen4', 'pumita.adapters.mistral5_nano',
              'pumita.quantizers', 'pumita.policies', 'pumita.exporters.caldera'):
     importlib.import_module(name)
 from pumita.cli import level_table

@@ -1,0 +1,185 @@
+# Mistral 5 Nano routed experts
+
+Pumita's `mistral5_nano` adapter reads the official
+`mistralai/NemoChonk-Nano-95B-A7B-Preview` release at revision
+`001e8a39c5a0559a4da5683056bcc5547f0a2a18`. The repository was public and
+**ungated** when checked on 2026-12-25. This access status comes from the
+[official Hugging Face model API](https://huggingface.co/api/models/mistralai/NemoChonk-Nano-95B-A7B-Preview/revision/001e8a39c5a0559a4da5683056bcc5547f0a2a18?blobs=true).
+
+The source is already MXFP4. Reconstructing float32 values from that source
+does not recover pre-quantization BF16 weights. A later Pumita encoding is a
+requantization of the published MXFP4 experts. The
+[official model card](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview)
+identifies its published precision as MXFP4.
+
+## Architecture and verified metadata
+
+The native release uses `params.json` and
+`consolidated.safetensors.index.json`, rather than the Hugging Face
+`config.json`/`model.safetensors.index.json` names. Its configuration specifies
+72 hybrid sublayers, hidden width 3072, 512 routed experts, top-10 routing,
+latent expert width 768 and expert intermediate width 4096. Experts have two
+projections, `w1`/up and `w2`/down, with tanh-clamped squared ReLU. The shared
+expert and latent input/output projections remain separate. These fields are
+in the [official pinned params.json](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/001e8a39c5a0559a4da5683056bcc5547f0a2a18/params.json).
+
+The actual index contains 28 main-model routed MoE layers, each with 512
+experts. The adapter exposes compact ordinals 0–27 mapping to these physical
+layer IDs:
+
+```text
+5, 7, 9, 12, 14, 16, 18, 21, 23, 25, 27, 30, 32, 34,
+36, 39, 41, 43, 45, 48, 50, 52, 54, 57, 59, 61, 64, 66
+```
+
+`mtp_layers.0` is separate and excluded. The
+[official pinned index](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/resolve/001e8a39c5a0559a4da5683056bcc5547f0a2a18/consolidated.safetensors.index.json)
+has 60,861 tensors across four shards, with 63,283,851,710 tensor payload
+bytes. Metadata and JSON headers were inspected; no tensor weight bytes were
+downloaded or executed during adapter development.
+
+Observed transport shapes, verified from explicit HTTP byte ranges covering
+only the eight-byte length and JSON header of the official safetensors files:
+
+| Tensor suffix | Stored dtype | Stored shape | Logical shape |
+| --- | --- | --- | --- |
+| `w1.weight` | U8 | `[4096,384]` | `[4096,768]` |
+| `w1.weight_scale` | U8 | `[4096,24]` | One scale per 32 K values |
+| `w2.weight` | U8 | `[768,2048]` | `[768,4096]` |
+| `w2.weight_scale` | U8 | `[768,128]` | One scale per 32 K values |
+
+Each byte holds two E2M1 values: even K in the low nibble, odd K in the high
+nibble. Magnitudes are `0, .5, 1, 1.5, 2, 3, 4, 6`; bit 3 selects the sign.
+A UE8M0 scale byte `e` means `2**(e-127)` for 32 consecutive input columns.
+**32 is the group size, not a division factor.** Scale 255 is reserved for
+NaN and rejected; scale 0 is a valid small positive power of two. There is
+no extra global scale. This follows the official
+[transport layout](https://github.com/mistral/Mistral5-NemoChonk-Preview/blob/16916ca8d880553d3fa46e40715654c1b6d2f2c3/vllm/models/mistral/mistral_large5/nvidia/mxfp4_routed_experts.py)
+and [CPU reference conversion](https://github.com/mistral/Mistral5-NemoChonk-Preview/blob/16916ca8d880553d3fa46e40715654c1b6d2f2c3/tests/quantization/reference_mxfp4.py).
+
+Pinned metadata digests:
+
+```text
+params.json: 71eac6d54e6636845b090254b840e7950992e0be5ff4a0fe0ef5e8fa03b4a297
+index.json:  9e0350894488e0523c593261ce9a952fb89ef2c8b086ad75cba7943c848bd36c
+```
+
+`_release.py` also pins each complete shard size, LFS SHA256 and JSON-header
+SHA256 from the official API and header ranges.
+
+## Local input and integrity
+
+`inspect_model(source)` needs the two local JSON metadata files only. Opening
+`Mistral5NanoAdapter(source, dataset=None)` additionally needs all four complete
+local shards. On first `weights()` or `source_identity`/`identity` access, the
+adapter streams and verifies every shard's SHA256, approximately 59 GiB of
+file reads. Subsequent accesses within that adapter check file identity,
+size and modification time. Source files are never modified and no persistent
+trust cache is created.
+
+The output specification is:
+
+```python
+ModelSpec(layers=28, experts=512, width=768, mid=4096,
+          top_k=10, roles=("up", "down"))
+```
+
+`weights(ExpertSpec(layer, expert))` returns float32 up/down matrices. The
+adapter owns `moments(inputs, weights)`: it computes FP32 second moments for
+the input and for `max(16*tanh((inputs @ up.T)/16), 0)**2`. Empty routed groups
+use identity matrices. This is the quantization objective on reconstructed
+inputs and weights. Native teacher BF16 rounding and backend-specific
+activation rounding are not claimed to match bit for bit; the
+[official routed activation](https://github.com/mistral/Mistral5-NemoChonk-Preview/blob/16916ca8d880553d3fa46e40715654c1b6d2f2c3/vllm/models/mistral/mistral_large5/nvidia/moe.py)
+contains its own BF16 rounding point.
+
+## Collecting real teacher captures
+
+The wheel reads captures; it does not install or run the Mistral teacher.
+Use the separately provisioned
+[Mistral-maintained inference implementation](https://github.com/mistral/Mistral5-NemoChonk-Preview/tree/16916ca8d880553d3fa46e40715654c1b6d2f2c3)
+and an ordinary forward pass over representative calibration data. Instrument
+the routed MoE boundary so each batch records both:
+
+1. The actual `routed_input` entering the expert bank, **after**
+   `routed_expert_down_proj`, shape `[tokens,768]`.
+2. The actual top-10 expert IDs returned by that forward pass's router,
+   shape `[tokens,10]`, in the same row order.
+
+The official `MistralLatentMoE` calls the expert bank with `routed_input`
+and router logits. Its `sigmoid_bias_routing` callback returns selected IDs;
+instrument that callback or the equivalent backend routing result. Retain the
+physical layer identity while capturing, then map it through
+`adapter.physical_layer_ids`. Remove padding rows consistently from inputs
+and route IDs. Concatenate batches in token order per layer before writing.
+Do not substitute 3072-wide router inputs, post-sum normalized outputs, or
+routes recomputed with a different bias/tie rule. The source's latent norm
+runs **after** the weighted expert sum, as shown in the
+[official routed prologue and forward](https://github.com/mistral/Mistral5-NemoChonk-Preview/blob/16916ca8d880553d3fa46e40715654c1b6d2f2c3/vllm/models/mistral/mistral_large5/nvidia/moe.py).
+
+The supplied helper writes arrays already obtained from that real forward
+pass; it does not generate them:
+
+```python
+from pathlib import Path
+from pumita.adapters.mistral5_nano import Mistral5NanoAdapter, write_capture
+
+adapter = Mistral5NanoAdapter(Path("MODEL"))
+source_identity = adapter.source_identity  # verifies all local source shards
+
+# captured_input and actual_top10_ids come from the SAME teacher forward.
+# A BF16 tensor can be exported with .detach().float().cpu().numpy().
+write_capture(
+    Path("CAPTURES"), layer=0,
+    inputs=captured_input, expert_ids=actual_top10_ids,
+    source_identity=source_identity,
+    teacher={
+        "implementation": "mistral/Mistral5-NemoChonk-Preview",
+        "revision": "16916ca8d880553d3fa46e40715654c1b6d2f2c3",
+        "dtype": "bfloat16",
+        "corpus_sha256": calibration_corpus_sha256,
+    },
+)
+```
+
+Each layer uses `layer-NN.inputs.npy`, `layer-NN.ids.npy` and a JSON receipt.
+Receipts bind source identity, model revision, compact and physical layer IDs,
+capture boundary, provenance, both file hashes and all expert counts. The
+helper refuses overwrites. Readers validate finite float32 inputs, integer
+ID ranges, duplicate routes, counts and hashes; unseen experts produce an
+empty `[0,768]` array. The run identity covers the source and all supplied
+capture receipts/payloads. A complete calibration requires all 28 layers, with the same teacher, token count and lowercase calibration corpus SHA256.
+
+The registry factory `open_adapter(source, dataset, inventory=None)` requires
+an existing dataset and rejects Qwen inventories. Captures collected from
+Qwen or from a different Mistral boundary are incompatible.
+
+## Encode a routed archive
+
+Use the [HIP build](pumita-build.md). Assume the official snapshot is in
+`nano` and all teacher captures from the preceding section are in `routes`.
+
+```powershell
+pumita inspect nano
+pumita calibrate nano --dataset routes --output nano-stats.json
+pumita plan nano-stats.json --bpw 2.25
+pumita quantize nano --dataset routes --calibration nano-stats.json --encoder-dir build/native/encoders --output nano-experts
+pumita verify nano-experts
+```
+
+The 28 × 512 routed experts have 2 × 768 × 4096 weights each. Their
+90,194,313,216 weights occupy 47,915,728,896 bytes at the published
+4.25 bits per weight including scales. H64 needs 25,367,150,592 bytes
+(23.625 GiB). Keeping the other tensors unchanged would give
+63,283,851,710 − 47,915,728,896 + 25,367,150,592 = **40,735,273,406 bytes**
+before container overhead. This is a storage estimate. The expert archive
+alone exceeds a 16 GiB GPU. It excludes the other tensors and cannot be
+launched with the Qwen4 Caldera export command.
+
+## Scope of verification
+
+CPU fixtures verify the native file layout, nibble order, UE8M0 group scales,
+source integrity, capture receipts, empty routes and adapter-owned moments.
+No real Mistral teacher pass, full-model quality result, GPU encoding or
+end-to-end Mistral runtime integration is asserted. Shared experts, hybrid
+attention, vision, MTP and latent projections are outside this routed archive.

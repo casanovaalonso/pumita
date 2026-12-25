@@ -39,11 +39,25 @@ def load_stats(path):
     return validate(CalibrationStats(**data))
 
 
+def hidden(x, gate, up):
+    v = x @ gate.T
+    return (v / (1 + np.exp(-np.clip(v, -80, 80)))) * (x @ up.T)
+
+
+def moment(x):
+    return x.T @ x if len(x) else np.eye(x.shape[1], dtype="f")
+
+
+def swiglu_moments(x, weights):
+    """Unnormalized input second moment for each projection in gate/up/down order."""
+    gate, up, _ = weights
+    g, h = moments(x, gate, up)
+    return g, g, h
+
+
 def moments(x, gate, up):
     """SwiGLU teacher. Use the same FP32 order as the published BF16 pipeline."""
     if not len(x):
         return np.eye(gate.shape[1], dtype="f"), np.eye(gate.shape[0], dtype="f")
     with np.errstate(over="raise", invalid="raise"):
-        v = x @ gate.T
-        hidden = (v / (1 + np.exp(-np.clip(v, -80, 80)))) * (x @ up.T)
-        return x.T @ x, hidden.T @ hidden
+        return moment(x), moment(hidden(x, gate, up))

@@ -1,4 +1,4 @@
-"""Stream one expert at a time. Never reuse a receipt from a different run."""
+"""Stream bounded batches of experts. Never reuse a receipt from a different run."""
 
 from dataclasses import asdict
 from hashlib import sha256
@@ -6,8 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .calibration import moments, validate
-from .core import ROLES, ExportManifest, ModelSpec, QuantizedExpert
+from .calibration import validate
+from .core import ExportManifest, ModelSpec, QuantizedExpert
 from .policies import plan_precision
 from .quantizers import matrix_bytes
 from .storage import atomic, canonical, digest, fingerprint, read
@@ -19,10 +19,10 @@ def _path(key, role):
 
 def _verify(root, spec, key, record, codecs):
     if (record["layer"], record["expert"]) != (key.layer, key.expert) or set(record["matrices"]) != set(
-        ROLES
+        spec.roles
     ):
         raise ValueError(f"Unexpected expert at {key}")
-    for role, codec in zip(ROLES, codecs, strict=True):
+    for role, codec in zip(spec.roles, codecs, strict=True):
         m = record["matrices"][role]
         rel = _path(key, role)
         path = root / rel
@@ -63,19 +63,56 @@ def verify_export(root: Path):
     return data
 
 
-def _encode(adapter, key, count, codecs, encoder, output):
+def _inputs(adapter, key, count):
     spec = adapter.spec
     w = tuple(np.asarray(a, dtype="f") for a in adapter.weights(key))
-    for role, value in zip(ROLES, w, strict=True):
+    for role, value in zip(spec.roles, w, strict=True):
         if value.shape != spec.shape(role) or not np.isfinite(value).all():
             raise ValueError(f"Invalid {role} weights at {key}")
     x = np.asarray(adapter.activations(key), dtype="f")
     if x.shape != (count, spec.width) or not np.isfinite(x).all():
         raise ValueError(f"Invalid routed inputs at {key}")
-    g, h = moments(x, w[0], w[1])
+    grams = adapter.moments(x, w)
+    if len(grams) != len(w):
+        raise ValueError(f"Missing projection moments at {key}")
+    return w, grams
+
+
+def _payloads(batch, counts, codecs, encoder):
+    """Fuse adjacent H64 projections only when the adapter shares the same Gram."""
+    if len(batch) == 1:
+        weights, grams = batch[0]
+        return [[encoder.encode(w, g, counts[0], c) for w, g, c in zip(weights, grams, codecs, strict=True)]]
+    payloads = [[] for _ in batch]
+    i = 0
+    while i < len(codecs):
+        if codecs[i] != "h64":
+            for k, (w, g) in enumerate(batch):
+                payloads[k].append(encoder.encode(w[i], g[i], counts[k], codecs[i]))
+            i += 1
+            continue
+        j = i + 1
+        while j < len(codecs) and codecs[j] == "h64" and all(g[i] is g[j] for _, g in batch):
+            j += 1
+        weights = np.stack([np.concatenate(w[i:j]) if j > i + 1 else w[i] for w, _ in batch])
+        grams = np.stack([g[i] for _, g in batch])
+        blocks = encoder.encode_h64_batch(weights, grams, counts)
+        for out, raw, (w, _) in zip(payloads, blocks, batch, strict=True):
+            raw = raw.tobytes()
+            offset = 0
+            for matrix in w[i:j]:
+                end = offset + matrix_bytes(*matrix.shape, "h64")
+                out.append(raw[offset:end])
+                offset = end
+            if len(raw) != offset:
+                raise ValueError("Invalid HIP batch output size")
+        i = j
+    return payloads
+
+
+def _save(spec, key, codecs, payloads, output):
     matrices = {}
-    for role, weights, gram, codec in zip(ROLES, w, (g, g, h), codecs, strict=True):
-        payload = encoder.encode(weights, gram, count, codec)
+    for role, codec, payload in zip(spec.roles, codecs, payloads, strict=True):
         if len(payload) != matrix_bytes(*spec.shape(role), codec):
             raise ValueError(f"Unexpected encoded size for {role}")
         stride = 18 if codec == "h64" else 34
@@ -96,8 +133,10 @@ def _encode(adapter, key, count, codecs, encoder, output):
     return QuantizedExpert(key.layer, key.expert, matrices)
 
 
-def quantize(adapter, stats, config, encoder, output: Path, *, encoder_identity: str):
+def quantize(adapter, stats, config, encoder, output: Path, *, encoder_identity: str, batch_size=1):
     """Quantize or resume. The caller binds the identity of the actual encoder and table."""
+    if type(batch_size) is not int or not 1 <= batch_size <= 32:
+        raise ValueError("Expected batch size in 1..32")
     spec = adapter.spec
     if spec != stats.spec or adapter.identity != stats.identity or not encoder_identity:
         raise ValueError("Model, captures or encoder identity mismatch")
@@ -121,6 +160,8 @@ def quantize(adapter, stats, config, encoder, output: Path, *, encoder_identity:
         config=asdict(config),
         precision=precision,
     )
+    if batch_size > 1:
+        run["batch_size"] = batch_size
     signature = fingerprint(run)
     marker = output / "run.json"
     if marker.exists():
@@ -130,7 +171,7 @@ def quantize(adapter, stats, config, encoder, output: Path, *, encoder_identity:
         if output.exists() and any(output.iterdir()):
             raise FileExistsError(f"Expected an empty directory at {output}")
         atomic(marker, canonical(run))
-    experts = []
+    completed, pending = {}, {}
     for key in spec.keys():
         codecs = plan.codecs(key)
         receipt = output / f"layers/{key.layer}/{key.expert}/receipt.json"
@@ -141,11 +182,22 @@ def quantize(adapter, stats, config, encoder, output: Path, *, encoder_identity:
             if item["fingerprint"] != signature:
                 raise ValueError(f"Wrong receipt at {key}")
             _verify(output, spec, key, item["expert"], codecs)
-            expert = QuantizedExpert(**item["expert"])
+            completed[key] = QuantizedExpert(**item["expert"])
         else:
-            expert = _encode(adapter, key, stats.counts[key.layer][key.expert], codecs, encoder, output)
-            atomic(receipt, canonical(dict(fingerprint=signature, expert=asdict(expert))))
-        experts.append(expert)
+            pending.setdefault((key.layer, codecs), []).append(key)
+    for (layer, codecs), keys in pending.items():
+        for start in range(0, len(keys), batch_size):
+            group = keys[start : start + batch_size]
+            counts = [stats.counts[layer][key.expert] for key in group]
+            batch = [_inputs(adapter, key, n) for key, n in zip(group, counts, strict=True)]
+            payloads = _payloads(batch, counts, codecs, encoder)
+            del batch
+            for key, parts in zip(group, payloads, strict=True):
+                expert = _save(spec, key, codecs, parts, output)
+                receipt = output / f"layers/{key.layer}/{key.expert}/receipt.json"
+                atomic(receipt, canonical(dict(fingerprint=signature, expert=asdict(expert))))
+                completed[key] = expert
+    experts = [completed[key] for key in spec.keys()]
     if adapter.identity != stats.identity:
         raise ValueError("Model or captures changed during encoding")
     manifest = ExportManifest(spec, signature, precision, experts, table_hash, router)

@@ -8,10 +8,12 @@ backend; CPU decoding and planning are available independently.
 
 ## Geometry and adapter contract
 
-`ModelSpec(layers, experts, width, mid, top_k)` describes a homogeneous routed
-SwiGLU MoE. All fields are positive integers; `top_k <= experts`. `width` and
+`ModelSpec(layers, experts, width, mid, top_k, roles)` describes one set of routed layers.
+The five dimensions are positive integers with `top_k <= experts`. `width` and
 `mid` are multiples of 64, at most 16,384. Every layer uses the same geometry.
-`ExpertSpec(layer, expert)` preserves the model's original indices.
+`ExpertSpec(layer, expert)` uses a compact routed-layer ordinal and the original expert ID.
+The adapter maps ordinals to physical layers. The default `roles` tuple is
+`("gate", "up", "down")`. A two-projection adapter uses `("up", "down")`.
 
 An adapter implements the protocol in [`core.py`](../src/pumita/core.py):
 
@@ -20,14 +22,18 @@ An adapter implements the protocol in [`core.py`](../src/pumita/core.py):
 | `spec` | The geometry above. |
 | `identity` | Stable content identity for the weights and calibration captures. |
 | `counts(layer)` | One integer route count per expert, in original expert order. |
-| `weights(key)` | Gate `[mid,width]`, up `[mid,width]`, down `[width,mid]`, in that order. |
+| `weights(key)` | Matrices in role order. Down is `[width,mid]`, the others are `[mid,width]`. |
+| `moments(x, weights)` | Return one unnormalized FP32 input second moment per projection, in role order. |
 | `activations(key)` | The routed input rows `[count,width]` for that expert. |
 
 The pipeline converts weights and routed inputs to finite FP32 arrays and checks
 their shapes. A new model family can implement this interface without importing
-the Qwen adapter or Caldera. It must supply actual teacher routes and SwiGLU
-projections. Heterogeneous layer sizes, other expert nonlinearities, dense-model
-quantization and automatic Hugging Face model discovery are outside this contract.
+the Qwen adapter or Caldera. Register a metadata filename and bundled module in
+[`adapters/__init__.py`](../src/pumita/adapters/__init__.py), expose
+`inspect_model(source)` and `open_adapter(source, dataset, inventory)`, and include
+the package in the wheel. The adapter owns tensor layout, activation and the
+teacher capture boundary. See [Mistral 5 Nano](pumita-mistral5-nano.md) for a
+two-projection implementation. Layer sizes must be homogeneous across routed layers.
 Router logits, routing decisions, attention, shared experts and other dense
 weights are supplied by the source model/runtime and are not changed here.
 
@@ -57,7 +63,7 @@ must be a positive multiple of `top_k`, and no expert count may exceed the
 inferred token count. An individual expert may have no routes.
 
 The counts select precision; the activation second moments guide H64 rounding.
-For each expert, `moments(X, gate, up)` computes unnormalized FP32 sums:
+For each SwiGLU expert, `moments(X, gate, up)` computes unnormalized FP32 sums:
 
 ```text
 G = X.T @ X
@@ -69,8 +75,11 @@ G_down = H.T @ H
 The teacher calculation clips the sigmoid exponent input to `[-80,80]`. Gate and
 up use `G`; down uses `G_down`. Zero-route experts use identity moments. Moments
 are computed during quantization, rather than stored in the calibration receipt.
-The pipeline streams experts, but holds the current expert's routed rows and
-square moments in memory; memory still grows quadratically with matrix width.
+The default batch contains one expert. `--batch-size 16` groups experts with the
+same codecs within each layer. When two consecutive H64 projections share the
+same Gram object, their rows can reuse one factorization. Output order always
+follows the router. Memory for the moments scales with the batch size and the
+square of the projection input width. Keep the same batch size when resuming.
 
 `HipQuantizer` normalizes H64 moments on device and uses adaptive ridge
 `min(1, columns/count)`, then the LDLQ/circular-trellis encoder with the supplied
@@ -87,7 +96,7 @@ setup pins HIP 7.2.1. CPU reference decoding does not constitute a CPU H64 encod
 ## Precision policies and storage budgets
 
 `plan_precision(spec, counts, QuantizationConfig(...))` returns a `PrecisionPlan`.
-`plan.codecs(ExpertSpec(...))` returns `(gate, up, down)`. Its `as_dict()` contains
+`plan.codecs(ExpertSpec(...))` returns codecs in `spec.roles` order. Its `as_dict()` contains
 every decision, quotas, requested and achieved precision, payload bytes, Q4 header
 bytes and total expert bytes. Planning accepts nonnegative integer counts,
 including an all-zero layer; calibration imposes the stronger route constraints.
@@ -95,16 +104,16 @@ including an all-zero layer; calibration imposes the stronger route constraints.
 | Policy | Allocation |
 | --- | --- |
 | `uniform` | H64 throughout; requires a 2.25 bpw target. |
-| `mixed-down` | Upgrade only down projections; target range 2.25 through `2.25 + 2/3` bpw. |
+| `mixed-down` | Upgrade only down projections; target range 2.25 through `2.25 + 2/len(roles)` bpw. |
 | `mixed-expert` | Three tiers: H64 throughout; Q4 down only; Q4 throughout. Target range 2.25–4.25 bpw. |
-| `explicit` | A complete `"layer:expert": [gate,up,down]` codec map. Each codec is `h64` or `q4`. |
+| `explicit` | A complete `"layer:expert"` codec map in role order. Each codec is `h64` or `q4`. |
 
 Mixed policies rank experts independently in each layer by descending count,
 breaking ties by ascending expert ID. All layers share quotas. If `P` experts
-receive Q4 down and the first `F` also receive Q4 gate/up, then `P + 2F` matrices
+receive Q4 down and the first `F` upgrade all `R` roles, then `P + (R-1)F` matrices
 per layer are upgraded, with `0 <= F <= P <= experts`. `mixed-down` fixes `F=0`.
 `mixed-expert` first chooses the closest representable upgraded-matrix count, then
-the feasible `F` nearest `(P + 2F)/6`. This gives `P=4F` where capacity permits.
+the feasible `F` nearest `(P + (R-1)F)/(R+3)`. This gives `P=4F` where capacity permits.
 Ties choose fewer upgraded matrices, then fewer full upgrades. Counts are a
 frequency proxy; they do not prove which allocation maximizes model quality.
 
@@ -130,7 +139,7 @@ A Qwen4 run additionally records the router fingerprint. The Caldera converter
 rejects a conflicting codebook, router order or unsafe scale. The run receipt
 includes the NumPy version, since host matrix operations affect calibration.
 
-The generic library permits all eight H64/Q4 projection combinations in an
+The generic library permits all H64/Q4 projection combinations in an
 explicit map. The Caldera bridge supports only the three tiers above and its
 specific Qwen4 geometry; unsupported combinations must fail export.
 

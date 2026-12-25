@@ -54,6 +54,22 @@ stop. Use `./pumita.cmd serve --port 8081` for the HTTP API without a browser.
 Use `./pumita.cmd models` to list registered files or
 `./pumita.cmd install 2.25` to add and select another pack.
 
+## Use your own Qwen4 2.75 export
+
+After checking the export against your quality controls, pin its local digest.
+Keep the same SDK and Caldera settings as for a published pack.
+
+```powershell
+$path = ".\my-qwen4.basalt"
+$digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash
+.\pumita.cmd install local --file $path --sha256 $digest
+.\pumita.cmd serve
+```
+
+This checks for changes on subsequent launches. It cannot certify the model's
+origin or quality. The published `verify` and `benchmark` panels require an
+official pack. Use `verify ARCHIVE_DIRECTORY` for the raw expert archive.
+
 ## If something goes wrong
 
 - Run `./pumita.cmd doctor` to see the SDK, GPU bus and available disk space.

@@ -1,4 +1,4 @@
-"""Manage verified official packs. A trusted Caldera build is supplied separately."""
+"""Manage pinned official packs and explicitly trusted local Qwen4 packs."""
 
 import os
 import re
@@ -29,6 +29,24 @@ PACKS = {
         "9e708489955a6a05e8de3a15028e3c99ff9ecf8a",
     ),
 }
+PACK_CHOICES = (*PACKS, "local")
+
+
+def local_record(value):
+    """Local trust is explicit and never substitutes an official pack hash."""
+    if (
+        not isinstance(value, dict)
+        or value.get("origin") != "local"
+        or value.get("pack") != "d275"
+        or not isinstance(value.get("file"), str)
+        or not value["file"]
+        or type(value.get("bytes")) is not int
+        or value["bytes"] < 1
+        or not isinstance(value.get("sha256"), str)
+        or not re.fullmatch("[0-9a-f]{64}", value["sha256"])
+    ):
+        raise ValueError("Invalid local pack registration; use install local --file PATH --sha256 HEX")
+    return value
 
 
 def home():
@@ -120,11 +138,26 @@ def download(name, dest):
 
 
 def install(args, config):
-    pack, size, sha, _ = PACKS[args.pack]
-    target = home() / "weights" / f"Qwen4-35B-A3B-Pumita-{args.pack}bpw.basalt"
-    previous = config["models"].get(args.pack)
-    model = args.file or (Path(previous) if previous else download(args.pack, target))
-    model = model.resolve(strict=True)
+    supplied_sha = getattr(args, "sha256", None)
+    if args.pack == "local":
+        if (
+            not args.file
+            or not isinstance(supplied_sha, str)
+            or not re.fullmatch("[0-9a-fA-F]{64}", supplied_sha)
+        ):
+            raise ValueError("install local requires --file PATH and --sha256 with 64 hexadecimal digits")
+        model = args.file.resolve(strict=True)
+        if not model.is_file() or model.stat().st_size < 1:
+            raise ValueError("Expected a nonempty local Qwen4 2.75 pack file")
+        pack, size, sha = "local Qwen4 2.75", model.stat().st_size, supplied_sha.lower()
+    else:
+        if supplied_sha is not None:
+            raise ValueError("--sha256 is only valid for install local; official pack hashes are pinned")
+        pack, size, sha, _ = PACKS[args.pack]
+        target = home() / "weights" / f"Qwen4-35B-A3B-Pumita-{args.pack}bpw.basalt"
+        previous = config["models"].get(args.pack)
+        model = args.file or (Path(previous) if previous else download(args.pack, target))
+        model = model.resolve(strict=True)
     if model.stat().st_size != size or digest(model) != sha:
         raise ValueError(f"Wrong size or SHA-256 for {pack}: {model}")
     if getattr(args, "sdk", None):
@@ -146,21 +179,29 @@ def install(args, config):
                 shutil.copyfileobj(src, dst)
         reader.verify_libraries(engine, (Path(config["sdk"]) if config.get("sdk") else hip_root()) / "bin")
         config.update(caldera=str(root), engine_sha256=engine_hash)
-    config["models"][args.pack] = str(model)
+    config["models"][args.pack] = (
+        dict(file=str(model), bytes=size, sha256=sha, origin="local", pack="d275")
+        if args.pack == "local"
+        else str(model)
+    )
     config["active"] = args.pack
     if args.device is not None:
         config["device"] = args.device
     atomic(home() / "config.json", canonical(config))
-    return dict(installed=str(model), sha256=sha, caldera=config.get("caldera"))
+    result = dict(installed=str(model), sha256=sha, caldera=config.get("caldera"))
+    if args.pack == "local":
+        result.update(origin="local", official=False, regression="No pinned oracle for this local pack")
+    return result
 
 
 def add_commands(command):
     command("doctor", "Check HIP 7.2.1, supported devices and free storage")
-    command("models", "List official packs and configured local paths")
+    command("models", "List official packs and explicitly registered local packs")
     p = command("install", "Download or register a verified Qwen4 pack and select it")
-    p.add_argument("pack", choices=PACKS)
+    p.add_argument("pack", choices=PACK_CHOICES)
     p.add_argument("--sdk", type=Path, help="Remember the verified ROCm 7.2.1 development root")
     p.add_argument("--file", type=Path, help="Reuse an existing pack, including legacy names")
+    p.add_argument("--sha256", help="Required expected digest for install local; official hashes stay pinned")
     p.add_argument("--caldera", type=Path, help="Trusted built Caldera root with bin/ and serve/")
     p.add_argument("--device", type=int)
     for name in ("chat", "serve", "verify", "benchmark"):
@@ -173,7 +214,7 @@ def add_commands(command):
                 "benchmark": "Time the pinned regression, including parity checks",
             }[name],
         )
-        p.add_argument("--pack", choices=PACKS)
+        p.add_argument("--pack", choices=PACK_CHOICES)
         p.add_argument("--device", type=int)
         if name == "verify":
             p.add_argument("source", nargs="?", type=Path, help="Intermediate MoE folder (CPU only)")
@@ -185,12 +226,37 @@ def run(args):
     conf = home() / "config.json"
     cfg = read(conf) if conf.exists() else {"models": {}}
     if args.action == "models":
-        return {
-            name: dict(bytes=values[1], file=cfg["models"].get(name), active=cfg.get("active") == name)
+        result = {
+            name: dict(
+                bytes=values[1],
+                file=cfg["models"].get(name),
+                active=cfg.get("active") == name,
+                origin="official",
+                official=True,
+            )
             for name, values in PACKS.items()
         }
+        if "local" in cfg["models"]:
+            record = local_record(cfg["models"]["local"])
+            result["local"] = dict(
+                bytes=record["bytes"],
+                file=record["file"],
+                sha256=record["sha256"],
+                active=cfg.get("active") == "local",
+                origin="local",
+                official=False,
+                label="Custom local Qwen4 2.75",
+                regression="No pinned oracle",
+            )
+        return result
     if args.action == "install":
         return install(args, cfg)
+    name = getattr(args, "pack", None) or cfg.get("active")
+    if name == "local" and args.action in ("verify", "benchmark"):
+        raise ValueError(
+            "Local packs have no pinned regression oracle; verify/benchmark requires an official pack. "
+            "Select --pack 2.25 or --pack 2.75 explicitly."
+        )
     sdk = hip_root()
     if args.action == "doctor":
         cards = devices(sdk)
@@ -211,20 +277,27 @@ def run(args):
             reader.verify_digest(root / "data/profiles/qwen4exp-40x256.prof", reader.DIGESTS[reader.CONTROL])
             info["engine_verified"] = True
         return info
-    name = args.pack or cfg.get("active")
     if name not in cfg["models"] or not cfg.get("caldera"):
+        if name == "local":
+            raise ValueError("Use pumita install local --file PATH --sha256 HEX --caldera PATH first")
         raise ValueError("Use pumita install 2.75 --caldera PATH first")
-    root, model = Path(cfg["caldera"]), Path(cfg["models"][name])
+    root = Path(cfg["caldera"])
+    if name == "local":
+        record = local_record(cfg["models"][name])
+        model = Path(record["file"])
+        pack, size, sha = record["pack"], record["bytes"], record["sha256"]
+    else:
+        model = Path(cfg["models"][name])
+        pack, size, sha, _ = PACKS[name]
     engine, profile = root / "bin/basalt.exe", root / "data/profiles/qwen4exp-40x256.prof"
-    pack, size, sha, _ = PACKS[name]
+    if model.stat().st_size != size:
+        raise ValueError(f"Invalid pack length: {model}")
+    reader.verify_digest(model, sha)
     device = select_device(sdk, args.device if args.device is not None else cfg.get("device"))
     env = engine_env(sdk, device)
     reader.verify_libraries(engine, sdk / "bin")
     reader.verify_digest(engine, cfg["engine_sha256"])
     reader.verify_digest(profile, reader.DIGESTS[reader.CONTROL])
-    if model.stat().st_size != size:
-        raise ValueError(f"Invalid pack length: {model}")
-    reader.verify_digest(model, sha)
     if args.action in ("chat", "serve"):
         if not 1 <= args.port <= 65535:
             raise ValueError("Expected a TCP port in 1..65535")

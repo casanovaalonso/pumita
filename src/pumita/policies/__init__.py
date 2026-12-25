@@ -46,12 +46,12 @@ class PrecisionPlan:
     spec: ModelSpec
     policy: str
     requested_bpw: float
-    decisions: tuple[tuple[tuple[str, str, str], ...], ...]
+    decisions: tuple[tuple[tuple[str, ...], ...], ...]
     down_quota: int | None = None
     full_quota: int | None = None
 
-    def codecs(self, key: ExpertSpec) -> tuple[str, str, str]:
-        """Return gate, up, down codecs; reject invalid and negative IDs."""
+    def codecs(self, key: ExpertSpec) -> tuple[str, ...]:
+        """Return codecs in projection order; reject invalid and negative IDs."""
         layer, expert = key.layer, key.expert
         if (
             type(layer) is not int
@@ -68,12 +68,12 @@ class PrecisionPlan:
 
     @property
     def weight_count(self) -> int:
-        return 3 * self.spec.layers * self.spec.experts * self.spec.width * self.spec.mid
+        return len(self.spec.roles) * self.spec.layers * self.spec.experts * self.spec.width * self.spec.mid
 
     @property
     def payload_bytes(self) -> int:
         blocks = self.spec.width * self.spec.mid // 64
-        matrices = 3 * self.spec.layers * self.spec.experts
+        matrices = len(self.spec.roles) * self.spec.layers * self.spec.experts
         return blocks * (18 * matrices + 16 * self.q4_matrices)
 
     @property
@@ -107,14 +107,14 @@ class PrecisionPlan:
             "header_bytes": self.header_bytes,
             "weight_count": self.weight_count,
             "q4_matrices": q4,
-            "h64_matrices": 3 * self.spec.layers * self.spec.experts - q4,
+            "h64_matrices": len(self.spec.roles) * self.spec.layers * self.spec.experts - q4,
             "matrix_bytes": {"h64": blocks * 18, "q4": blocks * 34 + 16},
             "down_quota_per_layer": self.down_quota,
             "full_quota_per_layer": self.full_quota,
             "target_excludes_headers": True,
             "selection": "descending_count_then_ascending_expert_id_per_layer",
             "rounding": "nearest_representable_payload; ties_fewer_q4_matrices; "
-            "full_quota_nearest_upgraded_matrices_divided_by_6; ties_fewer_full",
+            f"full_quota_nearest_upgraded_matrices_divided_by_{len(self.spec.roles) + 3}; ties_fewer_full",
             "cost_scope": "routed_expert_matrices_and_q4_headers",
             "decisions": {
                 f"{layer}:{expert}": list(codecs)
@@ -166,10 +166,10 @@ def _explicit(spec: ModelSpec, mapping) -> tuple:
             codecs = mapping[f"{i}:{e}"]
             if (
                 not isinstance(codecs, (list, tuple))
-                or len(codecs) != 3
+                or len(codecs) != len(spec.roles)
                 or any(not isinstance(codec, str) or codec not in ("h64", "q4") for codec in codecs)
             ):
-                raise ValueError("Explicit codecs must contain gate, up, down as h64 or q4")
+                raise ValueError("Expected h64 or q4 for each projection in order")
             row.append(tuple(codecs))
         result.append(tuple(row))
     return tuple(result)
@@ -182,26 +182,26 @@ def _nearest_integer(value: Fraction, lower: int, upper: int) -> int:
     return min(candidates, key=lambda n: (abs(value - n), n))
 
 
-def _quotas(experts: int, target: Fraction, policy: str) -> tuple[int, int]:
-    ideal = (target - Fraction(9, 4)) * (3 * experts) / 2
+def _quotas(experts: int, target: Fraction, policy: str, roles: int) -> tuple[int, int]:
+    ideal = (target - Fraction(9, 4)) * (roles * experts) / 2
     if policy == "mixed-down":
-        if target > Fraction(9, 4) + Fraction(2, 3):
-            raise ValueError("mixed-down target exceeds its down-only maximum of 2.25 + 2/3 bpw")
+        if target > Fraction(9, 4) + Fraction(2, roles):
+            raise ValueError("mixed-down target exceeds its down-only maximum")
         return _nearest_integer(ideal, 0, experts), 0
 
-    # P down projections and F gate/up pairs cost P + 2F matrices,
-    # with 0 <= F <= P <= E. Most counts are representable; 3E-1 is not.
+    # P down upgrades and F full upgrades cost P + (roles-1)*F matrices.
+    # Among equal budgets, keep the same 4:1 target ratio of P to F.
     floor = ideal.numerator // ideal.denominator
-    candidates = {max(0, min(3 * experts, floor + delta)) for delta in range(-2, 4)}
+    candidates = {max(0, min(roles * experts, floor + delta)) for delta in range(-2, 4)}
     choices = []
     for upgraded in candidates:
-        low = max(0, (upgraded - experts + 1) // 2)
-        high = min(experts, upgraded // 3)
+        low = max(0, (upgraded - experts + roles - 2) // (roles - 1))
+        high = min(experts, upgraded // roles)
         if low <= high:
-            full = _nearest_integer(Fraction(upgraded, 6), low, high)
+            full = _nearest_integer(Fraction(upgraded, roles + 3), low, high)
             choices.append((upgraded, full))
     upgraded, full = min(choices, key=lambda pair: (abs(ideal - pair[0]), pair[0]))
-    return upgraded - 2 * full, full
+    return upgraded - (roles - 1) * full, full
 
 
 def plan_precision(spec: ModelSpec, counts, config: QuantizationConfig) -> PrecisionPlan:
@@ -215,21 +215,22 @@ def plan_precision(spec: ModelSpec, counts, config: QuantizationConfig) -> Preci
     its codec decisions are authoritative.
     """
     _validate(spec, counts, config)
+    roles = len(spec.roles)
     target = Fraction(str(config.bpw))
     if config.policy == "explicit":
         return PrecisionPlan(spec, config.policy, float(config.bpw), _explicit(spec, config.explicit))
     if config.policy == "uniform":
         if target != Fraction(9, 4):
             raise ValueError("uniform supports only the 2.25 bpw H64 target")
-        codecs = _H64
+        codecs = _H64[-roles:]
         decisions = tuple(tuple(codecs for _ in range(spec.experts)) for _ in range(spec.layers))
         return PrecisionPlan(spec, config.policy, float(config.bpw), decisions, 0, 0)
-    premium, full = _quotas(spec.experts, target, config.policy)
+    premium, full = _quotas(spec.experts, target, config.policy, roles)
     decisions = []
     for row in counts:
         ranked = sorted(range(spec.experts), key=lambda e: (-int(row[e]), e))
-        codecs = [_H64] * spec.experts
+        codecs = [_H64[-roles:]] * spec.experts
         for rank, expert in enumerate(ranked[:premium]):
-            codecs[expert] = _Q4 if rank < full else _DOWN
+            codecs[expert] = (_Q4 if rank < full else _DOWN)[-roles:]
         decisions.append(tuple(codecs))
     return PrecisionPlan(spec, config.policy, float(config.bpw), tuple(decisions), premium, full)

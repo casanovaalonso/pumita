@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
+from pumita.calibration import swiglu_moments
 from pumita.core import ExpertSpec, ModelSpec
 
 from . import _captures, _shards
@@ -40,6 +41,12 @@ def inspect_model(source: Path) -> ModelSpec:
     return SPEC
 
 
+def open_adapter(source, dataset=None, inventory=None):
+    if not inventory or not dataset:
+        raise ValueError("Qwen4 needs --inventory and --dataset with BF16 teacher captures")
+    return Qwen4Adapter(source, inventory, dataset)
+
+
 def _fingerprint(value):
     return sha256(
         json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
@@ -54,6 +61,8 @@ class Qwen4Adapter:
     is valid; requesting an absent layer fails. Identity verification reads and
     hashes every supplied capture once, and can therefore be I/O intensive.
     """
+
+    moments = staticmethod(swiglu_moments)
 
     spec = SPEC
     router_sha256 = _shards.ROUTER_SHA256
@@ -189,4 +198,4 @@ class Qwen4Adapter:
         return self._identity
 
 
-__all__ = ["SPEC", "Qwen4Adapter", "inspect_model"]
+__all__ = ["SPEC", "Qwen4Adapter", "inspect_model", "open_adapter"]

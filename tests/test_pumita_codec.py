@@ -97,15 +97,16 @@ with HipQuantizer('missing-dlls', 'missing-table'):
         calls = []
 
         class FakeEncoder:
-            def __init__(self, path, width, max_rows, table, *, circular):
+            def __init__(self, path, width, max_rows, table, *, circular, batch_size):
+                self.batch_size = batch_size
                 self.assertions = (path.name, width, max_rows, circular)
                 calls.append(self)
 
             def prepare_moments(self, raw, counts, *, adaptive):
                 self.prepared = (raw.copy(), counts.copy(), adaptive)
 
-            def encode(self, w):
-                return np.full((len(w), w.shape[1] // 64 * 18), 19, "u1")
+            def encode_batch(self, w):
+                return np.full((self.batch_size, w.shape[1], w.shape[2] // 64 * 18), 19, "u1")
 
             def close(self):
                 self.closed = True
@@ -125,7 +126,13 @@ with HipQuantizer('missing-dlls', 'missing-table'):
                 np.testing.assert_array_equal(calls[0].prepared[0][0], np.eye(128))
                 np.testing.assert_array_equal(calls[0].prepared[1], [1])
                 self.assertEqual(len(calls), 1)
-            self.assertTrue(calls[0].closed)
+                packed = quant.encode_h64_batch(np.stack([w, w]), np.stack([gram, gram]), [0, 17])
+                self.assertEqual(packed.shape, (2, 2, 36))
+                np.testing.assert_array_equal(calls[1].prepared[0][0], np.eye(128))
+                np.testing.assert_array_equal(calls[1].prepared[0][1], gram)
+                np.testing.assert_array_equal(calls[1].prepared[1], [1, 17])
+                self.assertTrue(calls[0].closed)
+            self.assertTrue(calls[1].closed)
             with self.assertRaisesRegex(RuntimeError, "Closed"):
                 quant.encode(w, gram, 1, "h64")
 
