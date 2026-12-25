@@ -155,7 +155,7 @@ def run(args):
         raise ValueError("Unexpected Qwen4 architecture")
     if torch.cuda.device_count() != 1 or "9070 XT" not in torch.cuda.get_device_name(0):
         raise ValueError("Expected the RX 9070 XT as the only PyTorch device")
-    fit = args.out/"corpus"/"fit.i32"
+    fit = (args.corpus or args.out/"corpus")/"fit.i32"
     if digest(fit) != FIT:
         raise ValueError("Changed calibration data")
     windows = np.fromfile(fit, dtype="<i4").reshape(1024, WINDOW)[:args.windows].copy()
@@ -186,6 +186,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=Path("build/Qwen4-35B-A3B-BF16"))
     p.add_argument("--out", type=Path, default=Path("build/qwen4-bf16-full"))
+    p.add_argument("--corpus", type=Path, help="Verified directory containing fit.i32")
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--stop", type=int, default=40, choices=range(1,41))
     p.add_argument("--windows", type=int, default=1024)

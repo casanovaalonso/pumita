@@ -12,6 +12,7 @@ import sys
 import time
 
 from qwen_bf16_shards import verify_inventory
+from qwen_h64 import load_levels
 from qwen_bf16_encode import FIT_SHA256, TABLE_SHA256, atomic_write
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -66,7 +67,38 @@ def check_chain(directory, inv, batch, fit):
     return completed
 
 
+def prepare_inputs(args, out):
+    """Check inputs before scanning the checkpoint or starting either GPU worker."""
+    encoder = args.encoder.resolve()
+    hip = args.hip.resolve()
+    runtime = (args.teacher_runtime or out/"runtime").resolve()
+    for path in (encoder/"trellis_tiled.dll", hip/"bin"/"amdhip64_6.dll"):
+        if not path.is_file() or not path.stat().st_size:
+            raise ValueError(f"Missing or empty dependency: {path}")
+    if args.teacher_runtime and not runtime.is_dir():
+        raise ValueError(f"Missing teacher runtime: {runtime}")
+    if not re.fullmatch(r"[0-9]+", args.encoder_device):
+        raise ValueError("Select exactly one HIP encoder device by ordinal")
+    load_levels()
+    corpus = (args.corpus_export or out/"corpus").resolve()
+    mode = "--verify-export" if args.corpus_export else "--verify"
+    base = os.environ.copy()
+    base.update(OPENBLAS_NUM_THREADS="4", OMP_NUM_THREADS="6", HF_HUB_OFFLINE="1")
+    teacher = base.copy()
+    teacher.pop("HIP_VISIBLE_DEVICES", None)
+    teacher["PYTHONPATH"] = os.pathsep.join(map(str, [runtime, SCRIPTS, ROOT]))
+    enc = dict(base, HIP_VISIBLE_DEVICES=args.encoder_device, HIP_PATH=str(hip),
+               PYTHONPATH=str(SCRIPTS))
+    enc["PATH"] = str(hip/"bin") + os.pathsep + enc["PATH"]
+    call("qwen_bf16_corpus.py", teacher, mode, "--out", corpus)
+    return teacher, enc, corpus, encoder
+
+
 def run(args, root, out):
+    teacher, enc, corpus, encoder = prepare_inputs(args, out)
+    if args.check_inputs:
+        log("Checked corpus, codebook and file presence only. Model and GPU not tested.")
+        return
     inventory = out/"inventory.json"
     while True:
         inv = verify_inventory(root, inventory, partial=True)
@@ -78,28 +110,19 @@ def run(args, root, out):
         time.sleep(60)
     if shutil.disk_usage(out).free < 70 * 2**30 and not (out/"capture").exists():
         raise RuntimeError("Insufficient space for 40 teacher captures, rolling states and banks")
-    base = os.environ.copy()
-    base.update(OPENBLAS_NUM_THREADS="4", OMP_NUM_THREADS="6", HF_HUB_OFFLINE="1")
-    teacher = base.copy()
-    teacher.pop("HIP_VISIBLE_DEVICES", None)
-    teacher["PYTHONPATH"] = os.pathsep.join(map(str, [out/"runtime", SCRIPTS, ROOT]))
-    hip = args.hip.resolve()
-    enc = dict(base, HIP_VISIBLE_DEVICES=args.encoder_device, HIP_PATH=str(hip),
-               PYTHONPATH=str(SCRIPTS))
-    enc["PATH"] = str(hip/"bin") + os.pathsep + enc["PATH"]
-    call("qwen_bf16_corpus.py", teacher, "--verify", "--out", out/"corpus")
+    forward = ("--root", root, "--out", out, "--corpus", corpus)
     # Exercise Gated DeltaNet, on-demand PLE and full attention before the full sweep.
-    call("qwen_bf16_forward.py", teacher, "--root", root, "--out", out,
+    call("qwen_bf16_forward.py", teacher, *forward,
          "--windows", 2, "--stop", 4, "--batch", 2)
     banks = out/"banks"
     hashes = {}
     check_chain(out/"capture", inv, args.batch, FIT_SHA256)
     for i in range(40):
         if not (out/"capture"/f"layer-{i:02}.json").exists():
-            call("qwen_bf16_forward.py", teacher, "--root", root, "--out", out,
+            call("qwen_bf16_forward.py", teacher, *forward,
                  "--stop", i+1, "--batch", args.batch)
         call("qwen_bf16_encode.py", enc, "--root", root, "--inventory", inventory,
-             "--capture", out/"capture", "--layer", i, "--out", banks)
+             "--capture", out/"capture", "--layer", i, "--out", banks, "--encoder", encoder)
         receipt = json.loads((banks/f"layer-{i:02}.json").read_bytes())
         hashes[str(i)] = receipt["bank_sha256"]
         log("Ready", i, hashes[str(i)], "unseen", receipt["unseen"])
@@ -122,6 +145,13 @@ if __name__ == "__main__":
     p.add_argument("--out", type=Path, default=ROOT/"build/qwen4-bf16-full")
     p.add_argument("--hip", type=Path, required=True, help="HIP SDK for the compiled encoder")
     p.add_argument("--encoder-device", required=True, help="HIP device for the compiled encoder")
+    p.add_argument("--encoder", type=Path, default=ROOT/"build/trellis-hip/qwen-quality/refined",
+                   help="Directory containing the refined circular trellis_tiled.dll")
+    p.add_argument("--teacher-runtime", type=Path, help="Local Python packages for the teacher")
+    p.add_argument("--corpus-export", type=Path,
+                   help="Verify and use pinned exported windows instead of rebuilding from sources")
+    p.add_argument("--check-inputs", action="store_true",
+                   help="Check corpus, codebook and dependency paths without loading HIP or weights")
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--wait", action="store_true", help="Verify new HF files as they arrive")
     main(p.parse_args())

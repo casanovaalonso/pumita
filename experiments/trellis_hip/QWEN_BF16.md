@@ -36,6 +36,41 @@ old calibration set. Overlap checks include source identity and runs of
 32 tokens. The IDs are little-endian int32, with a fresh context per row.
 Never copy the three historical Q4 activation traces into this run.
 
+## Run with a verified export
+
+Use [the HIP 6.4 build](QWEN_H64_BUILD.md) for the refined encoder.
+With the [three pinned corpus files](QWEN_BF16_CORPUS.md) available locally,
+run this from the repository root in PowerShell. Use absolute paths on
+your own machine. The example uses separate input and output trees.
+
+```powershell
+$worker = @(
+  '--root', 'D:\models\Qwen4-35B-A3B-BF16',
+  '--out', 'D:\work\qwen4',
+  '--hip', $env:HIP_PATH, '--encoder-device', '1',
+  '--encoder', 'build/trellis-hip/qwen-quality/refined',
+  '--teacher-runtime', 'D:\envs\teacher-packages',
+  '--corpus-export', 'D:\data\corpus'
+)
+python -B experiments/trellis_hip/qwen_bf16_run.py @worker --check-inputs
+```
+
+This checks the export and the level table, checks that the specified
+teacher directory exists and that the encoder and HIP DLLs are nonempty.
+It creates the output directory and uses its worker lock. It does not
+load DLLs, import teacher packages, open weights or select a GPU.
+For the full run, use the same command without `--check-inputs` in the
+AMD PyTorch environment below. Check the physical device first. The runner
+checks these dependencies before any `--wait` polling. Keep 70 GiB free for
+a fresh run plus space for the final pack. Start only one worker per card.
+
+Without `--corpus-export` the runner still verifies by reconstructing the
+historical corpus. Both paths use the same calibration digest. A successful
+export check proves byte identity only. It cannot establish the tokenizer
+revision or recreate the source text. The export and teacher packages are
+external inputs. Changing DLL hashes invalidates bank reuse even when
+the rebuilt DLL produces the same symbols.
+
 ## Local execution
 
 Run from the repository root with the AMD PyTorch interpreter. The tested
