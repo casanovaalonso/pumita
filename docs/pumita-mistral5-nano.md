@@ -93,6 +93,23 @@ activation rounding are not claimed to match bit for bit; the
 [official routed activation](https://github.com/mistral/Mistral5-NemoChonk-Preview/blob/16916ca8d880553d3fa46e40715654c1b6d2f2c3/vllm/models/mistral/mistral_large5/nvidia/moe.py)
 contains its own BF16 rounding point.
 
+## Prepare text calibration windows
+
+In a separate CPython 3.12 environment, using a local UTF-8 file with one
+document per line and the original snapshot, run the following from the
+source checkout.
+
+```powershell
+python -m pip install mistral-common==1.13.1 tiktoken==0.14.0
+python scripts/mistral_calibration.py --text fit.txt --tokenizer nano/tekken.json --out windows
+```
+
+Preparation checks the pinned Tekken tokenizer and round-trips every document.
+It keeps up to 256 original tokens per row, retaining shorter windows without
+padding or added special tokens. The manifest hashes the input text and the
+length-prefixed token stream. Each window must start with an empty context.
+Do not reuse token IDs from another model. Keep evaluation documents separate.
+
 ## Collecting real teacher captures
 
 The wheel reads captures; it does not install or run the Mistral teacher.
@@ -117,7 +134,35 @@ routes recomputed with a different bias/tie rule. The source's latent norm
 runs **after** the weighted expert sum, as shown in the
 [official routed prologue and forward](https://github.com/mistral/Mistral5-NemoChonk-Preview/blob/16916ca8d880553d3fa46e40715654c1b6d2f2c3/vllm/models/mistral/mistral_large5/nvidia/moe.py).
 
-The supplied helper writes arrays already obtained from that real forward
+For a streamed run, import the capture bridge from the checkout in a
+teacher environment with Pumita and NumPy installed. Use one collector for
+all layers. Pass the original input IDs, latent rows and selected IDs in
+the same unpadded order. The following illustrates the integration points
+in your forward loop. The teacher provides the variables inside the callback.
+
+```python
+from pathlib import Path
+from pumita.adapters.mistral5_nano import Mistral5NanoAdapter
+from scripts.mistral_calibration import Capture
+
+job = Capture(Mistral5NanoAdapter(Path("nano")), Path("windows"), Path("run"),
+              implementation=teacher_name, revision=teacher_commit, dtype="bfloat16")
+# Feed job.windows to the teacher in order, resetting state between windows.
+# In each routed layer, once the actual routing callback returns:
+job.record(physical_layer_id, first_window_index, batch_token_ids,
+           routed_input.detach().float().cpu().numpy(),
+           selected_ids.detach().cpu().numpy())
+# After all windows and all 28 layers:
+dataset = job.finish()  # run/dataset
+```
+
+Each call must contain complete consecutive windows. Each layer has its own
+cursor. The bridge rejects reordered IDs, added tokens, duplicate routes
+and incomplete passes. It stages both raw streams and the final dataset
+until successful publication. Budget about 43 GiB of disk for 262,144 tokens.
+Use the resulting `run/dataset` as `--dataset` below.
+
+For an already concatenated layer, the lower-level helper writes arrays obtained from that real forward
 pass; it does not generate them:
 
 ```python
@@ -180,6 +225,6 @@ launched with the Qwen4 Caldera export command.
 
 CPU fixtures verify the native file layout, nibble order, UE8M0 group scales,
 source integrity, capture receipts, empty routes and adapter-owned moments.
-No real Mistral teacher pass, full-model quality result, GPU encoding or
-end-to-end Mistral runtime integration is asserted. Shared experts, hybrid
+Optional HIP tests cover both native matrix shapes and a small synthetic archive.
+Model-level validation still requires actual teacher captures and a compatible runtime. Shared experts, hybrid
 attention, vision, MTP and latent projections are outside this routed archive.
