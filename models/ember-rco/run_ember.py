@@ -1,4 +1,4 @@
-"""Run the pinned quantizame-esta reader on the Ember base RCO export."""
+"""Run the pinned Pumita reader on the Ember base RCO export."""
 import argparse
 import hashlib
 import os
@@ -15,8 +15,9 @@ FILES = {
     "config.json": "b3077ed99e1eeede1821c990f777d17b1410e86322d1a4554fd39534ebe83b39",
     "base-index.json": "9fba41964a207ca60d7da808edb02632294580ba38cf4d77e4f2ae89af587af5",
 }
+# Keep the original cache directory so offline installations remain usable.
 SOURCES = {
-    "quantizame-esta": ("casanovaalonso/quantizame-esta", "da61f9b6215f330a75354fd3cbc5a6c59586f36a",
+    "quantizame-esta": ("casanovaalonso/pumita", "da61f9b6215f330a75354fd3cbc5a6c59586f36a",
                         ["tests/reference", "tools", "evaluation", "scripts", "results/trellis-amd"]),
     "ember": ("Zihao-Wu06/Ember-2B-base", "0a490ae4a41762ec437693d39aed460c231e6a61",
               ["runs/mac_eval", "moe_llm", "data/tokenizer"]),

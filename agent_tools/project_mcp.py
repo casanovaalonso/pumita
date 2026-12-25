@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 READ_DIRS = {"docs", "tools", "tests", "src", "shaders", "data", "refs"}
 WRITE_DIRS = {"docs", "tools", "tests", "src", "shaders"}
 TEXT_SUFFIXES = {".py", ".md", ".json", ".cpp", ".hpp", ".h", ".c", ".glsl", ".comp", ".txt", ".cmake"}
-mcp = FastMCP("quantizame-esta")
+mcp = FastMCP("pumita")
 
 
 def project_path(name: str, writing: bool = False) -> Path:
