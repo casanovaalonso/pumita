@@ -2,6 +2,7 @@
 import json
 import math
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 from unittest.mock import patch
@@ -14,6 +15,22 @@ import qwen_moment_parity as parity
 
 
 class CircularTests(unittest.TestCase):
+    def test_import_does_not_load_teacher_or_encoder_modules(self):
+        code = '''
+import sys
+sys.path.insert(0, sys.argv[1])
+class BlockTeacher:
+    def find_spec(self, name, *args):
+        if name.startswith('qwen_bf16') or name.split('.')[0] in {'qwen_h64', 'hip_encoder', 'torch', 'gguf'}:
+            raise AssertionError(name)
+sys.meta_path.insert(0, BlockTeacher())
+import qwen_moment_parity
+from pumita.quantizers._reference import circular_blocks
+assert qwen_moment_parity._circular is circular_blocks
+'''
+        subprocess.run([sys.executable, "-IB", "-c", code,
+                        str(ROOT / "experiments/trellis_hip")], check=True)
+
     def test_independent_serial_decoder_including_first_five_states(self):
         blocks = np.random.default_rng(721).integers(0, 256, (32, 18), dtype="u1")
         blocks[:, :2] = [0, 56]  # 0.5 in little-endian FP16

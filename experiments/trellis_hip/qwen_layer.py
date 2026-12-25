@@ -7,12 +7,10 @@ from pathlib import Path
 import sys
 from time import perf_counter as clock
 
-import gguf
 import numpy as np
 from hip_encoder import HipEncoder
-from qwen_h64 import check_repeat, hidden
-from qwen3_trellis import levels
-import trellis
+from pumita.quantizers._reference import circular_blocks as decode_circular, inverse_h64
+from qwen_h64 import check_repeat, hidden, load_levels as levels
 
 TRAIN, TEST, WIDTH, MID, N = 16384, 6144, 2048, 512, 256
 NAMES = ("gate", "up", "down")
@@ -46,6 +44,9 @@ def window_errors(ref, cand):
 
 
 def inputs(opts):
+    # Keep the source-pinned GGUF import at the point where model I/O begins.
+    from qwen3_trellis import gguf
+
     x = np.fromfile(opts.trace, "<f4").reshape(TRAIN + TEST, WIDTH)
     if sha256(x).hexdigest() != TRACE_SHA:
         raise ValueError("Unexpected layer-33 capture")
@@ -71,6 +72,8 @@ def inputs(opts):
 
 
 def weights(banks, e):
+    from qwen3_trellis import gguf
+
     return [gguf.quants.dequantize(t.data[e], t.tensor_type) for t in banks]
 
 
@@ -177,20 +180,14 @@ def encode(opts, data, selected, path):
     return packed
 
 
-def decode_circular(blocks, table):
-    """Prepend the final five symbols so the first window wraps within its own row."""
-    states, scales, decoded = trellis.decode(blocks, table)
-    state = states[:, -1] & 1023
-    for i in range(5):
-        symbol = (blocks[:, 2+i//4] >> (2*(i%4))) & 3
-        state = (state*4 + symbol) & 4095
-        decoded[:, i] = table[state] * scales.view("<f2").astype("f")
-    return decoded
-
-
 def decode_our(payload, shape, circular=False):
     blocks = payload.reshape(-1, 18)
-    y = decode_circular(blocks, levels()) if circular else trellis.decode(blocks, levels())[2]
+    if circular:
+        return inverse_h64(decode_circular(blocks, levels()).reshape(shape))
+    # Reset-state blocks remain a distinct historical reference format.
+    import trellis
+
+    y = trellis.decode(blocks, levels())[2]
     return trellis.inverse(y.reshape(shape)).astype("f")
 
 

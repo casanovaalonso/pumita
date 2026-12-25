@@ -8,6 +8,7 @@ from time import perf_counter as clock
 import numpy as np
 
 from hip_encoder import HipEncoder
+from pumita.calibration import hidden as hidden, moment as moment
 from qwen_h64_contract import LEVELS, MATRIX_BYTES as SIZE, MID, TABLE_SHA256, WIDTH
 
 BATCH = 16
@@ -19,15 +20,6 @@ def load_levels(path=LEVELS):
     if len(data) != 4096 * 4 or sha256(data).hexdigest() != TABLE_SHA256:
         raise ValueError(f"Unexpected H64 level table in {path}")
     return np.frombuffer(data, dtype="<f4")
-
-
-def hidden(x, gate, up):
-    v = x @ gate.T
-    return (v / (1 + np.exp(-np.clip(v, -80, 80)))) * (x @ up.T)
-
-
-def moment(x):
-    return x.T @ x if len(x) else np.eye(x.shape[1], dtype="f")
 
 
 def check_repeat(a, b):

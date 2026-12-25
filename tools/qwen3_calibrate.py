@@ -3,7 +3,6 @@ import argparse
 import json
 import time
 import numpy as np
-import pyarrow.parquet as pq
 import torch
 import torch.nn.functional as F
 from safetensors import safe_open
@@ -16,6 +15,8 @@ CACHE = ROOT/'build/qwen3-calibration'
 
 
 def tokens(multiplier=1):
+    import pyarrow.parquet as pq
+
     tokenizer = Tokenizer.from_file(str(MODEL/'tokenizer.json'))
     docs = []
     for source, field, count in [('general','text',32),('math','text',16),('docs','whole_func_string',16)]:
