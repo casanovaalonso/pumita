@@ -25,6 +25,8 @@ EVAL = "46573d363a73bae44f314eb6ebb3ff2092e2fce0b2e8be244b0197c643b71e84"
 WINDOW_BYTES = 127*(12+4*248320)
 # Archived 6.4 control, first four development windows, all FP32 log probabilities.
 HISTORICAL_ROWS = "6e6f16f842b9e6ae684bbb7910899b0526b5d360747c962e6f7ca9ecb888ba48"
+# Independent HIP 6.4 run with the control profile, context 512, no EOS override.
+EXTENDED_ROWS = "c5c123d2a153ed2352119acea78ebaaf6db8ece9d315ca2f3c4916b407c1de43"
 
 
 def measure(process, stop, peaks):
@@ -90,9 +92,11 @@ def check_scores(reply, *, hybrid=False):
 
 def run(model, folder, start, count, generate, *, profile=None, monitor=True, engine=None, slots=None,
         max_context=512, historical_parity=False):
+    extended = (start, count, max_context) == (64, 64, 512)
     if historical_parity and (model != "h64" or slots is not None or not profile or generate
-                              or (start, count, max_context) != (0, 4, 1024)):
-        raise ValueError("Historical parity requires H64, profile, context 1024 and windows 0-3 only")
+                              or not (extended or (start, count, max_context) == (0, 4, 1024))):
+        raise ValueError("Historical parity requires H64 with a profile, windows 0-3 at context 1024 "
+                         "or control windows 64-127 at context 512")
     if type(max_context) is not int or max_context not in (512, 1024):
         raise ValueError("Choose --max-context 512 or 1024")
     if engine is not None and slots is None:
@@ -122,7 +126,8 @@ def run(model, folder, start, count, generate, *, profile=None, monitor=True, en
     if monitor:
         # Windows counters are optional. Fail before launch if the tool is missing.
         import bench_package
-    folder.mkdir(parents=True, exist_ok=False)
+    if folder.exists():
+        raise FileExistsError(folder)
     rows = folder/"rows.bin"
     pack = MODELS[model]
     args = [str(engine), "--serve", "--model", str(pack), "--gpu", "0",
@@ -130,7 +135,7 @@ def run(model, folder, start, count, generate, *, profile=None, monitor=True, en
             "--ple-io", "direct", "--ppl-out", str(rows)]
     if profile:
         args += ["--expert-profile", str(profile)]
-    if historical_parity:
+    if historical_parity and not extended:
         args += ["--eos-ids", "248319"]
     args += placement
     report = dict(passed=False, model=model, bytes=pack.stat().st_size, engine_sha256=digest(engine),
@@ -141,11 +146,14 @@ def run(model, folder, start, count, generate, *, profile=None, monitor=True, en
         if (report["model_sha256"] != DIGESTS[MODEL] or
                 report["profile_sha256"] not in (DIGESTS[CONTROL], DIGESTS[FREQUENCY])):
             raise ValueError("Unexpected historical model or profile")
-        report["reference_rows_sha256"] = HISTORICAL_ROWS
+        if extended and report["profile_sha256"] != DIGESTS[CONTROL]:
+            raise ValueError("Extended historical parity requires the control profile")
+        report["reference_rows_sha256"] = EXTENDED_ROWS if extended else HISTORICAL_ROWS
     if decoder:
         if report["model_sha256"] != DIGESTS[MODEL]:
             raise ValueError("Wrong official H64 pack")
         report.update(decoder=decoder, slots=slots, config=config, done=[])
+    folder.mkdir(parents=True, exist_ok=False)
     with (folder/"engine.log").open("xb") as log:
         begin = perf_counter()
         proc = subprocess.Popen(args, cwd=engine.parent if decoder else FORK, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -214,7 +222,7 @@ def run(model, folder, start, count, generate, *, profile=None, monitor=True, en
         if ("pre-filled 10240 of 10240 slots" not in text or
                 "token graph hit path: 10240 resident experts," not in text):
             raise ValueError("Historical comparison requires full GPU residency")
-        if report["rows_sha256"] != HISTORICAL_ROWS:
+        if report["rows_sha256"] != report["reference_rows_sha256"]:
             report["error"] = "Historical score mismatch"
             (folder/"run.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
             raise ValueError(report["error"])
@@ -237,7 +245,7 @@ if __name__ == "__main__":
     p.add_argument("--monitor", action="store_true", help="Collect optional Windows counters from tools")
     p.add_argument("--generate", action="store_true")
     p.add_argument("--historical-parity", action="store_true",
-                   help="Require exact 6.4 log probabilities on windows 0-3 with --max-context 1024")
+                   help="Require exact HIP 6.4 scores on windows 0-3 (context 1024) or 64-127 (control, context 512)")
     a = p.parse_args()
     if not (0 <= a.start and 1 <= a.count <= 64 and a.start+a.count <= 2048):
         p.error("Invalid evaluation range")

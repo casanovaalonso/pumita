@@ -145,9 +145,20 @@ each run must also match SHA-256
 `6e6f16f842b9e6ae684bbb7910899b0526b5d360747c962e6f7ca9ecb888ba48`
 from the archived HIP 6.4 control. This includes the position, target
 and FP32 log probabilities. A mismatch retains the observed digest,
-raw file and failed run receipt. The optional check pins the first
-four development windows, full residency and a 1,024-token context.
-Keep the separate cross-version greedy test.
+raw file and failed run receipt. The two commands above require full
+residency and a 1,024-token context. Keep the separate greedy test.
+
+For the extended HIP 6.4 control, reserve 8,073,477,376 bytes for scores.
+This case uses windows 64–127 at context 512 with no EOS override.
+It only accepts the control profile. The 8,128 positions must match
+`c5c123d2a153ed2352119acea78ebaaf6db8ece9d315ca2f3c4916b407c1de43`.
+These development windows also appear in quality comparisons.
+
+```powershell
+python -EBs experiments/trellis_hip/qwen_caldera_eval.py --model h64 --profile "$c/data/profiles/qwen4exp-40x256.prof" --start 64 --count 64 --max-context 512 --historical-parity --out "$results/extended-A"
+if ($LASTEXITCODE) { throw 'Extended historical parity failed' }
+```
+
 The paired BF16 comparison requires a new 7.2.1 reference and accepts
 H64_TEACHER_RUNTIME for the isolated teacher packages.
 

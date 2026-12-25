@@ -126,8 +126,28 @@ class HybridScoreTests(unittest.TestCase):
                     self.assertEqual(report["rows_sha256"], good)
                     self.assertIn("--eos-ids", popen.call_args.args[0])
 
+    def test_extended_control_scores(self):
+        log = ("9070 XT / runtime 70253.21\nfrequency.prof: 10240 ranked pairs\n"
+               "pre-filled 10240 of 10240 slots\ntoken graph hit path: 10240 resident experts,\n")
+        good = hashlib.sha256(b"12345678"*64).hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:
+            out, engine, profile, _, popen = self.fixture(Path(tmp), log=log)
+            with patch.object(evaluator, "ENGINE", engine), patch.object(evaluator, "EXTENDED_ROWS", good):
+                def run():
+                    return evaluator.run("h64", out, 64, 64, False, monitor=False,
+                                         profile=profile, historical_parity=True)
+                with self.assertRaisesRegex(ValueError, "control profile"):
+                    run()
+                popen.assert_not_called()
+                self.assertFalse(out.exists())
+                with patch.dict(evaluator.DIGESTS, {evaluator.CONTROL: evaluator.digest(profile)}):
+                    result = run()
+                self.assertTrue(result["passed"])
+                self.assertEqual(result["reference_rows_sha256"], good)
+                self.assertNotIn("--eos-ids", popen.call_args.args[0])
+
     def test_historical_requires_original_geometry(self):
-        for start, count, context in ((1, 4, 1024), (0, 1, 1024), (0, 4, 512)):
+        for start, count, context in ((1, 4, 1024), (0, 1, 1024), (0, 4, 512), (64, 64, 1024), (63, 64, 512)):
             with self.assertRaisesRegex(ValueError, "Historical parity"):
                 evaluator.run("h64", Path("unused"), start, count, False, profile=Path("control"),
                               historical_parity=True, max_context=context)
