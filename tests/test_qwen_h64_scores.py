@@ -60,6 +60,7 @@ class ScoreTests(unittest.TestCase):
 
     def test_real_unresponsive_child_is_reaped_and_failure_is_recorded(self):
         real_popen = subprocess.Popen
+        real_deadline = evaluator.deadline
         for phase in ("READY", "GEN", "QUIT"):
             with self.subTest(phase=phase), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
@@ -69,7 +70,12 @@ class ScoreTests(unittest.TestCase):
                 children = []
                 script = "import time; time.sleep(60)"
                 if phase != "READY":
-                    script = "import time; print('READY 512 stop', flush=True); input(); time.sleep(60)"
+                    # Deliberately exceed the one-second protocol deadline during
+                    # process startup, to verify startup has an independent budget.
+                    script = "import time; time.sleep(1.25); print('READY 512 stop', flush=True); input(); time.sleep(60)"
+                def phase_deadline(proc, seconds, current):
+                    # Only the READY test should apply the short limit to startup.
+                    return real_deadline(proc, 15 if current == "READY" and phase != "READY" else seconds, current)
                 def launch(*args, **kwargs):
                     kwargs["cwd"] = root
                     child = real_popen([sys.executable, "-u", "-c", script], **kwargs)
@@ -79,7 +85,8 @@ class ScoreTests(unittest.TestCase):
                         patch.object(evaluator, "digest", return_value=evaluator.EVAL), \
                         patch.object(evaluator, "evaluation_environment", return_value={**os.environ, "HIP_VISIBLE_DEVICES": "0"}), \
                         patch.object(evaluator.np, "fromfile", return_value=evaluator.np.zeros(2048*256, "i")), \
-                        patch.object(evaluator.subprocess, "Popen", side_effect=launch):
+                        patch.object(evaluator.subprocess, "Popen", side_effect=launch), \
+                        patch.object(evaluator, "deadline", side_effect=phase_deadline):
                     def scores(*args):
                         (out/"rows.bin").write_bytes(b"scores")
                         return HybridScoreTests.reply()
@@ -96,7 +103,8 @@ class ScoreTests(unittest.TestCase):
                 self.assertFalse(report["passed"])
                 self.assertEqual(report["error_type"], "TimeoutError")
                 self.assertIn(phase, report["phase"])
-                self.assertIn("timed out", report["error"])
+                self.assertIn("timed out after 1s", report["error"])
+                self.assertEqual(report["timeout_s"], 1)
                 self.assertIsNotNone(children[0].poll())
                 self.assertEqual(report["exit"], children[0].returncode)
                 self.assertTrue(children[0].stdin.closed)
