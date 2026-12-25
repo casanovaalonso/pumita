@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,22 @@ from qwen_caldera_eval import check_scores
 
 
 class ScoreTests(unittest.TestCase):
+    def test_generation_tokenizer_respects_root_and_verifies_before_loading(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"H64_BF16_ROOT": tmp}):
+            path = Path(tmp)/"tokenizer-compat/tokenizer.json"
+            path.parent.mkdir()
+            path.write_bytes(b"fixture")
+            package = MagicMock(__version__="test")
+            with patch.dict(sys.modules, {"tokenizers": package}):
+                with self.assertRaisesRegex(ValueError, "Unverified"):
+                    evaluator.generation_tokenizer()
+                package.Tokenizer.from_file.assert_not_called()
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                with patch.object(evaluator, "TOKENIZER_SHA256", digest):
+                    _, metadata = evaluator.generation_tokenizer()
+                package.Tokenizer.from_file.assert_called_once_with(str(path))
+                self.assertEqual(metadata, {"sha256": digest, "version": "test"})
+
     def test_abort_before_ready_records_exit_and_never_scores(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -28,14 +45,69 @@ class ScoreTests(unittest.TestCase):
                                            return_value=evaluator.np.zeros(2048*256, "i")))
             proc = self.enterContext(patch.object(evaluator.subprocess, "Popen")).return_value
             proc.stdout = []
+            proc.stdin.close.side_effect = BrokenPipeError("cleanup pipe")
             proc.returncode = 1
             with self.assertRaisesRegex(RuntimeError, "before READY"):
                 evaluator.run("h64", out, 0, 4, False, monitor=False)
             report = json.loads((out/"run.json").read_bytes())
             self.assertFalse(report["passed"])
             self.assertEqual(report["exit"], 1)
+            self.assertIn("before READY", report["error"])
+            self.assertEqual(report["error_type"], "RuntimeError")
+            self.assertIn("BrokenPipeError", report["cleanup_errors"][0])
             self.assertEqual(report["scores"], [])
             proc.stdin.write.assert_not_called()
+
+    def test_real_unresponsive_child_is_reaped_and_failure_is_recorded(self):
+        real_popen = subprocess.Popen
+        for phase in ("READY", "GEN", "QUIT"):
+            with self.subTest(phase=phase), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                pack = root/"pack"
+                pack.write_bytes(b"pack")
+                out = root/"out"
+                children = []
+                script = "import time; time.sleep(60)"
+                if phase != "READY":
+                    script = "import time; print('READY 512 stop', flush=True); input(); time.sleep(60)"
+                def launch(*args, **kwargs):
+                    kwargs["cwd"] = root
+                    child = real_popen([sys.executable, "-u", "-c", script], **kwargs)
+                    children.append(child)
+                    return child
+                with patch.object(evaluator, "MODELS", {"h64": pack}), \
+                        patch.object(evaluator, "digest", return_value=evaluator.EVAL), \
+                        patch.object(evaluator, "evaluation_environment", return_value={**os.environ, "HIP_VISIBLE_DEVICES": "0"}), \
+                        patch.object(evaluator.np, "fromfile", return_value=evaluator.np.zeros(2048*256, "i")), \
+                        patch.object(evaluator.subprocess, "Popen", side_effect=launch):
+                    def scores(*args):
+                        (out/"rows.bin").write_bytes(b"scores")
+                        return HybridScoreTests.reply()
+                    with patch.object(evaluator, "WINDOW_BYTES", 6):
+                        # QUIT needs a successful score first; READY and GEN use real pipes.
+                        if phase == "QUIT":
+                            with patch.object(evaluator, "request", side_effect=scores):
+                                with self.assertRaisesRegex(TimeoutError, phase):
+                                    evaluator.run("h64", out, 0, 1, False, monitor=False, timeout_s=1)
+                        else:
+                            with self.assertRaisesRegex(TimeoutError, phase):
+                                evaluator.run("h64", out, 0, 1, False, monitor=False, timeout_s=1)
+                report = json.loads((out/"run.json").read_bytes())
+                self.assertFalse(report["passed"])
+                self.assertEqual(report["error_type"], "TimeoutError")
+                self.assertIn(phase, report["phase"])
+                self.assertIn("timed out", report["error"])
+                self.assertIsNotNone(children[0].poll())
+                self.assertEqual(report["exit"], children[0].returncode)
+                self.assertTrue(children[0].stdin.closed)
+                self.assertTrue(children[0].stdout.closed)
+
+    def test_invalid_deadline_fails_before_launch(self):
+        for timeout in (0, -1, float("nan"), float("inf"), 1e30, True, "1"):
+            with self.subTest(timeout=timeout), patch.object(evaluator.subprocess, "Popen") as launch:
+                with self.assertRaisesRegex(ValueError, "timeout-s"):
+                    evaluator.run("h64", Path("unused"), 0, 1, False, monitor=False, timeout_s=timeout)
+                launch.assert_not_called()
 
     def test_fixed_prefix_contract(self):
         done = "DONE 127 129 123 345 length 0 0 0 0 0 0 0 0.0 129 0 127".split()
@@ -225,7 +297,9 @@ class HybridScoreTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "dispatch or residency"):
                     evaluator.run("h64", out, 0, 1, False, profile=profile,
                                   monitor=False, engine=engine, slots=8192)
-                self.assertFalse(json.loads((out/"run.json").read_bytes())["passed"])
+                report = json.loads((out/"run.json").read_bytes())
+                self.assertFalse(report["passed"])
+                self.assertIn("dispatch or residency", report["error"])
 
     def test_bad_done_keeps_failed_report(self):
         with tempfile.TemporaryDirectory() as tmp:
