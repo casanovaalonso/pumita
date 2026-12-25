@@ -15,6 +15,19 @@ from qwen_caldera_eval import check_scores
 
 
 class ScoreTests(unittest.TestCase):
+    def test_uniform_default_accepts_legacy_and_pumita_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            legacy = work/"Qwen4-35B-A3B-Trellis-H64.basalt"
+            renamed = work/"Qwen4-35B-A3B-Pumita-2.25bpw.basalt"
+            self.assertEqual(evaluator._uniform_pack(work), legacy)
+            renamed.write_bytes(b"new-name")
+            self.assertEqual(evaluator._uniform_pack(work), renamed)
+            legacy.write_bytes(b"old-name")
+            self.assertEqual(evaluator._uniform_pack(work), legacy)
+            legacy.unlink()
+            self.assertEqual(evaluator._uniform_pack(work), renamed)
+
     def test_generation_tokenizer_respects_root_and_verifies_before_loading(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"H64_BF16_ROOT": tmp}):
             path = Path(tmp)/"tokenizer-compat/tokenizer.json"

@@ -20,7 +20,16 @@ from serve_qwen_h64 import CONTROL, DIGESTS, FREQUENCY, MODEL, SDK_DLLS, evaluat
 WORK = Path(os.environ.get("H64_WORK", ROOT/"build/qwen4-bf16-full")).resolve()
 FORK = Path(os.environ.get("H64_CALDERA", ROOT/"build/caldera-fork")).resolve()
 ENGINE = FORK/"bin/basalt.exe"
-MODELS = {"h64": WORK/"Qwen4-35B-A3B-Trellis-H64.basalt",
+
+
+def _uniform_pack(work):
+    """Keep the old default when present; accept the renamed identical pack."""
+    legacy = work/"Qwen4-35B-A3B-Trellis-H64.basalt"
+    renamed = work/"Qwen4-35B-A3B-Pumita-2.25bpw.basalt"
+    return renamed if not legacy.is_file() and renamed.is_file() else legacy
+
+
+MODELS = {"h64": _uniform_pack(WORK),
           "stq": Path(os.environ.get("H64_STQ_PACK",
                       ROOT/"build/Qwen4-Caldera-STQ3/Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt")).resolve()}
 EVAL = "46573d363a73bae44f314eb6ebb3ff2092e2fce0b2e8be244b0197c643b71e84"

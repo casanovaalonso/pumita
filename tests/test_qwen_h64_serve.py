@@ -60,6 +60,22 @@ class ServeTests(unittest.TestCase):
             self.assertEqual(regression.call_args.kwargs["historical_stdout"], Path("archive"))
         self.launch.assert_not_called()
 
+    def test_pack_names_are_explicit_paths_with_unchanged_integrity_checks(self):
+        for pack, old, new in (
+                ("uniform", "Qwen4-35B-A3B-Trellis-H64.basalt", "Qwen4-35B-A3B-Pumita-2.25bpw.basalt"),
+                ("d275", "Qwen4-H64-Mixed-3x275.basalt", "Qwen4-35B-A3B-Pumita-2.75bpw.basalt")):
+            with self.subTest(pack=pack), patch.object(server, "D275_SIZE", self.model.stat().st_size), \
+                    patch.dict(server.DIGESTS, {server.D275: server.DIGESTS[server.MODEL]}):
+                for name in (old, new):
+                    path = self.model.with_name(name)
+                    path.write_bytes(self.model.read_bytes())
+                    args = self.args.copy()
+                    args[args.index("--model")+1] = str(path)
+                    self.assertEqual(self.invoke([*args, "--pack", pack, "--check-only"]), 0)
+                    path.write_bytes(b"x" * path.stat().st_size)
+                    with self.assertRaisesRegex(ValueError, "Unverified"):
+                        self.invoke([*args, "--pack", pack, "--check-only"])
+
     def test_d275_verifies_separate_size_and_digest(self):
         args = [*self.args, "--pack", "d275"]
         with self.assertRaisesRegex(ValueError, "size"):
