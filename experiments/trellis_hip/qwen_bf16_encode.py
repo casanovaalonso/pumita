@@ -193,5 +193,5 @@ if __name__ == "__main__":
     for name in ("root", "inventory", "capture", "out"):
         parser.add_argument("--"+name, type=Path, required=True)
     parser.add_argument("--layer", type=int, required=True, choices=range(LAYERS))
-    parser.add_argument("--encoder", type=Path, default=ROOT/"build/trellis-hip/qwen-quality/hip72/refined")
+    parser.add_argument("--encoder", type=Path, default=ROOT/"build/trellis-hip/qwen-quality/hip721/refined")
     run(parser.parse_args())

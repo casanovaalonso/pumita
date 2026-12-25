@@ -20,7 +20,7 @@ endif()
 find_program(dumpbin dumpbin REQUIRED)
 
 if(NOT DEFINED OUT)
-    set(OUT "${CMAKE_CURRENT_LIST_DIR}/../../build/trellis-hip/qwen-quality/hip72/refined")
+    set(OUT "${CMAKE_CURRENT_LIST_DIR}/../../build/trellis-hip/qwen-quality/hip721/refined")
 endif()
 get_filename_component(out_dir "${OUT}" ABSOLUTE)
 # Discard experiment switches and cached SDK paths, including HIP_CLANG.

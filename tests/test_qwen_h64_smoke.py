@@ -33,6 +33,7 @@ class SmokeTests(unittest.TestCase):
 
     def test_runtime_family(self):
         self.assertTrue(smoke.valid_runtime(["70226.2"], False))
+        self.assertTrue(smoke.valid_runtime(["70253.21"], False))
         self.assertTrue(smoke.valid_runtime(["60450.10"], True))
         for bad in ([], ["60450.10"], ["60551.38"], ["70126.2"], ["70226.2"]*2):
             self.assertFalse(smoke.valid_runtime(bad, False))

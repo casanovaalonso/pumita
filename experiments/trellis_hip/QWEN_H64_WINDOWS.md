@@ -24,32 +24,34 @@ python -EBs -m unittest discover -s tests -p 'test_qwen_h64*.py'
 
 Use a dedicated checkout of the [corrected Caldera fork](https://github.com/casanovaalonso/caldera/tree/89631f5c44d253d16bfc7ec3ed37cac9829b7625)
 or its H64 engineering branch. Use the same HIP 7.2 development SDK for
-both builds. A PyTorch installation alone is insufficient. The tested
-Windows x64 development package is `rocm-sdk-devel 7.2.0.dev0`, with
-AMD Clang 22, MSVC 14.50 and Ninja. Results from this preview apply to
-that toolchain. Other 7.2 distributions need their own validation.
-The installed development headers report HIP 7.2.26024 and hipBLASLt
-1.2.0. The [general ROCm 7.2 notes](https://rocm.docs.amd.com/en/docs-7.2.0/about/release-notes.html)
-list hipBLASLt 1.2.1. Check the [Windows notes](https://rocm.docs.amd.com/projects/install-on-windows/en/latest/about/releasenotes.html)
-and record the actual module hashes for each run.
+both builds. A PyTorch installation alone is insufficient. Use the [AMD Windows 7.2.1 packages](https://rocm.docs.amd.com/projects/radeon-ryzen/en/docs-7.2.1/docs/install/installrad/windows/install-pytorch.html)
+for the reference development environment. The SDK lock covers the four AMD
+packages only. It does not install PyTorch, a driver or a system-wide SDK.
+The tested setup used AMD Clang 22, MSVC 14.50 and Ninja. Its HIP runtime
+reports 70253211 and hipBLASLt reports 100202 (1.2.2, revision 98f923c854).
+The earlier preview reported 70226024 and 100200. Keep their output trees
+separate. Record the actual DLL hashes for each run.
 
 **Migration status.** The HIP 7.2 layer-zero encoder reproduced the
 reference bank and the grouped GPU reader passed the real-layer check.
 The full server still differs from the frozen HIP 6.4 reference.
 See [the regression](QWEN_H64_SERVE.md#five-request-regression).
 
-With the matching ROCm development packages already installed in a
-dedicated CPython 3.12 environment, initialize the development tree and
-select it for the current developer shell. For an already expanded SDK,
-set `HIP_PATH` directly to its root instead. Use a short local path.
+In a fresh CPython 3.12 x64 environment use the following commands.
+The small rocm source archive requires setuptools to build. The pinned
+AMD files are verified by pip. Use the same environment for initialization
+and the path query. For an expanded SDK set HIP_PATH directly to its
+root and skip the package and initialization steps. Use short paths.
 
 ```powershell
+python -I -m pip install setuptools==80.10.1
+python -I -m pip install --no-deps --no-build-isolation --require-hashes -r requirements/h64-rocm721-win.lock
 python -B -m rocm_sdk init
 $env:HIP_PATH = (python -B -m rocm_sdk path --root)
 $env:PATH = "$env:HIP_PATH\bin;$env:HIP_PATH\lib\llvm\bin;$env:PATH"
 $table = (Resolve-Path formats/trellis-h64-v1/levels.f32le).Path
 $c = (Resolve-Path ../caldera).Path
-$b = Join-Path $PWD build/caldera-h64-hip72
+$b = Join-Path $PWD build/caldera-h64-hip721
 python -EBs experiments/trellis_hip/build_qwen_caldera.py --caldera $c --sdk $env:HIP_PATH --out $b
 python -IB "$c/tools/convert/test_trellis_h64.py"
 python -IB "$c/tests/kernels/test_h64_windows.py"

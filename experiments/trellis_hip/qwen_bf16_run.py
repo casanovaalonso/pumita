@@ -147,7 +147,7 @@ if __name__ == "__main__":
     p.add_argument("--out", type=Path, default=ROOT/"build/qwen4-bf16-full")
     p.add_argument("--hip", type=Path, required=True, help="HIP 7.2 SDK for the compiled encoder")
     p.add_argument("--encoder-device", required=True, help="HIP device for the compiled encoder")
-    p.add_argument("--encoder", type=Path, default=ROOT/"build/trellis-hip/qwen-quality/hip72/refined",
+    p.add_argument("--encoder", type=Path, default=ROOT/"build/trellis-hip/qwen-quality/hip721/refined",
                    help="Directory containing the refined circular trellis_tiled.dll")
     p.add_argument("--teacher-runtime", type=Path, help="Local Python packages for the teacher")
     p.add_argument("--corpus-export", type=Path,

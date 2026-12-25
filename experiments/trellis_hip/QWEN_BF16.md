@@ -48,7 +48,7 @@ $worker = @(
   '--root', 'D:\models\Qwen4-35B-A3B-BF16',
   '--out', 'D:\work\qwen4',
   '--hip', $env:HIP_PATH, '--encoder-device', '0',
-  '--encoder', 'build/trellis-hip/qwen-quality/hip72/refined',
+  '--encoder', 'build/trellis-hip/qwen-quality/hip721/refined',
   '--teacher-runtime', 'D:\envs\teacher-packages',
   '--corpus-export', 'D:\data\corpus'
 )
@@ -79,7 +79,7 @@ loads Transformers 5.27.1, tokenizers 0.23.3, huggingface-hub 2.8.0,
 safetensors 0.8.0 and kernels 0.19.3 from a separate Python target
 directory at `build/qwen4-bf16-full/runtime`. It uses local files only.
 The HIP 7.2 encoder runs in a separate process with the refined circular
-build under `build/trellis-hip/qwen-quality/hip72/refined`. Select the encoder
+build under `build/trellis-hip/qwen-quality/hip721/refined`. Select the encoder
 device using its own SDK device list. On the tested machine the same RX
 9070 XT is device 0 in both PyTorch and the tested HIP 7.2 runtime.
 It was device 1 in the earlier HIP 6.4 SDK. Verify the PCI address before a run.

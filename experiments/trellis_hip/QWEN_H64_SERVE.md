@@ -12,7 +12,7 @@ searching PATH. Use the same SDK for the build and the launch.
 $engine = 'C:\Caldera\bin\basalt.exe'
 $engineHash = '<64 hexadecimal digits from the build>'
 $model = 'D:\models\Qwen4-35B-A3B-Trellis-H64.basalt'
-$hip = 'C:\ROCm\py72\_rocm_sdk_devel\bin'
+$hip = 'C:\ROCm\py721\_rocm_sdk_devel\bin'
 $launch = @(
     '--local', '--engine', $engine, '--engine-sha256', $engineHash,
     '--model', $model, '--profile', 'results/qwen4-caldera/h64-frequency.prof',

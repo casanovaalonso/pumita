@@ -2,24 +2,24 @@
 
 Open an x64 Visual Studio developer shell with MSVC, dumpbin, the Windows SDK,
 CMake 3.24 or newer and Ninja on PATH. Set HIP_PATH to the Windows HIP
-SDK 7.2 root. The example uses an already initialized ROCm 7.2.0.dev0
-development SDK staged outside the checkout. Adjust the path to your SDK.
+SDK 7.2 root. The example uses an already initialized ROCm 7.2.1
+development SDK staged outside the checkout. See [SDK setup](QWEN_H64_WINDOWS.md#build-caldera). Adjust the path to your SDK.
 The tested layout has `lib/llvm/bin/clang++.exe`, `lib/llvm/amdgcn/bitcode`,
 `include/hip/hip_version.h`, `lib/amdhip64.lib` and `bin/amdhip64_7.dll`.
 The build used VS 2026 Build Tools, MSVC 14.50 and CMake 4.1.
 From the Quantizame Esta repository root in Developer PowerShell, run
 
 ```powershell
-$env:HIP_PATH = (Resolve-Path ../build/py72/_rocm_sdk_devel).Path
+$env:HIP_PATH = (Resolve-Path ../build/py721/_rocm_sdk_devel).Path
 cmake -P experiments/trellis_hip/build_qwen_h64.cmake
 ```
 
 The default output is
-`build/trellis-hip/qwen-quality/hip72/refined/trellis_tiled.dll`, the path used
+`build/trellis-hip/qwen-quality/hip721/refined/trellis_tiled.dll`, the path used
 by `qwen_bf16_encode.py`. For an external build directory use
 
 ```powershell
-cmake -DOUT=../build/encoder-hip72 -P experiments/trellis_hip/build_qwen_h64.cmake
+cmake -DOUT=../build/encoder-hip721 -P experiments/trellis_hip/build_qwen_h64.cmake
 ```
 
 Pass that directory to the encoder via `--encoder`. Use a dedicated
