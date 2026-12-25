@@ -2,19 +2,30 @@
 
 ## Qwen4 for AMD HIP
 
+[Qwen4 D275](experiments/trellis_hip/QWEN_D275.md) uses per-expert
+H64 and scalar Q4 projections at 2.75 bits per routed weight. Use the
+[mixed reader](https://github.com/casanovaalonso/caldera/tree/374cd6670a7bfdaaecdc72fb30dbb2bde7bf3f5d)
+and the [D275 pack](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera/blob/main/Qwen4-H64-Mixed-3x275.basalt)
+(27.34 GB). On one RX 9070 XT the direct-read configuration generated
+93.39 tokens/s on four fixed development prompts. See the guide for
+input hashes, timings, quality results and memory limitations.
+
 Start with the [Windows H64 build and validation guide](experiments/trellis_hip/QWEN_H64_WINDOWS.md)
 for Caldera, HIP 7.2, the BF16 encoder and the portable five-request regression.
 
-Download [Qwen4-35B-A3B Trellis H64](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera)
+For uniform H64, download [Qwen4-35B-A3B Trellis H64](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera)
 for the [Caldera fork](https://github.com/casanovaalonso/caldera/tree/89631f5c44d253d16bfc7ec3ed37cac9829b7625).
 The 25.32 GB file uses circular Trellis at 2.25 bits per routed expert
 weight. It needs the fork and its pinned level table. The model card
 includes Windows build and usage instructions. This format is incompatible
 with llama.cpp and the GGUF workflow below.
 
-**HIP 7.2 is a migration candidate.** The Windows development build
-failed the strict HIP 6.4 output regression. See the [five-request check](experiments/trellis_hip/QWEN_H64_SERVE.md#five-request-regression)
-before interpreting the historical measurements below.
+Use HIP 7.2.1 and the mixed reader revision above for the current
+Windows build. Earlier 7.2 builds failed the uniform HIP 6.4 regression.
+See the [five-request check](experiments/trellis_hip/QWEN_H64_SERVE.md#five-request-regression)
+for the rounding fix and verification procedure.
+
+### Historical uniform results on HIP 6.4
 
 On an RX 9070 XT, H64 generated **92.58 tokens/s** versus **75.27** for
 Caldera STQ (+23.0%) across four prompts with 512 generated tokens each.

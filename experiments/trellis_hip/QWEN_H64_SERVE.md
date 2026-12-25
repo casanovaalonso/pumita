@@ -1,5 +1,9 @@
 # Serve the official Qwen4 H64 pack with a local Caldera build
 
+The example below serves uniform H64. For the mixed release follow the
+[D275 instructions](QWEN_D275.md) with `--pack d275` and the mixed reader.
+The launcher rejects the uniform smoke fixture for that pack.
+
 Use the recommended `--local` mode from the Quantizame Esta root with
 Python 3.11 or later. Set the paths to your Caldera executable, official
 H64 pack and HIP 7.2.1 SDK binaries.

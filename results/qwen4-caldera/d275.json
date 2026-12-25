@@ -1,0 +1,320 @@
+{
+  "schema": 1,
+  "platform": "Windows x64, RX 9070 XT, HIP 7.2.1",
+  "caldera_source": "18cbd600d1e4157963086e3f0cb6530a835f7506",
+  "engine_reported_revision": "751c395a09-dirty",
+  "eval_sha256": "46573d363a73bae44f314eb6ebb3ff2092e2fce0b2e8be244b0197c643b71e84",
+  "score_windows": [
+    64,
+    127
+  ],
+  "mmlu_questions": 456,
+  "models": {
+    "d275": {
+      "model_sha256": "e1eed0da8419714b5cfad3271d80eaf62e1b830138e1f6350db9f32d417bce23",
+      "engine_sha256": "2600f5916c461ecd71fb2f03edfaae7feecf23c7698af3596f5d064e973d3824",
+      "teacher_rows_sha256": "4c3ccbc9bb7998d83677de80d79882b2f721f454560910b07fa27b73af9a40e3",
+      "metrics": {
+        "positions": 8128,
+        "first": 128,
+        "vocab": 248320,
+        "window_size": 256,
+        "tokens_sha256": "77b8a6438bbc8c55435e82e761ffc117e51736d0f9bdafc294e056bcb45ab8fd",
+        "ppl_reference": 4.888561112269612,
+        "ppl_candidate": 4.97540746517572,
+        "nll_reference": 1.5868980091168314,
+        "nll_candidate": 1.604507269804609,
+        "kl_reference_to_candidate": 0.10889472590319438,
+        "top1_agreement": 0.8838582677165354
+      },
+      "mmlu_correct": 372,
+      "generated_ids_le_i32_sha256": [
+        "d92094e8754fba1d4761da687402f5dca6eea77cbd81ce4c9d4bc2c570d1798b",
+        "22a4c6bc5373cf3953b7b79e1124c4e509b2ca2b9834ec7362e1a9dd80d398fb",
+        "6eb976d92d009442e1e005d221d204d65bc9a73fec2d33dd55c1f5da63b5dd37",
+        "c56331c3416561ad67967ac9821bcfe1a1051e954216379772bbf3f222032ebb"
+      ]
+    },
+    "h64": {
+      "model_sha256": "26538914d9144684534b92e4fcd90d4316690e596d0ac90277bbbb3e4eb734f3",
+      "engine_sha256": "2600f5916c461ecd71fb2f03edfaae7feecf23c7698af3596f5d064e973d3824",
+      "teacher_rows_sha256": "4c3ccbc9bb7998d83677de80d79882b2f721f454560910b07fa27b73af9a40e3",
+      "metrics": {
+        "positions": 8128,
+        "first": 128,
+        "vocab": 248320,
+        "window_size": 256,
+        "tokens_sha256": "77b8a6438bbc8c55435e82e761ffc117e51736d0f9bdafc294e056bcb45ab8fd",
+        "ppl_reference": 4.888561112269612,
+        "ppl_candidate": 4.99996689999577,
+        "nll_reference": 1.5868980091168314,
+        "nll_candidate": 1.609431292411342,
+        "kl_reference_to_candidate": 0.16817138263129966,
+        "top1_agreement": 0.8569143700787402
+      },
+      "mmlu_correct": 369,
+      "generated_ids_le_i32_sha256": [
+        "5110aa2e8d83d24e3de0d0bbb4da89d3271cf07030d4af4ca1561e7c18dd5415",
+        "d7a62e72da60f41f90a1691cc845c973bafe2a4c4cf15417950d4d644bbfd9af",
+        "b1bfac43a86b6b2823f2567db1684f84b2d9a9b4ab456e655b0cb21389318e2d",
+        "37940e0a8def1e39d19d80904ff6fd4fcb206b795498a5e11a9e6c11a52698d2"
+      ]
+    },
+    "stq": {
+      "model_sha256": "68764eee99973f03d2e5a1a52f89d29207b8abf6f7c2b84c7f9f8319d48b8703",
+      "engine_sha256": "2600f5916c461ecd71fb2f03edfaae7feecf23c7698af3596f5d064e973d3824",
+      "teacher_rows_sha256": "4c3ccbc9bb7998d83677de80d79882b2f721f454560910b07fa27b73af9a40e3",
+      "metrics": {
+        "positions": 8128,
+        "first": 128,
+        "vocab": 248320,
+        "window_size": 256,
+        "tokens_sha256": "77b8a6438bbc8c55435e82e761ffc117e51736d0f9bdafc294e056bcb45ab8fd",
+        "ppl_reference": 4.888561112269612,
+        "ppl_candidate": 4.943611941350236,
+        "nll_reference": 1.5868980091168314,
+        "nll_candidate": 1.5980962262476057,
+        "kl_reference_to_candidate": 0.07902428183768527,
+        "top1_agreement": 0.8977608267716536
+      },
+      "mmlu_correct": 373,
+      "generated_ids_le_i32_sha256": [
+        "8af12f55754e88ddec6b9dc0383f833cc39ad3a272c79558ef36683958511cd5",
+        "e951ccf98894ad59e6bd4f60389eb0399ec2df5bd2ea75010a51717ca8e787d9",
+        "bd7434177d641aabcfaedc2fe1feec25cf23a934dbb7979f9f01a9047b7e91d5",
+        "fd7bbbb034a56f165f387d564f2d19f5605fd8add4406a81a9c216cc8989f8cc"
+      ]
+    }
+  },
+  "prompt_rows": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "prefix_tokens": 128,
+  "generated_tokens": 512,
+  "warmup": {
+    "row": 4,
+    "generated_tokens": 64
+  },
+  "runs": [
+    {
+      "arm": "d275-ram",
+      "complete": true,
+      "load_s": 12.464101399993524,
+      "prefill_ms": [
+        1235.1,
+        1309.5,
+        1234.1,
+        1165.3
+      ],
+      "decode_ms": [
+        4912.3,
+        5220.5,
+        6707.2,
+        5134.6
+      ],
+      "wall_s": [
+        6.158750000002328,
+        6.536114200018346,
+        7.941793599980883,
+        6.301221500034444
+      ],
+      "ttft_s": [
+        1.255769900046289,
+        1.3278110999963246,
+        1.2470421000034548,
+        1.1763166000018828
+      ]
+    },
+    {
+      "arm": "h64-ram",
+      "complete": true,
+      "load_s": 12.066031399997883,
+      "prefill_ms": [
+        1256.6,
+        1313.0,
+        1301.5,
+        1248.5
+      ],
+      "decode_ms": [
+        4712.6,
+        4711.9,
+        4654.9,
+        4707.2
+      ],
+      "wall_s": [
+        5.981621399987489,
+        6.027130700007547,
+        5.964410100015812,
+        5.970871299970895
+      ],
+      "ttft_s": [
+        1.2780783000052907,
+        1.3242642999975942,
+        1.3187458000029437,
+        1.272655799984932
+      ]
+    },
+    {
+      "arm": "stq-ram",
+      "complete": true,
+      "load_s": 11.458635599992704,
+      "prefill_ms": [
+        1633.2,
+        1725.7,
+        1730.5,
+        1545.9
+      ],
+      "decode_ms": [
+        4635.3,
+        5138.8,
+        8048.1,
+        4997.1
+      ],
+      "wall_s": [
+        6.279409600014333,
+        6.879660399979912,
+        9.783618499990553,
+        6.5546698999824
+      ],
+      "ttft_s": [
+        1.6536951000452973,
+        1.7541034999885596,
+        1.7500569999683648,
+        1.5675596999935806
+      ]
+    },
+    {
+      "arm": "d275-direct",
+      "complete": true,
+      "load_s": 10.43784119997872,
+      "prefill_ms": [
+        1233.1,
+        1307.0,
+        1251.5,
+        1185.3
+      ],
+      "decode_ms": [
+        4863.1,
+        5244.7,
+        6663.0,
+        5160.9
+      ],
+      "wall_s": [
+        6.099221500044223,
+        6.552882199990563,
+        7.922902099962812,
+        6.349577999964822
+      ],
+      "ttft_s": [
+        1.245799500029534,
+        1.3206558999954723,
+        1.2725295999553055,
+        1.1982518999720924
+      ]
+    },
+    {
+      "arm": "d275-direct",
+      "complete": true,
+      "load_s": 10.403521600004751,
+      "prefill_ms": [
+        1245.3,
+        1317.9,
+        1263.6,
+        1181.0
+      ],
+      "decode_ms": [
+        4875.5,
+        5216.8,
+        6673.9,
+        5162.2
+      ],
+      "wall_s": [
+        6.1348414000240155,
+        6.542889399977867,
+        7.941376000002492,
+        6.348987000004854
+      ],
+      "ttft_s": [
+        1.2690638999920338,
+        1.3386203999980353,
+        1.2800253999885172,
+        1.1964099999750033
+      ]
+    },
+    {
+      "arm": "stq-ram",
+      "complete": false,
+      "load_s": 9.980563599965535,
+      "prefill_ms": [],
+      "decode_ms": [],
+      "wall_s": [],
+      "ttft_s": []
+    },
+    {
+      "arm": "h64-ram",
+      "complete": true,
+      "load_s": 13.491137099976186,
+      "prefill_ms": [
+        1514.9,
+        1389.6,
+        1353.5,
+        1169.9
+      ],
+      "decode_ms": [
+        5171.8,
+        4792.8,
+        4822.7,
+        5625.6
+      ],
+      "wall_s": [
+        6.688744499988388,
+        6.184588000003714,
+        6.179466700006742,
+        6.8004454000038095
+      ],
+      "ttft_s": [
+        1.5313174999901094,
+        1.4010406999732368,
+        1.374742400017567,
+        1.184033100027591
+      ]
+    },
+    {
+      "arm": "d275-ram",
+      "complete": true,
+      "load_s": 13.596038300020155,
+      "prefill_ms": [
+        1228.0,
+        1300.7,
+        1233.7,
+        1167.0
+      ],
+      "decode_ms": [
+        4930.9,
+        5220.6,
+        6736.5,
+        5236.3
+      ],
+      "wall_s": [
+        6.169456200033892,
+        6.522958400018979,
+        7.980542599980254,
+        6.408778400043957
+      ],
+      "ttft_s": [
+        1.2479621000238694,
+        1.3145130000193603,
+        1.2564794999780133,
+        1.182183300028555
+      ]
+    }
+  ],
+  "interruptions": [
+    "Automatic prefill with D275 RAM failed before warmup completion. The new series used prefill 256 throughout.",
+    "Run 6 stopped during warmup under memory pressure. Runs 7 and 8 followed a pause. Concurrent background work was observed.",
+    "A separate D275 RAM chat also stopped before the first measured output."
+  ]
+}

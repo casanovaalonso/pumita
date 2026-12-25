@@ -15,6 +15,9 @@ same SDK and --configure-only to stage the verified runtime. Reconfigure
 that tree with -DBASALT_H64_DIAGNOSTICS=ON, build trellis_h64_grouped
 and run its --decode-check mode.
 
+The [published D275 configuration](QWEN_D275.md) uses P=128 and F=32.
+The worked example below uses P=64 and F=16.
+
 ## Policy and bytes
 
 The ordering is local to each layer. Rank by descending calibration counts,

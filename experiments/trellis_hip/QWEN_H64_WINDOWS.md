@@ -22,7 +22,9 @@ python -EBs -m unittest discover -s tests -p 'test_qwen_h64*.py'
 
 ## Build Caldera
 
-Use a dedicated Caldera checkout. The paired revision
+Use a dedicated Caldera checkout. For [D275](QWEN_D275.md), check out
+`374cd6670a7bfdaaecdc72fb30dbb2bde7bf3f5d` in Caldera. It adds
+the mixed v8 reader to the uniform baseline. The paired uniform revision
 `751c395a0983b88072f3ac0a36992d57183eeed8` includes the HIP GDN rounding
 fix, the `gdn_hip_rounding` test target, post-graph error handling and
 CPU expert-layout checks in the HIP build. Use the same HIP 7.2.1 development SDK for
