@@ -207,3 +207,23 @@ from 1 through 64 and a stop aligned to it. Each smaller size has a
 separate checkpoint directory. A reader transition requires the original
 64-window protocol. Keep each run on a fixed revision. A source change
 can invalidate existing checkpoints even when the arithmetic is unchanged.
+
+## Read every routed bank with the HIP kernel
+
+After a completed replay, point `$banks` to the directory containing the
+40 physical layer files and manifest.json. The replay's disposable output
+has receipts, not physical copies. Use the Caldera checkout and build
+directory from the same build. Set HIP_PATH and HIP_VISIBLE_DEVICES as
+above. Run with exclusive GPU access in a new results directory.
+
+```powershell
+python -EBs experiments/trellis_hip/qwen_h64_readback.py --caldera $c --build $b --banks $banks --out "$results/readback"
+if ($LASTEXITCODE) { throw 'Readback failed' }
+```
+
+The check uses one temporary fixture at a time. It compares all 256
+experts per bank, checks decoded FP16 values and tests projections on
+unit inputs. The grouped reader enforces its per-element tolerances.
+Inspect run.json and the per-layer logs on failure. This does not test
+the router, a representative distribution of activations, the quality of
+the trained model or sustained generation.
