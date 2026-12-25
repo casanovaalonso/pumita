@@ -16,7 +16,7 @@ absent. The PyTorch PLE tests run separately in the teacher environment.
 
 ```powershell
 python -I -m pip install --only-binary=:all: --require-hashes -r requirements/h64-cpu-win.lock
-python -EBs -m unittest tests.test_qwen_bf16_corpus tests.test_qwen_bf16_encode tests.test_qwen_bf16_metrics tests.test_qwen_caldera_pairs tests.test_qwen_bf16_pipeline tests.test_qwen_bf16_resume tests.test_qwen_bf16_shards tests.test_qwen_bf16_verify_banks tests.test_qwen_hip_sdk tests.test_qwen_moments_build tests.test_qwen_moment_parity tests.test_qwen_rocblas
+python -EBs -m unittest tests.test_qwen_bf16_corpus tests.test_qwen_bf16_encode tests.test_qwen_bf16_expert_error tests.test_qwen_bf16_metrics tests.test_qwen_caldera_pairs tests.test_qwen_bf16_pipeline tests.test_qwen_bf16_resume tests.test_qwen_bf16_shards tests.test_qwen_bf16_verify_banks tests.test_qwen_hip_sdk tests.test_qwen_moments_build tests.test_qwen_moment_parity tests.test_qwen_rocblas
 python -EBs -m unittest discover -s tests -p 'test_qwen_h64*.py'
 ```
 
@@ -121,6 +121,17 @@ It does not replace a paired comparison against BF16 or a controlled
 end-to-end benchmark.
 
 ## Fixed-prefix check across profiles
+
+The evaluator applies a 600-second deadline separately to READY, each GEN
+and QUIT. Adjust it with `--timeout-s`. A timeout stops the launched
+child and fails the run without retry. After launch, inspect `engine.log`
+and `run.json` for the failing phase, error and exit status. Only a
+completed receipt with `passed=true` qualifies for comparison.
+Optional `--generate` requires the tokenizers package (tested with
+0.22.2). Set `H64_BF16_ROOT` to the model directory containing
+`tokenizer-compat/tokenizer.json`. Its digest is checked before launch.
+Fixed-prefix scoring alone requires neither dependency.
+
 
 Use the H64 work directory containing the official pack, `gpu.lock` and
 the verified `corpus/eval.i32`. Set H64_CALDERA to the checkout whose
@@ -249,3 +260,49 @@ unit inputs. The grouped reader enforces its per-element tolerances.
 Inspect run.json and the per-layer logs on failure. This does not test
 the router, a representative distribution of activations, the quality of
 the trained model or sustained generation.
+
+## Diagnose expert error on the CPU
+
+Use the verified source weights, inventory and bank directory from the
+same build. The CPU check reads selected BF16 tensors and decodes each
+routed H64 expert once per layer. No model server or GPU is required.
+Start with a small deterministic pipeline check. Synthetic inputs do
+not represent the model's activation distribution.
+
+```powershell
+$probe = 'experiments/trellis_hip/qwen_bf16_expert_error.py'
+$common = @('--root', $sourceBF16, '--inventory', $inventory, '--banks', $banks)
+python -EBs $probe @common --layers 0 19 39 --synthetic --experts 0 127 255 --rows 16 --out "$results/synthetic.json"
+if ($LASTEXITCODE) { throw 'Expert check failed' }
+```
+
+Set `$sourceBF16` to the original BF16 model directory and `$inventory`
+to its verified inventory JSON before constructing `$common`. Use a new
+output file for each run. Two optional private input formats support
+measurements on real activations.
+
+- `--capture DIR --layers 0 1 2 --rows 512` reads the pinned two-window
+  fit probe. Each layer has a JSON receipt, 512 × 2048 little-endian BF16
+  values and 512 × 8 little-endian uint16 expert IDs. These calibration
+  data have no mixture weights. A full calibration run has a different layout.
+- `--trace DIR --layers (0..39) --rows 16` in PowerShell uses the first 16
+  consecutive single-token decode snapshots sorted by position. Set
+  `--trace-start 175` to require absolute position 175 as the first one.
+  Each
+  `dec-POS-01.bin` contains 40 layer records of three 2048-element FP32
+  vectors, eight int32 IDs and eight FP32 routing weights, little-endian.
+  The third vector is the expert input. The report hashes the supplied
+  files. Check trace provenance separately. Use the same frozen routes
+  for both branches and omit `--experts` in either replay mode.
+
+The evaluator projects FP32 activations against BF16-source and H64
+weights in FP32, accumulating error statistics in FP64. For each metric
+`relative_l2` is the square root of total squared difference divided by
+the square root of total squared reference norm. `output` compares full
+individual expert outputs. `weighted_output` compares their weighted sum
+when routing weights exist. `down_isolated` uses identical source hidden
+activations on both sides. Each `restore_*` replaces one H64 projection
+with the BF16 source and measures the residual output error. These
+effects interact and cannot be summed. The `weighted_restore_*` metrics
+apply the same substitutions before summing the routed outputs. They do not measure free routing,
+a deployed mixed format or language quality.

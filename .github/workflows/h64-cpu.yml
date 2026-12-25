@@ -26,7 +26,7 @@ jobs:
           & $py -I -m pip install --only-binary=:all: --require-hashes -r requirements/h64-cpu-win.lock
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           # The separate PLE tests import the teacher's PyTorch package.
-          & $py -EBs -m unittest tests.test_qwen_bf16_corpus tests.test_qwen_bf16_encode `
+          & $py -EBs -m unittest tests.test_qwen_bf16_corpus tests.test_qwen_bf16_encode tests.test_qwen_bf16_expert_error `
             tests.test_qwen_bf16_metrics tests.test_qwen_caldera_pairs tests.test_qwen_bf16_pipeline `
             tests.test_qwen_bf16_resume tests.test_qwen_bf16_shards tests.test_qwen_bf16_verify_banks `
             tests.test_qwen_hip_sdk tests.test_qwen_moments_build `
