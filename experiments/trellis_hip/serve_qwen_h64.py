@@ -133,8 +133,8 @@ def main():
     args = parser.parse_args()
     required = (args.engine, args.engine_sha256, args.model, args.profile,
                 args.hip_bin, args.hip_visible_devices, args.gpu)
-    if args.pack == D275 and args.smoke:
-        parser.error("--smoke uses the uniform H64 fixture; use --check-only for D275")
+    if args.pack == D275 and args.smoke and not args.control:
+        parser.error("D275 --smoke requires the pinned --control profile")
     if args.historical_stdout is not None and not args.smoke:
         parser.error("--historical-stdout requires --smoke")
     if None in required:
@@ -147,7 +147,12 @@ def main():
     env = launch_environment(hip, visible)
     if args.smoke:
         from qwen_h64_smoke import smoke
-        return smoke(argv, cwd, env, args.smoke, historical_stdout=args.historical_stdout)
+        if args.pack == D275:
+            # The independent fixed-panel fixture used this stop ID. Normal D275
+            # serving keeps Qwen4's 248046 end-of-message ID.
+            argv[argv.index("--eos-ids") + 1] = "248319"
+        return smoke(argv, cwd, env, args.smoke, historical_stdout=args.historical_stdout,
+                     pack=args.pack)
     return subprocess.call(argv, cwd=cwd, env=env)
 
 

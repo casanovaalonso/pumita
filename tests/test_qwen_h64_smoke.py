@@ -32,6 +32,67 @@ class SmokeTests(unittest.TestCase):
         self.assertEqual([c["length"] for c in cases], [64]+[512]*4)
         self.assertTrue(all(0 <= i < 248320 for c in cases for i in c["prompt"]))
 
+    def test_d275_fixture_is_independent_and_matches_published_hashes(self):
+        import json
+        rows = smoke.cases("d275")
+        published = json.loads((Path(__file__).resolve().parents[1] /
+                                "results/qwen4-caldera/d275.json").read_text())
+        self.assertEqual([len(c["prompt"]) for c in rows], [128]*5)
+        self.assertEqual([c["length"] for c in rows], [64]+[512]*4)
+        self.assertEqual([c["sha256"] for c in rows[1:]],
+                         published["models"]["d275"]["generated_ids_le_i32_sha256"])
+        self.assertNotEqual(smoke.FIXTURE_SHA256, smoke.D275_FIXTURE_SHA256)
+        self.assertNotEqual(rows, smoke.cases())
+
+    def test_d275_requires_its_own_info_and_rejects_uniform_info(self):
+        mixed = self.data.replace(b"quant=Trellis-H64-2.25", b"quant=Trellis-H64-Mixed-Down")
+        for data, pack, valid in ((mixed, "d275", True), (self.data, "d275", False),
+                                  (mixed, "uniform", False), (self.data, "uniform", True),
+                                  (mixed.replace(b"quant=Trellis-H64-Mixed-Down", b"quant=Trellis-H64-Mixed-Down quant=Trellis-H64-2.25"), "d275", False)):
+            child = Mock(stdout=io.BytesIO(data), stdin=io.BytesIO())
+            child.wait.return_value = 0
+            with self.subTest(pack=pack, valid=valid), patch.object(smoke, "cases", return_value=[self.case]):
+                if valid:
+                    self.assertEqual(smoke.exercise(child, io.BytesIO(), pack=pack)[0]["count"], 2)
+                else:
+                    with self.assertRaises(ValueError):
+                        smoke.exercise(child, io.BytesIO(), pack=pack)
+
+    def test_history_is_authenticated_against_selected_pack(self):
+        other = dict(self.case, sha256=smoke.ids_sha256([0, 41]))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/"server.out"
+            path.write_bytes(self.data)
+            with patch.object(smoke, "cases", side_effect=lambda pack="uniform":
+                              [self.case] if pack == "uniform" else [other]):
+                self.assertEqual(smoke.authenticated_history(path, pack="uniform"), {"test": [0, 42]})
+                with self.assertRaisesRegex(ValueError, "Unauthenticated historical IDs"):
+                    smoke.authenticated_history(path, pack="d275")
+                path.write_bytes(self.data.replace(b"T 42", b"T 41"))
+                self.assertEqual(smoke.authenticated_history(path, pack="d275"), {"test": [0, 41]})
+                with self.assertRaisesRegex(ValueError, "Unauthenticated historical IDs"):
+                    smoke.authenticated_history(path, pack="uniform")
+                mixed = self.data.replace(b"quant=Trellis-H64-2.25", b"quant=Trellis-H64-Mixed-Down")
+                child = Mock(stdout=io.BytesIO(mixed), stdin=io.BytesIO())
+                with self.assertRaises(smoke.ParityError) as caught:
+                    smoke.exercise(child, io.BytesIO(), path, pack="d275")
+                self.assertEqual(caught.exception.diagnostic["first_difference"],
+                                 dict(step=1, observed_id=42, expected_id=41))
+
+    def test_info_requires_consistent_values_and_ignores_other_lines(self):
+        for field, wrong in ((b"quant", b"other"), (b"expert_slots", b"1"),
+                             (b"spill_experts", b"1"), (b"spec", b"2")):
+            contradiction = self.data.replace(b"READY 1024 stop", b"INFO " + field + b"=" + wrong + b"\nREADY 1024 stop")
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                self.exercise(contradiction)
+        duplicate = self.data.replace(b"READY 1024 stop", b"INFO quant=Trellis-H64-2.25 expert_slots=10240 spill_experts=0 spec=1\nREADY 1024 stop")
+        self.assertEqual(self.exercise(duplicate)[0]["count"], 2)
+        outside_info = self.data.replace(b"INFO quant=", b"NOTICE quant=")
+        with self.assertRaises(ValueError):
+            self.exercise(outside_info)
+        ignored = self.data.replace(b"READY 1024 stop", b"NOTICE expert_slots=1 spec=99\nREADY 1024 stop")
+        self.assertEqual(self.exercise(ignored)[0]["count"], 2)
+
     def test_runtime_family(self):
         self.assertFalse(smoke.valid_runtime(["70226.2"]))
         self.assertTrue(smoke.valid_runtime(["70253.21"]))

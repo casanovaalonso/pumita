@@ -10,11 +10,17 @@ from threading import Timer
 
 FIXTURE = Path(__file__).with_suffix(".json")
 FIXTURE_SHA256 = "e3387c8f6d0463020b798d837ba90a243eae47882f35681bd7badc238941fcba"
+D275_FIXTURE = Path(__file__).with_name("qwen_h64_smoke_d275.json")
+D275_FIXTURE_SHA256 = "04c0a489e8125ee6b5893740df01730363867805357b7dd97626d17ccb2b5601"
 
 
-def cases():
-    raw = FIXTURE.read_bytes().replace(b"\r\n", b"\n")
-    if sha256(raw).hexdigest() != FIXTURE_SHA256:
+def cases(pack="uniform"):
+    if pack not in ("uniform", "d275"):
+        raise ValueError("Unknown smoke pack")
+    fixture, expected = ((FIXTURE, FIXTURE_SHA256) if pack == "uniform" else
+                         (D275_FIXTURE, D275_FIXTURE_SHA256))
+    raw = fixture.read_bytes().replace(b"\r\n", b"\n")
+    if sha256(raw).hexdigest() != expected:
         raise ValueError("Unexpected regression fixture")
     return json.loads(raw)
 
@@ -34,7 +40,7 @@ def ids_sha256(ids):
         return None
 
 
-def authenticated_history(source):
+def authenticated_history(source, *, pack="uniform"):
     """Read optional ID evidence; the preserved fixture remains the oracle."""
     path = Path(source)
     if path.is_dir():
@@ -49,7 +55,7 @@ def authenticated_history(source):
         elif fields and fields[0] == "DONE":
             requests.append(ids)
             ids = []
-    fixture = cases()
+    fixture = cases(pack)
     if ids or len(requests) != len(fixture):
         raise ValueError("Incomplete historical stdout")
     for case, ids in zip(fixture, requests):
@@ -98,8 +104,8 @@ def checked_reply(case, ids, done, expected_ids=None):
     return dict(name=case["name"], count=n, sha256=digest)
 
 
-def exercise(child, raw, historical_stdout=None):
-    history = authenticated_history(historical_stdout) if historical_stdout is not None else {}
+def exercise(child, raw, historical_stdout=None, *, pack="uniform"):
+    history = authenticated_history(historical_stdout, pack=pack) if historical_stdout is not None else {}
     def read():
         line = child.stdout.readline()
         raw.write(line)
@@ -119,13 +125,20 @@ def exercise(child, raw, historical_stdout=None):
             break
         if fields[0] in ("DONE", "T"):
             raise ValueError("Response before READY")
-        info.extend(fields)
-    if fields != ["READY", "1024", "stop"] or not {
-            "quant=Trellis-H64-2.25", "expert_slots=10240", "spill_experts=0", "spec=1"
-    }.issubset(info):
+        if fields[0] == "INFO":
+            info.extend(fields[1:])
+    quant = {"uniform": "Trellis-H64-2.25", "d275": "Trellis-H64-Mixed-Down"}.get(pack)
+    expected = dict(quant=quant, expert_slots="10240", spill_experts="0", spec="1")
+    values = {key: set() for key in expected}
+    for item in info:
+        key, sep, value = item.partition("=")
+        if sep and key in values:
+            values[key].add(value)
+    if (quant is None or fields != ["READY", "1024", "stop"] or
+            any(values[key] != {value} for key, value in expected.items())):
         raise ValueError("Expected fully resident H64 and single-token windows")
     results = []
-    for case in cases():
+    for case in cases(pack):
         send(f"GEN {case['length']} temperature=0 " + ",".join(map(str, case["prompt"])))
         ids = []
         while True:
@@ -153,10 +166,11 @@ def valid_runtime(versions):
     return versions == ["70253.21"]
 
 
-def smoke(argv, cwd, env, out, historical_stdout=None):
+def smoke(argv, cwd, env, out, historical_stdout=None, *, pack="uniform"):
     out.mkdir(parents=True, exist_ok=False)
     report = dict(passed=False, argv=argv, cwd=str(cwd), visible=env["HIP_VISIBLE_DEVICES"],
-                  fixture_sha256=FIXTURE_SHA256)
+                  fixture_sha256=FIXTURE_SHA256 if pack == "uniform" else D275_FIXTURE_SHA256,
+                  pack=pack)
     try:
         with Path(argv[0]).open("rb") as f:
             report["engine_sha256"] = file_digest(f, "sha256").hexdigest()
@@ -166,7 +180,7 @@ def smoke(argv, cwd, env, out, historical_stdout=None):
             timer = Timer(300, child.kill)
             timer.start()
             try:
-                report["requests"] = exercise(child, raw, historical_stdout)
+                report["requests"] = exercise(child, raw, historical_stdout, pack=pack)
             finally:
                 timer.cancel()
                 if child.poll() is None:
@@ -187,5 +201,5 @@ def smoke(argv, cwd, env, out, historical_stdout=None):
         raise
     finally:
         (out/"result.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print("H64 parity passed for 5 requests and 2112 token IDs")
+    print(f"{pack} parity passed for 5 requests and 2112 token IDs")
     return 0

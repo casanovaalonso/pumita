@@ -44,8 +44,22 @@ $launch = @(
 )
 python -EBs experiments/trellis_hip/serve_qwen_h64.py @launch --check-only
 if ($LASTEXITCODE) { throw 'Input verification failed' }
+# Use a new directory for the fixed-panel regression.
+python -EBs experiments/trellis_hip/serve_qwen_h64.py @launch --smoke results/d275-smoke
+if ($LASTEXITCODE) { throw 'D275 smoke regression failed' }
 python -EBs experiments/trellis_hip/serve_qwen_h64.py @launch
 ```
+
+The D275 smoke uses its own pinned fixture: the warmup and four fixed-prefix
+requests from two matching direct-PLE runs. It checks the mixed-pack INFO label,
+full residency, protocol and 2,112 output IDs by SHA-256. The four measured
+hashes match this repository's `results/qwen4-caldera/d275.json`. The smoke
+requires the control profile and uses stop ID 248319 to match those historical
+runs; normal D275 serving still uses 248046. The optional `--historical-stdout PATH` accepts archived server output for the
+selected pack; all historical IDs must first match that pack's fixture hashes.
+On a mismatch it can report the first differing token. A different
+build or runtime may fail this exact historical regression; a CPU test does
+not establish GPU parity.
 
 Replace the physical device index 0 with the HIP ordinal of your RX 9070 XT.
 The launcher checks the engine, runtime libraries, profile and full model

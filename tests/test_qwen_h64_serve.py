@@ -81,6 +81,22 @@ class ServeTests(unittest.TestCase):
             self.invoke([*self.args, "--pack", "d275", "--smoke", "new"])
         self.launch.assert_not_called()
 
+    def test_d275_control_smoke_uses_fixed_stop_and_separate_fixture(self):
+        with patch.object(server, "D275_SIZE", self.model.stat().st_size), \
+             patch.dict(server.DIGESTS, {server.D275: server.DIGESTS[server.MODEL],
+                                         server.CONTROL: server.DIGESTS[server.FREQUENCY]}), \
+             patch("qwen_h64_smoke.smoke", return_value=0) as regression:
+            args = [*self.args, "--pack", "d275", "--control", "--smoke", "report"]
+            self.assertEqual(self.invoke(args), 0)
+            argv = regression.call_args.args[0]
+            self.assertEqual(argv[argv.index("--eos-ids")+1], "248319")
+            self.assertEqual(argv[argv.index("--prefill")+1], "256")
+            self.assertEqual(regression.call_args.kwargs["pack"], "d275")
+            self.assertEqual(self.invoke([*args, "--historical-stdout", "archive"]), 0)
+            self.assertEqual(regression.call_args.kwargs["historical_stdout"], Path("archive"))
+            self.assertEqual(regression.call_args.kwargs["pack"], "d275")
+            self.launch.assert_not_called()
+
     def test_check_only(self):
         self.assertEqual(self.invoke([*self.args, "--check-only"]), 0)
         self.launch.assert_not_called()
