@@ -143,3 +143,36 @@ binary contains 508 positions from four development windows with all
 the selected build only. Keep the cross-version greedy test separate.
 The paired BF16 comparison requires a new 7.2.1 reference and accepts
 H64_TEACHER_RUNTIME for the isolated teacher packages.
+
+## Additional engineering checks
+
+- [Verify historical banks with bounded disk usage](QWEN_BF16_VERIFY_BANKS.md)
+- [Compare the hybrid CPU decoder builds](QWEN_H64_HYBRID.md)
+
+## Small paired development probe
+
+Use an isolated teacher environment as in the bank verification guide.
+The inventory must match the BF16 snapshot. Set `$probe` to an existing
+empty results directory, `$inventory` to the verified inventory file,
+`$bf16` to the snapshot and `$env:H64_STQ_PACK` to the STQ3 pack.
+Use the same H64_WORK, H64_CALDERA, device and stock profile as above.
+Run one GPU job at a time. Here `$teacherPython` imports the isolated
+ROCm 7.2.1 PyTorch packages. Use the evaluation environment for `python`.
+
+```powershell
+$tools = "experiments/trellis_hip"
+& $teacherPython -Bs "$tools/qwen_bf16_reference.py" --root $bf16 --out "$probe/teacher" --inventory $inventory --corpus-export "$env:H64_WORK/corpus" --start 0 --count 4 --batch 4 --probe --rows "$probe/bf16.bin"
+if ($LASTEXITCODE) { throw 'Reference failed' }
+foreach ($model in 'h64','stq') {
+    python -EBs "$tools/qwen_caldera_eval.py" --model $model --profile "$c/data/profiles/qwen4exp-40x256.prof" --count 4 --out "$probe/$model"
+    if ($LASTEXITCODE) { throw "Scoring failed for $model" }
+}
+```
+
+Compare each rows.bin with bf16.bin using
+`qwen_bf16_metrics.compare(reference, candidate, tokens)`. Pass paths
+and the first four rows of eval.i32 reshaped to (2048, 256) as little-endian
+int32. Check the corpus, profile and engine hashes in the receipts.
+The probe limits the backbone inputs and uses separate stage receipts.
+Batch shape can affect rounding. These reused windows are for diagnosis
+and cannot serve as a held-out evaluation or complete reference.

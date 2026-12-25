@@ -76,11 +76,21 @@ def advance(root, inv, cfg, device, rope, data, tokens, batch, layer_id, previou
     return digest(path), perf_counter()-start
 
 
+def selection(out, tokens, start, count, probe):
+    """Keep short development probes separate from full reference receipts."""
+    if not 0 <= start < start + count <= len(tokens) or count > 64:
+        raise ValueError("Invalid reference window range")
+    group = slice(start, start+count)
+    if probe:
+        return out/f"probe-reference-{start}-{count}", tokens[group], slice(None)
+    return out/"reference", tokens, group
+
+
 @torch.inference_mode()
 def run(args):
     hip_version, hip_sha256 = teacher_runtime()
-    inv = load_inventory(args.root, args.out/"inventory.json")
-    path = args.out/"corpus"/"eval.i32"
+    inv = load_inventory(args.root, args.inventory or args.out/"inventory.json")
+    path = (args.corpus_export or args.out/"corpus")/"eval.i32"
     if digest(path) != EVAL:
         raise ValueError("Wrong development windows")
     tokens = np.fromfile(path, dtype="<i4").reshape(2048, WINDOW)
@@ -90,7 +100,7 @@ def run(args):
         raise ValueError("Unexpected model geometry")
     if torch.cuda.device_count() != 1 or "9070 XT" not in torch.cuda.get_device_name(0):
         raise ValueError("Expected the RX 9070 XT")
-    data = args.out/"reference"
+    data, tokens, group = selection(args.out, tokens, args.start, args.count, args.probe)
     data.mkdir(exist_ok=True)
     rope = q.Qwen4MoeTextRotaryEmbedding(cfg).to("cuda")
     previous = None
@@ -100,13 +110,15 @@ def run(args):
                         revision=inv["revision"], parent=previous, batch=args.batch,
                         hip_runtime=hip_version, hip_sha256=hip_sha256,
                         torch=str(torch.__version__), transformers=transformers.__version__)
+        if args.probe:
+            identity.update(probe_start=args.start, probe_count=args.count)
         if receipt.exists():
             record = json.loads(receipt.read_bytes())
             if any(record.get(k) != v for k,v in identity.items()):
                 raise ValueError(f"Unmatched reference stage {i}")
             previous = record["sha256"]
             continue
-        if args.rows:
+        if args.rows and not args.probe:
             raise ValueError("Complete the BF16 backbone pass before exporting rows")
         previous, seconds = advance(args.root, inv, cfg, "cuda", rope, data, tokens, args.batch, i, previous)
         atomic_write(receipt, json.dumps(dict(identity, sha256=previous, seconds=seconds), indent=2).encode())
@@ -118,7 +130,6 @@ def run(args):
         head = tensor(args.root, inv, "lm_head.weight", "cuda")
         if head.shape != (cfg.vocab_size, WIDTH):
             raise ValueError("Wrong teacher head dimensions")
-        group = slice(args.start, args.start+args.count)
         export_rows(hidden[group], tokens[group], head, args.rows)
         print("BF16 rows", args.start, args.count, digest(args.rows))
 
@@ -128,12 +139,18 @@ if __name__ == "__main__":
     p.add_argument("--root", type=Path, default=Path("build/Qwen4-35B-A3B-BF16"))
     p.add_argument("--out", type=Path, default=Path("build/qwen4-bf16-full"))
     p.add_argument("--batch", type=int, default=16)
-    p.add_argument("--rows", type=Path, help="Export a bounded window range after the complete hidden pass")
+    p.add_argument("--rows", type=Path, help="New binary file for the selected score rows")
+    p.add_argument("--probe", action="store_true", help="Run the backbone only for --start/--count in a separate directory")
+    p.add_argument("--corpus-export", type=Path, help="Directory containing the pinned eval.i32")
+    p.add_argument("--inventory", type=Path, help="Verified BF16 inventory from the matching snapshot")
     p.add_argument("--start", type=int, default=0)
     p.add_argument("--count", type=int, default=16)
     args = p.parse_args()
     if not (0 <= args.start and 1 <= args.count <= 64 and args.start+args.count <= 2048 and 1 <= args.batch <= 64):
         p.error("Invalid reference window range or batch size")
+    if args.rows and (args.rows.exists() or not args.rows.parent.is_dir()):
+        p.error("Use a new score path with an existing parent")
+    args.out.mkdir(parents=True, exist_ok=True)
     import msvcrt
     with (args.out/"gpu.lock").open("a+b") as lock:
         lock.seek(0)

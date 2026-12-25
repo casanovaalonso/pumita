@@ -28,7 +28,7 @@ jobs:
           # The separate PLE tests import the teacher's PyTorch package.
           & $py -EBs -m unittest tests.test_qwen_bf16_corpus tests.test_qwen_bf16_encode `
             tests.test_qwen_bf16_metrics tests.test_qwen_bf16_pipeline `
-            tests.test_qwen_bf16_resume tests.test_qwen_bf16_shards `
+            tests.test_qwen_bf16_resume tests.test_qwen_bf16_shards tests.test_qwen_bf16_verify_banks `
             tests.test_qwen_hip_sdk tests.test_qwen_moments_build `
             tests.test_qwen_moment_parity tests.test_qwen_rocblas
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

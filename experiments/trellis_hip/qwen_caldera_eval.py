@@ -2,6 +2,7 @@
 import argparse
 import ctypes as ct
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -18,7 +19,8 @@ WORK = Path(os.environ.get("H64_WORK", ROOT/"build/qwen4-bf16-full")).resolve()
 FORK = Path(os.environ.get("H64_CALDERA", ROOT/"build/caldera-fork")).resolve()
 ENGINE = FORK/"bin/basalt.exe"
 MODELS = {"h64": WORK/"Qwen4-35B-A3B-Trellis-H64.basalt",
-          "stq": ROOT/"build/Qwen4-Caldera-STQ3/Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt"}
+          "stq": Path(os.environ.get("H64_STQ_PACK",
+                      ROOT/"build/Qwen4-Caldera-STQ3/Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt")).resolve()}
 EVAL = "46573d363a73bae44f314eb6ebb3ff2092e2fce0b2e8be244b0197c643b71e84"
 WINDOW_BYTES = 127*(12+4*248320)
 
@@ -67,18 +69,43 @@ def request(process, command, ids):
                 reused=int(w[8]), tokens=tokens, protocol=w)
 
 
-def check_scores(reply):
+def check_scores(reply, *, hybrid=False):
     done = reply["protocol"]
-    if (len(done) != 17 or done[5:9] != ["length", "0", "0", "0"]
+    if (len(done) != 17 or done[:3] != ["DONE", "127", "129"] or done[5:9] != ["length", "0", "0", "0"]
             or done[14:] != ["129", "0", "127"]
             or reply["prompt"] != 129 or reply["generated"] != 127 or reply["finish"] != "length"
             or reply["reused"] or len(reply["tokens"]) != 127 or not any(reply["tokens"])
             or not all(0 <= token < 248320 for token in reply["tokens"])):
         raise ValueError(f"Unexpected forced score response: {reply['protocol']}")
+    if not all(math.isfinite(float(value)) and float(value) > 0 for value in done[3:5]):
+        raise ValueError(f"Unexpected score timings: {done}")
+    if hybrid:
+        hits, lookups = map(int, done[9:11])
+        if (not 0 <= hits < lookups == 40 * 8 * 127
+                or int(done[12]) != 0 or float(done[13]) != 0):
+            raise ValueError(f"Unexpected hybrid traffic: {done}")
 
 
-def run(model, folder, start, count, generate, *, profile=None, monitor=True):
-    env = evaluation_environment(ENGINE)
+def run(model, folder, start, count, generate, *, profile=None, monitor=True, engine=None, slots=None):
+    if engine is not None and slots is None:
+        raise ValueError("--engine requires --slots")
+    engine = engine or ENGINE
+    decoder, config, placement = None, None, []
+    if slots is not None:
+        from qwen_h64_hybrid import placement_flags
+        from serve_qwen_h64 import DIGESTS, FREQUENCY, MODEL, verify_digest
+        if model != "h64" or not profile:
+            raise ValueError("Hybrid scoring needs H64 and a frequency profile")
+        if type(slots) is not int:
+            raise ValueError("Choose an integer partial expert cache")
+        placement = placement_flags(slots)
+        verify_digest(profile, DIGESTS[FREQUENCY])
+        config = json.loads((engine.parent/"h64-config.json").read_bytes())
+        if not isinstance(config, dict) or type(config.get("cpu_avx2")) is not bool:
+            raise ValueError("Expected a boolean cpu_avx2 build receipt")
+        verify_digest(engine, config.get("engine_sha256"))
+        decoder = "AVX2" if config["cpu_avx2"] else "portable"
+    env = evaluation_environment(engine)
     path = WORK/"corpus/eval.i32"
     if not 0 <= start < start+count <= 2048 or count > 64:
         raise ValueError("Invalid evaluation range")
@@ -91,18 +118,23 @@ def run(model, folder, start, count, generate, *, profile=None, monitor=True):
     folder.mkdir(parents=True, exist_ok=False)
     rows = folder/"rows.bin"
     pack = MODELS[model]
-    args = [str(ENGINE), "--serve", "--model", str(pack), "--gpu", "0",
+    args = [str(engine), "--serve", "--model", str(pack), "--gpu", "0",
             "--max-context", "512", "--prompt-cache", "0", "--spec", "0",
             "--ple-io", "direct", "--ppl-out", str(rows)]
     if profile:
         args += ["--expert-profile", str(profile)]
-    report = dict(passed=False, model=model, bytes=pack.stat().st_size, engine_sha256=digest(ENGINE),
+    args += placement
+    report = dict(passed=False, model=model, bytes=pack.stat().st_size, engine_sha256=digest(engine),
                   model_sha256=digest(pack), profile_sha256=digest(profile) if profile else None,
                   argv=args, sdk=SDK_DLLS, visible=env["HIP_VISIBLE_DEVICES"],
                   eval_sha256=EVAL, start=start, count=count, generation=[], scores=[], peaks={})
+    if decoder:
+        if report["model_sha256"] != DIGESTS[MODEL]:
+            raise ValueError("Wrong official H64 pack")
+        report.update(decoder=decoder, slots=slots, config=config, done=[])
     with (folder/"engine.log").open("xb") as log:
         begin = perf_counter()
-        proc = subprocess.Popen(args, cwd=FORK, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        proc = subprocess.Popen(args, cwd=engine.parent if decoder else FORK, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                 stderr=log, text=True, encoding="utf-8", errors="replace", bufsize=1)
         stop = threading.Event()
         meter = threading.Thread(target=measure, args=(proc, stop, report["peaks"]), daemon=True)
@@ -126,7 +158,9 @@ def run(model, folder, start, count, generate, *, profile=None, monitor=True):
                     print(model, i, reply["protocol"], flush=True)
             for i, ids in enumerate(data[start:start+count]):
                 reply = request(proc, "GEN 1 score=128 score_top=0 ppl_t=16", ids)
-                check_scores(reply)
+                check_scores(reply, hybrid=decoder is not None)
+                if decoder:
+                    report["done"].append(reply["protocol"])
                 if rows.stat().st_size != (i+1)*WINDOW_BYTES:
                     raise ValueError(f"Unexpected score length: {rows.stat().st_size}")
                 report["scores"].append(reply["wall_s"])
@@ -149,6 +183,14 @@ def run(model, folder, start, count, generate, *, profile=None, monitor=True):
     if proc.returncode:
         raise RuntimeError(f"Engine exit {proc.returncode}")
     text = (folder/"engine.log").read_text(errors="replace")
+    if decoder:
+        dispatch = [line.strip() for line in text.splitlines() if "H64 row decoder:" in line]
+        if (dispatch != [f"basalt cpu: H64 row decoder: {decoder}"]
+                or not all(s in text for s in ("resident RAM mode:", "adaptive swaps off",
+                                              f"pre-filled {slots} of {slots} slots from the profile",
+                                              f"token graph hit path: {slots} resident experts,",
+                                              "(page-locked)"))):
+            raise ValueError("Missing hybrid dispatch or residency evidence")
     if profile and f"{profile.name}: 10240 ranked pairs" not in text:
         raise ValueError("Selected expert profile missing from Caldera log")
     if "9070 XT" not in text or "/ runtime 70253.21" not in text:
@@ -166,12 +208,17 @@ if __name__ == "__main__":
     p.add_argument("--start", type=int, default=0)
     p.add_argument("--count", type=int, default=4)
     p.add_argument("--profile", type=Path)
+    p.add_argument("--engine", type=Path, help="Override the executable for staged hybrid checks")
+    p.add_argument("--slots", type=int, help="Use a fixed partial H64 expert cache")
     p.add_argument("--monitor", action="store_true", help="Collect optional Windows counters from tools")
     p.add_argument("--generate", action="store_true")
     a = p.parse_args()
     if not (0 <= a.start and 1 <= a.count <= 64 and a.start+a.count <= 2048):
         p.error("Invalid evaluation range")
+    if a.engine and a.slots is None:
+        p.error("--engine requires --slots")
     with (WORK/"gpu.lock").open("r+b") as lock:
         msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
         run(a.model, a.out.resolve(), a.start, a.count, a.generate,
-            profile=a.profile.resolve() if a.profile else None, monitor=a.monitor)
+            profile=a.profile.resolve() if a.profile else None, monitor=a.monitor,
+            engine=a.engine.resolve() if a.engine else None, slots=a.slots)

@@ -54,6 +54,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="Dedicated Ninja build tree")
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--configure-only", action="store_true")
+    parser.add_argument("--cpu-avx2", action="store_true",
+                        help="Build the experimental H64 CPU decoder for partial residency")
     args = parser.parse_args()
     sdk, source, build = (path.resolve() for path in (args.sdk, args.caldera, args.out))
     if args.jobs < 1 or not (source/"cmake/trellis_h64_mode.cmake").is_file() or source == build:
@@ -74,13 +76,17 @@ def main():
     def run(*argv):
         subprocess.run(argv, env=env, check=True)
 
+    cpu_mode = "ON" if args.cpu_avx2 else "OFF"
     run("cmake", "-G", "Ninja", "-S", source, "-B", build,
         "-DCMAKE_BUILD_TYPE=Release", f"-DCMAKE_C_COMPILER={compiler.with_name('clang.exe')}",
         f"-DCMAKE_CXX_COMPILER={compiler}", f"-DCMAKE_HIP_COMPILER={compiler}",
         f"-DCMAKE_HIP_COMPILER_ROCM_ROOT={sdk.as_posix()}",
         "-DBASALT_HIP_ARCHES=gfx1201", "-DCMAKE_HIP_ARCHITECTURES=gfx1201",
         "-DBASALT_BACKEND=HIP", "-DBASALT_MODELS=qwen4exp", f"-DBASALT_H64_TABLE={TABLE}",
+        f"-DBASALT_H64_CPU_AVX2={cpu_mode}",
         "-DBASALT_H64_DECODE=AUTO", "-DBUILD_TESTING=ON", "-DBASALT_BUILD_BENCH=OFF")
+    if args.cpu_avx2 and "BASALT_H64_CPU_AVX2:BOOL=ON" not in cache.read_text(encoding="utf-8").splitlines():
+        raise ValueError("This Caldera checkout does not support the AVX2 experiment")
     if args.configure_only:
         return
     run("cmake", "--build", build, "--target", *TESTS, "basalt", "-j", str(args.jobs))
@@ -97,6 +103,10 @@ def main():
              compiler, TABLE, *(build/(name+".exe") for name in TESTS))
     report = {str(path): digest(path) for path in files}
     (build/"h64-build.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    sidecar = dict(cpu_avx2=args.cpu_avx2, engine_sha256=report[str(engine)],
+                   cmake_sha256=digest(source/"CMakeLists.txt"), cache_sha256=digest(cache),
+                   recipe_sha256=digest(Path(__file__)))
+    (build/"h64-config.json").write_text(json.dumps(sidecar, indent=2), encoding="utf-8")
     print("Basalt SHA-256", report[str(engine)])
 
 
