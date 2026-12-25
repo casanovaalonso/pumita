@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import shutil
 
+# Historical verifier clients read this pin through this module.
+from qwen_bf16_run import BASE_HEADER as BASE_HEADER
 from qwen_bf16_run import (FIT_SHA256, TABLE_SHA256, call, check_chain,
                            check_sdk, log, prepare_inputs, verify_inventory)
 from qwen_bf16_encode import atomic_write
