@@ -1,0 +1,52 @@
+"""Export raw Pumita MoE matrices through the companion Caldera converter."""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+
+def export(source: Path, output: Path, *, caldera: Path, base: Path, table: Path) -> Path:
+    """Produce a new .basalt pack without changing inputs or running a device.
+
+    ``source`` is a pumita-moe-v1 directory. ``caldera`` is the companion
+    checkout containing tools/convert/pumita_moe.py. ``base`` is a Qwen4
+    .basalt pack supplying the same dense tensors, router order and tokenizer;
+    ``table`` is the pinned 4096-level FP32LE circular H64 codebook.
+    Caldera validates its supported geometry, projection tiers, scales and
+    hashes, then writes and publishes the pack atomically.
+    """
+    source, output, caldera, base, table = map(Path, (source, output, caldera, base, table))
+    converter = caldera / "tools" / "convert" / "pumita_moe.py"
+    for path in (source / "manifest.json", converter, base, table):
+        if not path.is_file():
+            raise FileNotFoundError(path)
+    if output.exists():
+        raise FileExistsError(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(converter.resolve()),
+            "--source",
+            str(source.resolve()),
+            "--out",
+            str(output.resolve()),
+            "--base",
+            str(base.resolve()),
+            "--table",
+            str(table.resolve()),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode:
+        detail = (result.stderr or result.stdout).strip()
+        raise ValueError(f"Caldera export failed: {detail or f'exit {result.returncode}'}")
+    if not output.is_file():
+        raise RuntimeError("Caldera converter returned success without an output pack")
+    return output
+
+
+__all__ = ["export"]

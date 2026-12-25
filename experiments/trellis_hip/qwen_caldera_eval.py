@@ -1,5 +1,7 @@
 """Run one full Qwen4 pack at a time with the Caldera fork's text protocol."""
 import argparse
+from functools import cache
+import runpy
 from contextlib import contextmanager
 import ctypes as ct
 import json
@@ -50,8 +52,15 @@ def generation_tokenizer():
     return Tokenizer.from_file(str(path)), dict(sha256=TOKENIZER_SHA256, version=__version__)
 
 
+@cache
+def monitor_types():
+    # Resolve the optional Windows probe relative to this checkout even with -E.
+    probe = runpy.run_path(str(ROOT / "tools/bench_package.py"))
+    return probe["GpuCounters"], probe["ProcessMemory"]
+
+
 def measure(process, stop, peaks):
-    from bench_package import GpuCounters, ProcessMemory
+    GpuCounters, ProcessMemory = monitor_types()
     gpu = GpuCounters()
     api = ct.WinDLL("psapi")
     try:
@@ -178,7 +187,7 @@ def run(model, folder, start, count, generate, *, profile=None, monitor=True, en
     data = np.fromfile(path, dtype="<i4").reshape(2048, 256)
     if monitor:
         # Windows counters are optional. Fail before launch if the tool is missing.
-        import bench_package
+        monitor_types()
     if folder.exists():
         raise FileExistsError(folder)
     rows = folder/"rows.bin"

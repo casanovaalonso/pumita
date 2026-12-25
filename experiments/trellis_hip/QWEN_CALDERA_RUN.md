@@ -4,6 +4,15 @@ Windows x64, Radeon RX 9070 XT. The [Caldera reader and tests](https://github.co
 build on [the original control](https://github.com/casanovaalonso/caldera/tree/d9e719f20cf306e1bc75af2136ab91058a334b02).
 Original control SHA-256 `d406f98829c7b789e085616952255533165079907a940e7674cf4c109b949630`.
 
+This document records historical HIP 6.4 experiments and their pinned
+artifacts. Its HIP 6.4 reproduction commands are not the current SDK setup:
+the maintained encoder and launcher require HIP 7.2.1, as described in the
+[current Windows runbook](../../docs/qwen4-amd-windows.md). Historical score
+hashes remain historical controls; a new runtime does not imply byte parity.
+The fused diagnostic runner bounds READY, score and QUIT protocol phases
+with `--timeout-s` (600 seconds by default), killing only its own stalled
+child. A timed-out trace retains its logs but does not publish `run.json`.
+
 ## What the two comparisons measure
 
 The [reader pilot](../../results/qwen4-caldera/h64-fused-pilot.json) held
@@ -29,9 +38,8 @@ The linked JSON files contain the measurements. Paths under `build/`
 refer to local artifacts. A fresh checkout lacks weights, the six pinned
 inputs in [the corpus exporter](qwen_bf16_corpus.py), score files and
 pause receipts. The fused runner checks all 23 committed chunks at its
-original boundary. For local scoring, add the repository's `tools`
-directory to `PYTHONPATH` for the Windows memory counters in
-`bench_package.py`. See [reader build options](https://github.com/casanovaalonso/caldera/blob/0cf1ed5c6dc32b26a4bd5c6f4c1df82ef63cbbc7/docs/model-file/trellis-h64-decode.md).
+original boundary. The current reader resolves the optional Windows memory counters in
+`tools/bench_package.py` relative to the checkout, including with `python -E`. See [reader build options](https://github.com/casanovaalonso/caldera/blob/0cf1ed5c6dc32b26a4bd5c6f4c1df82ef63cbbc7/docs/model-file/trellis-h64-decode.md).
 
 ## Current reader for new H64 runs
 

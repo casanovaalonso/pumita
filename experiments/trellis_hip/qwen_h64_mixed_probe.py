@@ -1,6 +1,5 @@
 """Local HIP Q4 down-projection trial on fixed H64 traces. Never writes a serving pack."""
 import argparse
-import ctypes as ct
 import hashlib
 import json
 import os
@@ -15,6 +14,9 @@ from qwen_h64 import load_levels
 from qwen_h64_contract import (BANK_BYTES, EXPERTS, FORMAT, LAYERS, MATRIX_BYTES, MID,
                                TABLE_SHA256, WIDTH, digest, reference, unique_object)
 from qwen_hip_sdk import check_encoder_imports, load_runtime
+# qwen_h64 imports the checkout-compatible HIP wrapper before these imports.
+from pumita.quantizers._reference import pack_q4_reference as oracle, unpack_q4 as unpack
+from pumita.quantizers._quantizer import hip_pack_q4 as hip_pack
 
 Q4_BYTES = WIDTH * MID // 64 * 34
 
@@ -35,55 +37,6 @@ def rank(counts):
         raise ValueError("Invalid calibration counts")
     order = np.argsort(-np.asarray(counts, dtype=np.int64), kind="stable")
     return np.argsort(order)
-
-
-def oracle(x):
-    """Independent host reference for the 64-weight, 34-byte diagnostic block."""
-    a = np.asarray(x, dtype="<f4").reshape(-1, 64)
-    if not np.isfinite(a).all():
-        raise ValueError("Nonfinite input")
-    scales = np.maximum(-a.min(1)/8, a.max(1)/7)
-    with np.errstate(over="ignore"):
-        scales = np.where((a == 0).all(axis=1), 1, np.maximum(scales, 2.**-24)).astype("<f2")
-    if not np.isfinite(scales).all():
-        raise ValueError("Unrepresentable scale")
-    q = np.clip(np.rint(a / scales.astype("f")[:, None]), -8, 7).astype("i") + 8
-    out = np.empty((len(a), 34), "u1")
-    out[:, :2] = scales.view("u1").reshape(-1, 2)
-    out[:, 2:] = q[:, ::2] | (q[:, 1::2] << 4)
-    return out
-
-
-def unpack(blocks):
-    if blocks.dtype != np.uint8 or blocks.ndim != 2 or blocks.shape[1] != 34:
-        raise ValueError("Invalid Q4 geometry")
-    scales = blocks[:, :2].view("<f2").astype("f")
-    if not np.isfinite(scales).all() or (scales <= 0).any():
-        raise ValueError("Bad Q4 scale")
-    q = np.empty((len(blocks), 64), "f")
-    q[:, ::2] = blocks[:, 2:] & 15
-    q[:, 1::2] = blocks[:, 2:] >> 4
-    return (q - 8)*scales
-
-
-def hip_pack(library):
-    fn = library.qwen_pack_q4
-    fn.argtypes = [ct.c_void_p, ct.c_void_p, ct.c_int]
-    fn.restype = ct.c_int
-
-    def pack(x):
-        a = np.ascontiguousarray(x, dtype=np.float32)
-        if a.size % 64 or not 0 < a.size // 64 <= WIDTH*MID//64:
-            raise ValueError("Expected complete blocks up to one down matrix")
-        result = np.empty((a.size//64, 34), "u1")
-        status = fn(a.ctypes.data, result.ctypes.data, len(result))
-        if status == -2:
-            raise ValueError("Nonfinite input or invalid FP16 scale")
-        if status:
-            raise RuntimeError(f"HIP pack failed with status {status}")
-        return result
-
-    return pack
 
 
 def self_test(pack):

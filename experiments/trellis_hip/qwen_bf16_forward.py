@@ -1,6 +1,6 @@
 """Layer-streamed Qwen4 teacher. Save actual router inputs, routes and rolling residuals."""
 import argparse
-from hashlib import file_digest, sha256
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -14,16 +14,12 @@ from transformers.models.qwen4_moe import modeling_qwen4_moe as q
 
 from qwen_bf16_ple import ShardedEmbedding
 from qwen_bf16_shards import load_inventory
+from qwen_h64_contract import digest
 
 FIT = "72baeb4249e7df55d75b34ff83b7a588194a5cecc0431ae67e2e2217a621f90b"
 PREFIX = "model.language_model."
 WIDTH = 2048
 WINDOW = 256
-
-
-def digest(path):
-    with path.open("rb") as f:
-        return file_digest(f, "sha256").hexdigest()
 
 
 def forward_window(layer, cfg, rope, tokens, state):

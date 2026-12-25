@@ -3,7 +3,6 @@
 Importing this module does not load a GPU library or inspect local model files.
 """
 from hashlib import file_digest, sha256
-from pathlib import Path
 from time import perf_counter as clock
 
 import numpy as np

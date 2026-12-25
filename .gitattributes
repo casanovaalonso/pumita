@@ -20,6 +20,9 @@ tools/amd_q2.py text eol=lf
 tools/qwen3_*.py text eol=lf
 tests/reference/fit_grid.py text eol=lf
 *.bin binary
+*.f32le binary
+src/pumita/** text eol=lf
+requirements/pumita-chat-win.lock text eol=lf
 *.pt binary
 *.xor.z binary
 # Preserve evaluation script hashes across Windows and Unix checkouts.

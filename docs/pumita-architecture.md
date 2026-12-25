@@ -1,0 +1,189 @@
+# Pumita MoE architecture
+
+Pumita separates model access, calibration, precision allocation, matrix encoding
+and runtime export. The reusable library lives in [`src/pumita`](../src/pumita).
+Importing its adapters, policies or quantizers does not load a GPU library, run a
+model, collect activations or download weights. Actual encoding uses the HIP
+backend; CPU decoding and planning are available independently.
+
+## Geometry and adapter contract
+
+`ModelSpec(layers, experts, width, mid, top_k)` describes a homogeneous routed
+SwiGLU MoE. All fields are positive integers; `top_k <= experts`. `width` and
+`mid` are multiples of 64, at most 16,384. Every layer uses the same geometry.
+`ExpertSpec(layer, expert)` preserves the model's original indices.
+
+An adapter implements the protocol in [`core.py`](../src/pumita/core.py):
+
+| Member | Required meaning |
+| --- | --- |
+| `spec` | The geometry above. |
+| `identity` | Stable content identity for the weights and calibration captures. |
+| `counts(layer)` | One integer route count per expert, in original expert order. |
+| `weights(key)` | Gate `[mid,width]`, up `[mid,width]`, down `[width,mid]`, in that order. |
+| `activations(key)` | The routed input rows `[count,width]` for that expert. |
+
+The pipeline converts weights and routed inputs to finite FP32 arrays and checks
+their shapes. A new model family can implement this interface without importing
+the Qwen adapter or Caldera. It must supply actual teacher routes and SwiGLU
+projections. Heterogeneous layer sizes, other expert nonlinearities, dense-model
+quantization and automatic Hugging Face model discovery are outside this contract.
+Router logits, routing decisions, attention, shared experts and other dense
+weights are supplied by the source model/runtime and are not changed here.
+
+## Array interchange
+
+`ArrayAdapter(source, dataset)` reads an architecture-independent local directory:
+
+```text
+source/moe.json                         # format=pumita-arrays-v1, spec={...}
+source/layer-0/expert-0.npz              # gate, up, down arrays
+source/layer-0/expert-1.npz
+dataset/routes-0.npz                    # inputs and ids arrays
+```
+
+Repeat the weight files for every layer/expert and the route files for every
+layer. `inputs` is finite FP32 `[tokens,width]`; integer `ids` is
+`[tokens,top_k]`, contains valid expert IDs and has no duplicates within a token.
+The adapter derives counts and gathers the corresponding input rows. Source and
+dataset may be the same directory. NPZ loading disables pickle. Keep all input
+files immutable for the lifetime of an adapter and a quantization job.
+
+## Calibration and encoding
+
+`calibrate(adapter, output)` writes a versioned receipt containing the model spec,
+source identity and per-layer counts. Each count fits uint32. Each layer's sum
+must be a positive multiple of `top_k`, and no expert count may exceed the
+inferred token count. An individual expert may have no routes.
+
+The counts select precision; the activation second moments guide H64 rounding.
+For each expert, `moments(X, gate, up)` computes unnormalized FP32 sums:
+
+```text
+G = X.T @ X
+V = X @ gate.T
+H = SiLU(V) * (X @ up.T)
+G_down = H.T @ H
+```
+
+The teacher calculation clips the sigmoid exponent input to `[-80,80]`. Gate and
+up use `G`; down uses `G_down`. Zero-route experts use identity moments. Moments
+are computed during quantization, rather than stored in the calibration receipt.
+The pipeline streams experts, but holds the current expert's routed rows and
+square moments in memory; memory still grows quadratically with matrix width.
+
+`HipQuantizer` normalizes H64 moments on device and uses adaptive ridge
+`min(1, columns/count)`, then the LDLQ/circular-trellis encoder with the supplied
+4,096-level FP32LE table. H64 uses its signed/interleaved Hadamard basis. Q4 uses
+the original unrotated weights and ignores the validated moment matrix: each
+64-weight block stores a positive FP16 scale and 32 bytes of signed codes biased
+by eight. The Q4 reference chooses the scale from `max(-min/8, max/7)`, rounds it
+to FP16, and rounds/clips scaled weights to `[-8,7]`.
+
+Device DLLs load lazily. The quantizer/workspaces belong to their creating thread
+and must be closed. The supported production backend is Windows HIP; the current
+setup pins HIP 7.2.1. CPU reference decoding does not constitute a CPU H64 encoder.
+
+## Precision policies and storage budgets
+
+`plan_precision(spec, counts, QuantizationConfig(...))` returns a `PrecisionPlan`.
+`plan.codecs(ExpertSpec(...))` returns `(gate, up, down)`. Its `as_dict()` contains
+every decision, quotas, requested and achieved precision, payload bytes, Q4 header
+bytes and total expert bytes. Planning accepts nonnegative integer counts,
+including an all-zero layer; calibration imposes the stronger route constraints.
+
+| Policy | Allocation |
+| --- | --- |
+| `uniform` | H64 throughout; requires a 2.25 bpw target. |
+| `mixed-down` | Upgrade only down projections; target range 2.25 through `2.25 + 2/3` bpw. |
+| `mixed-expert` | Three tiers: H64 throughout; Q4 down only; Q4 throughout. Target range 2.25–4.25 bpw. |
+| `explicit` | A complete `"layer:expert": [gate,up,down]` codec map. Each codec is `h64` or `q4`. |
+
+Mixed policies rank experts independently in each layer by descending count,
+breaking ties by ascending expert ID. All layers share quotas. If `P` experts
+receive Q4 down and the first `F` also receive Q4 gate/up, then `P + 2F` matrices
+per layer are upgraded, with `0 <= F <= P <= experts`. `mixed-down` fixes `F=0`.
+`mixed-expert` first chooses the closest representable upgraded-matrix count, then
+the feasible `F` nearest `(P + 2F)/6`. This gives `P=4F` where capacity permits.
+Ties choose fewer upgraded matrices, then fewer full upgrades. Counts are a
+frequency proxy; they do not prove which allocation maximizes model quality.
+
+H64 stores 18 bytes per 64 weights: **2.25 payload bpw**. Q4 stores 34:
+**4.25 payload bpw**. For one matrix of `width * mid` weights, replacing H64 by
+Q4 adds `width * mid / 4` payload bytes and a **16-byte role header**. Policy
+rounding uses the nominal payload target, then reports the headers exactly.
+An arbitrary target can therefore differ from both the achievable payload bpw
+and the final storage bpw. Explicit decisions are authoritative; their `bpw`
+argument provides reporting context rather than forcing those decisions to fit.
+
+For example, a complete two-expert explicit map is:
+
+```python
+QuantizationConfig(policy="explicit", explicit={
+    "0:0": ["h64", "h64", "h64"],
+    "0:1": ["h64", "h64", "q4"],
+})
+```
+
+The manifest binds the table hash to the actual in-memory 4096-entry codebook.
+A Qwen4 run additionally records the router fingerprint. The Caldera converter
+rejects a conflicting codebook, router order or unsafe scale. The run receipt
+includes the NumPy version, since host matrix operations affect calibration.
+
+The generic library permits all eight H64/Q4 projection combinations in an
+explicit map. The Caldera bridge supports only the three tiers above and its
+specific Qwen4 geometry; unsupported combinations must fail export.
+
+## Qwen4 example and verified accounting
+
+The supplied Qwen adapter validates the pinned BF16 model configuration and
+inventory, preserving its 40 layers, 256 experts, width 2,048, intermediate width
+512 and top-k 8. Existing BF16 teacher captures are a separate required input:
+
+```python
+from pathlib import Path
+from pumita.adapters.qwen4 import Qwen4Adapter
+from pumita.calibration import calibrate
+from pumita.core import QuantizationConfig
+from pumita.policies import plan_precision
+
+adapter = Qwen4Adapter(Path("bf16"), Path("inventory.json"), Path("captures"))
+stats = calibrate(adapter, Path("calibration.json"))
+plan = plan_precision(adapter.spec, stats.counts,
+                      QuantizationConfig(policy="mixed-expert", bpw=2.75))
+```
+
+The 2.75 target selects `P=128`, `F=32` per layer: the most frequent 32 experts
+use Q4 throughout, the next 96 use Q4 down, and the remaining 128 use H64.
+An H64 matrix is 294,912 bytes; Q4 is 557,056 payload bytes plus its 16-byte header.
+
+| Quantity | Bytes / bpw |
+| --- | ---: |
+| Uniform H64 expert payload | 9,059,696,640 bytes |
+| Mixed 2.75 expert payload | 11,072,962,560 bytes |
+| Mixed Q4 role headers | 122,880 bytes |
+| Mixed expert storage | **11,073,085,440 bytes** |
+| Mixed payload / storage bpw | **2.75 / 2.750030517578125** |
+
+[`test_pumita_policies.py`](../tests/test_pumita_policies.py) verifies this
+accounting and allocation without weights or a GPU. It verifies the policy,
+not fresh model quality or fresh encoder byte parity with published banks.
+
+## Output and runtime boundary
+
+`quantize` writes a `pumita-moe-v1` manifest, raw per-role matrix files and
+per-expert receipts. It fingerprints calibration, configuration, precision and
+the caller-supplied encoder identity; resuming verifies receipts, sizes and
+hashes. The caller must bind the actual encoder and table to that identity.
+`verify_export` checks the materialized matrix files against the manifest.
+
+Raw `.bin` files and `quantizers.matrix_bytes` **exclude Q4 role headers**.
+`PrecisionPlan.expert_bytes` budgets them for runtime packaging. Neither quantity
+includes shared codec tables, dense tensors, metadata, alignment or runtime
+workspace, so neither is a total model-file or VRAM estimate.
+
+The optional `pumita.exporters.caldera.export` invokes the companion checkout's
+converter with a compatible base `.basalt` pack and codebook. That converter
+validates its own geometry/tier constraints and supplies dense tensors and
+tokenizer from the base. The generic library does not implement full-model
+inference or establish support for arbitrary MoE architectures in Caldera.

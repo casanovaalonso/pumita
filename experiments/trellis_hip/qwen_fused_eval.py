@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 import subprocess
 import sys
+import threading
 
 import numpy as np
 
@@ -113,8 +114,11 @@ def exclusive(boundary):
         verify_pack()
 
 
-def trace_leg(out, mode):
+def trace_leg(out, mode, *, timeout_s=600):
     """Read the actual token inputs and ordered expert IDs, separately from ABBA timing."""
+    if (isinstance(timeout_s, bool) or not isinstance(timeout_s, (int, float))
+            or not 0 < timeout_s <= threading.TIMEOUT_MAX):
+        raise ValueError(f"Choose a positive --timeout-s up to {threading.TIMEOUT_MAX:g}")
     exe = FORK/f"bin/basalt-trace{mode}run.exe"
     out.mkdir(exist_ok=False)
     rows, routes = out/"rows.bin", out/"routes.bin"
@@ -128,10 +132,12 @@ def trace_leg(out, mode):
         proc = subprocess.Popen(args, cwd=FORK, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                 stderr=log, text=True, encoding="utf-8", errors="replace", bufsize=1)
         try:
-            reader.receive(proc, "READY")
+            with reader.deadline(proc, timeout_s, "trace READY"):
+                reader.receive(proc, "READY")
             for i, ids in enumerate(tokens):
                 start = routes.stat().st_size if routes.exists() else 0
-                reply = reader.request(proc, "GEN 1 score=128 score_top=0 ppl_t=16", ids)
+                with reader.deadline(proc, timeout_s, f"trace score {INDICES[i]}"):
+                    reply = reader.request(proc, "GEN 1 score=128 score_top=0 ppl_t=16", ids)
                 stop = routes.stat().st_size if routes.exists() else 0
                 if rows.stat().st_size != (i+1)*reader.WINDOW_BYTES or reply["reused"]:
                     raise ValueError("Unexpected score request")
@@ -139,23 +145,31 @@ def trace_leg(out, mode):
                 print("route", mode, INDICES[i], start, stop, flush=True)
                 if i == 0 and stop == start:
                     raise ValueError("The diagnostic engine did not record resident routes")
-        finally:
             if proc.poll() is None:
-                try:
+                with reader.deadline(proc, min(45, timeout_s), "trace QUIT"):
                     proc.stdin.write("QUIT\n")
                     proc.stdin.flush()
-                    proc.wait(timeout=45)
-                except (OSError, subprocess.TimeoutExpired):
-                    if proc.poll() is None:
-                        proc.kill()
                     proc.wait()
+        finally:
+            failure = sys.exception()
+            try:
+                if proc.poll() is None:
+                    proc.kill()
+                proc.wait(timeout=10)
+            finally:
+                for stream in (proc.stdin, proc.stdout):
+                    try:
+                        stream.close()
+                    except OSError:
+                        if failure is None:
+                            raise
     if proc.returncode:
         raise RuntimeError(f"Trace engine exit {proc.returncode}")
     write(out/"run.json", dict(indices=INDICES, engine=digest(exe), ranges=ranges, rows=digest(rows),
                                routes=digest(routes), eval_sha256=reader.EVAL))
 
 
-def run(out, stage, boundary):
+def run(out, stage, boundary, *, timeout_s=600):
     with exclusive(boundary):
         out.mkdir(exist_ok=True)
         if stage == "timing":
@@ -163,9 +177,9 @@ def run(out, stage, boundary):
                 reader.ENGINE = ORIGINAL if label.startswith("A") else FUSED
                 reader.FORK = reader.ENGINE.parents[1]
                 print("Starting", label, digest(reader.ENGINE), flush=True)
-                reader.run("h64", out/label, 0, 4, True)
+                reader.run("h64", out/label, 0, 4, True, timeout_s=timeout_s)
         else:
-            trace_leg(out/stage, int(stage[-1]))
+            trace_leg(out/stage, int(stage[-1]), timeout_s=timeout_s)
 
 
 def report(out):
@@ -229,8 +243,9 @@ if __name__ == "__main__":
     p.add_argument("stage", choices=("timing","trace0","trace4","report"))
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--boundary", type=int, required=True)
+    p.add_argument("--timeout-s", type=float, default=600, help="Deadline for each engine protocol phase")
     a = p.parse_args()
     if a.stage == "report":
         report(a.out.resolve())
     else:
-        run(a.out.resolve(), a.stage, a.boundary)
+        run(a.out.resolve(), a.stage, a.boundary, timeout_s=a.timeout_s)

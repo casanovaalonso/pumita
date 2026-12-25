@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import shutil
 
-from qwen_bf16_run import (BASE_HEADER, FIT_SHA256, TABLE_SHA256, call, check_chain,
+from qwen_bf16_run import (FIT_SHA256, TABLE_SHA256, call, check_chain,
                            check_sdk, log, prepare_inputs, verify_inventory)
 from qwen_bf16_encode import atomic_write
 from qwen_h64_contract import digest, reference, unique_object

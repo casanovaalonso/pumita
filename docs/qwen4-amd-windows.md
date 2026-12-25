@@ -1,5 +1,13 @@
 # Run Qwen4 with Pumita on Windows
 
+For an extracted Windows kit, use [setup and chat](pumita-windows.md).
+For the quantization library, start with [the small MoE](pumita-quickstart.md).
+This page retains the manual build and protocol checks for developers.
+After preparing Python, the HIP SDK and the reader below, install the CLI with
+`python -m pip install ".[chat]"` in the active Pumita environment. Register
+a local pack with `pumita install 2.75 --file PATH --caldera ../caldera`.
+Use `pumita chat` for later launches.
+
 [Choose a pack](../README.md#choose-one-model) · [Build once](#prepare-the-build) · [Download](#download-one-pack) · [Verify](#select-the-physical-gpu-and-verify) · [Chat](#chat-over-http) · [Restart](#restart-in-a-new-terminal)
 
 One Caldera build serves either **Pumita 2.25 (uniform H64)** (25.32 GB) or **Pumita 2.75 (mixed D275)**

@@ -1,20 +1,62 @@
-# Pumita · Qwen4 on AMD Radeon
+# Pumita · MoE quantization for AMD Radeon
 
-Run **Qwen4-35B-A3B** locally on a 16 GiB Radeon. This project quantizes
-the routed experts from BF16 and publishes two ready-to-use model files.
-Our [Caldera fork](https://github.com/casanovaalonso/caldera) reads both
-formats with the same HIP build and serves a local chat API.
+Pumita compresses the gate, up and down matrices of routed SwiGLU experts.
+Choose uniform H64, allocate Q4 by calibration frequency or provide an explicit
+per-projection plan. The Python library handles geometry and storage decisions.
+HIP 7.2.1 encodes the weights. The Caldera fork is an optional export and
+inference target for Qwen4.
 
-**[Install and chat on Windows](docs/qwen4-amd-windows.md)** ·
-[Pumita 2.25 files](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw) · [Pumita 2.75 files](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw) ·
-[Measurements and limitations](experiments/trellis_hip/QWEN_D275.md#development-measurements)
+**[Quantize an example](docs/pumita-quickstart.md)** · **[Use a Windows kit](docs/pumita-windows.md)** ·
+[Build from source](docs/pumita-build.md) · [Architecture](docs/pumita-architecture.md) ·
+[Reproduce the checks](docs/pumita-validation.md)
+
+## Try the planner
+
+From a checkout in a Python 3.12 environment, run these CPU-only commands.
+The example generates its own routed activations. It does not download weights.
+
+```powershell
+python -m pip install .
+pumita example demo
+pumita calibrate demo --output stats.json
+pumita plan stats.json --bpw 2.75
+```
+
+The example plans eight experts in **270,336 raw bytes**. The
+[walkthrough](docs/pumita-quickstart.md) continues on GPU and shows how to
+verify and resume a job. New architectures can provide arrays or implement a
+[model adapter](docs/pumita-architecture.md). Geometry is configurable across
+models, with a common shape across layers of a given model.
+
+**Current support.** This is an alpha. Qwen4-35B-A3B is the first complete
+integration. The generic input is a set of matrices plus captured routed
+activations. Other architectures still need a matching teacher and reader.
+The hardware target is Windows x64 with one Radeon RX 9070 XT (gfx1201).
+
+## Run Qwen4 instead
+
+With a prepared environment and a trusted H64 build of
+[Caldera](https://github.com/casanovaalonso/caldera), register one model,
+run the regression and open the local web UI.
+
+```powershell
+pumita install 2.75 --caldera ../caldera
+pumita verify
+pumita chat
+```
+
+On later launches use just `pumita chat`. Pass `--file PATH` at install
+time to reuse an existing model. For the SDK, server dependencies and
+manual build steps see the [Windows guide](docs/qwen4-amd-windows.md).
+The [kit instructions](docs/pumita-windows.md) apply to an extracted
+development bundle. No public binary release is required to build from source.
 
 ## Choose one model
 
 | Pack | Routed bits/weight | File size | When to choose it |
 | --- | ---: | ---: | --- |
-| [Pumita 2.25 · H64 uniform](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw/blob/main/Qwen4-35B-A3B-Pumita-2.25bpw.basalt) | 2.25 | 25.32 GB | Start here for the smaller download and more VRAM headroom. |
-| [Pumita 2.75 · D275 mixed](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw/blob/main/Qwen4-35B-A3B-Pumita-2.75bpw.basalt) | 2.75 | 27.34 GB | Spend 2.02 GB more on higher precision for frequently used experts. It tracked BF16 more closely in our tests. |
+| [Pumita 2.25 Â· H64 uniform](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw/blob/main/Qwen4-35B-A3B-Pumita-2.25bpw.basalt) | 2.25 | 25.32 GB | Start here for the smaller download and more VRAM headroom. |
+| [Pumita 2.75 Â· D275 mixed](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw/blob/main/Qwen4-35B-A3B-Pumita-2.75bpw.basalt) | 2.75 | 27.34 GB | Spend 2.02 GB more on higher precision for frequently used experts. It tracked BF16 more closely in our tests. |
 
 Already have H64 or D275? [The migration table](docs/qwen4-amd-windows.md#existing-installations)
 maps the old filenames to Pumita. The weights and checksums are unchanged.
@@ -35,7 +77,7 @@ the SSD with `--ple-io direct`. **File size, expert storage and total VRAM
 use are different quantities.**
 
 - **Uniform H64** stores 64 weights in 18 bytes, including their scale.
-  That gives 18 × 8 / 64 = 2.25 bits per routed weight and 8.44 GiB of experts.
+  That gives 18 Ã— 8 / 64 = 2.25 bits per routed weight and 8.44 GiB of experts.
 - **D275** spends extra bits where calibration recorded more traffic. Per layer,
   128 experts stay in H64, 96 use four-bit down projections, and 32 use four
   bits for all three projections. Expert storage rises to 10.31 GiB.
@@ -67,7 +109,7 @@ speculative decoding. The timing study had memory pressure and an incomplete
 STQ run. See the [protocol](experiments/trellis_hip/QWEN_D275.md#development-measurements)
 and [raw metrics](results/qwen4-caldera/d275.json) before comparing speeds.
 
-The current build targets **one RX 9070 XT (gfx1201)**. The validated
+The validated
 starting point is 1,024 tokens of context and one active user. Other GPUs,
 longer contexts and concurrent requests need their own checks.
 
@@ -75,11 +117,13 @@ longer contexts and concurrent requests need their own checks.
 
 | Task | Start here |
 | --- | --- |
+| Prepare the Qwen4 adapter | [BF16 snapshot and teacher inputs](docs/pumita-qwen4.md) |
+| Understand and reproduce the new tests | [Validation guide](docs/pumita-validation.md) |
 | Reproduce the HIP build and CPU/GPU checks | [Windows engineering guide](experiments/trellis_hip/QWEN_H64_WINDOWS.md) |
-| Quantize from BF16 | [Uniform encoder](experiments/trellis_hip/QWEN_H64_WINDOWS.md#generate-the-routed-experts) · [D275 precision policy](experiments/trellis_hip/QWEN_H64_MIXED.md) |
-| Diagnose an output mismatch | [Uniform regression](experiments/trellis_hip/QWEN_H64_SERVE.md#five-request-regression) · [D275 regression](experiments/trellis_hip/QWEN_D275.md) |
+| Quantize from BF16 | [Uniform encoder](experiments/trellis_hip/QWEN_H64_WINDOWS.md#generate-the-routed-experts) Â· [D275 precision policy](experiments/trellis_hip/QWEN_H64_MIXED.md) |
+| Diagnose an output mismatch | [Uniform regression](experiments/trellis_hip/QWEN_H64_SERVE.md#five-request-regression) Â· [D275 regression](experiments/trellis_hip/QWEN_D275.md) |
 | Study expert placement independently of precision | [Profile experiments and parity history](experiments/trellis_hip/QWEN_PLACEMENT.md) |
-| Revisit other models and backends | [GGUF, Vulkan, Qwen3 and Ember archive](docs/legacy-experiments.md) · [HIP research](experiments/trellis_hip/README.md) |
+| Revisit other models and backends | [GGUF, Vulkan, Qwen3 and Ember archive](docs/legacy-experiments.md) Â· [HIP research](experiments/trellis_hip/README.md) |
 
 The root `quantize.py` and `quantize.cmd` belong to the older GGUF workflow.
 Use the HIP guides above for these two releases. See [third-party notices](THIRD_PARTY_NOTICES.md)

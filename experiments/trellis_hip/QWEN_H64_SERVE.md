@@ -78,7 +78,7 @@ A changed digest, a protocol error or a wholly zero generation invalidates
 the result. A single zero is legal. No failed request is retried.
 A match does not imply equal logits or demonstrate a speedup.
 
-The [fixture](qwen_h64_smoke.json) freezes the first five requests from
+The [fixture](../../src/pumita/runtime/qwen_h64_smoke.json) freezes the first five requests from
 the affected process, in execution order. Each digest covers the generated
 IDs as contiguous signed little-endian 32-bit integers. The source inputs
 and consensus references are identified by their SHA-256 digests

@@ -24,3 +24,6 @@ __pycache__/
 # Local model downloads
 *.basalt
 /weights/
+*.egg-info/
+/dist/
+.ruff_cache/

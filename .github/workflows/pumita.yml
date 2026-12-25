@@ -1,0 +1,40 @@
+name: Pumita installed wheel CPU
+on:
+  pull_request:
+  push:
+    branches: [main, feature/pumita-moe]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  wheel-cpu:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          lfs: false
+          submodules: false
+      - name: Check installed Pumita wheel with Python 3.12
+        shell: pwsh
+        env:
+          PIP_NO_CACHE_DIR: '1'
+          PIP_DISABLE_PIP_VERSION_CHECK: '1'
+        run: |
+          $python = Get-ChildItem "$env:RUNNER_TOOL_CACHE/Python/3.12.*/x64/python.exe" |
+              Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
+          if (-not $python) { throw 'Python 3.12 x64 required' }
+          $environment = Join-Path $env:RUNNER_TEMP pumita-build-venv
+          & $python.FullName -I -m venv $environment
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $py = Join-Path $environment Scripts/python.exe
+          & $py -I -m pip install --only-binary=:all: --require-hashes -r requirements/h64-cpu-win.lock
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -I -m pip install --only-binary=:all: setuptools==80.10.1 wheel==0.45.1 ruff==0.17.8
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -I -m ruff check --isolated --select F,E9,I src/pumita (Get-ChildItem tests/test_pumita*.py).FullName
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -I scripts/check_pumita.py
+          exit $LASTEXITCODE

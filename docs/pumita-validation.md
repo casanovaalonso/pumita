@@ -1,0 +1,102 @@
+# Reproducing the Pumita checks
+
+The CPU, GPU and full-model checks answer different questions. Run the steps
+in order and keep the first failure. Do not retry a parity mismatch to
+produce a passing result. Use trusted code for any native execution.
+
+## Public CPU jobs
+
+The Pumita workflow builds a wheel, creates an isolated environment, copies
+only NumPy and its native libraries from the build environment, installs the
+wheel without a network dependency resolver and runs tests away from the
+checkout. It checks imports, CLI entry points, the packaged H64 table and
+both fixed ID panels. The dedicated Caldera job tests its converter, invalid
+inputs, old formats and packaging. Both new workflows use standard public
+Windows runners. They do not upload artifacts, download weights or dispatch
+to a private machine.
+
+To repeat Pumita's Windows CPU job from its root using Python 3.12:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --only-binary=:all: --require-hashes -r requirements/h64-cpu-win.lock
+python -m pip install setuptools==80.10.1 wheel==0.45.1 ruff==0.17.8
+python -I scripts/check_pumita.py
+```
+
+The general library tests use synthetic weights. Device tests are opt-in.
+A model geometry test only checks planning and byte accounting until HIP
+encoding is enabled. No public CPU job certifies GPU performance or parity.
+
+## Trusted pair on an RX 9070 XT
+
+Start from two clean checkouts. Build both projects using the
+[native guide](pumita-build.md). Use an x64 developer PowerShell with CTest,
+the same HIP SDK and its bin directory on PATH. The example uses the default
+`build` output and a sibling Caldera checkout.
+
+```powershell
+python -m pip install --no-deps --no-build-isolation .
+python scripts/check_pumita_pair.py --caldera ../caldera --build build --gpu 0 --out build/check-01
+```
+
+Select the physical device from `pumita doctor`. Omit `--gpu 0` for CPU
+validation of a native build. Check `result.json` for both Git revisions,
+dirty flags, engine identity, GPU selection and each test result. A dirty
+tree is usable during development but cannot identify release sources by
+commit alone. Every run needs a fresh output directory.
+
+The paired check requires the selected HIP build, AUTO mode 4, five named
+CTest checks and the companion converter. It validates hashes and checks that
+the subprocess export actually ran. With a device it also requires HIP
+round-trips, repeatability, representative expert projections at four
+geometries, GDN rounding and the reader's parity and grouped kernels.
+Each geometry exercises one expert on-device, not a complete new checkpoint.
+The eight-expert [example](pumita-quickstart.md) covers the full file pipeline.
+
+To check the historical allocation independently, use the layer receipt
+directory from the BF16 teacher and the original model files:
+
+```powershell
+python scripts/check_pumita_layout.py --caldera ../caldera --captures RUN/capture --uniform MODEL225 --mixed MODEL275
+```
+
+This compares all router hashes, serialized expert layouts and section
+lengths. It does not re-encode weights. The verified historical capture data
+needed for a full re-encode is described in the [adapter guide](pumita-qwen4.md).
+
+## Installed models and distribution
+
+Register the matching packs as described in [first run](pumita-windows.md).
+Run each with the Python environment that contains Pumita and the server
+dependencies. Preserve the evidence path printed by each check.
+
+```powershell
+pumita verify --pack 2.25
+pumita verify --pack 2.75
+python scripts/check_pumita_http.py --pack 2.25 --out build/http-225
+python scripts/check_pumita_http.py --pack 2.75 --out build/http-275
+```
+
+Each verification compares a warm-up and four greedy responses to the pinned
+SHA-256 digests of the integer IDs. It checks the protocol, selected format,
+resident experts, runtime and exit status. Equal IDs do not imply equal
+logits. The HTTP check launches the installed CLI on a temporary loopback
+port and tests both the UI page and one chat completion. It closes the
+process tree it started. `pumita benchmark` times the same regression after
+excluding warm-up. It is a diagnostic, not a paired speed comparison.
+
+To build a local Windows kit after validating a native build:
+
+```powershell
+python -m pip wheel . --no-deps --no-build-isolation --wheel-dir dist
+python scripts/bundle_pumita.py --wheel dist/pumita-1.0.0a1-py3-none-any.whl --build build --out dist/pumita-1.0.0a1-win-x64.zip
+```
+
+The kit includes no model, AMD runtime or Python dependency wheels. Install
+from a trusted source. Windows setup uses SHA-256 locked wheels. For an
+offline chat setup obtain the wheels on a connected Windows x64 CPython 3.12
+machine with `python -m pip download --only-binary=:all: --require-hashes -r requirements/pumita-chat-win.lock -d wheels`.
+For a quantizer-only setup use `requirements/h64-cpu-win.lock`. Keep historical
+benchmarks and custom-model validation separate from the official pack checks.

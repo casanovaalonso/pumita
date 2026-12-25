@@ -1,7 +1,7 @@
 """Encode one Qwen4 BF16 expert bank using the BF16 teacher's top-eight routes."""
 import argparse
 from contextlib import ExitStack
-from hashlib import file_digest, sha256
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -10,68 +10,27 @@ from time import perf_counter
 
 import numpy as np
 
-from qwen_h64_contract import FORMAT
+from qwen_h64_contract import FORMAT, digest as digest
 from qwen_hip_sdk import check_encoder_imports, load_runtime
 from qwen_h64 import (BATCH, SIZE, TABLE_SHA256, check_repeat, encode, hidden, moment,
                       open_encoders)
-from qwen_bf16_shards import (EXPERTS, LAYERS, MID, REVISION, WIDTH, _unique,
+from qwen_bf16_shards import (EXPERTS, LAYERS, MID, REVISION as REVISION, WIDTH, _unique,
                               layer_weights, load_inventory)
+from pumita.adapters.qwen4 import _captures
+from pumita.adapters.qwen4._captures import bf16, require_fields
 
 ROOT = Path(__file__).resolve().parents[2]
 FIT_SHA256 = "72baeb4249e7df55d75b34ff83b7a588194a5cecc0431ae67e2e2217a621f90b"
 TOKENS, TOP_K = 262144, 8
 
 
-def digest(path):
-    with path.open("rb") as f:
-        return file_digest(f, "sha256").hexdigest()
-
-
-def bf16(x):
-    return (x.astype("<u4") << 16).view("<f4")
-
-
-def require_fields(record, expected):
-    if not isinstance(record, dict):
-        raise ValueError("Expected a JSON object")
-    for key, value in expected.items():
-        if type(record.get(key)) is not type(value) or record[key] != value:
-            raise ValueError(f"Missing or mismatched {key}")
-
-
 def read_capture(folder, inv, layer):
-    stem = folder / f"layer-{layer:02}"
-    record = json.loads(stem.with_suffix(".json").read_bytes(), object_pairs_hook=_unique)
-    meta = dict(layer=layer, tokens=TOKENS, revision=REVISION,
-                index_sha256=inv["index_sha256"], fit_sha256=FIT_SHA256)
-    require_fields(record, meta)
-
-    def read(suffix, width, key):
-        path = stem.with_suffix(suffix)
-        if path.stat().st_size != TOKENS * width * 2:
-            raise ValueError(f"Wrong capture size for {path}")
-        data = np.memmap(path, mode="r", dtype="<u2", shape=(TOKENS, width))
-        meta[key] = sha256(data).hexdigest()
-        require_fields(record, {key: meta[key]})
-        return data
-
-    ids = read(".ids", TOP_K, "ids_sha256")
-    if ids.max() >= EXPERTS:
-        raise ValueError("Expert ID out of range")
-    if (np.diff(np.sort(ids, axis=1), axis=1) == 0).any():
-        raise ValueError("Teacher routes contain duplicate IDs")
-    x = read(".bf16", WIDTH, "inputs_sha256")
-    for i in range(0, TOKENS, 4096):
-        if ((x[i:i+4096] & 0x7f80) == 0x7f80).any():
-            raise ValueError("Nonfinite BF16 activations")
-    return x, ids, meta
+    return _captures.read_capture(folder, inv, layer, tokens=TOKENS, width=WIDTH,
+                                  experts=EXPERTS, top_k=TOP_K)
 
 
 def routed_rows(ids):
-    """Keep token order within each expert, including empty expert groups."""
-    counts = np.bincount(ids.ravel(), minlength=EXPERTS)
-    rows = np.argsort(ids, axis=None, kind="stable") // TOP_K
-    return np.split(rows, counts.cumsum()[:-1])
+    return _captures.routed_rows(ids, experts=EXPERTS, top_k=TOP_K)
 
 
 def check_bank(bank):
