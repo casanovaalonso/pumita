@@ -79,7 +79,7 @@ class NanoAttentionTests(unittest.TestCase):
         self.assertTrue(torch.equal(single[0], y[0, :2]))
         self.assertFalse(torch.equal(changed[1], y[1]))
 
-    def test_maximum_window_constant_values(self):
+    def test_short_window_constant_values(self):
         x = torch.zeros((1, 256, 3072), dtype=torch.bfloat16, device="cpu")
         x[0, :, 0] = torch.arange(256, dtype=torch.float32) % 3 + 1
         x[0, :, 1] = 1
@@ -89,7 +89,7 @@ class NanoAttentionTests(unittest.TestCase):
 
     def test_reject_invalid_geometry_or_original_weights(self):
         for shape, dtype in (
-            ((1, 257, 3072), torch.bfloat16),
+            ((1, 2049, 3072), torch.bfloat16),
             ((1, 0, 3072), torch.bfloat16),
             ((0, 2, 3072), torch.bfloat16),
             ((1, 2, 8), torch.bfloat16),

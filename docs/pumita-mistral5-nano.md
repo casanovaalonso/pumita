@@ -274,10 +274,54 @@ before container overhead. This is a storage estimate. The expert archive
 alone exceeds a 16 GiB GPU. It excludes the other tensors and cannot be
 launched with the Qwen4 Caldera export command.
 
+## Evaluate a complete 2.25 bpw text conversion
+
+This checkout-only comparison streams the source model twice. It substitutes
+the H64 archive for the routed expert bank on the second pass. Keep the four
+original shards, including all non-expert text weights, available. Both passes
+use the same eager PyTorch ROCm graph with BF16 projections. Each pass computes
+its own routing decisions. This is a quality check, unsuitable for timing a
+serving runtime. The archive is not a standalone Caldera model.
+
+The optional development replay requires local data. Supply a fit corpus and
+32 control documents prepared from the first 32 records of the local strict
+development set. Use the same control set as `--heldout` when capturing with
+`--batch 32`. The development folder contains `originals.json` and UTF-8 files
+`docs/0000.txt` through `docs/0159.txt`. The other inputs are the pinned test
+Parquets for MMLU and ARC-Challenge and the existing 712-question selection
+from `experiments/trellis_hip/qwen_task_data.py`. The data and token IDs are
+not distributed with the package.
+
+Run from the checkout. The freeze step uses the tokenizer environment with
+PyArrow. The second command uses the ROCm teacher environment described above.
+Use a fresh output directory.
+
+```powershell
+$env:PYTHONPATH = "$PWD/src"
+python -m scripts.mistral_eval_inputs nano/tekken.json windows heldout strict mmlu-all-test.parquet arc/test.parquet expanded/inputs.jsonl eval-inputs.json
+python -m scripts.nano_text.evaluate nano nano-experts formats/trellis-h64-v1/levels.f32le capture eval-inputs.json eval-output
+```
+
+The evaluator verifies the archive and calibration, checks the original
+activations and ordered expert IDs on all 32 controls, and compares one up
+and one down matrix per layer against the CPU decoder after BF16 rounding.
+The first expert selection must match across passes. Later routing changes
+are measured. The attention path accepts up to 2048 tokens for the test
+prompts, where the sparse indexer still cannot prune any causal keys.
+
+Read `results.json` only after successful exit. The primary text split uses
+128 further documents. Perplexity is the exponential of the token-weighted
+mean next-token loss, excluding transitions between documents. KL is in nats
+from MXFP4 to H64 over the entire vocabulary. Both raw and centered logit
+cosines are means over positions. The three zero-shot panels score the best
+of four space-prefixed letters in original option order. `details.json`
+contains paired results by document and question and route overlap by layer.
+Keep this file private alongside the evaluation inputs.
+
 ## Scope of verification
 
 CPU fixtures verify the native file layout, nibble order, UE8M0 group scales,
 source integrity, capture receipts, empty routes and adapter-owned moments.
 Optional HIP tests cover both native matrix shapes and a small synthetic archive.
-Model-level validation of the requantized model still requires a compatible runtime. Shared experts, hybrid
+The optional text evaluator reconstructs the expert matrices for quality checks. Shared experts, hybrid
 attention, vision, MTP and latent projections are outside this routed archive.

@@ -33,7 +33,7 @@ def unpack(packed, scales, table):
     return (values * scale.unsqueeze(-1)).flatten(-2).bfloat16()
 
 
-def expert_sum(latent, ids, weights, load, group=8, *, spans=None):
+def expert_sum(latent, ids, weights, load, group=8, *, spans=None, projection=None):
     """Visit each expert once. Tokens are unique within each expert's update."""
     flat = ids.flatten()
     order = flat.argsort(stable=True)
@@ -65,13 +65,16 @@ def expert_sum(latent, ids, weights, load, group=8, *, spans=None):
         if not active:
             continue
 
-        def projection(key):
+        def original(key):
             def stack(suffix):
                 return torch.stack([load(f"experts.{i}.{key}.{suffix}") for i in active]).to(ids.device)
 
             return unpack(stack("weight"), stack("weight_scale"), table)
 
-        up, down = projection("w1"), projection("w2")
+        if projection is None:
+            up, down = original("w1"), original("w2")
+        else:
+            up, down = projection(active, ids.device)
         for idx, expert in enumerate(active):
             for end in ends[expert]:
                 # Bound temporary activations even for a very frequent expert.

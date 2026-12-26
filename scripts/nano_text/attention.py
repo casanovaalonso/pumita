@@ -2,7 +2,7 @@
 
 Checkpoint contract (params.json and layers.12 safetensors headers): hidden 3072,
 16 query heads, one shared K/V head, head dimension 256, DSA top-k 2048.
-For an independent unpadded window of at most 256 tokens, every causal key is
+For an independent unpadded window of at most 2048 tokens, every causal key is
 selected: the DSA indexer and its layer sharing cannot prune any key. We therefore
 compute dense causal MQA without reading the indexer weights. Positions restart
 at zero; no rotary transform, cache, padding, norm, residual or wide-residual
@@ -24,7 +24,7 @@ HIDDEN_SIZE = 3072
 NUM_HEADS = 16
 HEAD_DIM = 256
 TOPK = 2048
-MAX_WINDOW = 256
+MAX_WINDOW = TOPK
 
 
 def _project(x, w, name, shape):
@@ -42,7 +42,7 @@ def attention(x, w):
 
     w(suffix) returns an original tensor on x.device; the caller adds layers.N.
     Only attention.{wq,wk,wv,wo}.weight are requested. Windows are independent,
-    unpadded and complete (no prefix KV cache); seq must be in [1,256].
+    unpadded and complete (no prefix KV cache); seq must be in [1,2048].
     """
     if (
         not isinstance(x, torch.Tensor)
@@ -52,7 +52,7 @@ def attention(x, w):
         or not 1 <= x.shape[1] <= MAX_WINDOW
         or x.shape[2] != HIDDEN_SIZE
     ):
-        raise ValueError("Expected unpadded BF16 [batch,seq<=256,3072] input")
+        raise ValueError("Expected unpadded BF16 [batch,seq<=2048,3072] input")
     batch, length, _ = x.shape
     query = _project(x, w, "attention.wq.weight", (NUM_HEADS * HEAD_DIM, HIDDEN_SIZE))
     key = _project(x, w, "attention.wk.weight", (HEAD_DIM, HIDDEN_SIZE))

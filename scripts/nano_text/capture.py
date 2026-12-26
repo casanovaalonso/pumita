@@ -147,8 +147,41 @@ def run(source, corpus, out, batch, heldout=None):
     if heldout and len({seq.tobytes() for seq in windows}) != len(windows):
         raise ValueError("Repeated corpus window")
     out.mkdir(parents=True, exist_ok=False)
+
+    def observe(ordinal, latent, route_ids, info):
+        for dest, span, teacher in datasets:
+            receipt = write_capture(
+                dest,
+                ordinal,
+                latent[span].float().cpu().numpy(),
+                route_ids[span].cpu().numpy(),
+                source_identity=adapter.source_identity,
+                teacher=teacher,
+            )
+            counts = json.loads(receipt.read_bytes())["counts"]
+            info[dest.name] = dict(covered=sum(c > 0 for c in counts), min=min(counts), max=max(counts))
+
+    state, global_weights, logs = forward(adapter, windows, specs, observe)
+    check = quality(state, windows, global_weights)
+    print("Next-token sanity", check, flush=True)
+    if not (0 < check["nll"] < check["shifted_nll"] and check["top1"] > 0):
+        raise ValueError("Failed next-token sanity check")
+    if adapter.source_identity != identity or code != revision():
+        raise ValueError("Source or teacher changed during capture")
+    result = dict(source=identity, revision=code, blocks=logs, sanity=check)
+    (out / "complete.json").write_text(json.dumps(result, indent=2, allow_nan=False), encoding="utf-8")
+
+
+@torch.inference_mode()
+def forward(adapter, windows, specs, observe, bank=None):
+    """Use one text backbone for calibration and paired evaluation.
+
+    bank replaces just the routed matrices. Routing is computed afresh.
+    """
+    source = adapter.source
+    pattern = json.loads((source / "params.json").read_bytes())["hybrid_layer_pattern"]
     spans = [span for span, *_ in specs]
-    print("Text windows", len(windows), "tokens", start, flush=True)
+    print("Text windows", len(windows), "tokens", spans[-1].stop, flush=True)
     # Use validated file offsets. Avoid creating a PyTorch storage covering
     # a whole multi-GiB shard on Windows. Maps are read-only, never written.
     maps = {
@@ -187,18 +220,15 @@ def run(source, corpus, out, batch, heldout=None):
                 factors.sum(-1), torch.full_like(factors[:, 0], 3.16)
             ):
                 raise ValueError("Invalid routing weights")
-            for dest, span, teacher in datasets:
-                receipt = write_capture(
-                    dest,
-                    ordinal,
-                    latent[span].float().cpu().numpy(),
-                    route_ids[span].cpu().numpy(),
-                    source_identity=adapter.source_identity,
-                    teacher=teacher,
-                )
-                counts = json.loads(receipt.read_bytes())["counts"]
-                info[dest.name] = dict(covered=sum(c > 0 for c in counts), min=min(counts), max=max(counts))
-            routed = expert_sum(latent, route_ids, factors, lambda k: load(prefix + k), spans=spans)
+            observe(ordinal, latent, route_ids, info)
+            routed = expert_sum(
+                latent,
+                route_ids,
+                factors,
+                lambda k: load(prefix + k),
+                spans=spans,
+                projection=None if bank is None else bank.layer(ordinal),
+            )
             del latent, route_ids, factors
         mix(state, specs, gdp if symbol == "M" else attention, w)
         if kind == "E":
@@ -217,14 +247,7 @@ def run(source, corpus, out, batch, heldout=None):
         )
         print(json.dumps(info), flush=True)
         logs.append(info)
-    check = quality(state, windows, weights(""))
-    print("Next-token sanity", check, flush=True)
-    if not (0 < check["nll"] < check["shifted_nll"] and check["top1"] > 0):
-        raise ValueError("Failed next-token sanity check")
-    if adapter.source_identity != identity or code != revision():
-        raise ValueError("Source or teacher changed during capture")
-    result = dict(source=identity, revision=code, blocks=logs, sanity=check)
-    (out / "complete.json").write_text(json.dumps(result, indent=2, allow_nan=False), encoding="utf-8")
+    return state, weights(""), logs
 
 
 if __name__ == "__main__":
