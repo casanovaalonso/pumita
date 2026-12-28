@@ -7,29 +7,19 @@ import subprocess
 import sys
 import time
 from contextlib import redirect_stdout
+from http.client import HTTPException
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from urllib.request import Request, urlopen
 
 from ..storage import atomic, canonical, digest, read
+from . import catalog
 from . import serve_qwen_h64 as reader
 from .qwen_h64_smoke import smoke
 from .qwen_hip_sdk import check_sdk
 
-PACKS = {
-    "2.25": (
-        "uniform",
-        reader.MODEL_SIZE,
-        reader.DIGESTS[reader.MODEL],
-        "44417fb084ab5f0c48e40c7c23231a4e2ea079b8",
-    ),
-    "2.75": (
-        "d275",
-        reader.D275_SIZE,
-        reader.DIGESTS[reader.D275],
-        "9e708489955a6a05e8de3a15028e3c99ff9ecf8a",
-    ),
-}
-PACK_CHOICES = (*PACKS, "local")
+PACKS = catalog.PACKS
+PACK_CHOICES = catalog.CHOICES
 
 
 def local_record(value):
@@ -65,6 +55,15 @@ def load_config(path):
     if config.get("sdk") is not None and not isinstance(config["sdk"], str):
         raise ValueError(f"Invalid configuration at {path}: sdk must be a path string")
     config.setdefault("models", {})
+    normalized = {}
+    for key, value in config["models"].items():
+        name = catalog.normalize(key)
+        if name in normalized and normalized[name] != value:
+            raise ValueError("Conflicting registrations for a model alias")
+        normalized[name] = value
+    config["models"] = normalized
+    if config.get("active") is not None:
+        config["active"] = catalog.normalize(config["active"])
     for key in ("caldera", "engine_sha256"):
         if config.get(key) is not None and (not isinstance(config[key], str) or not config[key]):
             raise ValueError(f"Invalid configuration at {path}: {key} must be a nonempty string")
@@ -152,41 +151,112 @@ def select_device(sdk, requested):
     return requested
 
 
-def download(name, dest):
-    """Resume only a matching range. Never overwrite an existing pack."""
-    _, size, sha, commit = PACKS[name]
+def download(name, dest, *, offline=False):
+    """Resume a pinned artifact; failed hashes are preserved and never redownloaded."""
+    identity = catalog.download_identity(name)
+    size, sha = identity["bytes"], identity["sha256"]
     if dest.exists():
+        if not dest.is_file() or dest.stat().st_size != size or digest(dest) != sha:
+            raise ValueError(f"Existing pack failed size or SHA-256 verification: {dest}")
         return dest
-    dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_suffix(".partial")
+    journal = dest.with_name(dest.name + ".download.json")
+    if journal.exists():
+        previous = read(journal)
+        if (not isinstance(previous, dict) or previous.get("schema") != "pumita-download-v1"
+                or previous.get("identity") != identity
+                or previous.get("status") not in ("downloading", "interrupted", "verified", "failed_hash")
+                or type(previous.get("received")) is not int or previous["received"] < 0):
+            raise ValueError(f"Download identity changed; preserved {part} and {journal}")
+        if previous.get("status") == "failed_hash":
+            raise ValueError(f"Previous download failed hash verification; inspect {part} and {journal}")
     offset = part.stat().st_size if part.exists() else 0
     if not 0 <= offset <= size:
         raise ValueError(f"Unexpected partial download length at {part}")
+    if offline and offset < size:
+        raise FileNotFoundError(f"Offline: verified pack unavailable; preserved partial download at {part}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+
+    def record(status):
+        atomic(journal, canonical(dict(schema="pumita-download-v1", identity=identity, status=status,
+                                       received=part.stat().st_size if part.exists() else 0)))
+
     if offset < size:
         if shutil.disk_usage(dest.parent).free < size - offset:
             raise ValueError(f"Not enough space to download {size - offset} bytes")
-        url = f"https://huggingface.co/casanovalonso/{dest.stem}/resolve/{commit}/{dest.name}"
-        req = Request(url, headers={"Range": f"bytes={offset}-"} if offset else {})
-        with urlopen(req, timeout=90) as response:
-            if offset and (
-                response.status != 206
-                or response.headers.get("Content-Range") != f"bytes {offset}-{size - 1}/{size}"
-            ):
-                raise ValueError(f"Server did not resume at byte {offset}. Preserved {part}")
-            with part.open("ab") as stream:
-                while data := response.read(4 << 20):
-                    if stream.tell() + len(data) > size:
-                        raise ValueError("Model exceeds published size")
-                    stream.write(data)
-    if part.stat().st_size != size or digest(part) != sha:
+        record("downloading")
+        req = Request(identity["url"], headers={"Range": f"bytes={offset}-"} if offset else {})
+        try:
+            with urlopen(req, timeout=90) as response:
+                expected_range = f"bytes {offset}-{size - 1}/{size}"
+                if (offset and (response.status != 206 or response.headers.get("Content-Range") != expected_range)
+                        or not offset and response.status != 200):
+                    raise ValueError(f"Server did not resume at byte {offset}. Preserved {part}")
+                length = response.headers.get("Content-Length")
+                if length is not None and (not length.isdecimal() or int(length) != size - offset):
+                    raise ValueError("Download response length does not match the pinned artifact")
+                with part.open("ab") as stream:
+                    while data := response.read(4 << 20):
+                        if stream.tell() + len(data) > size:
+                            raise ValueError("Model exceeds published size")
+                        stream.write(data)
+        except HTTPException as exc:
+            record("interrupted")
+            raise ValueError(f"Transfer interrupted. Resume the same model. Preserved {part}") from exc
+        except (OSError, ValueError):
+            record("interrupted")
+            raise
+    if part.stat().st_size != size:
+        record("interrupted")
+        raise ValueError(f"Download incomplete; resume the same model. Preserved {part}")
+    if digest(part) != sha:
+        record("failed_hash")
         raise ValueError(f"Download failed size or hash verification. Inspect {part}")
+    record("verified")
     part.rename(dest)
     return dest
 
 
+def preflight(config, caldera=None, sdk=None, *, for_download=False, device=None, probe=False):
+    """Check local prerequisites before transferring weights; no engine compatibility is inferred."""
+    root_value = caldera or os.environ.get("PUMITA_CALDERA") or config.get("caldera")
+    if not root_value:
+        raise ValueError("Pass --caldera or set PUMITA_CALDERA before downloading a model")
+    root = Path(root_value).resolve(strict=True)
+    engine = root / "bin/basalt.exe"
+    if not engine.is_file() or not engine.stat().st_size or not (root / "serve/server.py").is_file():
+        raise ValueError("Expected the Caldera directory including bin/basalt.exe and serve/server.py")
+    sdk_value = sdk or config.get("sdk") or os.environ.get("HIP_PATH")
+    sdk_root = Path(sdk_value).resolve(strict=True) if sdk_value else hip_root()
+    runtime = check_sdk(sdk_root / "bin")
+    reader.verify_digest(root / "data/profiles/qwen4exp-40x256.prof", reader.DIGESTS[reader.CONTROL])
+    engine_hash = digest(engine)
+    if config.get("caldera") == str(root) and config.get("engine_sha256"):
+        reader.verify_digest(engine, config["engine_sha256"])
+    adjacent = engine.parent / runtime.name
+    if not probe and not adjacent.exists():
+        reader.verify_digest(runtime, reader.SDK_DLLS[runtime.name])
+        temp = NamedTemporaryFile(dir=engine.parent, delete=False)
+        candidate = Path(temp.name)
+        try:
+            with temp, runtime.open("rb") as src:
+                shutil.copyfileobj(src, temp)
+            reader.verify_digest(candidate, reader.SDK_DLLS[runtime.name])
+            candidate.rename(adjacent)
+        finally:
+            candidate.unlink(missing_ok=True)
+    reader.verify_libraries(engine, sdk_root / "bin", require_adjacent=not probe)
+    if for_download:
+        config["device"] = select_device(sdk_root, device if device is not None else config.get("device"))
+    config.update(caldera=str(root), engine_sha256=engine_hash, sdk=str(sdk_root), catalog_version=catalog.VERSION)
+    return config
+
+
 def install(args, config):
+    name = catalog.normalize(args.pack)
+    checked = False
     supplied_sha = getattr(args, "sha256", None)
-    if args.pack == "local":
+    if name == "local":
         if (
             not args.file
             or not isinstance(supplied_sha, str)
@@ -200,9 +270,9 @@ def install(args, config):
     else:
         if supplied_sha is not None:
             raise ValueError("--sha256 is only valid for install local; official pack hashes are pinned")
-        pack, size, sha, _ = PACKS[args.pack]
-        target = home() / "weights" / f"Qwen4-35B-A3B-Pumita-{args.pack}bpw.basalt"
-        previous = config["models"].get(args.pack)
+        pack, size, sha, _ = PACKS[name]
+        target = home() / "weights" / catalog.filename(name)
+        previous = config["models"].get(name)
         if args.file:
             model = args.file
         elif previous and Path(previous).exists():
@@ -212,7 +282,15 @@ def install(args, config):
         elif previous:
             raise FileNotFoundError(f"Registered pack is missing: {previous}; managed copy is also missing: {target}")
         else:
-            model = download(args.pack, target)
+            offline = getattr(args, "offline", False)
+            if offline and (not target.with_suffix(".partial").exists()
+                            or target.with_suffix(".partial").stat().st_size != size):
+                raise FileNotFoundError(f"Offline: pack is not installed: {target}")
+            preflight(config, getattr(args, "caldera", None), getattr(args, "sdk", None),
+                      for_download=not offline, device=args.device)
+            checked = True
+            atomic(home() / "config.json", canonical(config))
+            model = download(name, target, offline=offline)
         model = model.resolve(strict=True)
     if model.stat().st_size != size or digest(model) != sha:
         raise ValueError(f"Wrong size or SHA-256 for {pack}: {model}")
@@ -220,32 +298,20 @@ def install(args, config):
         sdk = args.sdk.resolve(strict=True)
         check_sdk(sdk / "bin")
         config["sdk"] = str(sdk)
-    if args.caldera:
-        root = args.caldera.resolve(strict=True)
-        engine = root / "bin/basalt.exe"
-        if not (root / "serve/server.py").is_file():
-            raise ValueError("Expected the Caldera directory including serve/server.py")
-        reader.verify_digest(root / "data/profiles/qwen4exp-40x256.prof", reader.DIGESTS[reader.CONTROL])
-        engine_hash = digest(engine)
-        if not (engine.parent / "amdhip64_7.dll").exists():
-            sdk = Path(config["sdk"]) if config.get("sdk") else hip_root()
-            lib = sdk / "bin/amdhip64_7.dll"
-            reader.verify_digest(lib, reader.SDK_DLLS[lib.name])
-            with lib.open("rb") as src, (engine.parent / lib.name).open("xb") as dst:
-                shutil.copyfileobj(src, dst)
-        reader.verify_libraries(engine, (Path(config["sdk"]) if config.get("sdk") else hip_root()) / "bin")
-        config.update(caldera=str(root), engine_sha256=engine_hash)
-    config["models"][args.pack] = (
+    if not checked and (getattr(args, "caldera", None) or os.environ.get("PUMITA_CALDERA")):
+        preflight(config, getattr(args, "caldera", None), getattr(args, "sdk", None))
+    config["models"][name] = (
         dict(file=str(model), bytes=size, sha256=sha, origin="local", pack="d275")
-        if args.pack == "local"
+        if name == "local"
         else str(model)
     )
-    config["active"] = args.pack
+    config["active"] = name
+    config["catalog_version"] = catalog.VERSION
     if args.device is not None:
         config["device"] = args.device
     atomic(home() / "config.json", canonical(config))
     result = dict(installed=str(model), sha256=sha, caldera=config.get("caldera"))
-    if args.pack == "local":
+    if name == "local":
         result.update(origin="local", official=False, regression="No pinned oracle for this local pack")
     return result
 
@@ -255,6 +321,7 @@ def add_commands(command):
     command("models", "List official packs and explicitly registered local packs")
     p = command("install", "Download or register a verified Qwen4 pack and select it")
     p.add_argument("pack", choices=PACK_CHOICES)
+    p.add_argument("--offline", action="store_true", help="Use local files only; never download weights")
     p.add_argument("--sdk", type=Path, help="Remember the verified ROCm 7.2.1 development root")
     p.add_argument("--file", type=Path, help="Reuse an existing pack, including legacy names")
     p.add_argument("--sha256", help="Required expected digest for install local; official hashes stay pinned")
@@ -274,8 +341,28 @@ def add_commands(command):
         p.add_argument("--device", type=int)
         if name == "verify":
             p.add_argument("source", nargs="?", type=Path, help="Intermediate MoE folder (CPU only)")
+            p.add_argument("--mode", choices=("integrity", "load", "regression"),
+                           help="Check bytes, start the engine, or compare pinned IDs (default for packs)")
         if name in ("chat", "serve"):
             p.add_argument("--port", type=int, default=8080)
+
+
+def _verified_model(cfg, name):
+    if name not in cfg["models"]:
+        if name == "local":
+            raise ValueError("Use pumita install local --file PATH --sha256 HEX --caldera PATH first")
+        raise ValueError(f"Use pumita install qwen4:{name or '2.75'} first")
+    if name == "local":
+        record = local_record(cfg["models"][name])
+        model = Path(record["file"])
+        pack, size, sha = record["pack"], record["bytes"], record["sha256"]
+    else:
+        model = Path(cfg["models"][name])
+        pack, size, sha, _ = PACKS[name]
+    if model.stat().st_size != size:
+        raise ValueError(f"Invalid pack length: {model}")
+    reader.verify_digest(model, sha)
+    return model, pack, sha
 
 
 def run(args):
@@ -285,6 +372,12 @@ def run(args):
         states = model_states(cfg)
         result = {
             name: dict(
+                name=catalog.OFFICIAL[name]["name"],
+                catalog_version=catalog.VERSION,
+                sha256=values[2],
+                revision=values[3],
+                engine_requirements={**catalog.ENGINE_REQUIREMENTS, "codecs": catalog.OFFICIAL[name]["codecs"]},
+                engine_compatibility="not_probed",
                 bytes=values[1],
                 file=cfg["models"].get(name),
                 active=cfg.get("active") == name,
@@ -312,12 +405,18 @@ def run(args):
         return result
     if args.action == "install":
         return install(args, cfg)
-    name = getattr(args, "pack", None) or cfg.get("active")
-    if name == "local" and args.action in ("verify", "benchmark"):
+    selected = getattr(args, "pack", None) or cfg.get("active")
+    name = catalog.normalize(selected) if selected is not None else None
+    mode = getattr(args, "mode", None) or "regression"
+    if name == "local" and (args.action == "benchmark" or (args.action == "verify" and mode == "regression")):
         raise ValueError(
-            "Local packs have no pinned regression oracle; verify/benchmark requires an official pack. "
+            "Local packs have no pinned regression oracle. Use --mode integrity or --mode load. "
             "Select --pack 2.25 or --pack 2.75 explicitly."
         )
+    if args.action == "verify" and mode == "integrity":
+        model, _, sha = _verified_model(cfg, name)
+        return dict(verified=True, mode=mode, pack=name, official=name != "local", file=str(model),
+                    sha256=sha, loaded=False, regression=False)
     sdk = hip_root()
     if args.action == "doctor":
         cards = devices(sdk)
@@ -331,7 +430,11 @@ def run(args):
             active=cfg.get("active"),
             models=model_states(cfg),
         )
-        if cfg.get("caldera"):
+        if not cfg.get("caldera") and os.environ.get("PUMITA_CALDERA"):
+            checked = preflight(dict(cfg), sdk=sdk, probe=True)
+            info.update(caldera=checked["caldera"], engine_sha256=checked["engine_sha256"],
+                        engine_verified=False, engine_compatibility="not_probed")
+        elif cfg.get("caldera"):
             root = Path(cfg["caldera"])
             engine = root / "bin/basalt.exe"
             reader.verify_libraries(engine, sdk / "bin")
@@ -339,22 +442,11 @@ def run(args):
             reader.verify_digest(root / "data/profiles/qwen4exp-40x256.prof", reader.DIGESTS[reader.CONTROL])
             info["engine_verified"] = True
         return info
-    if name not in cfg["models"] or not cfg.get("caldera"):
-        if name == "local":
-            raise ValueError("Use pumita install local --file PATH --sha256 HEX --caldera PATH first")
-        raise ValueError("Use pumita install 2.75 --caldera PATH first")
+    if not cfg.get("caldera") or not cfg.get("engine_sha256"):
+        raise ValueError("Missing registered engine identity. Run pumita install with --caldera PATH first")
     root = Path(cfg["caldera"])
-    if name == "local":
-        record = local_record(cfg["models"][name])
-        model = Path(record["file"])
-        pack, size, sha = record["pack"], record["bytes"], record["sha256"]
-    else:
-        model = Path(cfg["models"][name])
-        pack, size, sha, _ = PACKS[name]
+    model, pack, sha = _verified_model(cfg, name)
     engine, profile = root / "bin/basalt.exe", root / "data/profiles/qwen4exp-40x256.prof"
-    if model.stat().st_size != size:
-        raise ValueError(f"Invalid pack length: {model}")
-    reader.verify_digest(model, sha)
     device = select_device(sdk, args.device if args.device is not None else cfg.get("device"))
     env = engine_env(sdk, device)
     reader.verify_libraries(engine, sdk / "bin")
@@ -399,17 +491,25 @@ def run(args):
     out = home() / "checks" / f"{name}-{time.time_ns()}"
     print(f"Evidence: {out}", file=sys.stderr)
     with redirect_stdout(sys.stderr):
-        smoke(command, engine.parent, env, out, pack=pack)
+        smoke(command, engine.parent, env, out, pack=pack, load_only=mode == "load")
     if args.action == "benchmark":
-        lines = (out / "server.out").read_text().splitlines()
-        done = [line.split() for line in lines if line.startswith("DONE ")][1:]
-        seconds = sum(float(row[4]) for row in done) / 1000
+        report = read(out / "result.json")
+        done = report["requests"][1:]
+        seconds = sum(row["decode_seconds"] for row in done)
+        if len(done) != 4 or seconds <= 0:
+            raise ValueError("Expected four timed responses after warm-up")
         result = dict(
             panel="four requests after warm-up",
+            comparison=False,
             pack=name,
+            sha256=sha,
+            startup_seconds=report["startup_seconds"],
+            requests=done,
             decode_seconds=seconds,
-            tokens_per_second=sum(int(row[1]) for row in done) / seconds,
+            tokens_per_second=sum(row["count"] for row in done) / seconds,
+            evidence=str(out),
         )
         atomic(out / "timing.json", canonical(result))
         return result
-    return dict(verified=True, evidence=str(out))
+    return dict(verified=True, mode=mode, pack=name, official=name != "local", loaded=True,
+                regression=mode == "regression", sha256=sha, evidence=str(out))

@@ -192,6 +192,47 @@ class RuntimeTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "Local packs have no pinned regression oracle"):
                         local.run(Namespace(action=action, pack=pack, device=None))
 
+    def test_explicit_local_load_does_not_run_regression(self):
+        _, sha, _, _ = self.local_launcher()
+        with patch.object(local, "smoke") as smoke:
+            result = local.run(Namespace(action="verify", pack="local", device=None, mode="load"))
+        self.assertTrue(smoke.call_args.kwargs["load_only"])
+        self.assertEqual(result["sha256"], sha)
+        self.assertTrue(result["loaded"])
+        self.assertFalse(result["regression"] or result["official"])
+
+    def test_benchmark_excludes_warmup_and_requires_a_complete_panel(self):
+        model, sha, _, _ = self.local_launcher()
+        cfg = local.read(self.root / "config.json")
+        cfg["models"]["2.75"] = str(model)
+        local.atomic(self.root / "config.json", local.canonical(cfg))
+        rows = [dict(count=9999, decode_seconds=50)]
+        rows.extend(dict(count=10, decode_seconds=0.25, response_seconds=0.5,
+                         prefill_seconds=0.2, first_token_seconds=0.21) for _ in range(4))
+
+        def fake_panel(command, cwd, env, out, *, pack, load_only):
+            self.assertFalse(load_only)
+            self.assertEqual(pack, "d275")
+            out.mkdir(parents=True)
+            report = dict(startup_seconds=5, requests=rows, passed=True, mode="regression")
+            local.atomic(out / "result.json", local.canonical(report))
+
+        args = Namespace(action="benchmark", pack="qwen4:2.75", device=None)
+        with (
+            patch.dict(local.PACKS, {"2.75": ("d275", model.stat().st_size, sha, "revision")}),
+            patch.object(local, "smoke", side_effect=fake_panel),
+        ):
+            result = local.run(args)
+            self.assertEqual(local.read(Path(result["evidence"]) / "timing.json"), result)
+            self.assertEqual(result["requests"], rows[1:])
+            self.assertEqual(result["tokens_per_second"], 40)
+            self.assertEqual(result["startup_seconds"], 5)
+            self.assertEqual(result["decode_seconds"], 1)
+            self.assertFalse(result["comparison"])
+            rows.pop()
+            with self.assertRaisesRegex(ValueError, "four timed responses"):
+                local.run(args)
+
     def test_parser_exposes_local_registration_and_selection(self):
         from pumita.cli import parser
 

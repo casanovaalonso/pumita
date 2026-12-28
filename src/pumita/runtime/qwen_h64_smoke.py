@@ -8,6 +8,7 @@ import subprocess
 from hashlib import file_digest, sha256
 from pathlib import Path
 from threading import Event, Timer
+from time import perf_counter
 
 from ..storage import loads
 
@@ -122,7 +123,7 @@ def checked_reply(case, ids, done, expected_ids=None):
     return dict(name=case["name"], count=n, sha256=digest)
 
 
-def exercise(child, raw, historical_stdout=None, *, pack="uniform"):
+def exercise(child, raw, historical_stdout=None, *, pack="uniform", load_only=False, timings=None, start=None):
     history = authenticated_history(historical_stdout, pack=pack) if historical_stdout is not None else {}
 
     def read():
@@ -161,16 +162,31 @@ def exercise(child, raw, historical_stdout=None, *, pack="uniform"):
         or any(values[key] != {value} for key, value in expected.items())
     ):
         raise ValueError("Expected fully resident H64 and single-token windows")
+    if timings is not None:
+        timings["startup_seconds"] = perf_counter() - start
     results = []
-    for case in cases(pack):
+    for case in (() if load_only else cases(pack)):
+        sent = perf_counter()
+        first = None
         send(f"GEN {case['length']} temperature=0 " + ",".join(map(str, case["prompt"])))
         ids = []
         while True:
             fields = read()
             if fields[0] == "DONE":
-                results.append(checked_reply(case, ids, fields, history.get(case["name"])))
+                finished = perf_counter()
+                row = checked_reply(case, ids, fields, history.get(case["name"]))
+                if timings is not None:
+                    row.update(
+                        prefill_seconds=float(fields[3]) / 1000,
+                        decode_seconds=float(fields[4]) / 1000,
+                        first_token_seconds=first - sent,
+                        response_seconds=finished - sent,
+                    )
+                results.append(row)
                 break
             if fields[0] == "T" and len(fields) == 2:
+                if first is None:
+                    first = perf_counter()
                 ids.append(int(fields[1]))
                 if len(ids) > case["length"]:
                     raise ParityError(
@@ -191,20 +207,23 @@ def valid_runtime(versions):
     return versions == ["70253.21"]
 
 
-def smoke(argv, cwd, env, out, historical_stdout=None, *, pack="uniform"):
+def smoke(argv, cwd, env, out, historical_stdout=None, *, pack="uniform", load_only=False):
     out.mkdir(parents=True, exist_ok=False)
     report = dict(
         passed=False,
         argv=argv,
         cwd=str(cwd),
         visible=env["HIP_VISIBLE_DEVICES"],
-        fixture_sha256=FIXTURE_SHA256 if pack == "uniform" else D275_FIXTURE_SHA256,
+        mode="load" if load_only else "regression",
         pack=pack,
     )
+    if not load_only:
+        report["fixture_sha256"] = FIXTURE_SHA256 if pack == "uniform" else D275_FIXTURE_SHA256
     timed_out = Event()
     try:
         with Path(argv[0]).open("rb") as f:
             report["engine_sha256"] = file_digest(f, "sha256").hexdigest()
+        start = perf_counter()
         with (
             (out / "server.err").open("xb") as err,
             (out / "server.out").open("xb") as raw,
@@ -220,7 +239,9 @@ def smoke(argv, cwd, env, out, historical_stdout=None, *, pack="uniform"):
             timer = Timer(300, terminate_on_timeout)
             timer.start()
             try:
-                report["requests"] = exercise(child, raw, historical_stdout, pack=pack)
+                report["requests"] = exercise(
+                    child, raw, historical_stdout, pack=pack, load_only=load_only, timings=report, start=start
+                )
             except EngineEOF:
                 # EOF can precede process termination; briefly allow its real exit code to arrive.
                 try:
@@ -264,6 +285,11 @@ def smoke(argv, cwd, env, out, historical_stdout=None, *, pack="uniform"):
             raise
         raise ValueError(detail) from exc
     finally:
-        (out / "result.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(f"{pack} parity passed for 5 requests and 2112 token IDs")
+        (out / "result.json").write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
+    if load_only:
+        print(f"{pack} loaded and shut down successfully")
+    else:
+        requests = report["requests"]
+        tokens = sum(row["count"] for row in requests)
+        print(f"{pack} parity passed for {len(requests)} requests and {tokens} token IDs")
     return 0

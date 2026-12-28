@@ -175,8 +175,12 @@ def run(args):
                       experimental=args.experimental)
         return dict(pack=str(path), usage="experimental" if args.experimental else "publishable")
     if args.action == "verify" and args.source:
+        if getattr(args, "mode", None) not in (None, "integrity"):
+            raise ValueError("An intermediate archive supports only integrity verification")
+        if getattr(args, "pack", None) is not None:
+            raise ValueError("Choose either an intermediate archive or --pack")
         data = verify_export(args.source)
-        return dict(verified=True, experts=len(data["experts"]))
+        return dict(verified=True, mode="integrity", loaded=False, regression=False, experts=len(data["experts"]))
     return local.run(args)
 
 

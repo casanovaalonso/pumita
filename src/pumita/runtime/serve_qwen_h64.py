@@ -7,25 +7,17 @@ import subprocess
 import sys
 from pathlib import Path
 
+from .catalog import (
+    CONTROL,
+    D275,
+    D275_SIZE,
+    DIGESTS,
+    FREQUENCY,
+    MODEL,
+    MODEL_SIZE,
+    SDK_DLLS,
+)
 from .qwen_hip_sdk import check_sdk
-
-MODEL, CONTROL, FREQUENCY = "model", "control", "frequency"
-SDK_DLLS = {
-    "amdhip64_7.dll": "ae72615dfaa133f71210e3c46eb6414818413445cb91a58c17f9d125059adb40",
-    "libhipblaslt.dll": "5230784003cb8083dc786c74a31e02ba8c9ec4204c31b8c62a44cd5f800ceeca",
-    "amd_comgr0702.dll": "2ff49a5f98fd994038df49ca8887167d3fb7297e0d44b07db845f527588fe3e1",
-}
-D275 = "d275"
-DIGESTS = {
-    D275: "e1eed0da8419714b5cfad3271d80eaf62e1b830138e1f6350db9f32d417bce23",
-    CONTROL: "ac2ea85465dc54f66cd829cc1d9bbfb322978048c5c14a6d506136bb38c5a40b",
-    FREQUENCY: "cf3d8f1ef47fa05a28e37450821ef5f10a17850f20a7f3472c9611fdd16aba9a",
-    MODEL: "26538914d9144684534b92e4fcd90d4316690e596d0ac90277bbbb3e4eb734f3",
-}
-
-
-MODEL_SIZE = 25322475195
-D275_SIZE = 27337869216
 
 
 def serve_command(engine, model, profile, gpu, *, pack=MODEL):
@@ -63,7 +55,7 @@ def verify_digest(path, expected):
             raise ValueError(f"Unverified H64 input: {path}")
 
 
-def verify_libraries(engine, hip):
+def verify_libraries(engine, hip, *, require_adjacent=True):
     runtime = check_sdk(hip)
     blas = hip / "libhipblaslt.dll"
     if not blas.is_file() or not blas.stat().st_size:
@@ -73,7 +65,7 @@ def verify_libraries(engine, hip):
         verify_digest(library, expected)
         adjacent = engine.parent / library.name
         # Windows checks System32 before PATH. Bind HIP locally as in the pinned run.
-        if library == runtime and not adjacent.is_file():
+        if require_adjacent and library == runtime and not adjacent.is_file():
             raise ValueError(f"Place the SDK copy beside the executable: {adjacent}")
         if adjacent.is_file() and not adjacent.samefile(library):
             verify_digest(adjacent, expected)

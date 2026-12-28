@@ -82,7 +82,13 @@ class RuntimeFailureTests(unittest.TestCase):
         )
         with patch.object(runtime, "cases", return_value=[case]):
             self.assertEqual(self.run_engine(program, self.root / "second"), 0)
-        self.assertTrue(json.loads((self.root / "second/result.json").read_text())["passed"])
+        report = json.loads((self.root / "second/result.json").read_text())
+        self.assertTrue(report["passed"])
+        row, = report["requests"]
+        self.assertEqual(row["prefill_seconds"], 0.1)
+        self.assertEqual(row["decode_seconds"], 0.001)
+        self.assertGreaterEqual(row["first_token_seconds"], 0)
+        self.assertLessEqual(row["first_token_seconds"], row["response_seconds"])
 
     def test_nonzero_exit_after_valid_reply_is_not_success(self):
         case = dict(
