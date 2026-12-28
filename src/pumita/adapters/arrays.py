@@ -1,11 +1,14 @@
 """Architecture-neutral NPZ interchange and a tiny deterministic MoE example."""
 
+import os
 from dataclasses import asdict
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import numpy as np
 
 from pumita.calibration import swiglu_moments
+from pumita.calibration.captures import validate_routes
 
 from ..core import ROLES, ModelSpec
 from ..storage import atomic, canonical, digest, fingerprint, read
@@ -13,7 +16,7 @@ from ..storage import atomic, canonical, digest, fingerprint, read
 
 def array_spec(source: Path):
     description = read(source / "moe.json")
-    if description.get("format") != "pumita-arrays-v1":
+    if not isinstance(description, dict) or description.get("format") != "pumita-arrays-v1":
         raise ValueError("Unsupported array input")
     spec = ModelSpec(**description["spec"])
     if spec.roles != ROLES:
@@ -85,20 +88,11 @@ class ArrayAdapter:
         x, ids = self._load(self._capture(layer), ("inputs", "ids"))
         if self._stamp(self._capture(layer)) != stamp:
             raise ValueError("Changed capture during read")
+        try:
+            validate_routes(x, ids, self.spec)
+        except ValueError as exc:
+            raise ValueError(f"Invalid routes or activations in layer {layer}: {exc}") from exc
         self._route_stamp = stamp
-        if (
-            x.ndim != 2
-            or not len(x)
-            or x.shape[1] != self.spec.width
-            or x.dtype != np.float32
-            or not np.isfinite(x).all()
-            or ids.shape != (len(x), self.spec.top_k)
-            or ids.dtype.kind not in "iu"
-            or ids.min() < 0
-            or ids.max() >= self.spec.experts
-            or (np.diff(np.sort(ids, axis=1), axis=1) == 0).any()
-        ):
-            raise ValueError(f"Invalid routes or activations in layer {layer}")
         self._layer, self._inputs, self._ids = layer, x, ids
 
     def counts(self, layer):
@@ -110,10 +104,36 @@ class ArrayAdapter:
         return self._inputs[(self._ids == key.expert).any(axis=1)]
 
 
-def example(directory: Path, spec=ModelSpec(2, 4, 256, 128, 2), *, seed=9070):
+def write_routes(dataset: Path, spec: ModelSpec, layer: int, inputs, ids) -> Path:
+    """Persist one teacher layer without opening the model or overwriting a capture."""
+    if spec.roles != ROLES or type(layer) is not int or not 0 <= layer < spec.layers:
+        raise ValueError("Expected a valid pumita-arrays-v1 SwiGLU layer")
+    x, routes = validate_routes(inputs, ids, spec)
+    target = dataset / f"routes-{layer}.npz"
+    if target.exists():
+        raise FileExistsError(target)
+    dataset.mkdir(parents=True, exist_ok=True)
+    stream = NamedTemporaryFile(dir=dataset, delete=False)
+    tmp = Path(stream.name)
+    try:
+        with stream:
+            np.savez(stream, inputs=x, ids=routes)
+        # Both operations fail if a competing producer already created this layer.
+        if os.name == "nt":
+            tmp.rename(target)
+        else:
+            os.link(tmp, target)
+    finally:
+        tmp.unlink(missing_ok=True)
+    return target
+
+
+def example(directory: Path, spec=ModelSpec(2, 4, 256, 128, 2), *, seed=9070, dataset=None):
     """Write synthetic SwiGLU projections and teacher routes, without a model download."""
     if spec.roles != ROLES:
         raise ValueError("pumita-arrays-v1 requires SwiGLU gate/up/down")
+    if dataset is not None and dataset.exists():
+        raise FileExistsError(dataset)
     directory.mkdir(parents=True, exist_ok=False)
     rng = np.random.default_rng(seed)
     for key in spec.keys():
@@ -124,5 +144,5 @@ def example(directory: Path, spec=ModelSpec(2, 4, 256, 128, 2), *, seed=9070):
     for i in range(spec.layers):
         x = rng.standard_normal((64, spec.width), dtype=np.float32)
         ids = np.argsort(rng.random((64, spec.experts)), axis=1)[:, : spec.top_k]
-        np.savez(directory / f"routes-{i}.npz", inputs=x, ids=ids)
+        write_routes(dataset or directory, spec, i, x, ids)
     atomic(directory / "moe.json", canonical(dict(format="pumita-arrays-v1", spec=asdict(spec))))

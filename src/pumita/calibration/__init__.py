@@ -4,7 +4,7 @@ from dataclasses import asdict
 
 import numpy as np
 
-from ..core import Adapter, CalibrationStats, ModelSpec
+from ..core import CalibrationStats, ModelSpec, RoutingSource
 from ..provenance import source_receipt
 from ..storage import atomic, canonical, read
 
@@ -26,7 +26,7 @@ def validate(stats):
     return stats
 
 
-def calibrate(adapter: Adapter, output, *, publishable=False):
+def calibrate(adapter: RoutingSource, output, *, publishable=False):
     counts = [list(adapter.counts(layer)) for layer in range(adapter.spec.layers)]
     identity = adapter.identity
     provenance = getattr(adapter, "provenance", None) if publishable else None

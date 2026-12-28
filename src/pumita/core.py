@@ -68,11 +68,16 @@ class CalibrationStats:
     provenance: dict | None = None
 
 
-class Adapter(Protocol):
+class RoutingSource(Protocol):
+    """Calibration only needs the routing counts and the identity of their source."""
+
     spec: ModelSpec
     identity: str
 
     def counts(self, layer: int) -> list[int]: ...
+
+
+class Adapter(RoutingSource, Protocol):
     def activations(self, key: ExpertSpec) -> "np.ndarray": ...
     def weights(self, key: ExpertSpec) -> tuple["np.ndarray", ...]: ...
     def moments(self, x: "np.ndarray", weights: tuple) -> tuple["np.ndarray", ...]: ...

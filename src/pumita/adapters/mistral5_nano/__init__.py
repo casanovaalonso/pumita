@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+from pumita.calibration.captures import validate_routes
 from pumita.core import ExpertSpec, ModelSpec
 from pumita.storage import atomic, canonical, digest, fingerprint, read
 
@@ -110,28 +111,6 @@ def open_adapter(source: Path, dataset: Path | None = None, inventory=None):
     return Mistral5NanoAdapter(source, dataset)
 
 
-def _validate_arrays(inputs, ids, spec):
-    inputs, ids = np.asarray(inputs), np.asarray(ids)
-    if (
-        inputs.dtype != np.float32
-        or inputs.ndim != 2
-        or inputs.shape[1] != spec.width
-        or inputs.shape[0] == 0
-        or not np.isfinite(inputs).all()
-    ):
-        raise ValueError("Expected finite float32 captured latent inputs [tokens,width]")
-    if (
-        ids.dtype.kind not in "iu"
-        or ids.shape != (len(inputs), spec.top_k)
-        or ids.min() < 0
-        or ids.max() >= spec.experts
-    ):
-        raise ValueError("Invalid captured teacher expert IDs")
-    if (np.diff(np.sort(ids, axis=1), axis=1) == 0).any():
-        raise ValueError("Captured teacher routes contain duplicate IDs")
-    return inputs, ids
-
-
 def _teacher(teacher):
     if not isinstance(teacher, dict) or any(
         not isinstance(teacher.get(key), str) or not teacher[key]
@@ -165,7 +144,7 @@ def write_capture(
         r"mistral5-nano:[0-9a-f]{64}", source_identity
     ):
         raise ValueError("Expected the adapter's verified source_identity")
-    inputs, ids = _validate_arrays(inputs, expert_ids, SPEC)
+    inputs, ids = validate_routes(inputs, expert_ids, SPEC)
     _teacher(teacher)
     dataset = Path(dataset)
     dataset.mkdir(parents=True, exist_ok=True)
@@ -380,7 +359,7 @@ class Mistral5NanoAdapter:
         _require(record, dict(inputs_sha256=digest(paths[1]), ids_sha256=digest(paths[2])))
         inputs = np.load(paths[1], mmap_mode="r", allow_pickle=False)
         ids = np.load(paths[2], mmap_mode="r", allow_pickle=False)
-        inputs, ids = _validate_arrays(inputs, ids, self.spec)
+        inputs, ids = validate_routes(inputs, ids, self.spec)
         _require(record, dict(tokens=len(inputs)))
         counts = np.bincount(ids.ravel().astype(np.int64), minlength=self.spec.experts)
         _require(record, dict(counts=counts.tolist()))

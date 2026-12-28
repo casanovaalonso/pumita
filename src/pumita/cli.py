@@ -16,7 +16,7 @@ from .core import QuantizationConfig
 from .pipeline import quantize, verify_export
 from .policies import plan_precision
 from .provenance import source_receipt
-from .quantizers import HipQuantizer
+from .quantizers import HipQuantizer, encoder_libraries, validate_encoder_library
 from .runtime import local
 from .storage import digest, fingerprint, read
 
@@ -38,9 +38,9 @@ def parser():
     def command(name, help_text):
         return sub.add_parser(name, help=help_text, description=help_text, allow_abbrev=False)
 
-    command("example", "Create a small routed MoE with synthetic calibration data").add_argument(
-        "destination", type=Path
-    )
+    sample = command("example", "Create a small routed MoE with synthetic calibration data")
+    sample.add_argument("destination", type=Path)
+    sample.add_argument("--dataset", type=Path, help="Write synthetic teacher captures in a separate directory")
     command("inspect", "Read the input architecture without loading its weights").add_argument(
         "source", type=Path
     )
@@ -92,11 +92,7 @@ def _config(args):
 def _run_encoder(args, stats, config, plan):
     table = level_table()
     folder = args.encoder_dir.resolve(strict=True)
-    libs = []
-    if plan.q4_matrices:
-        libs.append(folder / "qwen_mixed_probe.dll")
-    if plan.q4_matrices < len(stats.spec.roles) * stats.spec.layers * stats.spec.experts:
-        libs.append(folder / "trellis_tiled.dll")
+    libs = encoder_libraries(folder, plan)
     if (
         not (args.output / "run.json").exists()
         and shutil.disk_usage(args.output.resolve().anchor).free < plan.payload_bytes
@@ -121,11 +117,7 @@ def _run_encoder(args, stats, config, plan):
     runtime, version = load_runtime(sdk / "bin")
     for library in libs:
         module = check_encoder_imports(library)
-        if library.name == "trellis_tiled.dll" and (
-            getattr(module, "trellis_mode", lambda: 0)() != 2
-            or getattr(module, "trellis_ablation", lambda: 0)() != 3
-        ):
-            raise ValueError("Expected the refined circular H64 encoder")
+        validate_encoder_library(library, module)
     identity = fingerprint(
         dict(
             dlls={lib.name: digest(lib) for lib in libs},
@@ -155,8 +147,8 @@ def _run_encoder(args, stats, config, plan):
 
 def run(args):
     if args.action == "example":
-        example(args.destination)
-        return dict(source=str(args.destination))
+        example(args.destination, dataset=args.dataset)
+        return dict(source=str(args.destination), dataset=str(args.dataset or args.destination))
     if args.action == "inspect":
         spec = reader(args.source).inspect_model(args.source)
         return asdict(spec)
@@ -175,13 +167,10 @@ def run(args):
             return data
         return _run_encoder(args, stats, config, plan)
     if args.action == "export":
-        from .exporters.caldera import export
+        from .exporters.caldera import check_architecture, export
 
         manifest = verify_export(args.source) if args.experimental else read(args.source / "manifest.json")
-        if not isinstance(manifest, dict) or not isinstance(manifest.get("spec"), dict):
-            raise ValueError("Invalid MoE manifest or model specification")
-        if "gate" not in manifest["spec"].get("roles", ["gate"]):
-            raise ValueError("Caldera export requires Qwen4 gate/up/down experts")
+        check_architecture(manifest)
         path = export(args.source, args.output, caldera=args.caldera, base=args.base, table=level_table(),
                       experimental=args.experimental)
         return dict(pack=str(path), usage="experimental" if args.experimental else "publishable")

@@ -29,7 +29,7 @@ class BridgeTest(unittest.TestCase):
         for path in (self.base, self.table, self.root / "manifest.json"):
             path.write_bytes(b"fixture")
         validator = mock.patch("pumita.exporters.caldera.verify_export",
-                               return_value={"table_sha256": hashlib.sha256(b"fixture").hexdigest()})
+                               return_value={"spec": {}, "table_sha256": hashlib.sha256(b"fixture").hexdigest()})
         validator.start()
         self.addCleanup(validator.stop)
 

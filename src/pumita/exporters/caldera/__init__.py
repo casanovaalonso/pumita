@@ -6,8 +6,16 @@ import subprocess
 import sys
 from pathlib import Path
 
+from ...core import ROLES
 from ...pipeline import verify_export
 from ...storage import digest
+
+
+def check_architecture(manifest):
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("spec"), dict):
+        raise ValueError("Invalid MoE manifest or model specification")
+    if tuple(manifest["spec"].get("roles", ROLES)) != ROLES:
+        raise ValueError("Caldera export requires Qwen4 gate/up/down experts")
 
 
 def export(source: Path, output: Path, *, caldera: Path, base: Path, table: Path,
@@ -30,6 +38,7 @@ def export(source: Path, output: Path, *, caldera: Path, base: Path, table: Path
         raise FileExistsError(output)
     if not experimental:
         manifest = verify_export(source, publishable=True)
+        check_architecture(manifest)
         if digest(table) != manifest["table_sha256"]:
             raise ValueError("Export table disagrees with quantized artifact")
     output.parent.mkdir(parents=True, exist_ok=True)

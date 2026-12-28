@@ -154,12 +154,13 @@ print('Installed package:', package)
         )
         cli = venv_dir / ("Scripts/pumita.exe" if os.name == "nt" else "bin/pumita")
         destination = work / "example"
+        captures = work / "example-captures"
         stats = work / "stats.json"
         for command in (
             ["--help"],
-            ["example", destination],
+            ["example", destination, "--dataset", captures],
             ["inspect", destination],
-            ["calibrate", destination, "--dataset", destination, "--output", stats],
+            ["calibrate", destination, "--dataset", captures, "--output", stats],
             ["plan", stats, "--bpw", "2.75", "--policy", "mixed-expert"],
         ):
             run([cli, *command], cwd=work, env=env)
