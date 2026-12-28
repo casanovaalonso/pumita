@@ -53,6 +53,7 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $PSScriptRoot 'SHA256SUMS'
     $records[$relative] = $true
 }
 $required = @('setup.ps1', 'pumita.cmd', 'pumita-chat-win.lock', 'h64-cpu-win.lock', 'START.md',
+    'docs/pumita-api.md', 'docs/pumita-models.md', 'examples/chat.py',
     'THIRD_PARTY_NOTICES.md', 'encoders/trellis_tiled.dll', 'encoders/qwen_mixed_probe.dll',
     'caldera/bin/basalt.exe', 'caldera/serve/server.py', 'caldera/data/profiles/qwen4exp-40x256.prof')
 foreach ($name in $required) { if (-not $records.ContainsKey($name)) { throw "Missing checksum record: $name" } }

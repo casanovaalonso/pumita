@@ -20,8 +20,8 @@ To repeat Pumita's Windows CPU job from its root using Python 3.12:
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install --only-binary=:all: --require-hashes -r requirements/h64-cpu-win.lock
-python -m pip install setuptools==80.10.1 wheel==0.45.1 ruff==0.17.8
+python -m pip install --only-binary=:all: --require-hashes -r requirements/pumita-build-win.lock
+python -I scripts/pumita_docs.py
 python -I scripts/check_pumita.py
 ```
 
@@ -83,8 +83,9 @@ Each verification compares a warm-up and four greedy responses to the pinned
 SHA-256 digests of the integer IDs. It checks the protocol, selected format,
 resident experts, runtime and exit status. Equal IDs do not imply equal
 logits. The HTTP check launches the installed CLI on a temporary loopback
-port and tests both the UI page and one chat completion. It closes the
-process tree it started. `pumita benchmark` times the same regression after
+port, checks the UI and one chat completion, then runs the [two-turn
+client](pumita-api.md) with history and streaming. It saves the output as
+`chat-example.log` and closes the process tree it started. `pumita benchmark` times the same regression after
 excluding warm-up. It is a diagnostic, not a paired speed comparison.
 
 To build a local Windows kit after validating a native build:
@@ -111,3 +112,35 @@ This exercises two offline installs, repeated setup, missing-pack diagnostics,
 the eight-expert example, resume and identical verified manifests. It does
 not exercise Qwen generation, streaming, HTTP requests or an OS restart.
 Preserve the ZIP digest and both install logs with the release evidence.
+
+## Offline ZIP checks without a GPU
+
+For a trusted offline ZIP, replace `--sdk $env:HIP_PATH` in the kit check
+above with `--cpu-only` and use a new output directory. This mode checks
+the manifest, installs the included wheels into two independent environments,
+runs the planner and sends the two-turn example to the packaged server with
+scripted answers. It needs loopback access. The result records `mock_engine`,
+`model_loaded` and `setup_script`. It skips PowerShell setup, the SDK probe,
+the launcher and GPU execution. Keep this evidence separate from the HIP run.
+
+## Check the distribution guides
+
+Run `python -I scripts/pumita_docs.py --kit PATH_TO_ZIP` in the build
+environment. The checker resolves local Markdown file links, checks sections
+in the product guides, parses direct Pumita command lines and checks the
+compatibility block against the versioned catalog. It works offline. Check
+external destinations separately before publication.
+
+Use `python -I scripts/pumita_docs.py --matrix` for the block between the
+catalog markers in [the model guide](pumita-models.md) and each Hugging Face
+model card. Stage the two README files under `CARDS/<model-repository-name>/`,
+using the model file name without `.basalt` for the repository directory. Check
+both with `python -I scripts/pumita_docs.py --cards CARDS`. The checker requires
+the shared block, complete file size and revision-pinned download link. Compare
+the staged and published cards before tagging. These commands work locally.
+
+The installed wheel check runs the four documented CPU planner commands
+against synthetic data and checks the byte budget. The hardware kit check
+requires the SDK and an exclusive Radeon. Parsing an argument list does
+not execute hardware, download a model or test another shell. Keep actual
+setup, registration, generation, streaming and restart logs separately.

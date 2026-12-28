@@ -8,6 +8,7 @@ files and generated example data live in an automatically removed temp folder.
 import argparse
 import importlib.metadata
 import importlib.util
+import json
 import os
 import shutil
 import subprocess
@@ -17,6 +18,8 @@ import venv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import pumita_docs  # noqa: E402
 
 
 def run(command, *, cwd, env):
@@ -141,17 +144,13 @@ print('Installed package:', package)
             env=env,
         )
         cli = venv_dir / ("Scripts/pumita.exe" if os.name == "nt" else "bin/pumita")
-        destination = work / "example"
-        captures = work / "example-captures"
-        stats = work / "stats.json"
-        for command in (
-            ["--help"],
-            ["example", destination, "--dataset", captures],
-            ["inspect", destination],
-            ["calibrate", destination, "--dataset", captures, "--output", stats],
-            ["plan", stats, "--bpw", "2.75", "--policy", "mixed-expert"],
-        ):
-            run([cli, *command], cwd=work, env=env)
+        run([cli, "--help"], cwd=work, env=env)
+        tutorial = (ROOT / "docs/pumita-quickstart.md").read_text(encoding="utf-8")
+        for command in pumita_docs.planner(tutorial):
+            print("Checking documented command", *command, flush=True)
+            out = subprocess.check_output([cli, *command], cwd=work, env=env)
+            if command[0] == "plan":
+                pumita_docs.check_plan(json.loads(out))
     print("Installed wheel CPU tests and CLI checks passed.", flush=True)
 
 

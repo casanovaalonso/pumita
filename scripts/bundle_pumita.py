@@ -15,6 +15,9 @@ from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
+sys.path.insert(0, str(ROOT / 'scripts'))
+import pumita_docs  # noqa: E402
+
 from pumita.storage import read  # noqa: E402
 
 LAUNCHER = b'''@echo off\r\nsetlocal\r\nif not defined PUMITA_HOME set "PUMITA_HOME=%~dp0.pumita"\r\nset "PUMITA_CALDERA=%~dp0caldera"\r\nset "PYTHONDONTWRITEBYTECODE=1"\r\nset "PYTHONPYCACHEPREFIX=%~dp0.pumita\\pycache"\r\nif not exist "%~dp0.pumita-sdk" (echo Run setup.ps1 first. 1>&2 & exit /b 1)\r\nset "HIP_PATH="\r\nset /p HIP_PATH=<"%~dp0.pumita-sdk"\r\nif not defined HIP_PATH (echo Run setup.ps1 first. 1>&2 & exit /b 1)\r\n"%~dp0.venv\\Scripts\\pumita.exe" %*\r\nexit /b %errorlevel%\r\n'''
@@ -88,9 +91,10 @@ def validate_runtime(archive):
         raise ValueError('Caldera ZIP must have one root directory')
     root = roots.pop()
     required = ('bin/basalt.exe', 'serve/server.py', 'data/profiles/qwen4exp-40x256.prof')
-    if any((root + '/' + path).casefold() not in entries or
-           entries[(root + '/' + path).casefold()].file_size == 0 for path in required):
-        raise ValueError('Caldera ZIP is missing required runtime files')
+    for path in required:
+        item = entries.get((root + '/' + path).casefold())
+        if item is None or item.is_dir() or item.file_size == 0:
+            raise ValueError(f'Caldera ZIP is missing required runtime files: {path}')
     return root, files
 
 
@@ -162,19 +166,26 @@ def bundle(wheel, build, output, wheelhouse=None):
                 for name, data in locked_wheels(wheelhouse, chat_lock):
                     add('dependencies/' + name, data)
             add('setup.ps1', (ROOT / 'scripts/setup_pumita.ps1').read_bytes())
-            add('START.md', (ROOT / 'docs/pumita-windows.md').read_bytes())
-            add('THIRD_PARTY_NOTICES.md', (ROOT / 'THIRD_PARTY_NOTICES.md').read_bytes())
+            for name, data in pumita_docs.kit_guides():
+                add(name, data)
+            notices = 'THIRD_PARTY_NOTICES.md'
+            add(notices, pumita_docs.offline_reference(notices, (ROOT / notices).read_bytes(), set()))
             add('pumita.cmd', LAUNCHER)
             for name in ('trellis_tiled.dll', 'qwen_mixed_probe.dll'):
                 data = (build / 'encoders' / name).read_bytes()
                 if not data or hashlib.sha256(data).hexdigest() != declared[name]:
                     raise ValueError(f'Native build hash mismatch: {name}')
                 add('encoders/' + name, data)
-            for item in runtime_files:
-                add('caldera/' + item.filename[len(root) + 1:], runtime.read(item))
+            paths = {'caldera/' + item.filename[len(root) + 1:]: item for item in runtime_files}
+            for name, item in paths.items():
+                data = runtime.read(item)
+                if name.endswith('.md'):
+                    data = pumita_docs.offline_reference(name, data, paths)
+                add(name, data)
             out.writestr('Pumita/SHA256SUMS', '\n'.join(checks) + '\n')
         with ZipFile(temporary) as archive:
             members(archive)
+            pumita_docs.check_zip(archive)
             if archive.testzip() is not None:
                 raise ValueError('Invalid bundle')
         os.link(temporary, output)  # Atomic, and never replace a concurrent output.

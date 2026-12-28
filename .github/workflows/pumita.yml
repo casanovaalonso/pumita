@@ -36,7 +36,22 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $py -I -m ruff check --isolated --select F,E9,I src/pumita (Get-ChildItem tests/test_pumita*.py).FullName
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & $py -I -m ruff check --isolated --select F,E9,I scripts/bundle_pumita.py scripts/check_pumita_kit.py tests/test_bundle_pumita.py
+          & $py -I -m ruff check --isolated --select F,E9,I scripts/pumita_docs.py scripts/bundle_pumita.py scripts/check_pumita.py scripts/check_pumita_kit.py scripts/check_pumita_http.py examples/chat.py tests/test_bundle_pumita.py tests/test_chat_example.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $guides = @('README.md', 'CONTRIBUTING.md', 'docs/qwen4-amd-windows.md', 'docs/legacy-experiments.md')
+          $guides += (Get-ChildItem docs/pumita-*.md).FullName
+          foreach ($guide in $guides) {
+            $text = Get-Content -LiteralPath $guide -Raw -Encoding utf8
+            foreach ($block in [regex]::Matches($text, '(?ms)^`{3}(?:powershell|ps1)\s*\r?\n(.*?)^`{3}')) {
+              $tokens = $null
+              $issues = $null
+              [void][System.Management.Automation.Language.Parser]::ParseInput($block.Groups[1].Value, [ref]$tokens, [ref]$issues)
+              if ($issues.Count) { throw "$guide $issues" }
+            }
+          }
+          & $py -I scripts/pumita_docs.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -I -m unittest discover -s tests -p test_chat_example.py -v
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $py -I -m unittest discover -s tests -p test_bundle_pumita.py -v
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

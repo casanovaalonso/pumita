@@ -90,6 +90,48 @@ class BundleTests(unittest.TestCase):
             bundle.bundle(self.wheel, self.build, self.out)
         self.assertEqual(self.out.read_bytes(), original)
 
+    def test_kit_documentation_resolves_and_keeps_source_references(self):
+        with ZipFile(self.runtime, 'a') as z:
+            z.writestr('basalt/docs/guide.md', '[Reader](../src/reader.cpp)\n[Help](help.md)')
+            z.writestr('basalt/docs/help.md', '# Help')
+        bundle.bundle(self.wheel, self.build, self.out)
+        with ZipFile(self.out) as z:
+            self.assertGreater(bundle.pumita_docs.check_zip(z), 3)
+            doc = z.read('Pumita/caldera/docs/guide.md').decode()
+            self.assertIn('Caldera source tree, `src/reader.cpp`', doc)
+            self.assertIn('[Help](help.md)', doc)
+            self.assertIn(b'](docs/pumita-api.md)', z.read('Pumita/START.md'))
+            self.assertIn(b'](../START.md)', z.read('Pumita/docs/pumita-api.md'))
+            self.assertEqual(z.read('Pumita/examples/chat.py'), (ROOT / 'examples/chat.py').read_bytes())
+
+    def test_missing_runtime_guide_prevents_publishing_zip(self):
+        with ZipFile(self.runtime, 'a') as z:
+            z.writestr('basalt/docs/guide.md', '[Help](missing.md)')
+        with self.assertRaisesRegex(ValueError, 'missing offline target'):
+            bundle.bundle(self.wheel, self.build, self.out)
+        self.assertFalse(self.out.exists())
+        self.assertFalse(list(self.root.glob('*.partial')))
+
+    def test_doc_guard_rejects_bad_anchor_bad_plan_and_unsafe_input(self):
+        docs = bundle.pumita_docs
+        with self.assertRaisesRegex(ValueError, 'unknown section'):
+            docs.links({'index.md': '[jump](#missing)'}, lambda _: True)
+        with self.assertRaisesRegex(ValueError, 'byte budget'):
+            docs.check_plan(dict(payload_bytes=270335))
+        tutorial = (ROOT / 'docs/pumita-quickstart.md').read_text(encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'Unexpected eight-expert'):
+            docs.planner(tutorial.replace('--output stats.json', '--output ../outside.json'))
+
+    def test_directory_cannot_replace_required_runtime_file(self):
+        for name in ('bin/basalt.exe', 'serve/server.py', 'data/profiles/qwen4exp-40x256.prof'):
+            with self.subTest(name=name):
+                runtime(self.runtime, omit=name, extra=('basalt/' + name + '/',))
+                output = self.root / (Path(name).name + '.zip')
+                with self.assertRaisesRegex(ValueError, 'required runtime files'):
+                    bundle.bundle(self.wheel, self.build, output)
+                self.assertFalse(output.exists())
+                self.assertFalse(list(self.root.glob('*.partial')))
+
     def test_bad_runtime_paths_missing_files_and_truncation_are_atomic(self):
         for extra, omit in (((('basalt/../escape',), None)), ((('basalt/bin/BASALT.exe',), None)),
                             ((('second/file',), None)), (((), 'serve/server.py'))):
