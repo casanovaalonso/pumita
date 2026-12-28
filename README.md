@@ -25,6 +25,8 @@ Wait for the local web UI. Send a message, then a follow-up. Stop the
 server with Ctrl+C. After a restart, open the same folder and run
 `./pumita.cmd chat`. The tested starting profile uses 1,024 positions.
 Real conversations after reboot still need release validation.
+For an occupied port, a disconnected tab or SDK selection, follow the
+[Windows kit guide](docs/pumita-windows.md).
 
 The kit includes the Caldera H64 reader, Python wheel and HIP encoders.
 Weights are separate. A source checkout contains the [build instructions](docs/pumita-build.md).

@@ -11,6 +11,11 @@ Only use a trusted kit. Compare the ZIP SHA-256 with the value supplied by
 the builder. Extract to a short, writable, permanent path. Open PowerShell
 there, in the folder containing `setup.ps1`. Replace the SDK example with
 the directory that contains `bin/hipInfo.exe` and `include/hip/hip_version.h`.
+If the SDK is on `PATH`, run `Get-Command hipInfo.exe -All` to locate the
+installed versions. The SDK root is the directory above `bin`. Otherwise,
+look for both files in File Explorer. If `$env:HIP_PATH` points to an older
+installation, use `-Sdk` to select the 7.2.1 root for this kit. Setup checks
+the required files before creating the Python environment.
 
 [Compare models](pumita-models.md) · [HTTP and streaming](pumita-api.md)
 
@@ -27,8 +32,11 @@ Setup creates a private Python environment and records the SDK path for
 An offline kit includes the `dependencies` folder. Other builds need
 network access for Python wheels or `-Wheelhouse PATH` pointing to the ten
 wheels in `pumita-chat-win.lock`. Neither path requires a compiler.
-This step installs no weights. The model list reports registration and
-file size. Use the integrity check below to verify actual bytes.
+This step installs no weights. The model list reports registration and file
+size. `present_unverified` and `hash_verified: false` are normal when the file
+is present with the expected size. The integrity
+check below verifies its bytes. A later `models` call still reports its own
+size-only check, even after verification.
 
 ## I want to quantize experts
 
@@ -50,7 +58,9 @@ This example runs on HIP without a server or a model download.
 
 Choose [one pack](pumita-models.md) and leave space for the kit, logs and temporary files.
 The example below selects the higher precision pack. Substitute `qwen4:2.25`
-for the smaller download. To resume an interrupted download, repeat the same install command.
+for the smaller download. The terminal shows progress as data arrives and
+announces the SHA-256 check. If the transfer stops or you press Ctrl+C,
+keep the partial file and repeat the same install command to resume.
 The aliases `2.25` and `2.75` still work. The current conversation profile
 uses 1,024 positions. Longer contexts are pending validation.
 
@@ -74,9 +84,24 @@ file. Use `--pack qwen4:2.25` to override the active pack for one command.
 `./pumita.cmd benchmark` records startup and per-request timing including
 first token and response time. It excludes warm-up from decode throughput.
 
-After setup only **`./pumita.cmd chat`** is needed. The web interface opens on
-this computer at http://127.0.0.1:8080/ after the model loads. Press Ctrl+C to
-stop. Use `./pumita.cmd serve --port 8081` for the HTTP API without a browser.
+After setup only **`./pumita.cmd chat`** is needed. Keep that PowerShell window
+open while the model loads and while chatting. The local web interface opens
+at http://127.0.0.1:8080/. On the initial console page, click **Chat** to
+open the conversation. If an old browser tab is disconnected, use the URL and
+tab for the currently running server, then open Chat there.
+
+If port 8080 is occupied, choose a free port such as 8083.
+
+```powershell
+./pumita.cmd chat --port 8083
+```
+
+Use http://127.0.0.1:8083/ for that session. Press Ctrl+C in the server's
+PowerShell window to stop it. Use `./pumita.cmd serve --port 8081` for the
+HTTP API without a browser. The [API guide](pumita-api.md) also shows how to
+change its port. Start the server through `pumita.cmd`. It supplies the SDK,
+reader and state paths that `caldera/bin/basalt.exe` needs.
+
 Use `./pumita.cmd models` to list registered files or
 `./pumita.cmd install 2.25` to add and select another pack.
 

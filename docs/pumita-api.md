@@ -20,9 +20,21 @@ In a second window, from the same directory, run the included
 ./.venv/Scripts/python.exe examples/chat.py
 ```
 
-For a different server port, pass `--port 8082` to the example and use the
-same port in `serve`. The client connects only to `127.0.0.1`; it ignores
-proxies and refuses redirects. It uses Python's standard library and does not
+If port 8081 is occupied, choose a free port and use it in both windows.
+For port 8082, start the server in the first window.
+
+```powershell
+./pumita.cmd serve --port 8082
+```
+
+Run the client in the second window.
+
+```powershell
+./.venv/Scripts/python.exe examples/chat.py --port 8082
+```
+
+The client connects only to `127.0.0.1`. It ignores proxies and refuses
+redirects. It uses Python's standard library and does not
 require an API key for the default local server.
 
 The example checks `/v1/models` for `qwen4`, requests a non-streaming answer
