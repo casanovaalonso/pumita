@@ -73,7 +73,7 @@ precision policy. This example batches 16 experts on the 16 GiB Radeon.
 $inputs = @("MODEL", "--inventory", "RUN/inventory.json", "--dataset", "RUN/capture")
 pumita calibrate @inputs --publishable --output RUN/stats.json
 pumita plan RUN/stats.json --bpw 2.75
-pumita quantize @inputs --publishable --calibration RUN/stats.json --bpw 2.75 --batch-size 16 --encoder-dir build/native/encoders --output RUN/banks
+pumita quantize @inputs --publishable --calibration RUN/stats.json --bpw 2.75 --batch-size 16 --encoder-dir build/encoders --output RUN/banks
 pumita verify RUN/banks
 pumita export RUN/banks --caldera ../caldera --base BASE.basalt --output RUN/qwen4.basalt
 ```

@@ -69,6 +69,12 @@ def main():
             if not isinstance(content, str) or not content.strip() or not content.strip("! \r\n"):
                 raise ValueError(f"Unexpected answer, see {args.out}")
             print(args.pack, content)
+            example = Path(__file__).resolve().parents[1] / "examples/chat.py"
+            with (args.out / "chat-example.log").open("xb") as example_log:
+                subprocess.run(
+                    [sys.executable, "-I", "-B", str(example), "--port", str(port)],
+                    stdout=example_log, stderr=subprocess.STDOUT, timeout=420, check=True,
+                )
         finally:
             # Only the test's own process tree, even if the request times out.
             if proc.poll() is None:

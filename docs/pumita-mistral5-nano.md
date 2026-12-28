@@ -129,7 +129,7 @@ Pumita HIP environment with the [native encoder](pumita-build.md) built.
 $env:PYTHONPATH = "$PWD/src"
 python -m scripts.nano_text.capture nano windows capture --heldout heldout --batch 32
 # After successful capture, switch to the Pumita HIP environment.
-python -m scripts.mistral_sample nano capture build/native/encoders formats/trellis-h64-v1/levels.f32le sample
+python -m scripts.mistral_sample nano capture build/encoders formats/trellis-h64-v1/levels.f32le sample
 ```
 
 The teacher verifies the pinned source and streams blocks. It retains three
@@ -261,7 +261,7 @@ Use the [HIP build](pumita-build.md). Assume the official snapshot is in
 pumita inspect nano
 pumita calibrate nano --dataset routes --output nano-stats.json
 pumita plan nano-stats.json --bpw 2.25
-pumita quantize nano --dataset routes --calibration nano-stats.json --encoder-dir build/native/encoders --output nano-experts
+pumita quantize nano --dataset routes --calibration nano-stats.json --encoder-dir build/encoders --output nano-experts
 pumita verify nano-experts
 ```
 

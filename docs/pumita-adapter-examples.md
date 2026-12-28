@@ -37,3 +37,18 @@ test, a quality benchmark, or a publishable artifact. The examples demonstrate
 adapter and pipeline integration, including receipt integrity and recovery;
 they do not establish numerical fidelity, model inference, performance, or
 publication provenance.
+
+## Implement a compatible adapter
+
+1. Map compact layer ordinals and original expert IDs to the checkpoint. Define
+   the geometry, role order and top-k using [the adapter contract](pumita-architecture.md).
+2. Keep the teacher separate. Supply routed rows, counts and second moments in
+   projection order. Bind both weights and capture receipts to the adapter identity.
+3. For an existing array layout, start with [NPZ inputs](pumita-architecture.md#array-interchange).
+   For a new on-disk format, add a unique metadata marker, `inspect_model` and
+   `open_adapter` in the reader registry. Include the module in the installed wheel.
+4. Use [the two fixtures](../tests/test_pumita_adapter_examples.py) as templates.
+   Check empty experts, invalid shapes, interrupted writes, resume and changed inputs.
+   Run the [wheel checks](pumita-validation.md) away from the checkout.
+5. Prove numerical fidelity on the intended hardware before claiming model support.
+   A new runtime format requires its own reader and export checks.

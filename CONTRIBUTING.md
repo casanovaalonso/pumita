@@ -40,3 +40,12 @@ The local Git tag `archive/pumita-pre-cleanup-20261228` identifies the
 pre-cleanup tree, including Vulkan, llama.cpp integrations, research
 scripts, earlier models' tooling and historical measurements. Preserve
 regression inputs and independent references when retiring code.
+
+## Keep the guides reproducible
+
+Use [the five user tasks](README.md#choose-a-task) as entry points. Keep
+the compatibility table in sync with `src/pumita/runtime/catalog.py`.
+[Check the source, ZIP and model-card block](docs/pumita-validation.md#check-the-distribution-guides)
+when changing a command, model or artifact. Preserve the independent numerical
+references and their fixtures. [Archive recovery](docs/legacy-experiments.md)
+identifies the historical checkout for earlier experiments.

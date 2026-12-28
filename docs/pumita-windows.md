@@ -12,6 +12,8 @@ the builder. Extract to a short, writable, permanent path. Open PowerShell
 there, in the folder containing `setup.ps1`. Replace the SDK example with
 the directory that contains `bin/hipInfo.exe` and `include/hip/hip_version.h`.
 
+[Compare models](pumita-models.md) · [HTTP and streaming](pumita-api.md)
+
 ## Set up the kit
 
 ```powershell
@@ -46,9 +48,9 @@ This example runs on HIP without a server or a model download.
 
 ## I want to chat
 
-Choose one pack. **2.25** downloads 25.32 GB. **2.75** downloads 27.34 GB
-and uses more video memory for the routed experts. Allow 49.05 GiB for both
-files together plus extra space for the kit, logs and temporary files.
+Choose [one pack](pumita-models.md) and leave space for the kit, logs and temporary files.
+The example below selects the higher precision pack. Substitute `qwen4:2.25`
+for the smaller download. To resume an interrupted download, repeat the same install command.
 The aliases `2.25` and `2.75` still work. The current conversation profile
 uses 1,024 positions. Longer contexts are pending validation.
 
@@ -77,6 +79,14 @@ this computer at http://127.0.0.1:8080/ after the model loads. Press Ctrl+C to
 stop. Use `./pumita.cmd serve --port 8081` for the HTTP API without a browser.
 Use `./pumita.cmd models` to list registered files or
 `./pumita.cmd install 2.25` to add and select another pack.
+
+## After a restart
+
+Open a terminal in the same kit folder. Run `./pumita.cmd models` to check
+the selected file and `./pumita.cmd chat` to start the server again.
+Send a new message and ask a follow-up that depends on the first answer.
+A registered model remains selected. Conversation history depends on the client.
+For a second, scripted conversation, stop chat and run the [API example](pumita-api.md).
 
 ## Use your own Qwen4 2.75 export
 
