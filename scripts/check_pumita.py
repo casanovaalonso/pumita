@@ -132,21 +132,9 @@ print('Installed package:', package)
             raise RuntimeError("No Pumita tests found")
         for path in selected:
             shutil.copy2(path, tests / path.name)
-        # Independent historical decoder is a test oracle only. Copy its CPU
-        # helpers, never the source pumita package, into this isolated fixture.
-        legacy = work / "experiments/trellis_hip"
-        legacy.mkdir(parents=True)
-        for name in (
-            "qwen_bf16_expert_error.py",
-            "qwen_bf16_encode.py",
-            "qwen_bf16_shards.py",
-            "qwen_h64_contract.py",
-            "qwen_h64.py",
-            "qwen_moment_parity.py",
-            "hip_encoder.py",
-            "qwen_hip_sdk.py",
-        ):
-            shutil.copy2(ROOT / "experiments/trellis_hip" / name, legacy / name)
+        # The frozen independent CPU decoder is a test-only oracle.
+        shutil.copytree(ROOT / "tests/reference/pumita", tests / "reference/pumita",
+                        ignore=shutil.ignore_patterns("__pycache__"))
         run(
             [python, "-I", "-B", "-m", "unittest", "discover", "-s", tests, "-p", "test_pumita*.py", "-v"],
             cwd=work,
