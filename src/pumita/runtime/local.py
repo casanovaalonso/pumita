@@ -53,9 +53,56 @@ def home():
     return Path(os.environ.get("PUMITA_HOME", Path.home() / ".pumita")).resolve()
 
 
+def load_config(path):
+    if not path.exists():
+        return {"models": {}}
+    try:
+        config = read(path)
+    except (ValueError, UnicodeError) as exc:
+        raise ValueError(f"Invalid configuration JSON at {path}: {exc}") from exc
+    if not isinstance(config, dict) or not isinstance(config.get("models", {}), dict):
+        raise ValueError(f"Invalid configuration at {path}: expected an object with a models object")
+    if config.get("sdk") is not None and not isinstance(config["sdk"], str):
+        raise ValueError(f"Invalid configuration at {path}: sdk must be a path string")
+    config.setdefault("models", {})
+    for key in ("caldera", "engine_sha256"):
+        if config.get(key) is not None and (not isinstance(config[key], str) or not config[key]):
+            raise ValueError(f"Invalid configuration at {path}: {key} must be a nonempty string")
+    if config.get("device") is not None and (type(config["device"]) is not int or config["device"] < 0):
+        raise ValueError(f"Invalid configuration at {path}: device must be a nonnegative integer")
+    if config.get("active") is not None and config["active"] not in PACK_CHOICES:
+        raise ValueError(f"Invalid configuration at {path}: unknown active pack")
+    for name, value in config["models"].items():
+        if name == "local":
+            local_record(value)
+        elif name not in PACKS or not isinstance(value, str) or not value:
+            raise ValueError(f"Invalid configuration at {path}: invalid model registration {name!r}")
+    return config
+
+
+def model_states(config):
+    """Report file presence and size without claiming content verification."""
+    result = {}
+    for name, value in config["models"].items():
+        record = local_record(value) if name == "local" else None
+        file = record["file"] if record else value
+        expected = record["bytes"] if record else PACKS[name][1]
+        path = Path(file)
+        if not path.exists():
+            state = "missing"
+        elif not path.is_file():
+            state = "not_file"
+        elif path.stat().st_size != expected:
+            state = "wrong_size"
+        else:
+            state = "present_unverified"
+        result[name] = dict(file=file, status=state, hash_verified=False)
+    return result
+
+
 def hip_root():
     path = home() / "config.json"
-    previous = read(path).get("sdk") if path.is_file() else None
+    previous = load_config(path).get("sdk")
     if previous or os.environ.get("HIP_PATH"):
         sdk = Path(previous or os.environ["HIP_PATH"]).resolve(strict=True)
     else:
@@ -156,7 +203,16 @@ def install(args, config):
         pack, size, sha, _ = PACKS[args.pack]
         target = home() / "weights" / f"Qwen4-35B-A3B-Pumita-{args.pack}bpw.basalt"
         previous = config["models"].get(args.pack)
-        model = args.file or (Path(previous) if previous else download(args.pack, target))
+        if args.file:
+            model = args.file
+        elif previous and Path(previous).exists():
+            model = Path(previous)
+        elif target.exists():
+            model = target
+        elif previous:
+            raise FileNotFoundError(f"Registered pack is missing: {previous}; managed copy is also missing: {target}")
+        else:
+            model = download(args.pack, target)
         model = model.resolve(strict=True)
     if model.stat().st_size != size or digest(model) != sha:
         raise ValueError(f"Wrong size or SHA-256 for {pack}: {model}")
@@ -224,8 +280,9 @@ def add_commands(command):
 
 def run(args):
     conf = home() / "config.json"
-    cfg = read(conf) if conf.exists() else {"models": {}}
+    cfg = load_config(conf)
     if args.action == "models":
+        states = model_states(cfg)
         result = {
             name: dict(
                 bytes=values[1],
@@ -233,6 +290,8 @@ def run(args):
                 active=cfg.get("active") == name,
                 origin="official",
                 official=True,
+                status=states[name]["status"] if name in states else "unregistered",
+                hash_verified=False,
             )
             for name, values in PACKS.items()
         }
@@ -247,6 +306,8 @@ def run(args):
                 official=False,
                 label="Custom local Qwen4 2.75",
                 regression="No pinned oracle",
+                status=states["local"]["status"],
+                hash_verified=False,
             )
         return result
     if args.action == "install":
@@ -268,6 +329,7 @@ def run(args):
             free_bytes=shutil.disk_usage(home().anchor).free,
             caldera=cfg.get("caldera"),
             active=cfg.get("active"),
+            models=model_states(cfg),
         )
         if cfg.get("caldera"):
             root = Path(cfg["caldera"])

@@ -7,7 +7,9 @@ import struct
 import subprocess
 from hashlib import file_digest, sha256
 from pathlib import Path
-from threading import Timer
+from threading import Event, Timer
+
+from ..storage import loads
 
 FIXTURE = Path(__file__).with_suffix(".json")
 FIXTURE_SHA256 = "e3387c8f6d0463020b798d837ba90a243eae47882f35681bd7badc238941fcba"
@@ -24,7 +26,7 @@ def cases(pack="uniform"):
     raw = fixture.read_bytes().replace(b"\r\n", b"\n")
     if sha256(raw).hexdigest() != expected:
         raise ValueError("Unexpected regression fixture")
-    return json.loads(raw)
+    return loads(raw)
 
 
 class ParityError(ValueError):
@@ -33,6 +35,10 @@ class ParityError(ValueError):
     def __init__(self, message, diagnostic):
         self.diagnostic = diagnostic
         super().__init__(message + ": " + json.dumps(diagnostic, sort_keys=True))
+
+
+class EngineEOF(ValueError):
+    """The engine closed stdout before completing the protocol."""
 
 
 def ids_sha256(ids):
@@ -122,6 +128,8 @@ def exercise(child, raw, historical_stdout=None, *, pack="uniform"):
     def read():
         line = child.stdout.readline()
         raw.write(line)
+        if not line:
+            raise EngineEOF("Engine closed stdout before completing the protocol")
         fields = line.decode(errors="replace").split()
         if not fields or fields[0].startswith("ERR"):
             raise ValueError(f"Unexpected server response {line!r}")
@@ -193,6 +201,7 @@ def smoke(argv, cwd, env, out, historical_stdout=None, *, pack="uniform"):
         fixture_sha256=FIXTURE_SHA256 if pack == "uniform" else D275_FIXTURE_SHA256,
         pack=pack,
     )
+    timed_out = Event()
     try:
         with Path(argv[0]).open("rb") as f:
             report["engine_sha256"] = file_digest(f, "sha256").hexdigest()
@@ -203,10 +212,22 @@ def smoke(argv, cwd, env, out, historical_stdout=None, *, pack="uniform"):
                 argv, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err
             ) as child,
         ):
-            timer = Timer(300, child.kill)
+            def terminate_on_timeout():
+                if child.poll() is None:
+                    timed_out.set()
+                    child.kill()
+
+            timer = Timer(300, terminate_on_timeout)
             timer.start()
             try:
                 report["requests"] = exercise(child, raw, historical_stdout, pack=pack)
+            except EngineEOF:
+                # EOF can precede process termination; briefly allow its real exit code to arrive.
+                try:
+                    child.wait(timeout=1)
+                except subprocess.TimeoutExpired:
+                    pass
+                raise
             finally:
                 timer.cancel()
                 if child.poll() is None:
@@ -221,10 +242,27 @@ def smoke(argv, cwd, env, out, historical_stdout=None, *, pack="uniform"):
             raise ValueError("Missing card, profile or residency evidence")
         report["passed"] = True
     except Exception as exc:
-        report["error"] = str(exc)
+        detail = str(exc)
+        if timed_out.is_set():
+            detail = f"Engine timed out after 300 seconds: {detail}"
+        err_path = out / "server.err"
+        if err_path.is_file():
+            with err_path.open("rb") as stream:
+                stream.seek(0, 2)
+                stream.seek(max(0, stream.tell() - 8192))
+                stderr = stream.read().decode(errors="replace").strip()
+            if stderr:
+                detail += f"\nEngine stderr (last 8192 bytes):\n{stderr}"
+        if "exit" in report:
+            detail += f"\nEngine exit code: {report['exit']}"
+        report["error"] = detail
         if isinstance(exc, ParityError):
             report["parity_failure"] = exc.diagnostic
-        raise
+            exc.args = (detail,)
+            raise
+        if detail == str(exc):
+            raise
+        raise ValueError(detail) from exc
     finally:
         (out / "result.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(f"{pack} parity passed for 5 requests and 2112 token IDs")
