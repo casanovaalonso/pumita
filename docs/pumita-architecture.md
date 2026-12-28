@@ -33,7 +33,8 @@ the Qwen adapter or Caldera. Register a metadata filename and bundled module in
 `inspect_model(source)` and `open_adapter(source, dataset, inventory)`, and include
 the package in the wheel. The adapter owns tensor layout, activation and the
 teacher capture boundary. See [Mistral 5 Nano](pumita-mistral5-nano.md) for a
-two-projection implementation. Layer sizes must be homogeneous across routed layers.
+two-projection implementation and the [two CPU examples](pumita-adapter-examples.md)
+for an interruption and recovery with both adapters. Layer sizes must be homogeneous across routed layers.
 Router logits, routing decisions, attention, shared experts and other dense
 weights are supplied by the source model/runtime and are not changed here.
 
@@ -54,6 +55,26 @@ layer. `inputs` is finite FP32 `[tokens,width]`; integer `ids` is
 The adapter derives counts and gathers the corresponding input rows. Source and
 dataset may be the same directory. NPZ loading disables pickle. Keep all input
 files immutable for the lifetime of an adapter and a quantization job.
+
+To keep the synthetic weights separate from their teacher data, use two
+new directories. The installed wheel check runs these commands offline.
+
+```powershell
+pumita example example --dataset example-captures
+pumita inspect example
+pumita calibrate example --dataset example-captures --output stats.json
+pumita plan stats.json --bpw 2.75 --policy mixed-expert
+```
+
+An external SwiGLU teacher can call
+`pumita.adapters.arrays.write_routes(dataset, spec, layer, inputs, ids)` with
+a dataset path and one layer from a single forward pass. This validates both
+arrays and publishes the completed NPZ without replacing an existing layer.
+The array format is experimental. Use the Qwen4 BF16 capture reader or Nano's
+`write_capture` for their native formats. Capture generation stays outside the
+quantization job. Calibration uses the smaller `RoutingSource` interface
+(`spec`, `identity`, `counts`). The encoder receives only matrices, second
+moments, counts and codec choices.
 
 ## Calibration and encoding
 
@@ -89,6 +110,10 @@ the original unrotated weights and ignores the validated moment matrix: each
 by eight. The Q4 reference chooses the scale from `max(-min/8, max/7)`, rounds it
 to FP16, and rounds/clips scaled weights to `[-8,7]`.
 
+The codec definitions in [quantizers](../src/pumita/quantizers/_codecs.py)
+bind block sizes, encoder library names and ABI checks. Both the planner and
+the writer derive raw payload sizes from `matrix_bytes`. The Q4 header belongs
+to the exported container. A mixed plan selects a codec per projection.
 Device DLLs load lazily. The quantizer/workspaces belong to their creating thread
 and must be closed. The supported production backend is Windows HIP; the current
 setup pins HIP 7.2.1. CPU reference decoding does not constitute a CPU H64 encoder.
