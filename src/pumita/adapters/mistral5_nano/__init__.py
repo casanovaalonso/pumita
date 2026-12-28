@@ -14,6 +14,7 @@ import numpy as np
 from pumita.calibration.captures import validate_routes
 from pumita.core import ExpertSpec, ModelSpec
 from pumita.storage import atomic, canonical, digest, fingerprint, read
+from pumita.storage import require_fields as _require
 
 from . import _release as release
 from ._native import dequantize_mxfp4, header, stamp
@@ -21,14 +22,6 @@ from ._native import dequantize_mxfp4, header, stamp
 SPEC = ModelSpec(layers=28, experts=512, width=768, mid=4096, top_k=10, roles=("up", "down"))
 CAPTURE_FORMAT = "pumita-mistral5-nano-capture-v1"
 INPUT_BOUNDARY = "routed_expert_down_proj.output"
-
-
-def _require(record, expected):
-    if not isinstance(record, dict):
-        raise ValueError("Expected a JSON object")
-    for key, value in expected.items():
-        if type(record.get(key)) is not type(value) or record[key] != value:
-            raise ValueError(f"Missing or mismatched {key}")
 
 
 def _metadata(source: Path):

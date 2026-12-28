@@ -56,3 +56,11 @@ def atomic(path: Path, data: bytes):
         os.replace(tmp, path)
     finally:
         tmp.unlink(missing_ok=True)
+
+
+def require_fields(record, expected):
+    if not isinstance(record, dict):
+        raise ValueError("Expected a JSON object")
+    for key, value in expected.items():
+        if type(record.get(key)) is not type(value) or record[key] != value:
+            raise ValueError(f"Missing or mismatched {key}")

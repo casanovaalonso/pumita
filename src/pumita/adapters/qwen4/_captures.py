@@ -4,7 +4,7 @@ from hashlib import sha256
 
 import numpy as np
 
-from pumita.storage import loads
+from pumita.storage import loads, require_fields
 
 from ._shards import EXPERTS, REVISION, WIDTH
 
@@ -14,14 +14,6 @@ TOKENS, TOP_K = 262144, 8
 
 def bf16(x):
     return (x.astype("<u4") << 16).view("<f4")
-
-
-def require_fields(record, expected):
-    if not isinstance(record, dict):
-        raise ValueError("Expected a JSON object")
-    for key, value in expected.items():
-        if type(record.get(key)) is not type(value) or record[key] != value:
-            raise ValueError(f"Missing or mismatched {key}")
 
 
 def read_capture(folder, inv, layer, *, tokens=TOKENS, width=WIDTH, experts=EXPERTS, top_k=TOP_K):
