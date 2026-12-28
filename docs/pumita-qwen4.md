@@ -31,25 +31,27 @@ receipts, after hashing and validating the capture payloads. Its first access
 can read roughly 40 GiB for the complete capture set. It is independent of
 snapshot paths and file timestamps. Later accesses check for file changes.
 
-The source checkout retains the original teacher calibration pipeline. For
-an already downloaded snapshot, the preparatory commands are:
+The installed package includes an offline inventory verifier, a corpus
+verifier and an optional teacher. Use the same environment for Pumita and
+the teacher when generating new captures.
 
 ```powershell
-python experiments/trellis_hip/qwen_bf16_shards.py --root MODEL --out RUN/inventory.json
-python experiments/trellis_hip/qwen_bf16_corpus.py --verify-export --out RUN/corpus
-python experiments/trellis_hip/qwen_bf16_forward.py --root MODEL --out RUN --stop 40 --batch 16
+python -m pumita.adapters.qwen4.inventory --root MODEL --out RUN/inventory.json
+python -m pumita.adapters.qwen4.corpus RUN/corpus
+python -m pumita.adapters.qwen4.teacher --root MODEL --out RUN --stop 40 --batch 16
 ```
 
-`qwen_bf16_corpus.py --verify-export` requires the existing pinned corpus export;
-it does not fetch it. To reconstruct that export from the historical local
-inputs, use `--source-build HISTORICAL_BUILD --out RUN/corpus` on a new output
-directory; later `--verify --source-build HISTORICAL_BUILD` checks reconstruction.
-The teacher command requires its separately provisioned
-PyTorch/Transformers Qwen4 runtime, the supported GPU and exclusive device
-access. It writes `RUN/capture`. These commands describe the existing process;
-constructing an adapter or installing a wheel does not run them. The combined
-`qwen_bf16_run.py` worker also encodes banks and requires its HIP configuration;
-use the standalone teacher command when only captures are needed.
+The corpus command checks the exact `manifest.json`, `fit.i32` and `eval.i32`
+export against pinned hashes. You must supply those files separately.
+For reconstruction from historical research inputs, see
+`experiments/trellis_hip/qwen_bf16_corpus.py` at Git tag
+`archive/pumita-pre-cleanup-20261228`.
+
+The optional teacher requires AMD PyTorch `2.9.1+rocm7.2.1`, safetensors,
+Transformers with Qwen4 MoE support and exclusive access to the RX 9070 XT.
+It writes `RUN/capture`. Plan for over 40 GiB of captures plus rolling
+residuals. Skip generation when you already have the verified captures.
+The standard wheel and CPU checks do not install the teacher dependencies.
 
 ```python
 from pathlib import Path

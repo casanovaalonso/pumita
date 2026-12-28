@@ -24,7 +24,7 @@ def fingerprint(value) -> str:
 def _unique(items):
     data = dict(items)
     if len(data) != len(items):
-        raise ValueError("Duplicate key in JSON")
+        raise ValueError("duplicate JSON key")
     return data
 
 
