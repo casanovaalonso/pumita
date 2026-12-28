@@ -16,8 +16,10 @@ if ($Python) {
 if (-not $Sdk) { throw 'Set -Sdk to the ROCm 7.2.1 development root.' }
 if ($Model -and -not $Pack) { throw 'Use -Pack with -Model.' }
 if ($Wheelhouse -and $Pack -and -not $Model) { throw 'Offline setup requires -Model when selecting a pack.' }
+if (-not (Test-Path -LiteralPath $Sdk -PathType Container)) {
+    throw "SDK folder not found at '$Sdk'. Pass the ROCm 7.2.1 development root with -Sdk."
+}
 $sdkRoot = (Get-Item -LiteralPath $Sdk).FullName
-if (-not (Test-Path -LiteralPath (Join-Path $sdkRoot 'bin/amdhip64_7.dll') -PathType Leaf)) { throw 'Invalid HIP SDK' }
 
 # Validate all immutable kit files before creating the environment or running a process.
 $records = @{}
@@ -68,6 +70,14 @@ foreach ($dir in @('caldera', 'encoders')) {
         if (-not $records.ContainsKey($relative) -and $relative -ne 'caldera/bin/amdhip64_7.dll') {
             throw "File omitted from checksum manifest: $relative"
         }
+    }
+}
+# Catch stale HIP_PATH and runtime-only installs before creating the venv.
+# The installed doctor verifies the SDK revision and hashes the libraries.
+foreach ($marker in @('bin/amdhip64_7.dll', 'include/hip/hip_version.h', 'bin/hipInfo.exe')) {
+    $item = Get-Item -LiteralPath (Join-Path $sdkRoot $marker) -ErrorAction SilentlyContinue
+    if (-not $item -or $item.PSIsContainer -or -not $item.Length) {
+        throw "Missing or empty $marker in '$sdkRoot'. Pass the ROCm 7.2.1 development root with -Sdk."
     }
 }
 $wheel = Join-Path $PSScriptRoot $wheels[0]

@@ -209,6 +209,27 @@ class BundleTests(unittest.TestCase):
         self.assertFalse(self.out.exists())
 
     @unittest.skipUnless(shutil.which('pwsh'), 'PowerShell 7 required')
+    def test_setup_identifies_missing_development_sdk_files_before_creating_venv(self):
+        bundle.bundle(self.wheel, self.build, self.out)
+        with ZipFile(self.out) as archive:
+            archive.extractall(self.root / 'extracted')
+        kit = self.root / 'extracted/Pumita'
+        sdk = self.root / 'SDK with spaces'
+        sdk.mkdir()
+        for marker in ('bin/amdhip64_7.dll', 'include/hip/hip_version.h', 'bin/hipInfo.exe'):
+            with self.subTest(marker=marker):
+                result = subprocess.run(['pwsh', '-NoProfile', '-File', str(kit / 'setup.ps1'),
+                                         '-Sdk', str(sdk)], capture_output=True, text=True, timeout=20)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(Path(marker).name, result.stderr)
+                self.assertIn('-Sdk', result.stderr)
+                self.assertFalse((kit / '.venv').exists())
+                self.assertFalse((kit / '.pumita-sdk').exists())
+                path = sdk / marker
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b'placeholder')
+
+    @unittest.skipUnless(shutil.which('pwsh'), 'PowerShell 7 required')
     def test_setup_refuses_bad_checksum_paths_before_install(self):
         kit = self.root / 'setup'
         kit.mkdir()
