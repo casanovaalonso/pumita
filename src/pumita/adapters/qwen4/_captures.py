@@ -1,11 +1,12 @@
 """Shared, CPU-only validation of the original BF16 teacher captures."""
 
-import json
 from hashlib import sha256
 
 import numpy as np
 
-from ._shards import EXPERTS, REVISION, WIDTH, _unique
+from pumita.storage import loads
+
+from ._shards import EXPERTS, REVISION, WIDTH
 
 FIT_SHA256 = "72baeb4249e7df55d75b34ff83b7a588194a5cecc0431ae67e2e2217a621f90b"
 TOKENS, TOP_K = 262144, 8
@@ -25,7 +26,7 @@ def require_fields(record, expected):
 
 def read_capture(folder, inv, layer, *, tokens=TOKENS, width=WIDTH, experts=EXPERTS, top_k=TOP_K):
     stem = folder / f"layer-{layer:02}"
-    record = json.loads(stem.with_suffix(".json").read_bytes(), object_pairs_hook=_unique)
+    record = loads(stem.with_suffix(".json").read_bytes())
     meta = dict(
         layer=layer, tokens=tokens, revision=REVISION, index_sha256=inv["index_sha256"], fit_sha256=FIT_SHA256
     )

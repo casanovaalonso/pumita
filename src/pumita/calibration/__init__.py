@@ -5,11 +5,16 @@ from dataclasses import asdict
 import numpy as np
 
 from ..core import Adapter, CalibrationStats, ModelSpec
+from ..provenance import source_receipt
 from ..storage import atomic, canonical, read
 
 
 def validate(stats):
     spec = stats.spec
+    if stats.usage not in ("experimental", "publishable"):
+        raise ValueError("Unknown calibration usage")
+    if stats.usage == "publishable":
+        source_receipt(stats.provenance, stats.identity)
     if not isinstance(stats.identity, str) or not stats.identity or len(stats.counts) != spec.layers:
         raise ValueError("Invalid calibration source or layer count")
     for counts in stats.counts:
@@ -21,9 +26,12 @@ def validate(stats):
     return stats
 
 
-def calibrate(adapter: Adapter, output):
+def calibrate(adapter: Adapter, output, *, publishable=False):
     counts = [list(adapter.counts(layer)) for layer in range(adapter.spec.layers)]
-    stats = validate(CalibrationStats(adapter.spec, adapter.identity, counts))
+    identity = adapter.identity
+    provenance = getattr(adapter, "provenance", None) if publishable else None
+    stats = validate(CalibrationStats(adapter.spec, identity, counts,
+                                    "publishable" if publishable else "experimental", provenance))
     data = canonical(dict(format="pumita-calibration-v1", **asdict(stats)))
     if output.exists() and output.read_bytes() != data:
         raise FileExistsError(f"Different calibration exists at {output}")
@@ -33,7 +41,7 @@ def calibrate(adapter: Adapter, output):
 
 def load_stats(path):
     data = read(path)
-    if data.pop("format") != "pumita-calibration-v1":
+    if not isinstance(data, dict) or data.pop("format", None) != "pumita-calibration-v1":
         raise ValueError("Unsupported calibration version")
     data["spec"] = ModelSpec(**data["spec"])
     return validate(CalibrationStats(**data))

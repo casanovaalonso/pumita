@@ -1,11 +1,12 @@
 """Strict local safetensors transport reader and NumPy MXFP4 dequantizer."""
 
-import json
 import math
 from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
+
+from pumita.storage import loads
 
 
 def stamp(path: Path):
@@ -26,14 +27,7 @@ def header(path: Path, expected):
     if sha256(raw).hexdigest() != expected[2]:
         raise ValueError(f"{path.name}: safetensors header SHA256 mismatch")
 
-    # Use the same duplicate-key guard as receipts and other adapters.
-    def unique(items):
-        value = dict(items)
-        if len(value) != len(items):
-            raise ValueError("Duplicate safetensors JSON key")
-        return value
-
-    descriptors = json.loads(raw, object_pairs_hook=unique)
+    descriptors = loads(raw)
     if not isinstance(descriptors, dict):
         raise ValueError("Expected a safetensors JSON object")
     descriptors.pop("__metadata__", None)

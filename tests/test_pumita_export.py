@@ -28,6 +28,10 @@ class BridgeTest(unittest.TestCase):
         self.base, self.table, self.out = (self.root / p for p in ("base.basalt", "table.bin", "new.basalt"))
         for path in (self.base, self.table, self.root / "manifest.json"):
             path.write_bytes(b"fixture")
+        validator = mock.patch("pumita.exporters.caldera.verify_export",
+                               return_value={"table_sha256": hashlib.sha256(b"fixture").hexdigest()})
+        validator.start()
+        self.addCleanup(validator.stop)
 
     def invoke(self):
         return export(self.root, self.out, caldera=self.root, base=self.base, table=self.table)
@@ -36,8 +40,9 @@ class BridgeTest(unittest.TestCase):
         def run(argv, **kwargs):
             self.assertEqual(argv[0], sys.executable)
             self.assertEqual(Path(argv[1]), self.converter.resolve())
+            self.assertEqual(argv[2], "--publishable")
             self.assertEqual(
-                dict(zip(argv[2::2], argv[3::2])),
+                dict(zip(argv[3::2], argv[4::2])),
                 {
                     "--source": str(self.root.resolve()),
                     "--out": str(self.out.resolve()),
@@ -137,7 +142,8 @@ class RealConverterTest(unittest.TestCase):
             for name in names:
                 writer.add_bytes(name, ("synthetic " + name).encode())
             writer.close()
-            self.assertEqual(export(root, out, caldera=CALDERA, base=base, table=table), out)
+            self.assertEqual(export(root, out, caldera=CALDERA, base=base, table=table,
+                                    experimental=True), out)
             original, result = ModelFile(str(base)), ModelFile(str(out))
             self.assertEqual(set(original.names()), set(result.names()))
             self.assertTrue(all(result.verify(n) for n in result.names()))

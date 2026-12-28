@@ -14,6 +14,7 @@ import numpy as np
 
 from pumita.calibration import swiglu_moments
 from pumita.core import ExpertSpec, ModelSpec
+from pumita.storage import digest, loads
 
 from . import _captures, _shards
 
@@ -22,7 +23,7 @@ SPEC = ModelSpec(layers=40, experts=256, width=2048, mid=512, top_k=8)
 
 def inspect_model(source: Path) -> ModelSpec:
     """Validate the model's actual config rather than infer geometry from a name."""
-    config = json.loads((Path(source) / "config.json").read_bytes(), object_pairs_hook=_shards._unique)
+    config = loads((Path(source) / "config.json").read_bytes())
     if not isinstance(config, dict) or config.get("model_type") != "qwen4_moe":
         raise ValueError("Expected a Qwen4 MoE config.json")
     text = config.get("text_config")
@@ -140,7 +141,7 @@ class Qwen4Adapter:
         )
         if stamps != [_shards._stamp(path) for path in paths]:
             raise ValueError(f"BF16 teacher capture changed during validation at layer {layer}")
-        record = json.loads(paths[0].read_bytes(), object_pairs_hook=_shards._unique)
+        record = loads(paths[0].read_bytes())
         rows = _captures.routed_rows(ids, experts=self.spec.experts, top_k=self.spec.top_k)
         counts = np.asarray([len(group) for group in rows], dtype=np.int64)
         self._capture_stamps[layer] = stamps
@@ -161,6 +162,36 @@ class Qwen4Adapter:
         elif [_shards._stamp(p) for p in self._paths(layer)] != self._capture_stamps[layer]:
             raise ValueError(f"BF16 teacher capture changed at layer {layer}")
         return self._frequencies[layer].copy()
+
+    @property
+    def provenance(self):
+        # identity validates the inventory and every supplied capture first.
+        if self.captures is None:
+            raise ValueError("Publication requires a full set of BF16 teacher captures")
+        identity = self.identity
+        inv = self._inventory
+        checkpoint = {name: item["sha256"] for name, item in inv["shards"].items()}
+        checkpoint.update({"config.json": inv["config_sha256"], _shards.INDEX: inv["index_sha256"]})
+        if _fingerprint(checkpoint) != _shards.CHECKPOINT_SHA256:
+            raise ValueError("Checkpoint receipt does not match the pinned Qwen4 release")
+        # Publication boundaries cannot trust the user-editable inventory or stamps.
+        for name, expected in checkpoint.items():
+            path = self.source / name
+            before = _shards._stamp(path)
+            if digest(path) != expected or _shards._stamp(path) != before:
+                raise ValueError(f"{name}: checkpoint content disagrees with inventory")
+        captures = {}
+        for layer in range(self.spec.layers):
+            _captures.read_capture(self.captures, inv, layer, tokens=_captures.TOKENS,
+                                   width=self.spec.width, experts=self.spec.experts, top_k=self.spec.top_k)
+            captures[layer] = loads(self._paths(layer)[0].read_bytes())
+        source = {key: inv[key] for key in ("revision", "config_sha256", "index_sha256", "router_sha256")}
+        source["shards"] = {key: value["sha256"] for key, value in inv["shards"].items()}
+        if "qwen4-bf16:" + _fingerprint(dict(source=source, captures=captures)) != identity:
+            raise ValueError("Capture content disagrees with calibration identity")
+        if self.router_sha256 != inv["router_sha256"]:
+            raise ValueError("Adapter router identity disagrees with verified checkpoint")
+        return dict(checkpoint=checkpoint, router_sha256=inv["router_sha256"], capture_identity=identity)
 
     @property
     def identity(self) -> str:

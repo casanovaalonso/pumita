@@ -69,14 +69,15 @@ precision policy. This example batches 16 experts on the 16 GiB Radeon.
 
 ```powershell
 $inputs = @("MODEL", "--inventory", "RUN/inventory.json", "--dataset", "RUN/capture")
-pumita calibrate @inputs --output RUN/stats.json
+pumita calibrate @inputs --publishable --output RUN/stats.json
 pumita plan RUN/stats.json --bpw 2.75
-pumita quantize @inputs --calibration RUN/stats.json --bpw 2.75 --batch-size 16 --encoder-dir build/native/encoders --output RUN/banks
+pumita quantize @inputs --publishable --calibration RUN/stats.json --bpw 2.75 --batch-size 16 --encoder-dir build/native/encoders --output RUN/banks
 pumita verify RUN/banks
 pumita export RUN/banks --caldera ../caldera --base BASE.basalt --output RUN/qwen4.basalt
 ```
 
-The compatible Qwen4 base supplies the dense weights, tokenizer and router.
+The [publication checks](pumita-provenance.md) require the pinned STQ3 base,
+which supplies the dense weights, tokenizer and router.
 The routed weights come from BF16. Keep the base through export. Check the
 model using identical teacher scores and corpus windows before local use.
 See [local registration](pumita-windows.md#use-your-own-qwen4-275-export).

@@ -6,8 +6,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+from ...pipeline import verify_export
+from ...storage import digest
 
-def export(source: Path, output: Path, *, caldera: Path, base: Path, table: Path) -> Path:
+
+def export(source: Path, output: Path, *, caldera: Path, base: Path, table: Path,
+           experimental=False) -> Path:
     """Produce a new .basalt pack without changing inputs or running a device.
 
     ``source`` is a pumita-moe-v1 directory. ``caldera`` is the companion
@@ -24,11 +28,16 @@ def export(source: Path, output: Path, *, caldera: Path, base: Path, table: Path
             raise FileNotFoundError(path)
     if output.exists():
         raise FileExistsError(output)
+    if not experimental:
+        manifest = verify_export(source, publishable=True)
+        if digest(table) != manifest["table_sha256"]:
+            raise ValueError("Export table disagrees with quantized artifact")
     output.parent.mkdir(parents=True, exist_ok=True)
     result = subprocess.run(
         [
             sys.executable,
             str(converter.resolve()),
+            *([] if experimental else ["--publishable"]),
             "--source",
             str(source.resolve()),
             "--out",

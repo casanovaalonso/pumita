@@ -59,15 +59,16 @@ the original BF16 checkpoint are not distributed in this repository.
 
 ```powershell
 pumita inspect MODEL
-pumita calibrate MODEL --inventory RUN/inventory.json --dataset RUN/capture --output qwen-stats.json
+pumita calibrate MODEL --publishable --inventory RUN/inventory.json --dataset RUN/capture --output qwen-stats.json
 pumita plan qwen-stats.json --bpw 2.75
-pumita quantize MODEL --inventory RUN/inventory.json --dataset RUN/capture --calibration qwen-stats.json --bpw 2.75 --encoder-dir build/encoders --output banks
+pumita quantize MODEL --publishable --inventory RUN/inventory.json --dataset RUN/capture --calibration qwen-stats.json --bpw 2.75 --encoder-dir build/encoders --output banks
 pumita verify banks
 pumita export banks --caldera ../caldera --base models/base.basalt --output models/new.basalt
 ```
 
 The exporter needs the companion fork containing `tools/convert/pumita_moe.py`
-and a matching base pack for its dense weights, tokenizer and router. It checks
+and the pinned STQ3 base for its dense weights, tokenizer and router.
+See [publication receipts and historical exports](pumita-provenance.md). The converter checks
 the codebook and the Qwen4 adapter's router hash. Per-layer geometry and
 precision tiers must be supported by this reader. The output must be new.
 Run custom packs with Caldera directly. The registered `install` and `verify`

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -20,14 +21,29 @@ def fingerprint(value) -> str:
     return hashlib.sha256(canonical(value)).hexdigest()
 
 
-def read(path: Path):
-    def unique(items):
-        data = dict(items)
-        if len(data) != len(items):
-            raise ValueError(f"Duplicate key in {path}")
-        return data
+def _unique(items):
+    data = dict(items)
+    if len(data) != len(items):
+        raise ValueError("Duplicate key in JSON")
+    return data
 
-    return json.loads(path.read_bytes(), object_pairs_hook=unique)
+
+def loads(raw):
+    """Decode strict JSON, including rejection of finite literals that overflow."""
+    def constant(value):
+        raise ValueError(f"Non-finite JSON number: {value}")
+
+    def number(value):
+        result = float(value)
+        if not math.isfinite(result):
+            raise ValueError(f"Non-finite JSON number: {value}")
+        return result
+
+    return json.loads(raw, object_pairs_hook=_unique, parse_constant=constant, parse_float=number)
+
+
+def read(path: Path):
+    return loads(path.read_bytes())
 
 
 def atomic(path: Path, data: bytes):

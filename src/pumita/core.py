@@ -64,6 +64,8 @@ class CalibrationStats:
     spec: ModelSpec
     identity: str
     counts: list[list[int]]
+    usage: str = "experimental"
+    provenance: dict | None = None
 
 
 class Adapter(Protocol):
@@ -92,3 +94,4 @@ class ExportManifest:
     table_sha256: str
     router_sha256: str | None = None
     format: str = "pumita-moe-v1"
+    usage: str = "experimental"

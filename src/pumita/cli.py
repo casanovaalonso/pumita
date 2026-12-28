@@ -15,6 +15,7 @@ from .calibration import calibrate, load_stats
 from .core import QuantizationConfig
 from .pipeline import quantize, verify_export
 from .policies import plan_precision
+from .provenance import source_receipt
 from .quantizers import HipQuantizer
 from .runtime import local
 from .storage import digest, fingerprint, read
@@ -55,6 +56,7 @@ def parser():
     encode.add_argument("--batch-size", type=int, default=1, help="Experts per HIP batch (1-32)")
     encode.add_argument("--device", type=int, help="Physical HIP ordinal")
     for p in (collect, encode):
+        p.add_argument("--publishable", action="store_true", help="Require verified publication provenance")
         p.add_argument("source", type=Path)
         p.add_argument("--dataset", type=Path, help="Captured activations and routes (defaults to source)")
         p.add_argument("--inventory", type=Path, help="Verified inventory for Qwen4 BF16")
@@ -67,6 +69,7 @@ def parser():
     export = command("export", "Write a Qwen4 Caldera file with compatible dense and tokenizer sections")
     export.add_argument("source", type=Path)
     export.add_argument("--format", choices=("caldera",), default="caldera")
+    export.add_argument("--experimental", action="store_true", help="Export historical artifacts without publication provenance")
     for flag in ("caldera", "base", "output"):
         export.add_argument("--" + flag, type=Path, required=True)
     local.add_commands(command)
@@ -102,6 +105,12 @@ def _run_encoder(args, stats, config, plan):
     source = _adapter(args)
     if source.spec != stats.spec:
         raise ValueError("Input and calibration geometries disagree")
+    if args.publishable:
+        if stats.usage != "publishable":
+            raise ValueError("Publishable quantization requires publishable calibration")
+        source_receipt(stats.provenance, stats.identity)
+        if source.identity != stats.identity:
+            raise ValueError("Adapter provenance disagrees with calibration")
     sdk = local.hip_root()
     device = local.select_device(sdk, args.device)
     for key in ("ROCR_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES", "GPU_DEVICE_ORDINAL"):
@@ -126,9 +135,15 @@ def _run_encoder(args, stats, config, plan):
             recipe=1,
         )
     )
+    encoder_files = {lib.name: lib for lib in libs}
+    encoder_files["hip-runtime"] = Path(runtime._name)
+    if args.publishable:
+        identity = fingerprint(dict(artifacts={name: digest(path) for name, path in encoder_files.items()},
+                                    recipe="pumita-ldlq-v1"))
     with HipQuantizer(folder, table) as encoder:
         manifest = quantize(
-            source, stats, config, encoder, args.output, encoder_identity=identity, batch_size=args.batch_size
+            source, stats, config, encoder, args.output, encoder_identity=identity, batch_size=args.batch_size,
+            publishable=args.publishable, encoder_files=encoder_files
         )
     return dict(
         manifest=str(args.output / "manifest.json"),
@@ -146,13 +161,15 @@ def run(args):
         spec = reader(args.source).inspect_model(args.source)
         return asdict(spec)
     if args.action == "calibrate":
-        stats = calibrate(_adapter(args), args.output)
+        stats = calibrate(_adapter(args), args.output, publishable=args.publishable)
         return dict(calibration=str(args.output), spec=asdict(stats.spec), identity=stats.identity)
     if args.action in ("plan", "quantize"):
         stats, config = load_stats(args.calibration), _config(args)
         plan = plan_precision(stats.spec, stats.counts, config)
         if args.action == "plan":
             data = plan.as_dict()
+            data["usage"] = stats.usage
+            data["provenance"] = stats.provenance
             if not args.details:
                 data.pop("decisions")
             return data
@@ -160,11 +177,14 @@ def run(args):
     if args.action == "export":
         from .exporters.caldera import export
 
-        manifest = verify_export(args.source)
+        manifest = verify_export(args.source) if args.experimental else read(args.source / "manifest.json")
+        if not isinstance(manifest, dict) or not isinstance(manifest.get("spec"), dict):
+            raise ValueError("Invalid MoE manifest or model specification")
         if "gate" not in manifest["spec"].get("roles", ["gate"]):
             raise ValueError("Caldera export requires Qwen4 gate/up/down experts")
-        path = export(args.source, args.output, caldera=args.caldera, base=args.base, table=level_table())
-        return dict(pack=str(path))
+        path = export(args.source, args.output, caldera=args.caldera, base=args.base, table=level_table(),
+                      experimental=args.experimental)
+        return dict(pack=str(path), usage="experimental" if args.experimental else "publishable")
     if args.action == "verify" and args.source:
         data = verify_export(args.source)
         return dict(verified=True, experts=len(data["experts"]))

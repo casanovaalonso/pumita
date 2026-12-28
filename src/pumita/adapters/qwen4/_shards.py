@@ -14,19 +14,17 @@ from pathlib import Path
 
 import numpy as np
 
+# The independent BF16 reader imports this hook from the adapter.
+from pumita.storage import _unique as _unique
+from pumita.storage import loads
+
 REVISION = "c93e56b88723044caa5fb44d752795e41f7a0cc8"
 INDEX = "model.safetensors.index.json"
 SHARDS, LAYERS, EXPERTS, WIDTH, MID = 33, 40, 256, 2048, 512
 # SHA-256 of blk.{0..39}.ffn_gate_inp.weight concatenated as raw BF16 rows
 # from the STQ3 dense section verified by qwen_bf16_layer.router's pinned header.
 ROUTER_SHA256 = "c643ba2fa27c94e0aa6aa9d232bf2814173c2782068279ea5ce93ea7981f5f14"
-
-
-def _unique(items):
-    data = dict(items)
-    if len(data) != len(items):
-        raise ValueError("duplicate JSON key")
-    return data
+CHECKPOINT_SHA256 = "e4114bf214f106b5418085e2470897d935f0c4b0c5eb2b4bed4f5739791aa02c"
 
 
 def _etag(path):
@@ -49,7 +47,7 @@ def _small_file(path):
     actual = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest() if len(etag) == 40 else digest
     if actual != etag:
         raise ValueError(f"{path.name}: HF ETag mismatch")
-    return json.loads(raw, object_pairs_hook=_unique), digest
+    return loads(raw), digest
 
 
 def _stamp(path):
@@ -74,7 +72,7 @@ def _shard(path, etag, cached):
         size = int.from_bytes(f.read(8), "little")
         if not 0 < size <= min(100_000_000, stamp[2] - 8):
             raise ValueError(f"{path.name}: invalid safetensors header length")
-        header = json.loads(f.read(size), object_pairs_hook=_unique)
+        header = loads(f.read(size))
     if _stamp(path) != stamp:
         raise ValueError(f"{path.name}: changed during verification")
     header.pop("__metadata__", None)
@@ -124,7 +122,7 @@ def _roles(layer):
 def _scan(root, out, *, refresh):
     previous = {}
     if out.exists():
-        previous = json.loads(out.read_bytes(), object_pairs_hook=_unique)
+        previous = loads(out.read_bytes())
         if (
             not isinstance(previous, dict)
             or previous.get("revision") != REVISION
@@ -212,7 +210,7 @@ def load_inventory(root, out):
     """Revalidate cached file identities, HF metadata and headers without rewriting the cache."""
     root, out = Path(root), Path(out)
     inv = _scan(root, out, refresh=False)
-    if not inv["complete"] or inv != json.loads(out.read_bytes()):
+    if not inv["complete"] or inv != loads(out.read_bytes()):
         raise ValueError("incomplete or stale inventory")
     return inv
 
