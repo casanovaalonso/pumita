@@ -25,7 +25,7 @@ $repo = Split-Path -Parent $PSScriptRoot
 if (-not $Out) { $Out = Join-Path $repo 'build' }
 $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
 $encoders = Join-Path $destination 'encoders'
-$recipes = Join-Path $repo 'experiments/trellis_hip'
+$recipes = Join-Path $repo 'native/hip'
 $table = Join-Path $repo 'formats/trellis-h64-v1/levels.f32le'
 
 function Invoke-Checked {

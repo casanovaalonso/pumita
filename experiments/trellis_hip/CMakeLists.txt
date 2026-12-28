@@ -63,6 +63,10 @@ endif()
 if(TRELLIS_WAVE_TIMELINE AND (NOT TRELLIS_SEARCH_PROBE OR TRELLIS_WAVE32))
     message(FATAL_ERROR "Wave timestamps require the scalar search probe")
 endif()
+# The historical targets share the production kernel implementations.
+file(GLOB pumita_hip_sources CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../native/hip/*.hip"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../native/hip/*.hpp")
 function(hip_dll name source)
     set(solver -lhipsolver)
     if(name STREQUAL "qwen_rocblas")
@@ -110,7 +114,7 @@ function(hip_dll name source)
                 -O3 -std=c++20 -shared -ffp-contract=off ${options}
                 "${CMAKE_CURRENT_SOURCE_DIR}/${source}" -o "${name}.dll"
                 "-L${HIP_ROOT}/lib" -lamdhip64 ${solver}
-        DEPENDS "${source}" ${ARGN} VERBATIM)
+        DEPENDS "${source}" ${ARGN} ${pumita_hip_sources} VERBATIM)
     add_custom_target(${name} ALL DEPENDS "${name}.dll")
 endfunction()
 hip_dll(trellis encoder.hip common.hpp factor.hpp beam.hpp channel_gain.hpp trace.hpp)

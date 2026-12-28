@@ -10,6 +10,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from pumita.storage import read  # noqa: E402
+
 CPU = (
     "expert_layout_test",
     "trellis_h64_cpu",
@@ -41,7 +44,7 @@ def main():
     caldera, build = args.caldera.resolve(), args.build.resolve()
     native = build / "caldera-build"
     table = ROOT / "formats/trellis-h64-v1/levels.f32le"
-    cfg = json.loads((native / "h64-config.json").read_bytes())
+    cfg = read(native / "h64-config.json")
     report = dict(
         pumita=revision(ROOT),
         caldera=revision(caldera),
@@ -80,14 +83,14 @@ def main():
             or checksum(caldera / "bin/basalt.exe") != cfg["engine_sha256"]
             or checksum(caldera / "CMakeLists.txt") != cfg["cmake_sha256"]
             or checksum(native / "CMakeCache.txt") != cfg["cache_sha256"]
-            or checksum(ROOT / "experiments/trellis_hip/build_qwen_caldera.py") != cfg["recipe_sha256"]
+            or checksum(ROOT / "native/hip/build_qwen_caldera.py") != cfg["recipe_sha256"]
         ):
             raise ValueError("Reconfigure and rebuild both projects for H64 mode 4")
-        for path, digest in json.loads((native / "h64-build.json").read_bytes()).items():
+        for path, digest in read(native / "h64-build.json").items():
             if checksum(Path(path)) != digest:
                 raise ValueError(f"Changed native input {path}")
         encoders = build / "encoders"
-        native_report = json.loads((build / "pumita-native.json").read_bytes())
+        native_report = read(build / "pumita-native.json")
         if checksum(ROOT / "scripts/build_pumita.ps1") != native_report["recipe_sha256"]:
             raise ValueError("Changed native build recipe")
         for name, digest in native_report["files"].items():
