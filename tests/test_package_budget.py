@@ -234,15 +234,23 @@ class PackageJob(unittest.TestCase):
         self.assertIn("unmeasured_children", audit_package(self.root, trace).failures)
 
     def test_launcher_failure_preserves_trace(self):
+        import ctypes
         import json
         import subprocess
         (self.root / "broken.exe").write_bytes(b"bad")
         out = self.root.parent / (self.root.name + ".json")
         self.addCleanup(out.unlink, missing_ok=True)
         probe = Path(__file__).resolve().parents[1] / "tools/bench_package.py"
-        run = subprocess.run([sys.executable, "-B", probe, "--root", self.root,
-                              "--cwd", self.root, "--no-gpu", "--out", out,
-                              "--", "broken.exe"], capture_output=True)
+        # Inherit a noninteractive loader error policy in the probe. An invalid
+        # executable can otherwise leave a modal Windows dialog open in CI.
+        kernel = ctypes.WinDLL("kernel32")
+        previous = kernel.SetErrorMode(kernel.GetErrorMode() | 0x8001)
+        try:
+            run = subprocess.run([sys.executable, "-B", probe, "--root", self.root,
+                                  "--cwd", self.root, "--no-gpu", "--out", out,
+                                  "--", "broken.exe"], capture_output=True, timeout=30)
+        finally:
+            kernel.SetErrorMode(previous)
         self.assertNotEqual(run.returncode, 0)
         trace = json.loads(out.read_bytes())
         self.assertTrue(trace["errors"])
