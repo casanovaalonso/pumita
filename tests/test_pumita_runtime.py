@@ -71,7 +71,9 @@ class RuntimeTests(unittest.TestCase):
         model.write_bytes(b"local Qwen4 pack with its own meta section")
         expected = hashlib.sha256(model.read_bytes()).hexdigest()
         local.run(self.local_args(model, expected))
-        return model, expected
+        # Windows runners may expose TEMP through an 8.3 alias. Registration
+        # stores the canonical path even when the caller supplied that alias.
+        return model.resolve(strict=True), expected
 
     def test_explicit_local_registration_preserves_existing_configuration(self):
         config = dict(
