@@ -30,9 +30,9 @@ jobs:
           & $python.FullName -I -m venv $environment
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $py = Join-Path $environment Scripts/python.exe
-          & $py -I -m pip install --only-binary=:all: --require-hashes -r requirements/h64-cpu-win.lock
+          & $py -I -m pip install --only-binary=:all: --require-hashes -r requirements/pumita-build-win.lock
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & $py -I -m pip install --only-binary=:all: setuptools==80.10.1 wheel==0.45.1 ruff==0.17.8
+          & $py -I -m pip check
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $py -I -m ruff check --isolated --select F,E9,I src/pumita (Get-ChildItem tests/test_pumita*.py).FullName
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

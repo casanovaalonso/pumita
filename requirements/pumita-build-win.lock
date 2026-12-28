@@ -1,0 +1,5 @@
+# CPython 3.12 x64. Keep the offline CPU wheel check reproducible.
+-r h64-cpu-win.lock
+setuptools==80.10.1 --hash=sha256:fc30c51cbcb8199a219c12cc9c281b5925a4978d212f84229c909636d9f6984e
+wheel==0.45.1 --hash=sha256:708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248
+ruff==0.17.8 --hash=sha256:8113402adfdac5d658656755bc8c56f457d28a9396aa6668c97d14df7f6a46d2

@@ -19,7 +19,11 @@ from pumita.quantizers._reference import pack_q4_reference
 class GeometrySmoke(unittest.TestCase):
     def test_nano_native_dimensions(self):
         """One synthetic MXFP4 expert with both real (including 768-wide) orientations."""
-        from pumita.adapters.mistral5_nano import SPEC, Mistral5NanoAdapter, dequantize_mxfp4
+        from pumita.adapters.mistral5_nano import (
+            SPEC,
+            Mistral5NanoAdapter,
+            dequantize_mxfp4,
+        )
 
         rng = np.random.default_rng(9071)
         x = rng.standard_normal((32, SPEC.width), dtype="f")

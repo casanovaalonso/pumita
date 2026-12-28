@@ -6,6 +6,7 @@ files and generated example data live in an automatically removed temp folder.
 """
 
 import argparse
+import importlib.metadata
 import importlib.util
 import os
 import shutil
@@ -81,11 +82,15 @@ def main():
         # resolution, model downloads, GPU runtime or source package is added.
         # Do not expose unrelated packages from the developer environment.
         source = Path(numpy.origin).parent
+        # pip check must see the same NumPy distribution as the interpreter.
+        metadata = source.with_name(f"numpy-{importlib.metadata.version('numpy')}.dist-info")
+        shutil.copytree(metadata, site / metadata.name)
         shutil.copytree(source, site / "numpy", ignore=shutil.ignore_patterns("__pycache__"))
         libraries = source.with_name("numpy.libs")
         if libraries.exists():
             shutil.copytree(libraries, site / "numpy.libs")
         run([python, "-I", "-m", "pip", "install", "--no-index", "--no-deps", wheel], cwd=work, env=env)
+        run([python, "-I", "-m", "pip", "check"], cwd=work, env=env)
         verification = r"""
 from pathlib import Path
 import ctypes
