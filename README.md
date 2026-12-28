@@ -1,5 +1,28 @@
 # Pumita · MoE quantization for AMD Radeon
 
+## Run a local Windows kit
+
+This is a **development build** for Windows 11 x64, a Radeon RX 9070 XT,
+32 GiB of RAM, ROCm/HIP SDK 7.2.1, CPython 3.12 x64 and PowerShell 7.3+.
+Extract a trusted [Windows kit](docs/pumita-windows.md). From the folder
+containing `setup.ps1`, set the SDK path and check your system before
+selecting a download.
+
+```powershell
+./setup.ps1 -Sdk 'C:\SDKs\ROCm 7.2.1'
+./pumita.cmd doctor
+./pumita.cmd models
+```
+
+For Qwen4, choose `qwen4:2.25` (23.58 GiB) or `qwen4:2.75` (25.46 GiB).
+Run `./pumita.cmd install qwen4:2.75` to select the second pack. Then run
+`./pumita.cmd verify` and `./pumita.cmd chat`. The current chat profile uses
+1,024 positions. Both packs still require full release validation.
+To try quantization without downloading weights, start with the
+[eight-expert example](docs/pumita-windows.md#i-want-to-quantize-experts).
+
+## What Pumita does
+
 Pumita compresses the matrices of routed experts in mixture-of-experts (MoE) models.
 Choose uniform H64, allocate Q4 by calibration frequency or provide an explicit
 per-projection plan. The Python library handles geometry and storage decisions.

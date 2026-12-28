@@ -94,9 +94,20 @@ python -m pip wheel . --no-deps --no-build-isolation --wheel-dir dist
 python scripts/bundle_pumita.py --wheel dist/pumita-1.0.0a2-py3-none-any.whl --build build --out dist/pumita-1.0.0a2-win-x64.zip
 ```
 
-The kit includes no model, AMD runtime or Python dependency wheels. Install
-from a trusted source. Windows setup uses SHA-256 locked wheels. For an
-offline chat setup obtain the wheels on a connected Windows x64 CPython 3.12
-machine with `python -m pip download --only-binary=:all: --require-hashes -r requirements/pumita-chat-win.lock -d wheels`.
-For a quantizer-only setup use `requirements/h64-cpu-win.lock`. Keep historical
-benchmarks and custom-model validation separate from the official pack checks.
+The kit excludes model weights and AMD runtime libraries. For an offline
+build, obtain the locked wheels in an empty folder on Windows x64 CPython
+3.12, then include them in a second ZIP. Run the HIP check with no other
+GPU workloads. Use a fresh output directory outside both repositories.
+
+```powershell
+python -m pip download --only-binary=:all: --require-hashes -r requirements/pumita-chat-win.lock -d wheels
+$zip = 'dist/pumita-1.0.0a2-win-x64-offline.zip'
+python scripts/bundle_pumita.py --wheel dist/pumita-1.0.0a2-py3-none-any.whl --build build --wheelhouse wheels --out $zip
+$hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
+python -I scripts/check_pumita_kit.py --kit $zip --sha256 $hash --sdk $env:HIP_PATH --out ../pumita-kit-check
+```
+
+This exercises two offline installs, repeated setup, missing-pack diagnostics,
+the eight-expert example, resume and identical verified manifests. It does
+not exercise Qwen generation, streaming, HTTP requests or an OS restart.
+Preserve the ZIP digest and both install logs with the release evidence.

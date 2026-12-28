@@ -1,7 +1,7 @@
 # Pumita on Windows · first run
 
 Use this page with the **extracted local Windows kit**. This is a development
-build for a single RX 9070 XT (gfx1201), Windows x64, CPython 3.12 x64, PowerShell
+build for a single RX 9070 XT (gfx1201), Windows 11 x64, CPython 3.12 x64, PowerShell
 7.3+ and AMD's ROCm/HIP **7.2.1 development SDK**. The tested host has 32 GiB
 of RAM. A Radeon driver alone does not include that SDK. The kit contains a
 Python wheel, native encoders, Caldera reader and web server. Models, Python,
@@ -12,41 +12,65 @@ the builder. Extract to a short, writable, permanent path. Open PowerShell
 there, in the folder containing `setup.ps1`. Replace the SDK example with
 the directory that contains `bin/hipInfo.exe` and `include/hip/hip_version.h`.
 
-## I want to quantize experts
+## Set up the kit
 
 ```powershell
 ./setup.ps1 -Sdk 'C:\SDKs\ROCm 7.2.1'
-./pumita.cmd example demo
-./pumita.cmd calibrate demo --output stats.json
+./pumita.cmd doctor
+./pumita.cmd models
+```
+
+Setup creates a private Python environment and records the SDK path for
+`pumita.cmd`. Pass `-Python PATH` if you have no `py -3.12` launcher.
+An offline kit includes the `dependencies` folder. Other builds need
+network access for Python wheels or `-Wheelhouse PATH` pointing to the ten
+wheels in `pumita-chat-win.lock`. Neither path requires a compiler.
+This step installs no weights. The model list reports registration and
+file size. Use the integrity check below to verify actual bytes.
+
+## I want to quantize experts
+
+```powershell
+./pumita.cmd example demo --dataset captures
+./pumita.cmd inspect demo
+./pumita.cmd calibrate demo --dataset captures --output stats.json
 ./pumita.cmd plan stats.json --bpw 2.75
-./pumita.cmd quantize demo --calibration stats.json --bpw 2.75 --encoder-dir encoders --output demo-out
+./pumita.cmd quantize demo --dataset captures --calibration stats.json --bpw 2.75 --encoder-dir encoders --output demo-out
 ./pumita.cmd verify demo-out
 ```
 
 The example uses routed synthetic activations and eight experts. The final
 check should return `verified: true` and eight experts. Reuse the same arguments
 to resume an interrupted job. Use a fresh output directory for a new plan.
-In a new shell, set `$env:HIP_PATH` to your SDK root if you did not register a
-chat model. The quantizer does not require the server or a model download.
+This example runs on HIP without a server or a model download.
 
 ## I want to chat
 
 Choose one pack. **2.25** downloads 25.32 GB. **2.75** downloads 27.34 GB
-and uses more video memory for the routed experts. The following command
-installs the Python dependencies in a private environment, verifies them,
-registers the local engine and downloads the selected model to the user cache.
+and uses more video memory for the routed experts. Allow 49.05 GiB for both
+files together plus extra space for the kit, logs and temporary files.
+The aliases `2.25` and `2.75` still work. The current conversation profile
+uses 1,024 positions. Longer contexts are pending validation.
 
 ```powershell
-./setup.ps1 -Sdk 'C:\SDKs\ROCm 7.2.1' -Pack 2.75
+./pumita.cmd install qwen4:2.75
+./pumita.cmd verify --mode integrity
+./pumita.cmd verify --mode load
 ./pumita.cmd verify
 ./pumita.cmd chat
 ```
 
-Already have the model? Add `-Model 'D:\Models\Qwen4-H64-Mixed-3x275.basalt'`
-to the setup command. The original filenames work. The file stays in place.
-For offline installation also pass `-Wheelhouse PATH` pointing to wheels
-matching the supplied Windows lock. Setup copies the verified AMD HIP runtime
-from your SDK beside the engine. A conflicting local DLL causes a failure.
+Already have the model? Replace the install command with
+`./pumita.cmd install qwen4:2.75 --offline --file 'D:\Models\Qwen4-H64-Mixed-3x275.basalt'`.
+Original filenames work. The file stays in place. The kit uses the verified
+AMD HIP runtime from your SDK beside the engine. A conflicting DLL causes a failure.
+
+Integrity checks length and SHA-256 without requiring a GPU. Load starts
+the engine, checks the selected format, residency and runtime, then shuts down.
+Bare `verify` runs the five-request greedy regression. Each mode rechecks the
+file. Use `--pack qwen4:2.25` to override the active pack for one command.
+`./pumita.cmd benchmark` records startup and per-request timing including
+first token and response time. It excludes warm-up from decode throughput.
 
 After setup only **`./pumita.cmd chat`** is needed. The web interface opens on
 this computer at http://127.0.0.1:8080/ after the model loads. Press Ctrl+C to
@@ -67,8 +91,8 @@ $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash
 ```
 
 This checks for changes on subsequent launches. It cannot certify the model's
-origin or quality. The published `verify` and `benchmark` panels require an
-official pack. Use `verify ARCHIVE_DIRECTORY` for the raw expert archive.
+origin or quality. Local packs support `verify --mode integrity` and
+`verify --mode load`. Regression and benchmark require an official pack. Use `verify ARCHIVE_DIRECTORY` for the raw expert archive.
 
 ## If something goes wrong
 
@@ -80,6 +104,9 @@ official pack. Use `verify ARCHIVE_DIRECTORY` for the raw expert archive.
 - A parity failure is a failed regression. Save the evidence path printed by
   `verify`. Do not replace its logs. The command checks five fixed requests.
   This does not establish logit equality or benchmark quality.
-- State lives under `$HOME/.pumita` unless `PUMITA_HOME` was set before setup.
-  Removing the kit removes its Python environment. Separately registered
-  weights and the model cache remain. Re-run setup after moving the kit.
+- The launcher keeps downloads, evidence and registration in `.pumita` inside
+  the kit. **Back up this folder before removing the kit.** Files registered
+  with `--file` remain at their original paths. To use a separate location,
+  set `PUMITA_HOME` consistently before setup and in every new shell.
+  The standalone wheel defaults to `$HOME/.pumita`. For a relocated kit,
+  extract into a fresh folder, run setup and register the existing files again.
