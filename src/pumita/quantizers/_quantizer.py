@@ -9,21 +9,23 @@ from threading import current_thread
 
 import numpy as np
 
+from ._codecs import codec_spec, matrix_bytes
 from ._hip import HipEncoder
-from ._reference import load_levels, matrix_bytes
+from ._reference import load_levels
 
 
 def hip_pack_q4(library, *, max_blocks=16384):
     """Bind the existing Q4 export for bounded block batches."""
-    fn = library.qwen_pack_q4
+    codec = codec_spec("q4")
+    fn = getattr(library, codec.pack_symbol)
     fn.argtypes = [ct.c_void_p, ct.c_void_p, ct.c_int]
     fn.restype = ct.c_int
 
     def pack(x):
         a = np.ascontiguousarray(x, dtype=np.float32)
-        if a.size % 64 or not 0 < a.size // 64 <= max_blocks:
+        if a.size % codec.block_weights or not 0 < a.size // codec.block_weights <= max_blocks:
             raise ValueError("Expected complete Q4 blocks within the batch limit")
-        result = np.empty((a.size // 64, 34), "u1")
+        result = np.empty((a.size // codec.block_weights, codec.block_bytes), "u1")
         status = fn(a.ctypes.data, result.ctypes.data, len(result))
         if status == -2:
             raise ValueError("Nonfinite input or invalid FP16 scale")
@@ -105,9 +107,9 @@ class HipQuantizer:
         if codec == "q4":
             if self._q4 is None:
                 with os.add_dll_directory(str(Path(os.environ["HIP_PATH"]) / "bin")):
-                    self._q4_lib = ct.CDLL(str(self.encoder_dir / "qwen_mixed_probe.dll"))
+                    self._q4_lib = ct.CDLL(str(self.encoder_dir / codec_spec(codec).library))
                 self._q4 = hip_pack_q4(self._q4_lib)
-            flat = w.reshape(-1, 64)
+            flat = w.reshape(-1, codec_spec(codec).block_weights)
             return b"".join(
                 self._q4(flat[start : start + 16384]).tobytes() for start in range(0, len(flat), 16384)
             )
@@ -148,7 +150,7 @@ class HipQuantizer:
                 previous[1].close()
                 del self._sessions[cols]
             session = HipEncoder(
-                self.encoder_dir / "trellis_tiled.dll", cols, rows, self._levels, batch_size=n, circular=True
+                self.encoder_dir / codec_spec("h64").library, cols, rows, self._levels, batch_size=n, circular=True
             )
             self._sessions[cols] = (rows, session, n)
         session = self._sessions[cols][1]

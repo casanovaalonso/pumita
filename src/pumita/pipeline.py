@@ -16,19 +16,12 @@ from .core import (
 )
 from .policies import plan_precision
 from .provenance import BLOCK_FORMAT, encoder_receipt, validate_run
-from .quantizers import matrix_bytes
+from .quantizers import codec_spec, matrix_bytes, validate_scales
 from .storage import atomic, canonical, digest, fingerprint, read
 
 
 def _path(key, role):
     return f"layers/{key.layer}/{key.expert}/{role}.bin"
-
-
-def _check_scales(payload, codec, location):
-    stride = 18 if codec == "h64" else 34
-    scales = np.frombuffer(payload, dtype="<u2")[:: stride // 2]
-    if ((scales == 0) | (scales >= 0x7C00)).any():
-        raise ValueError(f"Invalid matrix at {location}: invalid FP16 scale")
 
 
 def _verify(root, spec, key, record, codecs):
@@ -55,7 +48,7 @@ def _verify(root, spec, key, record, codecs):
             raise ValueError(f"Invalid matrix at {rel}")
         # Bound host memory and check scales in the same pass as SHA-256.
         hasher = sha256()
-        stride = 18 if codec == "h64" else 34
+        stride = codec_spec(codec).block_bytes
         with path.open("rb") as stream:
             remaining = size
             while remaining:
@@ -64,7 +57,7 @@ def _verify(root, spec, key, record, codecs):
                 if len(chunk) != n:
                     raise ValueError(f"Invalid matrix at {rel}")
                 hasher.update(chunk)
-                _check_scales(chunk, codec, rel)
+                validate_scales(chunk, codec, rel)
                 remaining -= n
             if stream.read(1) or hasher.hexdigest() != m["sha256"]:
                 raise ValueError(f"Invalid matrix at {rel}")
@@ -160,8 +153,8 @@ def _save(spec, key, codecs, payloads, output):
     for role, codec, payload in zip(spec.roles, codecs, payloads, strict=True):
         if len(payload) != matrix_bytes(*spec.shape(role), codec):
             raise ValueError(f"Unexpected encoded size for {role}")
-        _check_scales(payload, codec, _path(key, role))
         rel = _path(key, role)
+        validate_scales(payload, codec, rel)
         path = output / rel
         if not path.resolve().is_relative_to(output.resolve()):
             raise ValueError(f"Path outside output at {rel}")

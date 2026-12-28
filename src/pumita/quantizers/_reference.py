@@ -4,13 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-
-def matrix_bytes(rows: int, cols: int, codec: str) -> int:
-    if type(rows) is not int or type(cols) is not int or rows < 1 or cols < 1 or cols % 64:
-        raise ValueError("Expected positive matrix dimensions with columns divisible by 64")
-    if codec not in ("h64", "q4"):
-        raise ValueError("Unknown codec: expected 'h64' or 'q4'")
-    return rows * (cols // 64) * (18 if codec == "h64" else 34)
+from ._codecs import codec_spec, matrix_bytes
 
 
 def load_levels(path: Path) -> np.ndarray:
@@ -49,7 +43,8 @@ def inverse_h64(y):
 
 def pack_q4_reference(x):
     """64 unrotated weights: FP16 positive scale and 32 signed-nibble bytes."""
-    a = np.asarray(x, dtype="<f4").reshape(-1, 64)
+    codec = codec_spec("q4")
+    a = np.asarray(x, dtype="<f4").reshape(-1, codec.block_weights)
     if not np.isfinite(a).all():
         raise ValueError("Nonfinite input")
     scales = np.maximum(-a.min(1) / 8, a.max(1) / 7)
@@ -58,19 +53,20 @@ def pack_q4_reference(x):
     if not np.isfinite(scales).all():
         raise ValueError("Unrepresentable scale")
     q = np.clip(np.rint(a / scales.astype("f")[:, None]), -8, 7).astype("i") + 8
-    out = np.empty((len(a), 34), "u1")
+    out = np.empty((len(a), codec.block_bytes), "u1")
     out[:, :2] = scales.view("u1").reshape(-1, 2)
     out[:, 2:] = q[:, ::2] | (q[:, 1::2] << 4)
     return out
 
 
 def unpack_q4(blocks):
-    if blocks.dtype != np.uint8 or blocks.ndim != 2 or blocks.shape[1] != 34:
+    codec = codec_spec("q4")
+    if blocks.dtype != np.uint8 or blocks.ndim != 2 or blocks.shape[1] != codec.block_bytes:
         raise ValueError("Invalid Q4 geometry")
     scales = blocks[:, :2].copy().view("<f2").astype("f")
     if not np.isfinite(scales).all() or (scales <= 0).any():
         raise ValueError("Bad Q4 scale")
-    q = np.empty((len(blocks), 64), "f")
+    q = np.empty((len(blocks), codec.block_weights), "f")
     q[:, ::2] = blocks[:, 2:] & 15
     q[:, 1::2] = blocks[:, 2:] >> 4
     return (q - 8) * scales
@@ -82,16 +78,17 @@ def decode_matrix(data: bytes, rows: int, cols: int, codec: str, table: Path) ->
     if not isinstance(data, bytes) or len(data) != expected:
         raise ValueError(f"Expected exactly {expected} raw matrix bytes")
     if codec == "q4":
-        return unpack_q4(np.frombuffer(data, "u1").reshape(-1, 34)).reshape(rows, cols)
+        return unpack_q4(np.frombuffer(data, "u1").reshape(-1, codec_spec(codec).block_bytes)).reshape(rows, cols)
     levels = load_levels(table)
     out = np.empty((rows, cols), dtype="f")
     # Bound temporary state and FP64 transform buffers for large expert matrices.
-    row_bytes = cols // 64 * 18
+    block = codec_spec(codec)
+    row_bytes = cols // block.block_weights * block.block_bytes
     chunk_rows = max(1, 8192 // (cols // 64))
     for start in range(0, rows, chunk_rows):
         stop = min(rows, start + chunk_rows)
         blocks = np.frombuffer(
             data, "u1", count=(stop - start) * row_bytes, offset=start * row_bytes
-        ).reshape(-1, 18)
+        ).reshape(-1, block.block_bytes)
         out[start:stop] = inverse_h64(circular_blocks(blocks, levels).reshape(stop - start, cols))
     return out

@@ -22,14 +22,14 @@ from fractions import Fraction
 from numbers import Integral, Real
 from typing import TYPE_CHECKING
 
+from ..quantizers import matrix_bytes
+
 if TYPE_CHECKING:
     from pumita.core import ExpertSpec, ModelSpec, QuantizationConfig
 
 __all__ = ["PrecisionPlan", "plan_precision"]
 
-_H64 = ("h64", "h64", "h64")
-_DOWN = ("h64", "h64", "q4")
-_Q4 = ("q4", "q4", "q4")
+_Q4_HEADER_BYTES = 16
 _POLICIES = ("uniform", "mixed-down", "mixed-expert", "explicit")
 
 
@@ -72,13 +72,15 @@ class PrecisionPlan:
 
     @property
     def payload_bytes(self) -> int:
-        blocks = self.spec.width * self.spec.mid // 64
         matrices = len(self.spec.roles) * self.spec.layers * self.spec.experts
-        return blocks * (18 * matrices + 16 * self.q4_matrices)
+        q4 = self.q4_matrices
+        h64_bytes = matrix_bytes(self.spec.mid, self.spec.width, "h64")
+        q4_bytes = matrix_bytes(self.spec.mid, self.spec.width, "q4")
+        return (matrices - q4) * h64_bytes + q4 * q4_bytes
 
     @property
     def header_bytes(self) -> int:
-        return 16 * self.q4_matrices
+        return _Q4_HEADER_BYTES * self.q4_matrices
 
     @property
     def expert_bytes(self) -> int:
@@ -95,7 +97,7 @@ class PrecisionPlan:
     def as_dict(self) -> dict:
         """Return a JSON-safe, independently auditable storage summary."""
         q4 = self.q4_matrices
-        blocks = self.spec.width * self.spec.mid // 64
+        shape = self.spec.mid, self.spec.width
         return {
             "policy": self.policy,
             "requested_bpw": self.requested_bpw,
@@ -108,7 +110,10 @@ class PrecisionPlan:
             "weight_count": self.weight_count,
             "q4_matrices": q4,
             "h64_matrices": len(self.spec.roles) * self.spec.layers * self.spec.experts - q4,
-            "matrix_bytes": {"h64": blocks * 18, "q4": blocks * 34 + 16},
+            "matrix_bytes": {
+                "h64": matrix_bytes(*shape, "h64"),
+                "q4": matrix_bytes(*shape, "q4") + _Q4_HEADER_BYTES,
+            },
             "down_quota_per_layer": self.down_quota,
             "full_quota_per_layer": self.full_quota,
             "target_excludes_headers": True,
@@ -222,15 +227,18 @@ def plan_precision(spec: ModelSpec, counts, config: QuantizationConfig) -> Preci
     if config.policy == "uniform":
         if target != Fraction(9, 4):
             raise ValueError("uniform supports only the 2.25 bpw H64 target")
-        codecs = _H64[-roles:]
+        codecs = ("h64",) * roles
         decisions = tuple(tuple(codecs for _ in range(spec.experts)) for _ in range(spec.layers))
         return PrecisionPlan(spec, config.policy, float(config.bpw), decisions, 0, 0)
     premium, full = _quotas(spec.experts, target, config.policy, roles)
+    low = ("h64",) * roles
+    down = tuple("q4" if role == "down" else "h64" for role in spec.roles)
+    high = ("q4",) * roles
     decisions = []
     for row in counts:
         ranked = sorted(range(spec.experts), key=lambda e: (-int(row[e]), e))
-        codecs = [_H64[-roles:]] * spec.experts
+        codecs = [low] * spec.experts
         for rank, expert in enumerate(ranked[:premium]):
-            codecs[expert] = (_Q4 if rank < full else _DOWN)[-roles:]
+            codecs[expert] = high if rank < full else down
         decisions.append(tuple(codecs))
     return PrecisionPlan(spec, config.policy, float(config.bpw), tuple(decisions), premium, full)
