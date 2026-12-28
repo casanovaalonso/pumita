@@ -1,8 +1,10 @@
 """Manage pinned official packs and explicitly trusted local Qwen4 packs."""
 
+import errno
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -21,6 +23,7 @@ from .qwen_hip_sdk import check_sdk
 
 PACKS = catalog.PACKS
 PACK_CHOICES = catalog.CHOICES
+LOOPBACK = "127.0.0.1"
 
 
 def local_record(value):
@@ -357,7 +360,26 @@ def add_commands(command):
             p.add_argument("--mode", choices=("integrity", "load", "regression"),
                            help="Check bytes, start the engine, or compare pinned IDs (default for packs)")
         if name in ("chat", "serve"):
-            p.add_argument("--port", type=int, default=8080)
+            p.add_argument("--port", type=int, default=8080, help="Local TCP port (default: 8080)")
+
+
+def _check_port(port):
+    """Mirror Caldera's bind policy before hashing weights. The server still owns the final bind."""
+    if not 1 <= port <= 65535:
+        raise ValueError("Expected a TCP port in 1..65535")
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            if os.name == "nt":
+                probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            else:
+                probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            probe.bind((LOOPBACK, port))
+    except OSError as exc:
+        reason = "already in use" if exc.errno == errno.EADDRINUSE else str(exc)
+        example = 8082 if port != 8082 else 8083
+        raise ValueError(
+            f"Cannot bind {LOOPBACK}:{port} ({reason}). Choose a free port, e.g. --port {example}."
+        ) from exc
 
 
 def _verified_model(cfg, name):
@@ -381,6 +403,8 @@ def _verified_model(cfg, name):
 def run(args):
     conf = home() / "config.json"
     cfg = load_config(conf)
+    if args.action in ("chat", "serve"):
+        _check_port(args.port)
     if args.action == "models":
         states = model_states(cfg)
         result = {
@@ -466,8 +490,6 @@ def run(args):
     reader.verify_digest(engine, cfg["engine_sha256"])
     reader.verify_digest(profile, reader.DIGESTS[reader.CONTROL])
     if args.action in ("chat", "serve"):
-        if not 1 <= args.port <= 65535:
-            raise ValueError("Expected a TCP port in 1..65535")
         command = [
             str(engine),
             "serve",
@@ -475,7 +497,7 @@ def run(args):
             "--python",
             sys.executable,
             "--host",
-            "127.0.0.1",
+            LOOPBACK,
             "--port",
             str(args.port),
             "--gpu",

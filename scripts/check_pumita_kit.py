@@ -45,6 +45,14 @@ def mock_chat(work, env, invoke):
                 time.sleep(0.2)
             else:
                 raise RuntimeError(f"Local mock server did not start. See {work.parent / 'mock.log'}")
+            cli = str(work / ".venv/Scripts/pumita.exe")
+            for action in ("chat", "serve"):
+                label = f"occupied-{action}"
+                invoke(label, [cli, action, "--port", port], expected=1, as_json=False)
+                error = (work.parent / f"{label}.err").read_bytes()
+                if f"127.0.0.1:{port}".encode() not in error or b"--port" not in error:
+                    raise ValueError(f"{action} did not explain how to recover from an occupied port")
+            # The original listener must still serve both turns after the failed launches.
             invoke("mock-chat", [python, "examples/chat.py", "--port", port], as_json=False)
         finally:
             if proc.poll() is None:

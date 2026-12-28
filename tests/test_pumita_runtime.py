@@ -1,3 +1,4 @@
+import errno
 import hashlib
 import io
 import os
@@ -160,17 +161,40 @@ class RuntimeTests(unittest.TestCase):
 
     def test_local_chat_and_serve_use_existing_launcher(self):
         model, _, _, launch = self.local_launcher()
+        self.enterContext(patch("socket.socket"))
         for action in ("chat", "serve"):
-            local.run(Namespace(action=action, pack=None, device=None, port=8080))
+            local.run(Namespace(action=action, pack=None, device=None, port=8083))
             command = launch.call_args.args[0]
             self.assertEqual(command[1:3], ["serve", str(model)])
             self.assertEqual(command[command.index("--host") + 1], "127.0.0.1")
+            self.assertEqual(command[command.index("--port") + 1], "8083")
             self.assertEqual(command[command.index("--alias") + 1], "qwen4")
             self.assertEqual("--open" in command, action == "chat")
             self.assertEqual(launch.call_args.kwargs["env"], {"test": "environment"})
 
+    def test_bad_port_fails_before_sdk_probe_or_weight_verification(self):
+        with (
+            patch.object(local, "hip_root", side_effect=AssertionError("unexpected SDK probe")),
+            patch.object(local, "_verified_model", side_effect=AssertionError("unexpected hash")),
+            patch("socket.socket") as make_socket,
+        ):
+            for action in ("serve", "chat"):
+                for port in (0, -1, 65536):
+                    with self.assertRaisesRegex(ValueError, "1..65535"):
+                        local.run(Namespace(action=action, port=port))
+            make_socket.assert_not_called()
+            probe = make_socket.return_value.__enter__.return_value
+            for action, code, message in (("chat", errno.EADDRINUSE, "in use"), ("serve", errno.EACCES, "denied")):
+                probe.bind.side_effect = OSError(code, message)
+                with self.assertRaisesRegex(ValueError, rf"8081.*{message}.*--port"):
+                    local.run(Namespace(action=action, port=8081))
+                probe.bind.assert_called_with(("127.0.0.1", 8081))
+                probe.connect.assert_not_called()
+            self.assertEqual(make_socket.return_value.__exit__.call_count, 2)
+
     def test_local_digest_checked_before_each_launch(self):
         model, _, select, launch = self.local_launcher()
+        self.enterContext(patch("socket.socket"))
         args = Namespace(action="serve", pack="local", device=None, port=8080)
         local.run(args)
         self.assertEqual(launch.call_count, 1)
