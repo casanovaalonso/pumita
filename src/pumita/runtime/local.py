@@ -15,6 +15,7 @@ from urllib.request import Request, urlopen
 from ..storage import atomic, canonical, digest, read
 from . import catalog
 from . import serve_qwen_h64 as reader
+from ._download_progress import DownloadProgress
 from .qwen_h64_smoke import smoke
 from .qwen_hip_sdk import check_sdk
 
@@ -181,9 +182,10 @@ def download(name, dest, *, offline=False):
         atomic(journal, canonical(dict(schema="pumita-download-v1", identity=identity, status=status,
                                        received=part.stat().st_size if part.exists() else 0)))
 
+    if offset < size and shutil.disk_usage(dest.parent).free < size - offset:
+        raise ValueError(f"Not enough space to download {size - offset} bytes")
+    progress = DownloadProgress(identity["model"], size, offset)
     if offset < size:
-        if shutil.disk_usage(dest.parent).free < size - offset:
-            raise ValueError(f"Not enough space to download {size - offset} bytes")
         record("downloading")
         req = Request(identity["url"], headers={"Range": f"bytes={offset}-"} if offset else {})
         try:
@@ -200,20 +202,31 @@ def download(name, dest, *, offline=False):
                         if stream.tell() + len(data) > size:
                             raise ValueError("Model exceeds published size")
                         stream.write(data)
-        except HTTPException as exc:
+                        progress.update(stream.tell())
+        except (HTTPException, OSError, KeyboardInterrupt) as exc:
             record("interrupted")
-            raise ValueError(f"Transfer interrupted. Resume the same model. Preserved {part}") from exc
-        except (OSError, ValueError):
+            progress.interrupted()
+            cause = "Ctrl+C" if isinstance(exc, KeyboardInterrupt) else str(exc)
+            saved = f" Partial file: {part}." if part.exists() else ""
+            raise ValueError(
+                f"Transfer interrupted ({cause}).{saved} Retry install {identity['model']} to resume."
+            ) from exc
+        except ValueError:
             record("interrupted")
+            progress.interrupted()
             raise
     if part.stat().st_size != size:
         record("interrupted")
-        raise ValueError(f"Download incomplete; resume the same model. Preserved {part}")
+        progress.interrupted()
+        raise ValueError(f"Download incomplete. Preserved {part}. Retry install {identity['model']} to resume.")
+    progress.verifying()
     if digest(part) != sha:
         record("failed_hash")
+        progress.invalid()
         raise ValueError(f"Download failed size or hash verification. Inspect {part}")
     record("verified")
     part.rename(dest)
+    progress.finish()
     return dest
 
 
