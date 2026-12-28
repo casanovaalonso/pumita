@@ -1,6 +1,6 @@
 # Run Qwen4 with Pumita on Windows
 
-[Choose a pack](../README.md#choose-one-model) · [Build once](#prepare-the-build) · [Download](#download-one-pack) · [Verify](#select-the-physical-gpu-and-verify) · [Chat](#chat-over-http) · [Restart](#restart-in-a-new-terminal)
+[Choose a pack](../README.md#choose-one-model) · [Build once](#prepare-the-build) · [Download or reuse](#download-one-pack) · [Verify](#select-the-physical-gpu-and-verify) · [Chat](#chat-over-http) · [Restart](#restart-in-a-new-terminal)
 
 One Caldera build serves either **Pumita 2.25 (uniform H64)** (25.32 GB) or **Pumita 2.75 (mixed D275)**
 (27.34 GB). Both are self-contained `.basalt` model files. Running one
@@ -15,15 +15,15 @@ Allow space for the SDK, build tree, one pack and download cache on an SSD.
 
 ## Existing installations
 
-The two Pumita releases preserve the original bytes. Choose by layout.
-The launcher checks the contents, so you can keep the old file and set
-`$model` to its absolute path. Alternatively rename the file locally to
-match the guide. Skip the download if you already have the matching file.
+Each Pumita release has the same bytes as its original file. Keep the
+filename and location you already use. After building the reader, run
+[the pack selection block](#download-one-pack) with the matching `$pack`
+and the full path in `$existing`. Both packs use the control profile here.
 
-| Previous filename | Current filename | Launcher |
+| Previous filename | Current filename | PowerShell selection |
 | --- | --- | --- |
-| `Qwen4-35B-A3B-Trellis-H64.basalt` | [`Qwen4-35B-A3B-Pumita-2.25bpw.basalt`](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw) | `--pack uniform` |
-| `Qwen4-H64-Mixed-3x275.basalt` | [`Qwen4-35B-A3B-Pumita-2.75bpw.basalt`](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw) | `--pack d275 --control` |
+| `Qwen4-35B-A3B-Trellis-H64.basalt` | [`Qwen4-35B-A3B-Pumita-2.25bpw.basalt`](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw) | `$pack = 'uniform'` |
+| `Qwen4-H64-Mixed-3x275.basalt` | [`Qwen4-35B-A3B-Pumita-2.75bpw.basalt`](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw) | `$pack = 'd275'` |
 
 The [original downloads](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Trellis-H64-Caldera/tree/main) remain available for pinned
 workflows. If your clone points to the former GitHub repository, run
@@ -51,7 +51,7 @@ The optional checkout lines reproduce those revisions.
 
 ```powershell
 git clone https://github.com/casanovaalonso/pumita.git
-if ($LASTEXITCODE) { throw 'Quantizame clone failed' }
+if ($LASTEXITCODE) { throw 'Pumita clone failed' }
 git clone https://github.com/casanovaalonso/caldera.git
 if ($LASTEXITCODE) { throw 'Caldera clone failed' }
 Set-Location pumita
@@ -85,14 +85,19 @@ parity. See the [detailed build guide](../experiments/trellis_hip/QWEN_H64_WINDO
 
 ## Download one pack
 
-[Install the Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/en/guides/cli)
-in this environment and choose **one** value for `$pack`:
+Edit the first two lines and run the whole block in the build shell.
+Choose `uniform` for 2.25 or `d275` for 2.75.
+
+- For a new download, leave `$existing` empty. The block installs the
+  [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/en/guides/cli)
+  and downloads the selected file into `weights`.
+- If you already downloaded the file from Hugging Face, set `$existing`
+  to its full path, for example `$existing = 'D:\Models\Qwen4-H64-Mixed-3x275.basalt'`
+  for `d275`. This checks the file in place without installing the CLI or downloading it again.
 
 ```powershell
-& $python -m pip install -U huggingface_hub
-if ($LASTEXITCODE) { throw 'Hugging Face CLI installation failed' }
-$hf = (Resolve-Path .venv/Scripts/hf.exe).Path
-$pack = 'd275' # or 'uniform'
+$pack = 'd275' # 'uniform' for 2.25, 'd275' for 2.75
+$existing = '' # Full path to an existing .basalt file, or empty to download
 if ($pack -eq 'd275') {
     $repo = 'casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw'
     $revision = '9e708489955a6a05e8de3a15028e3c99ff9ecf8a'
@@ -104,14 +109,21 @@ if ($pack -eq 'd275') {
     $file = 'Qwen4-35B-A3B-Pumita-2.25bpw.basalt'
     $expected = '26538914d9144684534b92e4fcd90d4316690e596d0ac90277bbbb3e4eb734f3'
 } else { throw 'Choose d275 or uniform' }
-& $hf download $repo $file --revision $revision --local-dir ./weights
-if ($LASTEXITCODE) { throw 'Download failed' }
-$model = (Resolve-Path (Join-Path 'weights' $file)).Path
-if ((Get-FileHash -Algorithm SHA256 $model).Hash -ne $expected) { throw 'Pack hash mismatch' }
+if ($existing) {
+    $model = (Resolve-Path -LiteralPath $existing -ErrorAction Stop).Path
+} else {
+    & $python -m pip install -U huggingface_hub
+    if ($LASTEXITCODE) { throw 'Hugging Face CLI installation failed' }
+    $hf = (Resolve-Path .venv/Scripts/hf.exe -ErrorAction Stop).Path
+    & $hf download $repo $file --revision $revision --local-dir ./weights
+    if ($LASTEXITCODE) { throw 'Download failed' }
+    $model = (Resolve-Path -LiteralPath (Join-Path 'weights' $file) -ErrorAction Stop).Path
+}
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $model -ErrorAction Stop).Hash -ne $expected) { throw 'Pack hash mismatch' }
+Write-Output $model
 ```
 
-The SHA-256 check reads the whole file. It identifies the official pack;
-keep the selected file and do not download the other one unless you need it.
+The SHA-256 check reads the whole file. Keep the printed path for restarts.
 
 ## Select the physical GPU and verify
 
@@ -182,16 +194,19 @@ for additional options.
 
 ## Restart in a new terminal
 
-From the Pumita directory, choose the same filename and physical
-device as before. The SDK and dependencies are already installed.
+From the Pumita directory, set `$path` to the verified path printed during
+[pack selection](#download-one-pack), including the original filename if
+you reused a download. Set the same physical HIP ordinal as before.
+The SDK and dependencies are already installed.
 
 ```powershell
+$path = 'weights/Qwen4-35B-A3B-Pumita-2.75bpw.basalt' # Replace with your verified path
+$env:HIP_VISIBLE_DEVICES = '0' # Your physical HIP ordinal
+$model = (Resolve-Path -LiteralPath $path -ErrorAction Stop).Path
 $python = (Resolve-Path .venv/Scripts/python.exe).Path
 $env:HIP_PATH = (& $python -B -m rocm_sdk path --root).Trim()
 $env:PATH = "$env:HIP_PATH/bin;$env:HIP_PATH/lib/llvm/bin;$env:PATH"
-$env:HIP_VISIBLE_DEVICES = '0' # Your physical HIP ordinal
 $c = (Resolve-Path ../caldera).Path
-$model = (Resolve-Path weights/Qwen4-35B-A3B-Pumita-2.75bpw.basalt).Path # Or weights/Qwen4-35B-A3B-Pumita-2.25bpw.basalt
 $experts = (Resolve-Path "$c/data/profiles/qwen4exp-40x256.prof").Path
 & "$c/bin/basalt.exe" serve $model --python $python --host 127.0.0.1 --port 8080 --gpu 0 --expert-profile $experts --max-context 1024 --prefill 256 --prompt-cache 0 --spec 0 --ple-io direct --alias qwen4
 ```
