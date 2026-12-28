@@ -1,5 +1,7 @@
 # Trellis path search and channel scale fitting on Radeon
 
+> Historical instructions. Use the [archived checkout](../../docs/legacy-experiments.md) at `0e77b86` for the scripts on this page.
+
 On the 256 routed experts of **Qwen4-35B-A3B Q4_K_M, layer 33**, the
 best result compatible with our existing block reader was **19.94%**
 relative output error in **9.40 s**. It beat beam width 32 on all 24

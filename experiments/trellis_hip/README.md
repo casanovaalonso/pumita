@@ -1,4 +1,7 @@
-# Pumita and Trellis on AMD HIP
+# Historical Pumita and Trellis experiments on AMD HIP
+
+For current use, follow the [Windows kit](../../docs/pumita-windows.md).
+The [archive guide](../../docs/legacy-experiments.md) identifies the original scripts.
 
 **[Run H64 or D275 on Windows](../../docs/qwen4-amd-windows.md)** ·
 [Build and validate](QWEN_H64_WINDOWS.md) · [Quantize a mixed pack](QWEN_H64_MIXED.md) ·

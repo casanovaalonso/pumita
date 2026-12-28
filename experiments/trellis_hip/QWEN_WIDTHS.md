@@ -1,5 +1,7 @@
 # Qwen4 layer 33 on HIP
 
+> Historical instructions. Use the [archived checkout](../../docs/legacy-experiments.md) at `0e77b86` for the scripts on this page.
+
 [Original comparison and input protocol](QWEN_LAYER.md) · [Width sweep](../../results/trellis-amd/qwen4-layer33-widths.json) · [PAIR1 device measurements](../../results/trellis-amd/qwen4-layer33-device.json)
 
 ## Decision

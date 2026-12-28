@@ -1,5 +1,7 @@
 # Three Ember MoE layers on Radeon RX 9070 XT
 
+> Historical instructions. Use the [archived checkout](../../docs/legacy-experiments.md) at `0e77b86` for the scripts on this page.
+
 The test replays the same 262,144 calibration tokens through a truncated
 Ember prefix. The model has no LM head and stops at the third routed FFN
 input. Blocks 1–3 contribute 96 routed experts, 288 projections and 192

@@ -1,5 +1,7 @@
 # Running the Sushi PAIR1 encoder on Windows
 
+> Historical instructions. Use the [archived checkout](../../../docs/legacy-experiments.md) at `0e77b86` for the scripts on this page.
+
 This driver calls Sushi's [CPU tensor quantizer](https://github.com/beamivalice/sushi/blob/28daacddf390e6a8be8b6a2a53c8b18a101247b7/src/bento/codecs/quantize.zig#L2098-L2138)
 on one matrix and its normalized input Hessian. It writes one raw tensor
 payload. The caller owns calibration, expert selection and model packaging.
@@ -88,7 +90,7 @@ writing a line ending in `quant_us=<integer>` to stderr. This duration covers
 the quantizer, including its allocations and any callback transfers.
 File I/O, weight transposition, and external calibration are excluded.
 Close stdin to finish. A bad job terminates the process with a nonzero exit.
-See [qwen_sushi.py](../qwen_sushi.py) for a streaming caller.
+See `experiments/trellis_hip/qwen_sushi.py` in the archived checkout for a streaming caller.
 
 ## Scope and attribution
 

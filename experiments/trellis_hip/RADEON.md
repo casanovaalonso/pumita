@@ -1,5 +1,7 @@
 # Profiling HIP on Radeon RX 9070 XT under Windows
 
+> Historical instructions. Use the [archived checkout](../../docs/legacy-experiments.md) at `0e77b86` for the scripts on this page.
+
 The most useful finding was that the search kernel can already fill all
 16 wave slots per SIMD. The occupancy estimate from HIP 6.4 was too
 conservative for this case. Change the launch geometry only after measuring

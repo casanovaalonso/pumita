@@ -1,5 +1,7 @@
 # Independent matrix batches on HIP
 
+> Historical instructions. Use the [archived checkout](../../docs/legacy-experiments.md) at `0e77b86` for the scripts on this page.
+
 The experimental tiled backend processes up to 32 equally shaped matrices
 in one set of kernel launches. Each matrix has its own FP64 second moment,
 damping, Cholesky factor, feedback and Trellis paths. GPU workgroups can

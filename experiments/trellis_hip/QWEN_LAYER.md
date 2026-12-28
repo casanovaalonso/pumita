@@ -1,5 +1,7 @@
 # Qwen4 35B routed expert comparison
 
+> Historical instructions. Use the [archived checkout](../../docs/legacy-experiments.md) at `0e77b86` for the scripts on this page.
+
 This is a layer experiment on a Radeon RX 9070 XT under Windows x64, HIP
 SDK 6.4 and gfx1201. Both encoders start from the same **Qwen4-35B-A3B
 Q4_K_M** GGUF. The experiment covers every routed gate, up and down matrix

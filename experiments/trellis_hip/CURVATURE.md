@@ -1,5 +1,7 @@
 # Ember feedback order and curvature preparation
 
+> Historical instructions. Use the [archived checkout](../../docs/legacy-experiments.md) at `0e77b86` for the scripts on this page.
+
 These are block 1 calibration measurements on the RX 9070 XT, Windows,
 HIP SDK 6.4. They cover 32 routed experts, 96 projection matrices and
 786,432 packed blocks. No inference or held-out evaluation was performed.
