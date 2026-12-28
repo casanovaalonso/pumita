@@ -36,5 +36,9 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $py -I -m ruff check --isolated --select F,E9,I src/pumita (Get-ChildItem tests/test_pumita*.py).FullName
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -I -m ruff check --isolated --select F,E9,I scripts/bundle_pumita.py scripts/check_pumita_kit.py tests/test_bundle_pumita.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -I -m unittest discover -s tests -p test_bundle_pumita.py -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $py -I scripts/check_pumita.py
           exit $LASTEXITCODE

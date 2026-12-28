@@ -22,6 +22,9 @@ tests/reference/fit_grid.py text eol=lf
 *.bin binary
 *.f32le binary
 src/pumita/** text eol=lf
+# Match the native build receipt across Windows checkouts and source archives.
+scripts/build_pumita.ps1 text eol=crlf
+native/hip/build_qwen_caldera.py text eol=crlf
 requirements/pumita-chat-win.lock text eol=lf
 *.pt binary
 *.xor.z binary
