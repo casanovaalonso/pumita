@@ -1,6 +1,5 @@
 """Split tokenized English shards by connected URL/repository/text components."""
 import argparse
-from hashlib import sha256
 import json
 from pathlib import Path
 import re

@@ -6,7 +6,6 @@ import shutil
 import subprocess
 import sys
 import time
-from pathlib import Path
 import numpy as np
 from scale_eval import BASE, RUN, ROOT, ENGLISH, verified_dev, start
 from eval28 import validate, evaluate, save, digest, sha, verify_record, read_record, evaluation_metrics

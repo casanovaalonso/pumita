@@ -7,7 +7,7 @@ import time
 import numpy as np
 from capture28 import ROOT,MODEL,MOE,GPU,ENGLISH,sha
 from resident import Resident,BATCH,LENGTH
-from scale_eval import BASE,PIN,verified_dev
+from scale_eval import BASE,verified_dev
 from eval28 import digest,validate,save
 
 

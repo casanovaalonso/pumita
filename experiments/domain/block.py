@@ -1,5 +1,5 @@
 """Fixed-route B4 with all ten experts and all shared weights kept in the comparison."""
-import hashlib, json, time, sys
+import hashlib, json, sys
 import torch
 from .trace import Model,load,OUT,save,arch,codecs,DEVICE,BUILD,P
 from .moments import pilots

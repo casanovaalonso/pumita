@@ -8,7 +8,6 @@ before the last content token. Exclude terminal EOS from sequence metrics.
 """
 from collections import Counter
 import json
-from pathlib import Path
 from statistics import median
 import struct
 from types import SimpleNamespace

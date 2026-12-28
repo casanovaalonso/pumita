@@ -4,7 +4,7 @@ import json
 import os
 import numpy as np
 from safetensors import safe_open
-from bench_native_formats import ROOT, LIB, Q, P, I, bind, native, rotate, unpack, gguf
+from bench_native_formats import ROOT, LIB, Q, P, bind, native, rotate, unpack, gguf
 from qwen3_trellis import encode, encode_q2k, init_device, levels
 
 

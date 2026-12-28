@@ -1,8 +1,7 @@
 """Paired confidence intervals and an incremental self-contained local report."""
 from collections import Counter
-import math
 import numpy as np
-from eval28 import evaluation_metrics, paired, aggregate, save
+from eval28 import evaluation_metrics, paired, aggregate
 from ldlq_runtime import RUN, read
 
 

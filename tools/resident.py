@@ -1,6 +1,6 @@
 """Layer-major calibration using the same Vulkan math as Engine.step."""
 import numpy as np
-from vk_engine import Engine, BLOCKS, MOE, load_into, expand, STAGING
+from vk_engine import Engine, BLOCKS, MOE, load_into, expand
 from capture28 import GPU,MODEL
 
 LENGTH=385

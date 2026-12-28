@@ -1,9 +1,9 @@
 """Independent state decoding, Vulkan dot products and fixed-route layer diagnostics."""
 import numpy as np
-from capture28 import GPU, MODEL, MOE, ROOT
+from capture28 import GPU, MODEL, MOE
 from eval28 import save
 from vk_engine import Device
-from ldlq_runtime import RECORD, RUN, LDLQEngine, TABLE, read, sha
+from ldlq_runtime import RECORD, RUN, LDLQEngine, TABLE, sha
 
 N = 4096*768
 

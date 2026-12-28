@@ -5,7 +5,6 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from statistics import median
-from time import perf_counter as clock
 
 import numpy as np
 from hip_resident import hashes, resident

@@ -2,9 +2,9 @@
 import argparse
 import json
 import time
-from pathlib import Path
 import numpy as np
 import torch
+from trellis_transforms import apply_gain as scale_codes, unrotate
 import torch.nn.functional as F
 from qwen4_reference import ROOT, TRACE, LAYERS, read, routes
 from qwen3_trellis import levels, init_device
@@ -17,25 +17,8 @@ NULL, SELECT, TRAIN, TOTAL = 4096,8192,16384,22528
 E,K,H,D = 256,8,512,2048
 
 
-def unrotate(x):
-    r,n = x.shape
-    for k in (1,2,4,8,16,32):
-        a,b = x.reshape(-1,2,k).unbind(1)
-        x = torch.stack((a+b,a-b),1)
-    j = torch.arange(1,n+1,device=x.device,dtype=torch.long)
-    s = 1.-2.*((((j*2654435761)^(j*j*2246822519))>>31)&1).float()
-    return x.view(r,-1,64).transpose(1,2).reshape(r,n)*s*.125
-
-
 def decode(raw,table,cols):
     return unpack(raw.reshape(-1,18),table).view(-1,cols)
-
-
-def scale_codes(data,gain):
-    d = data.reshape(len(gain),-1,18).copy()
-    s = d[:,:,:2].copy().view('<f2').astype('f4')
-    d[:,:,:2] = (s*gain[:,None,None]).astype('<f2').view('u1')
-    return d.reshape(data.shape)
 
 
 def project_null(error,cal):

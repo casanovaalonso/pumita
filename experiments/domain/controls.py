@@ -1,5 +1,5 @@
 """Post-hoc Spanish and diagnostic controls. Restore all methods from portable patches."""
-import hashlib,zlib,math
+import hashlib,zlib
 from .audit import xor
 from .evaluate import Bank,reset,loss,Tekken,Engine,MODEL,OUT,save
 from .report import METHODS,load,paired

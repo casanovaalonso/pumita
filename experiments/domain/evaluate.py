@@ -1,5 +1,5 @@
 """B5. Evaluate unmodified and substituted records using the same Vulkan session."""
-import sys,json,time,math,hashlib
+import sys,json,time,hashlib
 import numpy as np
 from .trace import ROOT,OUT,MODEL,documents,save
 from .block import record

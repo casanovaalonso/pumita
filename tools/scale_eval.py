@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from capture28 import ENGLISH, ROOT, GPU, MODEL, sha, documents
+from capture28 import ENGLISH, ROOT, GPU, MODEL, sha
 from eval28 import validate,evaluate,paired,save,digest,read_record,verify_record
 from coverage28 import coverage
 

@@ -1,7 +1,7 @@
 """Compare the fork's dense Trellis2 operation to an independent CPU decode."""
 import ctypes as C
 import numpy as np
-from bench_native_formats import ROOT, LIB, Q, P, I, bind, native, rotate, unpack
+from bench_native_formats import ROOT, LIB, Q, P, bind, native, rotate, unpack
 
 
 def check():
