@@ -1,6 +1,9 @@
-# Third-party notices for the experimental AMD core and reader
+# Pumita and third-party notices
 
-This source distribution includes the notices pinned in [sources.lock.json](deps/sources.lock.json). Model weights, datasets and runtime binaries are external. No project-wide license is assigned by these notices.
+Pumita's original code is available under the [MIT License](LICENSE).
+Third-party code retains its own licenses and notices, including the sources
+listed in [sources.lock.json](deps/sources.lock.json). Model weights, datasets
+and external runtimes are distributed under their respective terms.
 
 ## llama.cpp and ggml
 

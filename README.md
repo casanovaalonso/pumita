@@ -82,5 +82,12 @@ longer contexts and concurrent requests need their own checks.
 | Revisit other models and backends | [GGUF, Vulkan, Qwen3 and Ember archive](docs/legacy-experiments.md) · [HIP research](experiments/trellis_hip/README.md) |
 
 The root `quantize.py` and `quantize.cmd` belong to the older GGUF workflow.
-Use the HIP guides above for these two releases. See [third-party notices](THIRD_PARTY_NOTICES.md)
-for attribution and the [pack license](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw/blob/main/LICENSE).
+Use the HIP guides above for these two releases.
+
+## License
+
+Pumita's original code uses the [MIT License](LICENSE). See the
+[third-party notices](THIRD_PARTY_NOTICES.md) for other components.
+The [2.25](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw/blob/main/LICENSE)
+and [2.75](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw/blob/main/LICENSE)
+Qwen4 model packs use Apache 2.0.
