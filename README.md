@@ -9,6 +9,10 @@ formats with the same HIP build and serves a local chat API.
 [Pumita 2.25 files](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw) · [Pumita 2.75 files](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw) ·
 [Decode benchmarks](experiments/trellis_hip/QWEN_SPEC.md) · [Quality measurements](experiments/trellis_hip/QWEN_D275.md#development-measurements)
 
+**[Download and run calibrated MTP](docs/qwen4-mtp.md)** · Choose this
+instead of the standard pack below for the 195.23 / 208.51 tok/s setup.
+The model and draft experts are prebuilt for both versions.
+
 ## Choose one model
 
 | Pack | Routed bits/weight | File size | When to choose it |
@@ -66,7 +70,8 @@ Use `--spec 4 --drafter mtp --mtp-max-t 4 --suffix-draft 0` for this
 test. Both downloads already contain a drafter. Rebuilding the MTP
 layer from Qwen BF16 and loading a separately calibrated H64 bank
 gave **195.23** and **208.51 tok/s** respectively in the same check.
-Those experimental weights are separate from the published packs.
+The [ready-to-run MTP downloads](docs/qwen4-mtp.md)
+include the complete rebuilt model and a separate 216 MiB bank.
 See [commands, hashes, acceptance and held-out results](experiments/trellis_hip/QWEN_MTP.md).
 
 ### Earlier five-task measurements before the serial MTP fix

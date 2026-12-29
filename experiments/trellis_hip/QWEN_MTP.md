@@ -5,6 +5,15 @@ shares H64 weights across pairs of rows and uses the preceding draft's
 residual for subsequent serial proposals on HIP. The two Hugging Face
 downloads work with this reader as they are.
 
+## Download the calibrated weights
+
+[Choose the 2.25 or 2.75 pair and run it directly](../../docs/qwen4-mtp.md).
+Each Hugging Face repository now has an `mtp/` directory with a complete
+rebuilt model and the same calibrated bank. For the embedded Q2_0 row,
+use the rebuilt model alone with `--rebuilt --mode q2`. For calibrated
+H64 use `--rebuilt --mode cal --bank ./weights/mtp/cal.bin`. The conversion
+and calibration instructions below are for reproducing the weights.
+
 ## Results with the release reader
 
 Windows 11, RX 9070 XT 16 GiB, HIP 7.2.1, FP16 KV, context 1,024,

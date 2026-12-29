@@ -1,5 +1,8 @@
 # Run Qwen4 with Pumita on Windows
 
+[Calibrated MTP is available prebuilt for both packs](qwen4-mtp.md).
+Use the same reader build for either variant.
+
 [Choose a pack](../README.md#choose-one-model) · [Build once](#prepare-the-build) · [Download or reuse](#download-one-pack) · [Verify](#select-the-physical-gpu-and-verify) · [Chat](#chat-over-http) · [Restart](#restart-in-a-new-terminal)
 
 One Caldera build serves either **Pumita 2.25 (uniform H64)** (25.32 GB) or **Pumita 2.75 (mixed D275)**
@@ -82,6 +85,10 @@ Confirm `AUTO -> 4 for gfx1201` in the configure log. The script selects HIP, gf
 beside the executables, checks imports, runs CPU checks and records hashes.
 Use a new build tree when changing SDK or source. It does not prove GPU
 parity. See the [detailed build guide](../experiments/trellis_hip/QWEN_H64_WINDOWS.md).
+
+**For calibrated MTP**, switch now to the [two-file download and chat instructions](qwen4-mtp.md#download-one-pair).
+The standard download, smoke and restart commands below pin the original
+model files. You only need one variant.
 
 ## Download one pack
 
