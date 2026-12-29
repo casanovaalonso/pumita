@@ -64,6 +64,12 @@ all output IDs within each pack. Including prefill, MTP delivered
 The fixed-length test below contains repeated output and overstates
 the MTP gain for this workload.
 
+A [separate MTP comparison](experiments/trellis_hip/QWEN_LIVE.md#reusing-h64-weights-across-two-tokens)
+tested an updated Caldera kernel that shares H64 weights across pairs
+of tokens routed to the same expert. With matching outputs it raised
+2.25 from 123.90 to **140.96 tok/s** and 2.75 from 135.46 to
+**145.86 tok/s**. The build in the table above predates this change.
+
 ### Fixed-length regression on RX 9070 XT
 
 Qwen4-35B-A3B on Windows 11, RX 9070 XT (gfx1201, 16 GiB), 32 GiB RAM,

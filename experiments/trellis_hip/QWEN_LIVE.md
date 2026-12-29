@@ -48,6 +48,32 @@ the window count). The packs also produced different answers on four
 tasks. This comparison cannot isolate the effect of replacing some H64
 projections with Q4.
 
+## Reusing H64 weights across two tokens
+
+With MTP enabled on both builds, the paired reader in Caldera `e30671867a`
+decodes a weight once for two entries of the same expert. This is a
+**separate** A B B A A B comparison against the same original binary.
+The control was measured again to isolate the kernel change. Each
+launch reproduced its pack's original greedy IDs and draft counters.
+
+| Pack | Original MTP | Paired H64 MTP | Gain, tok/s | Change |
+| --- | ---: | ---: | ---: | ---: |
+| Pumita 2.25 | 123.90 | **140.96** | +17.06 | +13.8% |
+| Pumita 2.75 | 135.46 | **145.86** | +10.40 | +7.7% |
+
+| Pack | Build | Stream tok/s by launch | Median | Native | Visible incl. prefill |
+| --- | --- | --- | ---: | ---: | ---: |
+| 2.25 | Control | 123.87 / 123.90 / 123.96 | 123.90 | 124.40 | 86.07 |
+| 2.25 | Pair | 140.91 / 140.96 / 141.12 | 140.96 | 141.32 | 95.76 |
+| 2.75 | Control | 135.17 / 135.46 / 136.23 | 135.46 | 135.87 | 75.06 |
+| 2.75 | Pair | 145.82 / 145.86 / 147.15 | 145.86 | 146.18 | 79.10 |
+
+See the per-process [uniform](../../results/qwen4-caldera/live-reuse-uniform.json)
+and [mixed](../../results/qwen4-caldera/live-reuse-d275.json) results.
+D275 uses Q4 for some projections. Only H64 projections share weights.
+Within these two builds the microbenchmark and end-to-end evaluation
+both favor pairing. The sample covers five prompts and one device.
+
 ## What the rates measure
 
 The [upstream evaluation](https://github.com/hibobmaster/9070XT-Qwen4-35B-A3B-EXL3/blob/f8f0ee4/src/server/qwen4_server.cpp)

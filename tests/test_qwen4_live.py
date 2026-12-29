@@ -1,6 +1,8 @@
 """CPU replay of the five-task timing protocol."""
 from hashlib import sha256
 from io import BytesIO
+import json
+from statistics import median
 from pathlib import Path
 import sys
 import unittest
@@ -11,6 +13,36 @@ import qwen4_live as live
 
 
 class LiveTests(unittest.TestCase):
+    def test_saved_build_comparisons(self):
+        results = live.FIXTURE.parents[2] / "results/qwen4-caldera"
+        for pack in ("uniform", "d275"):
+            expected = None
+            control = None
+            for prefix in ("live-", "live-reuse-"):
+                data = json.loads((results / f"{prefix}{pack}.json").read_text())
+                self.assertEqual(data["pack"], pack)
+                self.assertEqual(data["prompts_sha256"], sha256(live.FIXTURE.read_text().encode()).hexdigest())
+                self.assertTrue(data["identical"])
+                self.assertEqual([r["leg"] for r in data["runs"]], ["A1", "B1", "B2", "A2", "A3", "B3"])
+                for run in data["runs"]:
+                    rows = run["measured"]
+                    self.assertEqual([r["name"] for r in rows], [name for name, _, _ in live.cases()])
+                    hashes = [r["sha256"] for r in rows]
+                    expected = expected or hashes
+                    self.assertEqual(hashes, expected)
+                    pair = prefix == "live-reuse-"
+                    control = control or run["engine_sha256"]
+                    self.assertEqual(run["engine_sha256"] != control, pair and run["leg"][0] == "B")
+                    self.assertEqual(run["spec"], 8 if pair or run["leg"][0] == "B" else 0)
+                    self.assertEqual(run["timed"], sum(r["visible"] - 1 for r in rows))
+                    self.assertAlmostEqual(run["stream_tps"], 1000 * run["timed"] / sum(r["stream_ms"] for r in rows))
+                    self.assertAlmostEqual(run["native_tps"], 1000 * sum(r["tokens"] for r in rows)
+                                           / sum(r["decode_ms"] for r in rows))
+                for arm in "AB":
+                    for key in ("stream_tps", "native_tps"):
+                        values = [r[key] for r in data["runs"] if r["leg"].startswith(arm)]
+                        self.assertEqual(data["median"][arm][key], median(values))
+
     def test_upstream_fixture(self):
         self.assertEqual(len(list(live.cases())), 5)
         self.assertEqual(sha256(live.FIXTURE.read_text().encode()).hexdigest(),
