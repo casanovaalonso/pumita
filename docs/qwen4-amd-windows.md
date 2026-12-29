@@ -178,6 +178,12 @@ $env:HIP_VISIBLE_DEVICES = $physical
 & $engine serve $model --python $python --host 127.0.0.1 --port 8080 --gpu 0 --expert-profile $experts --max-context 1024 --prefill 256 --prompt-cache 0 --spec 0 --ple-io direct --alias qwen4
 ```
 
+To try speculative decoding, replace `--spec 0` in the server command
+with `--spec 8 --drafter mtp`. Both packs include the draft weights.
+Specify the drafter explicitly. Using `--spec 8` alone selects DFlash 2
+on this setup, which changed greedy output in the [paired benchmark](../experiments/trellis_hip/QWEN_SPEC.md).
+Keep the regression command unchanged.
+
 Wait for `weights  loaded`. Open [the local interface](http://127.0.0.1:8080/)
 or send a request from a **second PowerShell** on this PC:
 

@@ -50,6 +50,10 @@ use [HTTP chat](../../docs/qwen4-amd-windows.md#chat-over-http).
 
 ## Development measurements
 
+For the [paired speculative decoding test](QWEN_SPEC.md), both packs use
+the four prefixes below and direct PLE reads. The earlier measurements in
+this section all used `--spec 0`.
+
 Windows x64, one Radeon RX 9070 XT 16 GiB, 32 GiB host RAM, HIP 7.2.1.
 [Recorded timings and hashes](../../results/qwen4-caldera/d275.json)
 identify the binary and the packs. The benchmark executable was built

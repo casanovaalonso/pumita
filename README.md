@@ -7,7 +7,7 @@ formats with the same HIP build and serves a local chat API.
 
 **[Install and chat on Windows](docs/qwen4-amd-windows.md)** ·
 [Pumita 2.25 files](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw) · [Pumita 2.75 files](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw) ·
-[Measurements and limitations](experiments/trellis_hip/QWEN_D275.md#development-measurements)
+[Decode benchmarks](experiments/trellis_hip/QWEN_SPEC.md) · [Quality measurements](experiments/trellis_hip/QWEN_D275.md#development-measurements)
 
 ## Choose one model
 
@@ -49,7 +49,34 @@ open these H64 packs.
 
 ## What we measured
 
-Windows x64, RX 9070 XT (16 GiB), 32 GiB host RAM, ROCm/HIP 7.2.1.
+### Decode speed on RX 9070 XT
+
+Qwen4-35B-A3B on Windows 11, RX 9070 XT (gfx1201, 16 GiB), 32 GiB RAM,
+HIP 7.2.1 and the same Caldera build. Rates are output tokens/s during
+decode. Each cell pools two launches with four greedy requests each
+(128 tokens in, 512 out), one at a time, with direct PLE reads.
+
+| Pack | Speculation off | MTP (spec 8) | Gain in tok/s | Change |
+| --- | ---: | ---: | ---: | ---: |
+| Pumita 2.25 · H64 | 108.44 | **150.16** | +41.72 | +38.5% |
+| Pumita 2.75 · D275 | 108.15 | **182.22** | +74.07 | +68.5% |
+
+**MTP matched every greedy output token on this panel.** To try it,
+replace `--spec 0` with `--spec 8 --drafter mtp` in the
+[server command](docs/qwen4-amd-windows.md#chat-over-http). Both packs
+include the drafter. Including prefill, output rates went from 95.27 to
+125.49 tok/s for 2.25 and from 85.28 to 125.12 tok/s for 2.75.
+
+Specifying only `--spec 8` selects DFlash 2 on this setup. It changed
+seven of eight greedy continuations in a separate test. See the
+[per-run rates, token checks and replay commands](experiments/trellis_hip/QWEN_SPEC.md).
+
+The [earlier D275 result](experiments/trellis_hip/QWEN_D275.md#development-measurements)
+of 93.39 tokens/s (76.00 including prefill) used a different development
+build with speculation off. The table uses a fresh baseline for each pack.
+
+### Quality
+
 The comparison below uses the same development inputs for all three models.
 Lower perplexity and lower divergence from BF16 are better.
 
@@ -60,12 +87,8 @@ Lower perplexity and lower divergence from BF16 are better.
 | Caldera STQ | 4.94361 | 0.07902 | 373/456 |
 
 D275 narrowed the gap to STQ on 8,128 scored positions. One answer on a
-reused subset cannot establish equal quality. On four short prompts D275
-generated **93.39 tokens/s** with direct PLE reads, or **76.00 tokens/s**
-including prompt time. This was an earlier development build, with no
-speculative decoding. The timing study had memory pressure and an incomplete
-STQ run. See the [protocol](experiments/trellis_hip/QWEN_D275.md#development-measurements)
-and [raw metrics](results/qwen4-caldera/d275.json) before comparing speeds.
+reused subset cannot establish equal quality. These [development metrics](results/qwen4-caldera/d275.json)
+do not evaluate the speculative outputs above.
 
 The current build targets **one RX 9070 XT (gfx1201)**. The validated
 starting point is 1,024 tokens of context and one active user. Other GPUs,

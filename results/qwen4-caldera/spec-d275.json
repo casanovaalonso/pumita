@@ -1,0 +1,287 @@
+{
+  "pack": "d275",
+  "model_sha256": "e1eed0da8419714b5cfad3271d80eaf62e1b830138e1f6350db9f32d417bce23",
+  "engine_sha256": "4d8e760511a596e12bdfed0e97e5abbf8099f3d364721901b1409476b38fdd83",
+  "profile_sha256": "ac2ea85465dc54f66cd829cc1d9bbfb322978048c5c14a6d506136bb38c5a40b",
+  "prompts_sha256": "04c0a489e8125ee6b5893740df01730363867805357b7dd97626d17ccb2b5601",
+  "flags": [
+    "--max-context",
+    "1024",
+    "--prefill",
+    "256",
+    "--prompt-cache",
+    "0",
+    "--ple-io",
+    "direct",
+    "--eos-ids",
+    "248319"
+  ],
+  "drafter": "dflash2",
+  "runs": [
+    {
+      "spec": 0,
+      "expert_slots": 10240,
+      "spill_experts": 0,
+      "vram_free_mib": 2620,
+      "warmup": {
+        "name": "warmup",
+        "tokens": 64,
+        "prefill_ms": 1519.2,
+        "decode_ms": 581.6,
+        "accepted": 0,
+        "offered": 0,
+        "windows": 64,
+        "sha256": "51f2271cef1d759c0a71826d16bec884612d3c738a3581bd7c1a419b3b780983"
+      },
+      "measured": [
+        {
+          "name": "row-0",
+          "tokens": 512,
+          "prefill_ms": 1293.8,
+          "decode_ms": 4435.6,
+          "accepted": 0,
+          "offered": 0,
+          "windows": 512,
+          "sha256": "d92094e8754fba1d4761da687402f5dca6eea77cbd81ce4c9d4bc2c570d1798b"
+        },
+        {
+          "name": "row-1",
+          "tokens": 512,
+          "prefill_ms": 1378.1,
+          "decode_ms": 4648.5,
+          "accepted": 0,
+          "offered": 0,
+          "windows": 512,
+          "sha256": "22a4c6bc5373cf3953b7b79e1124c4e509b2ca2b9834ec7362e1a9dd80d398fb"
+        },
+        {
+          "name": "row-2",
+          "tokens": 512,
+          "prefill_ms": 1313.7,
+          "decode_ms": 5327.4,
+          "accepted": 0,
+          "offered": 0,
+          "windows": 512,
+          "sha256": "6eb976d92d009442e1e005d221d204d65bc9a73fec2d33dd55c1f5da63b5dd37"
+        },
+        {
+          "name": "row-3",
+          "tokens": 512,
+          "prefill_ms": 1243.1,
+          "decode_ms": 4513.5,
+          "accepted": 0,
+          "offered": 0,
+          "windows": 512,
+          "sha256": "c56331c3416561ad67967ac9821bcfe1a1051e954216379772bbf3f222032ebb"
+        }
+      ],
+      "tokens": 2048,
+      "decode_tps": 108.21664464993395,
+      "including_prefill_tps": 84.79032197965529,
+      "leg": "A1",
+      "historical_match": true
+    },
+    {
+      "spec": 8,
+      "expert_slots": 10240,
+      "spill_experts": 0,
+      "vram_free_mib": 2006,
+      "warmup": {
+        "name": "warmup",
+        "tokens": 64,
+        "prefill_ms": 416.6,
+        "decode_ms": 452.5,
+        "accepted": 37,
+        "offered": 63,
+        "windows": 27,
+        "sha256": "a7a913978d9a526e36107c6b4a5f77d6bc2a0fb7d4764bb7a5c1a4901bba35ee"
+      },
+      "measured": [
+        {
+          "name": "row-0",
+          "tokens": 512,
+          "prefill_ms": 409.7,
+          "decode_ms": 2204.7,
+          "accepted": 420,
+          "offered": 478,
+          "windows": 93,
+          "sha256": "d92094e8754fba1d4761da687402f5dca6eea77cbd81ce4c9d4bc2c570d1798b"
+        },
+        {
+          "name": "row-1",
+          "tokens": 512,
+          "prefill_ms": 459.5,
+          "decode_ms": 2922.0,
+          "accepted": 391,
+          "offered": 526,
+          "windows": 121,
+          "sha256": "6163c57b837861882cc6f9be999a82c64b07bffd9f9aa80251de6cba8d2b136f"
+        },
+        {
+          "name": "row-2",
+          "tokens": 512,
+          "prefill_ms": 529.9,
+          "decode_ms": 3754.2,
+          "accepted": 382,
+          "offered": 592,
+          "windows": 133,
+          "sha256": "cf908722c43605eefe2bd2d3ee1531e7b538af329514a730ac75f5e3db78affa"
+        },
+        {
+          "name": "row-3",
+          "tokens": 512,
+          "prefill_ms": 419.0,
+          "decode_ms": 3718.5,
+          "accepted": 298,
+          "offered": 561,
+          "windows": 215,
+          "sha256": "40229ba03c35abbb47aab7ddaabdfdea947d9f7505187c63ea77b0fa86c36726"
+        }
+      ],
+      "tokens": 2048,
+      "decode_tps": 162.54742289315365,
+      "including_prefill_tps": 142.04959250910352,
+      "leg": "B1",
+      "historical_match": false
+    },
+    {
+      "spec": 8,
+      "expert_slots": 10240,
+      "spill_experts": 0,
+      "vram_free_mib": 2006,
+      "warmup": {
+        "name": "warmup",
+        "tokens": 64,
+        "prefill_ms": 420.1,
+        "decode_ms": 450.2,
+        "accepted": 37,
+        "offered": 63,
+        "windows": 27,
+        "sha256": "a7a913978d9a526e36107c6b4a5f77d6bc2a0fb7d4764bb7a5c1a4901bba35ee"
+      },
+      "measured": [
+        {
+          "name": "row-0",
+          "tokens": 512,
+          "prefill_ms": 408.6,
+          "decode_ms": 2203.6,
+          "accepted": 420,
+          "offered": 478,
+          "windows": 93,
+          "sha256": "d92094e8754fba1d4761da687402f5dca6eea77cbd81ce4c9d4bc2c570d1798b"
+        },
+        {
+          "name": "row-1",
+          "tokens": 512,
+          "prefill_ms": 460.5,
+          "decode_ms": 2919.2,
+          "accepted": 391,
+          "offered": 526,
+          "windows": 121,
+          "sha256": "6163c57b837861882cc6f9be999a82c64b07bffd9f9aa80251de6cba8d2b136f"
+        },
+        {
+          "name": "row-2",
+          "tokens": 512,
+          "prefill_ms": 528.9,
+          "decode_ms": 3743.5,
+          "accepted": 382,
+          "offered": 592,
+          "windows": 133,
+          "sha256": "cf908722c43605eefe2bd2d3ee1531e7b538af329514a730ac75f5e3db78affa"
+        },
+        {
+          "name": "row-3",
+          "tokens": 512,
+          "prefill_ms": 413.0,
+          "decode_ms": 3730.4,
+          "accepted": 298,
+          "offered": 561,
+          "windows": 215,
+          "sha256": "40229ba03c35abbb47aab7ddaabdfdea947d9f7505187c63ea77b0fa86c36726"
+        }
+      ],
+      "tokens": 2048,
+      "decode_tps": 162.5822636087229,
+      "including_prefill_tps": 142.14621348306807,
+      "leg": "B2",
+      "historical_match": false
+    },
+    {
+      "spec": 0,
+      "expert_slots": 10240,
+      "spill_experts": 0,
+      "vram_free_mib": 2620,
+      "warmup": {
+        "name": "warmup",
+        "tokens": 64,
+        "prefill_ms": 1448.5,
+        "decode_ms": 579.0,
+        "accepted": 0,
+        "offered": 0,
+        "windows": 64,
+        "sha256": "51f2271cef1d759c0a71826d16bec884612d3c738a3581bd7c1a419b3b780983"
+      },
+      "measured": [
+        {
+          "name": "row-0",
+          "tokens": 512,
+          "prefill_ms": 1274.6,
+          "decode_ms": 4426.7,
+          "accepted": 0,
+          "offered": 0,
+          "windows": 512,
+          "sha256": "d92094e8754fba1d4761da687402f5dca6eea77cbd81ce4c9d4bc2c570d1798b"
+        },
+        {
+          "name": "row-1",
+          "tokens": 512,
+          "prefill_ms": 1356.3,
+          "decode_ms": 4660.6,
+          "accepted": 0,
+          "offered": 0,
+          "windows": 512,
+          "sha256": "22a4c6bc5373cf3953b7b79e1124c4e509b2ca2b9834ec7362e1a9dd80d398fb"
+        },
+        {
+          "name": "row-2",
+          "tokens": 512,
+          "prefill_ms": 1295.4,
+          "decode_ms": 5370.9,
+          "accepted": 0,
+          "offered": 0,
+          "windows": 512,
+          "sha256": "6eb976d92d009442e1e005d221d204d65bc9a73fec2d33dd55c1f5da63b5dd37"
+        },
+        {
+          "name": "row-3",
+          "tokens": 512,
+          "prefill_ms": 1220.1,
+          "decode_ms": 4488.2,
+          "accepted": 0,
+          "offered": 0,
+          "windows": 512,
+          "sha256": "c56331c3416561ad67967ac9821bcfe1a1051e954216379772bbf3f222032ebb"
+        }
+      ],
+      "tokens": 2048,
+      "decode_tps": 108.09441371447873,
+      "including_prefill_tps": 85.00464869172532,
+      "leg": "A2",
+      "historical_match": true
+    }
+  ],
+  "pooled": {
+    "0": {
+      "tokens": 4096,
+      "decode_tps": 108.15549464767608,
+      "including_prefill_tps": 84.89735006684423
+    },
+    "8": {
+      "tokens": 4096,
+      "decode_tps": 162.56484138418247,
+      "including_prefill_tps": 142.0978865714722
+    }
+  },
+  "identical": false
+}
