@@ -44,9 +44,9 @@ packages into a dedicated environment.
 
 Start in a short, writable folder with no spaces. Run the blocks in order
 in the same shell unless explicitly directed otherwise. The default branches contain the tested code.
-For exact replay, the code revisions were
-[Pumita 725c8fa](https://github.com/casanovaalonso/pumita/tree/725c8faf3e94348ecf11ef407522c021779f72f3)
-and [Caldera 22db281](https://github.com/casanovaalonso/caldera/tree/22db2815c8ce6fe5fae3a5c533d522aee2075ec2).
+For the five-task MTP check, the code revisions were
+[Pumita c2536fc](https://github.com/casanovaalonso/pumita/tree/c2536fcb8471bb83e95d81da096c12ea64639e6d)
+and [Caldera 69506e7](https://github.com/casanovaalonso/caldera/tree/69506e79e69c520896ac351242717c1beb980337).
 The optional checkout lines reproduce those revisions.
 
 ```powershell
@@ -55,8 +55,8 @@ if ($LASTEXITCODE) { throw 'Pumita clone failed' }
 git clone https://github.com/casanovaalonso/caldera.git
 if ($LASTEXITCODE) { throw 'Caldera clone failed' }
 Set-Location pumita
-# git checkout --detach 725c8faf3e94348ecf11ef407522c021779f72f3
-# git -C ../caldera checkout --detach 22db2815c8ce6fe5fae3a5c533d522aee2075ec2
+# git checkout --detach c2536fcb8471bb83e95d81da096c12ea64639e6d
+# git -C ../caldera checkout --detach 69506e79e69c520896ac351242717c1beb980337
 py -3.12 -m venv .venv
 if ($LASTEXITCODE) { throw 'Python 3.12 environment creation failed' }
 $python = (Resolve-Path .venv/Scripts/python.exe).Path
@@ -179,7 +179,10 @@ $env:HIP_VISIBLE_DEVICES = $physical
 ```
 
 To try speculative decoding, replace `--spec 0` in the server command
-with `--spec 8 --drafter mtp`. Both packs include the draft weights.
+with `--spec 4 --drafter mtp --mtp-max-t 4 --suffix-draft 0`.
+Both packs include the draft weights. For the exact token inputs, timings
+and optional BF16 rebuild, see the [five-task replay](../experiments/trellis_hip/QWEN_MTP.md).
+Leave `BASALT_QWEN4_MTP_BANK` unset for the original downloads.
 Specify the drafter explicitly. Using `--spec 8` alone selects DFlash 2
 on this setup, which changed greedy output in the [paired benchmark](../experiments/trellis_hip/QWEN_SPEC.md).
 Keep the regression command unchanged.

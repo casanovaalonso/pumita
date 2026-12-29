@@ -49,7 +49,27 @@ open these H64 packs.
 
 ## What we measured
 
-### Five greedy tasks with natural stopping
+### Current reader and published packs
+
+| Pack | Plain tok/s | Built-in MTP tok/s | Gain in tok/s | Drafts accepted |
+| --- | ---: | ---: | ---: | ---: |
+| Pumita 2.25 | 106.77 | **165.57** | +58.79 | 359/516 (69.57%) |
+| Pumita 2.75 | 107.76 | **167.61** | +59.85 | 342/495 (69.09%) |
+
+These are local RX 9070 XT results with the paired H64 kernel and the
+serial MTP state fix. We ran the five Qwen4-HIP tasks once per mode,
+greedy, with natural stopping, context 1,024 and all experts resident.
+Rates exclude prefill, the first visible token and stop IDs. Gains use
+unrounded rates. Every generated ID matched plain decoding within each pack.
+
+Use `--spec 4 --drafter mtp --mtp-max-t 4 --suffix-draft 0` for this
+test. Both downloads already contain a drafter. Rebuilding the MTP
+layer from Qwen BF16 and loading a separately calibrated H64 bank
+gave **195.23** and **208.51 tok/s** respectively in the same check.
+Those experimental weights are separate from the published packs.
+See [commands, hashes, acceptance and held-out results](experiments/trellis_hip/QWEN_MTP.md).
+
+### Earlier five-task measurements before the serial MTP fix
 
 | Pack | Plain tok/s | MTP tok/s | Gain in tok/s | Change |
 | --- | ---: | ---: | ---: | ---: |
@@ -62,7 +82,7 @@ rates exclude prefill, the first token and stop IDs. MTP preserved
 all output IDs within each pack. Including prefill, MTP delivered
 **86.18** visible tok/s for 2.25 and **75.57** for 2.75.
 The fixed-length test below contains repeated output and overstates
-the MTP gain for this workload.
+the MTP gain for this earlier build.
 
 A [separate MTP comparison](experiments/trellis_hip/QWEN_LIVE.md#reusing-h64-weights-across-two-tokens)
 tested an updated Caldera kernel that shares H64 weights across pairs
@@ -70,7 +90,7 @@ of tokens routed to the same expert. With matching outputs it raised
 2.25 from 123.90 to **140.96 tok/s** and 2.75 from 135.46 to
 **145.86 tok/s**. The build in the table above predates this change.
 
-### Fixed-length regression on RX 9070 XT
+### Earlier fixed-length regression on RX 9070 XT
 
 Qwen4-35B-A3B on Windows 11, RX 9070 XT (gfx1201, 16 GiB), 32 GiB RAM,
 HIP 7.2.1 and the same Caldera build. Rates are output tokens/s during
