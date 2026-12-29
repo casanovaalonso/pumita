@@ -65,8 +65,10 @@ def verify_libraries(engine, hip):
 
 
 def launch_environment(hip, visible):
-    return dict(os.environ, HIP_VISIBLE_DEVICES=visible, HIP_PATH=str(hip.parent),
-                ROCM_PATH=str(hip.parent), PATH=str(hip) + os.pathsep + os.environ["PATH"])
+    env = dict(os.environ, HIP_VISIBLE_DEVICES=visible, HIP_PATH=str(hip.parent),
+               ROCM_PATH=str(hip.parent), PATH=str(hip) + os.pathsep + os.environ["PATH"])
+    env.pop("BASALT_QWEN4_MTP_BANK", None)
+    return env
 
 
 def evaluation_device():

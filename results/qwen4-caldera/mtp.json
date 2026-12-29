@@ -1,0 +1,2766 @@
+{
+  "release": {
+    "2.25": {
+      "plain": {
+        "spec": 0,
+        "expert_slots": 10240,
+        "spill_experts": 0,
+        "vram_free_mib": 4577,
+        "measured": [
+          {
+            "name": "qa",
+            "prompt": 43,
+            "tokens": 15,
+            "visible": 14,
+            "finish": "stop",
+            "prefill_ms": 141.1,
+            "decode_ms": 140.9,
+            "stream_ms": 131.425,
+            "accepted": 0,
+            "offered": 0,
+            "windows": 15,
+            "sha256": "8815091ae4093d9e300a90c198714ff55e634801de689429b67efae99fc5df13"
+          },
+          {
+            "name": "math",
+            "prompt": 66,
+            "tokens": 94,
+            "visible": 93,
+            "finish": "stop",
+            "prefill_ms": 681.5,
+            "decode_ms": 886.0,
+            "stream_ms": 876.8139,
+            "accepted": 0,
+            "offered": 0,
+            "windows": 94,
+            "sha256": "78bbdca701e33393f5b270cc9ae9cbf4df25fdb572a3289c99b0839e8cbb25e7"
+          },
+          {
+            "name": "python",
+            "prompt": 58,
+            "tokens": 256,
+            "visible": 256,
+            "finish": "length",
+            "prefill_ms": 173.8,
+            "decode_ms": 2387.4,
+            "stream_ms": 2378.2665,
+            "accepted": 0,
+            "offered": 0,
+            "windows": 256,
+            "sha256": "75a06228caa364e325bd586126686adf3919e8b846a6b336b43782760be7f555"
+          },
+          {
+            "name": "tool",
+            "prompt": 177,
+            "tokens": 40,
+            "visible": 39,
+            "finish": "stop",
+            "prefill_ms": 852.7,
+            "decode_ms": 369.8,
+            "stream_ms": 360.768,
+            "accepted": 0,
+            "offered": 0,
+            "windows": 40,
+            "sha256": "a4633a509daf0975423dfb2c5f53e7d8b497ac352f8c9799c6af438144771777"
+          },
+          {
+            "name": "thinking",
+            "prompt": 43,
+            "tokens": 193,
+            "visible": 192,
+            "finish": "stop",
+            "prefill_ms": 128.6,
+            "decode_ms": 1778.0,
+            "stream_ms": 1769.0391,
+            "accepted": 0,
+            "offered": 0,
+            "windows": 193,
+            "sha256": "7772b8c7831b2d3770f72715ae76f7f36fa6957c86c3cca4744ce73a16421d10"
+          }
+        ],
+        "timed": 589,
+        "stream_tps": 106.77422644202989,
+        "native_tps": 107.51334927455457,
+        "model_sha256": "26538914d9144684534b92e4fcd90d4316690e596d0ac90277bbbb3e4eb734f3",
+        "engine_sha256": "1181cdbbeae42351a823fe69ea75c6669e58b222734e981c9bd8cdbbdd5018c1",
+        "bank_sha256": null,
+        "mode": "plain",
+        "matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "stock": {
+        "spec": 4,
+        "expert_slots": 10240,
+        "spill_experts": 0,
+        "vram_free_mib": 4169,
+        "measured": [
+          {
+            "name": "qa",
+            "prompt": 43,
+            "tokens": 15,
+            "visible": 14,
+            "finish": "stop",
+            "prefill_ms": 180.8,
+            "decode_ms": 123.8,
+            "stream_ms": 98.2432,
+            "accepted": 9,
+            "offered": 14,
+            "windows": 7,
+            "sha256": "8815091ae4093d9e300a90c198714ff55e634801de689429b67efae99fc5df13"
+          },
+          {
+            "name": "math",
+            "prompt": 66,
+            "tokens": 94,
+            "visible": 93,
+            "finish": "stop",
+            "prefill_ms": 689.3,
+            "decode_ms": 585.7,
+            "stream_ms": 575.3842,
+            "accepted": 56,
+            "offered": 87,
+            "windows": 38,
+            "sha256": "78bbdca701e33393f5b270cc9ae9cbf4df25fdb572a3289c99b0839e8cbb25e7"
+          },
+          {
+            "name": "python",
+            "prompt": 58,
+            "tokens": 256,
+            "visible": 256,
+            "finish": "length",
+            "prefill_ms": 225.1,
+            "decode_ms": 1597.5,
+            "stream_ms": 1588.1864,
+            "accepted": 146,
+            "offered": 217,
+            "windows": 110,
+            "sha256": "75a06228caa364e325bd586126686adf3919e8b846a6b336b43782760be7f555"
+          },
+          {
+            "name": "tool",
+            "prompt": 177,
+            "tokens": 40,
+            "visible": 39,
+            "finish": "stop",
+            "prefill_ms": 841.2,
+            "decode_ms": 277.0,
+            "stream_ms": 267.7127,
+            "accepted": 21,
+            "offered": 35,
+            "windows": 20,
+            "sha256": "a4633a509daf0975423dfb2c5f53e7d8b497ac352f8c9799c6af438144771777"
+          },
+          {
+            "name": "thinking",
+            "prompt": 43,
+            "tokens": 193,
+            "visible": 192,
+            "finish": "stop",
+            "prefill_ms": 163.6,
+            "decode_ms": 1036.9,
+            "stream_ms": 1027.9264,
+            "accepted": 127,
+            "offered": 163,
+            "windows": 67,
+            "sha256": "7772b8c7831b2d3770f72715ae76f7f36fa6957c86c3cca4744ce73a16421d10"
+          }
+        ],
+        "timed": 589,
+        "stream_tps": 165.5678983128631,
+        "native_tps": 165.15231019912176,
+        "model_sha256": "26538914d9144684534b92e4fcd90d4316690e596d0ac90277bbbb3e4eb734f3",
+        "engine_sha256": "1181cdbbeae42351a823fe69ea75c6669e58b222734e981c9bd8cdbbdd5018c1",
+        "bank_sha256": null,
+        "mode": "q2",
+        "matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "q2": {
+        "spec": 4,
+        "expert_slots": 10240,
+        "spill_experts": 0,
+        "vram_free_mib": 4169,
+        "measured": [
+          {
+            "name": "qa",
+            "prompt": 43,
+            "tokens": 15,
+            "visible": 14,
+            "finish": "stop",
+            "prefill_ms": 184.7,
+            "decode_ms": 95.1,
+            "stream_ms": 71.419,
+            "accepted": 12,
+            "offered": 12,
+            "windows": 5,
+            "sha256": "8815091ae4093d9e300a90c198714ff55e634801de689429b67efae99fc5df13"
+          },
+          {
+            "name": "math",
+            "prompt": 66,
+            "tokens": 94,
+            "visible": 93,
+            "finish": "stop",
+            "prefill_ms": 700.0,
+            "decode_ms": 475.0,
+            "stream_ms": 464.674,
+            "accepted": 65,
+            "offered": 82,
+            "windows": 29,
+            "sha256": "78bbdca701e33393f5b270cc9ae9cbf4df25fdb572a3289c99b0839e8cbb25e7"
+          },
+          {
+            "name": "python",
+            "prompt": 58,
+            "tokens": 256,
+            "visible": 256,
+            "finish": "length",
+            "prefill_ms": 224.7,
+            "decode_ms": 1461.3,
+            "stream_ms": 1451.8707,
+            "accepted": 165,
+            "offered": 242,
+            "windows": 91,
+            "sha256": "75a06228caa364e325bd586126686adf3919e8b846a6b336b43782760be7f555"
+          },
+          {
+            "name": "tool",
+            "prompt": 177,
+            "tokens": 40,
+            "visible": 39,
+            "finish": "stop",
+            "prefill_ms": 841.6,
+            "decode_ms": 220.6,
+            "stream_ms": 211.3434,
+            "accepted": 29,
+            "offered": 37,
+            "windows": 14,
+            "sha256": "a4633a509daf0975423dfb2c5f53e7d8b497ac352f8c9799c6af438144771777"
+          },
+          {
+            "name": "thinking",
+            "prompt": 43,
+            "tokens": 193,
+            "visible": 192,
+            "finish": "stop",
+            "prefill_ms": 162.2,
+            "decode_ms": 866.3,
+            "stream_ms": 857.3612,
+            "accepted": 143,
+            "offered": 151,
+            "windows": 53,
+            "sha256": "7772b8c7831b2d3770f72715ae76f7f36fa6957c86c3cca4744ce73a16421d10"
+          }
+        ],
+        "timed": 589,
+        "stream_tps": 192.69346301003614,
+        "native_tps": 191.77115736138282,
+        "model_sha256": "496135d9dde2ac065ca28f6be433a767fc6721ef8f6fde02d54b2e993a9e7bbf",
+        "engine_sha256": "1181cdbbeae42351a823fe69ea75c6669e58b222734e981c9bd8cdbbdd5018c1",
+        "bank_sha256": null,
+        "mode": "q2",
+        "matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "h64": {
+        "spec": 4,
+        "expert_slots": 10240,
+        "spill_experts": 0,
+        "vram_free_mib": 4169,
+        "measured": [
+          {
+            "name": "qa",
+            "prompt": 43,
+            "tokens": 15,
+            "visible": 14,
+            "finish": "stop",
+            "prefill_ms": 181.6,
+            "decode_ms": 107.7,
+            "stream_ms": 76.0016,
+            "accepted": 12,
+            "offered": 12,
+            "windows": 5,
+            "sha256": "8815091ae4093d9e300a90c198714ff55e634801de689429b67efae99fc5df13"
+          },
+          {
+            "name": "math",
+            "prompt": 66,
+            "tokens": 94,
+            "visible": 93,
+            "finish": "stop",
+            "prefill_ms": 702.3,
+            "decode_ms": 458.4,
+            "stream_ms": 448.0119,
+            "accepted": 67,
+            "offered": 75,
+            "windows": 27,
+            "sha256": "78bbdca701e33393f5b270cc9ae9cbf4df25fdb572a3289c99b0839e8cbb25e7"
+          },
+          {
+            "name": "python",
+            "prompt": 58,
+            "tokens": 256,
+            "visible": 256,
+            "finish": "length",
+            "prefill_ms": 240.7,
+            "decode_ms": 1531.3,
+            "stream_ms": 1521.8819,
+            "accepted": 167,
+            "offered": 246,
+            "windows": 89,
+            "sha256": "75a06228caa364e325bd586126686adf3919e8b846a6b336b43782760be7f555"
+          },
+          {
+            "name": "tool",
+            "prompt": 177,
+            "tokens": 40,
+            "visible": 39,
+            "finish": "stop",
+            "prefill_ms": 854.4,
+            "decode_ms": 197.5,
+            "stream_ms": 187.9765,
+            "accepted": 31,
+            "offered": 31,
+            "windows": 12,
+            "sha256": "a4633a509daf0975423dfb2c5f53e7d8b497ac352f8c9799c6af438144771777"
+          },
+          {
+            "name": "thinking",
+            "prompt": 43,
+            "tokens": 193,
+            "visible": 192,
+            "finish": "stop",
+            "prefill_ms": 173.7,
+            "decode_ms": 905.5,
+            "stream_ms": 896.496,
+            "accepted": 143,
+            "offered": 152,
+            "windows": 52,
+            "sha256": "7772b8c7831b2d3770f72715ae76f7f36fa6957c86c3cca4744ce73a16421d10"
+          }
+        ],
+        "timed": 589,
+        "stream_tps": 188.15679780002853,
+        "native_tps": 186.85164354455694,
+        "model_sha256": "496135d9dde2ac065ca28f6be433a767fc6721ef8f6fde02d54b2e993a9e7bbf",
+        "engine_sha256": "1181cdbbeae42351a823fe69ea75c6669e58b222734e981c9bd8cdbbdd5018c1",
+        "bank_sha256": "08bbd3ee09fe621960108dd72bb350dc0f0f41500df561d7a7de169e6713d4b7",
+        "mode": "h64",
+        "matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "cal": {
+        "spec": 4,
+        "expert_slots": 10240,
+        "spill_experts": 0,
+        "vram_free_mib": 4169,
+        "measured": [
+          {
+            "name": "qa",
+            "prompt": 43,
+            "tokens": 15,
+            "visible": 14,
+            "finish": "stop",
+            "prefill_ms": 177.5,
+            "decode_ms": 94.1,
+            "stream_ms": 71.6215,
+            "accepted": 12,
+            "offered": 12,
+            "windows": 5,
+            "sha256": "8815091ae4093d9e300a90c198714ff55e634801de689429b67efae99fc5df13"
+          },
+          {
+            "name": "math",
+            "prompt": 66,
+            "tokens": 94,
+            "visible": 93,
+            "finish": "stop",
+            "prefill_ms": 708.1,
+            "decode_ms": 462.3,
+            "stream_ms": 451.8931,
+            "accepted": 68,
+            "offered": 79,
+            "windows": 28,
+            "sha256": "78bbdca701e33393f5b270cc9ae9cbf4df25fdb572a3289c99b0839e8cbb25e7"
+          },
+          {
+            "name": "python",
+            "prompt": 58,
+            "tokens": 256,
+            "visible": 256,
+            "finish": "length",
+            "prefill_ms": 225.1,
+            "decode_ms": 1441.4,
+            "stream_ms": 1432.1641,
+            "accepted": 166,
+            "offered": 232,
+            "windows": 90,
+            "sha256": "75a06228caa364e325bd586126686adf3919e8b846a6b336b43782760be7f555"
+          },
+          {
+            "name": "tool",
+            "prompt": 177,
+            "tokens": 40,
+            "visible": 39,
+            "finish": "stop",
+            "prefill_ms": 841.2,
+            "decode_ms": 201.1,
+            "stream_ms": 191.764,
+            "accepted": 30,
+            "offered": 32,
+            "windows": 13,
+            "sha256": "a4633a509daf0975423dfb2c5f53e7d8b497ac352f8c9799c6af438144771777"
+          },
+          {
+            "name": "thinking",
+            "prompt": 43,
+            "tokens": 193,
+            "visible": 192,
+            "finish": "stop",
+            "prefill_ms": 162.8,
+            "decode_ms": 878.5,
+            "stream_ms": 869.5502,
+            "accepted": 143,
+            "offered": 153,
+            "windows": 53,
+            "sha256": "7772b8c7831b2d3770f72715ae76f7f36fa6957c86c3cca4744ce73a16421d10"
+          }
+        ],
+        "timed": 589,
+        "stream_tps": 195.22750617013384,
+        "native_tps": 194.31988041853512,
+        "model_sha256": "496135d9dde2ac065ca28f6be433a767fc6721ef8f6fde02d54b2e993a9e7bbf",
+        "engine_sha256": "1181cdbbeae42351a823fe69ea75c6669e58b222734e981c9bd8cdbbdd5018c1",
+        "bank_sha256": "e856dc9859e2451f9de97774ed0f602357e7feac27e2094c5094b992d2345e7e",
+        "mode": "cal",
+        "matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "q4": {
+        "spec": 4,
+        "expert_slots": 10240,
+        "spill_experts": 0,
+        "vram_free_mib": 4017,
+        "measured": [
+          {
+            "name": "qa",
+            "prompt": 43,
+            "tokens": 15,
+            "visible": 14,
+            "finish": "stop",
+            "prefill_ms": 179.0,
+            "decode_ms": 95.7,
+            "stream_ms": 72.1471,
+            "accepted": 12,
+            "offered": 12,
+            "windows": 5,
+            "sha256": "8815091ae4093d9e300a90c198714ff55e634801de689429b67efae99fc5df13"
+          },
+          {
+            "name": "math",
+            "prompt": 66,
+            "tokens": 94,
+            "visible": 93,
+            "finish": "stop",
+            "prefill_ms": 697.4,
+            "decode_ms": 452.3,
+            "stream_ms": 441.7162,
+            "accepted": 67,
+            "offered": 77,
+            "windows": 27,
+            "sha256": "78bbdca701e33393f5b270cc9ae9cbf4df25fdb572a3289c99b0839e8cbb25e7"
+          },
+          {
+            "name": "python",
+            "prompt": 58,
+            "tokens": 256,
+            "visible": 256,
+            "finish": "length",
+            "prefill_ms": 229.5,
+            "decode_ms": 1456.2,
+            "stream_ms": 1446.5067,
+            "accepted": 167,
+            "offered": 242,
+            "windows": 89,
+            "sha256": "75a06228caa364e325bd586126686adf3919e8b846a6b336b43782760be7f555"
+          },
+          {
+            "name": "tool",
+            "prompt": 177,
+            "tokens": 40,
+            "visible": 39,
+            "finish": "stop",
+            "prefill_ms": 842.5,
+            "decode_ms": 205.3,
+            "stream_ms": 195.8772,
+            "accepted": 30,
+            "offered": 34,
+            "windows": 13,
+            "sha256": "a4633a509daf0975423dfb2c5f53e7d8b497ac352f8c9799c6af438144771777"
+          },
+          {
+            "name": "thinking",
+            "prompt": 43,
+            "tokens": 193,
+            "visible": 192,
+            "finish": "stop",
+            "prefill_ms": 164.5,
+            "decode_ms": 868.8,
+            "stream_ms": 859.7299,
+            "accepted": 142,
+            "offered": 150,
+            "windows": 52,
+            "sha256": "7772b8c7831b2d3770f72715ae76f7f36fa6957c86c3cca4744ce73a16421d10"
+          }
+        ],
+        "timed": 589,
+        "stream_tps": 195.29326001845305,
+        "native_tps": 194.26306727739336,
+        "model_sha256": "496135d9dde2ac065ca28f6be433a767fc6721ef8f6fde02d54b2e993a9e7bbf",
+        "engine_sha256": "1181cdbbeae42351a823fe69ea75c6669e58b222734e981c9bd8cdbbdd5018c1",
+        "bank_sha256": "d1f1168998526bee510f62d1135b3f9e1d7e7dab5e9a913702c264b1a99458b4",
+        "mode": "q4",
+        "matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    "2.75": {
+      "plain": {
+        "spec": 0,
+        "expert_slots": 10240,
+        "spill_experts": 0,
+        "vram_free_mib": 2620,
+        "measured": [
+          {
+            "name": "qa",
+            "prompt": 43,
+            "tokens": 16,
+            "visible": 15,
+            "finish": "stop",
+            "prefill_ms": 122.5,
+            "decode_ms": 142.7,
+            "stream_ms": 133.5001,
+            "accepted": 0,
+            "offered": 0,
+            "windows": 16,
+            "sha256": "e156a54380c97ab9ec00fb9b738e0e49dc7bc7871d0f90504eb3ed62de05a709"
+          },
+          {
+            "name": "math",
+            "prompt": 66,
+            "tokens": 77,
+            "visible": 76,
+            "finish": "stop",
+            "prefill_ms": 1259.4,
+            "decode_ms": 713.1,
+            "stream_ms": 704.3204,
+            "accepted": 0,
+            "offered": 0,
+            "windows": 77,
+            "sha256": "763e03c064ebf3ff6ca3cdcb07b0f3741c80d8e6a37922061a2eb723a10a8dd2"
+          },
+          {
+            "name": "python",
+            "prompt": 58,
+            "tokens": 256,
+            "visible": 256,
+            "finish": "length",
+            "prefill_ms": 160.5,
+            "decode_ms": 2412.4,
+            "stream_ms": 2403.7207,
+            "accepted": 0,
+            "offered": 0,
+            "windows": 256,
+            "sha256": "7d4918d1bd0adf8c0afcaaceea8a2099e75f30b8ac1ad789756657b33074ad3f"
+          },
+          {
+            "name": "tool",
+            "prompt": 177,
+            "tokens": 40,
+            "visible": 39,
+            "finish": "stop",
+            "prefill_ms": 1665.0,
+            "decode_ms": 354.5,
+            "stream_ms": 345.8762,
+            "accepted": 0,
+            "offered": 0,
+            "windows": 40,
+            "sha256": "a4633a509daf0975423dfb2c5f53e7d8b497ac352f8c9799c6af438144771777"
+          },
+          {
+            "name": "thinking",
+            "prompt": 43,
+            "tokens": 193,
+            "visible": 192,
+            "finish": "stop",
+            "prefill_ms": 119.7,
+            "decode_ms": 1738.5,
+            "stream_ms": 1730.038,
+            "accepted": 0,
+            "offered": 0,
+            "windows": 193,
+            "sha256": "be34ed6d805fce0b4cedbfd32c71e69a031ab90fb4783f34495dc0311496f435"
+          }
+        ],
+        "timed": 573,
+        "stream_tps": 107.75830860753435,
+        "native_tps": 108.55778557039469,
+        "model_sha256": "e1eed0da8419714b5cfad3271d80eaf62e1b830138e1f6350db9f32d417bce23",
+        "engine_sha256": "1181cdbbeae42351a823fe69ea75c6669e58b222734e981c9bd8cdbbdd5018c1",
+        "bank_sha256": null,
+        "mode": "plain",
+        "matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "stock": {
+        "spec": 4,
+        "expert_slots": 10240,
+        "spill_experts": 0,
+        "vram_free_mib": 2212,
+        "measured": [
+          {
+            "name": "qa",
+            "prompt": 43,
+            "tokens": 16,
+            "visible": 15,
+            "finish": "stop",
+            "prefill_ms": 160.8,
+            "decode_ms": 113.4,
+            "stream_ms": 89.8628,
+            "accepted": 10,
+            "offered": 15,
+            "windows": 7,
+            "sha256": "e156a54380c97ab9ec00fb9b738e0e49dc7bc7871d0f90504eb3ed62de05a709"
+          },
+          {
+            "name": "math",
+            "prompt": 66,
+            "tokens": 77,
+            "visible": 76,
+            "finish": "stop",
+            "prefill_ms": 1271.7,
+            "decode_ms": 463.3,
+            "stream_ms": 453.3031,
+            "accepted": 44,
+            "offered": 65,
+            "windows": 34,
+            "sha256": "763e03c064ebf3ff6ca3cdcb07b0f3741c80d8e6a37922061a2eb723a10a8dd2"
+          },
+          {
+            "name": "python",
+            "prompt": 58,
+            "tokens": 256,
+            "visible": 256,
+            "finish": "length",
+            "prefill_ms": 209.7,
+            "decode_ms": 1655.0,
+            "stream_ms": 1645.9443,
+            "accepted": 139,
+            "offered": 219,
+            "windows": 117,
+            "sha256": "7d4918d1bd0adf8c0afcaaceea8a2099e75f30b8ac1ad789756657b33074ad3f"
+          },
+          {
+            "name": "tool",
+            "prompt": 177,
+            "tokens": 40,
+            "visible": 39,
+            "finish": "stop",
+            "prefill_ms": 1651.4,
+            "decode_ms": 269.6,
+            "stream_ms": 260.4982,
+            "accepted": 21,
+            "offered": 37,
+            "windows": 20,
+            "sha256": "a4633a509daf0975423dfb2c5f53e7d8b497ac352f8c9799c6af438144771777"
+          },
+          {
+            "name": "thinking",
+            "prompt": 43,
+            "tokens": 193,
+            "visible": 192,
+            "finish": "stop",
+            "prefill_ms": 153.5,
+            "decode_ms": 977.6,
+            "stream_ms": 969.0113,
+            "accepted": 128,
+            "offered": 159,
+            "windows": 66,
+            "sha256": "be34ed6d805fce0b4cedbfd32c71e69a031ab90fb4783f34495dc0311496f435"
+          }
+        ],
+        "timed": 573,
+        "stream_tps": 167.6115070652638,
+        "native_tps": 167.29425967978383,
+        "model_sha256": "e1eed0da8419714b5cfad3271d80eaf62e1b830138e1f6350db9f32d417bce23",
+        "engine_sha256": "1181cdbbeae42351a823fe69ea75c6669e58b222734e981c9bd8cdbbdd5018c1",
+        "bank_sha256": null,
+        "mode": "q2",
+        "matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "q2": {
+        "spec": 4,
+        "expert_slots": 10240,
+        "spill_experts": 0,
+        "vram_free_mib": 2212,
+        "measured": [
+          {
+            "name": "qa",
+            "prompt": 43,
+            "tokens": 16,
+            "visible": 15,
+            "finish": "stop",
+            "prefill_ms": 162.5,
+            "decode_ms": 107.3,
+            "stream_ms": 81.0954,
+            "accepted": 11,
+            "offered": 15,
+            "windows": 6,
+            "sha256": "e156a54380c97ab9ec00fb9b738e0e49dc7bc7871d0f90504eb3ed62de05a709"
+          },
+          {
+            "name": "math",
+            "prompt": 66,
+            "tokens": 77,
+            "visible": 76,
+            "finish": "stop",
+            "prefill_ms": 1309.0,
+            "decode_ms": 371.8,
+            "stream_ms": 361.8683,
+            "accepted": 55,
+            "offered": 65,
+            "windows": 24,
+            "sha256": "763e03c064ebf3ff6ca3cdcb07b0f3741c80d8e6a37922061a2eb723a10a8dd2"
+          },
+          {
+            "name": "python",
+            "prompt": 58,
+            "tokens": 256,
+            "visible": 256,
+            "finish": "length",
+            "prefill_ms": 215.4,
+            "decode_ms": 1378.2,
+            "stream_ms": 1368.8609,
+            "accepted": 172,
+            "offered": 237,
+            "windows": 84,
+            "sha256": "7d4918d1bd0adf8c0afcaaceea8a2099e75f30b8ac1ad789756657b33074ad3f"
+          },
+          {
+            "name": "tool",
+            "prompt": 177,
+            "tokens": 40,
+            "visible": 39,
+            "finish": "stop",
+            "prefill_ms": 1678.3,
+            "decode_ms": 206.5,
+            "stream_ms": 197.5303,
+            "accepted": 29,
+            "offered": 35,
+            "windows": 14,
+            "sha256": "a4633a509daf0975423dfb2c5f53e7d8b497ac352f8c9799c6af438144771777"
+          },
+          {
+            "name": "thinking",
+            "prompt": 43,
+            "tokens": 193,
+            "visible": 192,
+            "finish": "stop",
+            "prefill_ms": 155.1,
+            "decode_ms": 865.1,
+            "stream_ms": 856.4496,
+            "accepted": 142,
+            "offered": 158,
+            "windows": 54,
+            "sha256": "be34ed6d805fce0b4cedbfd32c71e69a031ab90fb4783f34495dc0311496f435"
+          }
+        ],
+        "timed": 573,
+        "stream_tps": 199.9438552071504,
+        "native_tps": 198.70941309023866,
+        "model_sha256": "824b1df765aba14693e58b6e9163131bf7d93abdc9f2751703ec167aa69b18db",
+        "engine_sha256": "1181cdbbeae42351a823fe69ea75c6669e58b222734e981c9bd8cdbbdd5018c1",
+        "bank_sha256": null,
+        "mode": "q2",
+        "matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "h64": {
+        "spec": 4,
+        "expert_slots": 10240,
+        "spill_experts": 0,
+        "vram_free_mib": 2212,
+        "measured": [
+          {
+            "name": "qa",
+            "prompt": 43,
+            "tokens": 16,
+            "visible": 15,
+            "finish": "stop",
+            "prefill_ms": 161.9,
+            "decode_ms": 90.4,
+            "stream_ms": 65.2085,
+            "accepted": 12,
+            "offered": 12,
+            "windows": 5,
+            "sha256": "e156a54380c97ab9ec00fb9b738e0e49dc7bc7871d0f90504eb3ed62de05a709"
+          },
+          {
+            "name": "math",
+            "prompt": 66,
+            "tokens": 77,
+            "visible": 76,
+            "finish": "stop",
+            "prefill_ms": 1263.1,
+            "decode_ms": 356.7,
+            "stream_ms": 347.123,
+            "accepted": 54,
+            "offered": 64,
+            "windows": 23,
+            "sha256": "763e03c064ebf3ff6ca3cdcb07b0f3741c80d8e6a37922061a2eb723a10a8dd2"
+          },
+          {
+            "name": "python",
+            "prompt": 58,
+            "tokens": 256,
+            "visible": 256,
+            "finish": "length",
+            "prefill_ms": 212.3,
+            "decode_ms": 1333.4,
+            "stream_ms": 1324.3663,
+            "accepted": 172,
+            "offered": 226,
+            "windows": 84,
+            "sha256": "7d4918d1bd0adf8c0afcaaceea8a2099e75f30b8ac1ad789756657b33074ad3f"
+          },
+          {
+            "name": "tool",
+            "prompt": 177,
+            "tokens": 40,
+            "visible": 39,
+            "finish": "stop",
+            "prefill_ms": 1629.4,
+            "decode_ms": 211.5,
+            "stream_ms": 202.428,
+            "accepted": 29,
+            "offered": 37,
+            "windows": 14,
+            "sha256": "a4633a509daf0975423dfb2c5f53e7d8b497ac352f8c9799c6af438144771777"
+          },
+          {
+            "name": "thinking",
+            "prompt": 43,
+            "tokens": 193,
+            "visible": 192,
+            "finish": "stop",
+            "prefill_ms": 155.3,
+            "decode_ms": 845.7,
+            "stream_ms": 837.0559,
+            "accepted": 143,
+            "offered": 154,
+            "windows": 53,
+            "sha256": "be34ed6d805fce0b4cedbfd32c71e69a031ab90fb4783f34495dc0311496f435"
+          }
+        ],
+        "timed": 573,
+        "stream_tps": 206.3985941554186,
+        "native_tps": 205.09567607569508,
+        "model_sha256": "824b1df765aba14693e58b6e9163131bf7d93abdc9f2751703ec167aa69b18db",
+        "engine_sha256": "1181cdbbeae42351a823fe69ea75c6669e58b222734e981c9bd8cdbbdd5018c1",
+        "bank_sha256": "08bbd3ee09fe621960108dd72bb350dc0f0f41500df561d7a7de169e6713d4b7",
+        "mode": "h64",
+        "matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "cal": {
+        "spec": 4,
+        "expert_slots": 10240,
+        "spill_experts": 0,
+        "vram_free_mib": 2212,
+        "measured": [
+          {
+            "name": "qa",
+            "prompt": 43,
+            "tokens": 16,
+            "visible": 15,
+            "finish": "stop",
+            "prefill_ms": 162.8,
+            "decode_ms": 86.5,
+            "stream_ms": 64.7673,
+            "accepted": 12,
+            "offered": 12,
+            "windows": 5,
+            "sha256": "e156a54380c97ab9ec00fb9b738e0e49dc7bc7871d0f90504eb3ed62de05a709"
+          },
+          {
+            "name": "math",
+            "prompt": 66,
+            "tokens": 77,
+            "visible": 76,
+            "finish": "stop",
+            "prefill_ms": 1281.4,
+            "decode_ms": 358.6,
+            "stream_ms": 348.635,
+            "accepted": 56,
+            "offered": 65,
+            "windows": 23,
+            "sha256": "763e03c064ebf3ff6ca3cdcb07b0f3741c80d8e6a37922061a2eb723a10a8dd2"
+          },
+          {
+            "name": "python",
+            "prompt": 58,
+            "tokens": 256,
+            "visible": 256,
+            "finish": "length",
+            "prefill_ms": 210.7,
+            "decode_ms": 1327.7,
+            "stream_ms": 1318.5822,
+            "accepted": 173,
+            "offered": 228,
+            "windows": 83,
+            "sha256": "7d4918d1bd0adf8c0afcaaceea8a2099e75f30b8ac1ad789756657b33074ad3f"
+          },
+          {
+            "name": "tool",
+            "prompt": 177,
+            "tokens": 40,
+            "visible": 39,
+            "finish": "stop",
+            "prefill_ms": 1651.4,
+            "decode_ms": 207.7,
+            "stream_ms": 198.7543,
+            "accepted": 29,
+            "offered": 36,
+            "windows": 14,
+            "sha256": "a4633a509daf0975423dfb2c5f53e7d8b497ac352f8c9799c6af438144771777"
+          },
+          {
+            "name": "thinking",
+            "prompt": 43,
+            "tokens": 193,
+            "visible": 192,
+            "finish": "stop",
+            "prefill_ms": 153.3,
+            "decode_ms": 826.0,
+            "stream_ms": 817.3532,
+            "accepted": 144,
+            "offered": 152,
+            "windows": 52,
+            "sha256": "be34ed6d805fce0b4cedbfd32c71e69a031ab90fb4783f34495dc0311496f435"
+          }
+        ],
+        "timed": 573,
+        "stream_tps": 208.5083032154673,
+        "native_tps": 207.3757349011224,
+        "model_sha256": "824b1df765aba14693e58b6e9163131bf7d93abdc9f2751703ec167aa69b18db",
+        "engine_sha256": "1181cdbbeae42351a823fe69ea75c6669e58b222734e981c9bd8cdbbdd5018c1",
+        "bank_sha256": "e856dc9859e2451f9de97774ed0f602357e7feac27e2094c5094b992d2345e7e",
+        "mode": "cal",
+        "matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "q4": {
+        "spec": 4,
+        "expert_slots": 10240,
+        "spill_experts": 0,
+        "vram_free_mib": 2060,
+        "measured": [
+          {
+            "name": "qa",
+            "prompt": 43,
+            "tokens": 16,
+            "visible": 15,
+            "finish": "stop",
+            "prefill_ms": 165.6,
+            "decode_ms": 107.8,
+            "stream_ms": 81.5891,
+            "accepted": 11,
+            "offered": 15,
+            "windows": 6,
+            "sha256": "e156a54380c97ab9ec00fb9b738e0e49dc7bc7871d0f90504eb3ed62de05a709"
+          },
+          {
+            "name": "math",
+            "prompt": 66,
+            "tokens": 77,
+            "visible": 76,
+            "finish": "stop",
+            "prefill_ms": 1243.3,
+            "decode_ms": 390.4,
+            "stream_ms": 380.2951,
+            "accepted": 55,
+            "offered": 67,
+            "windows": 24,
+            "sha256": "763e03c064ebf3ff6ca3cdcb07b0f3741c80d8e6a37922061a2eb723a10a8dd2"
+          },
+          {
+            "name": "python",
+            "prompt": 58,
+            "tokens": 256,
+            "visible": 256,
+            "finish": "length",
+            "prefill_ms": 218.2,
+            "decode_ms": 1361.5,
+            "stream_ms": 1352.3299,
+            "accepted": 174,
+            "offered": 224,
+            "windows": 82,
+            "sha256": "7d4918d1bd0adf8c0afcaaceea8a2099e75f30b8ac1ad789756657b33074ad3f"
+          },
+          {
+            "name": "tool",
+            "prompt": 177,
+            "tokens": 40,
+            "visible": 39,
+            "finish": "stop",
+            "prefill_ms": 1652.4,
+            "decode_ms": 193.1,
+            "stream_ms": 184.0402,
+            "accepted": 30,
+            "offered": 33,
+            "windows": 13,
+            "sha256": "a4633a509daf0975423dfb2c5f53e7d8b497ac352f8c9799c6af438144771777"
+          },
+          {
+            "name": "thinking",
+            "prompt": 43,
+            "tokens": 193,
+            "visible": 192,
+            "finish": "stop",
+            "prefill_ms": 159.1,
+            "decode_ms": 857.9,
+            "stream_ms": 849.2915,
+            "accepted": 144,
+            "offered": 152,
+            "windows": 52,
+            "sha256": "be34ed6d805fce0b4cedbfd32c71e69a031ab90fb4783f34495dc0311496f435"
+          }
+        ],
+        "timed": 573,
+        "stream_tps": 201.22591180096208,
+        "native_tps": 199.95190160442507,
+        "model_sha256": "824b1df765aba14693e58b6e9163131bf7d93abdc9f2751703ec167aa69b18db",
+        "engine_sha256": "1181cdbbeae42351a823fe69ea75c6669e58b222734e981c9bd8cdbbdd5018c1",
+        "bank_sha256": "d1f1168998526bee510f62d1135b3f9e1d7e7dab5e9a913702c264b1a99458b4",
+        "mode": "q4",
+        "matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    }
+  },
+  "calibration": {
+    "sha256": "e856dc9859e2451f9de97774ed0f602357e7feac27e2094c5094b992d2345e7e",
+    "size": 226492416,
+    "encoder": "3d3bea2a23ec609164d7bc459b186b2e64941044298e6194e65066e253c4627f",
+    "runtime": 70253211,
+    "teacher": "496135d9dde2ac065ca28f6be433a767fc6721ef8f6fde02d54b2e993a9e7bbf",
+    "initial": "08bbd3ee09fe621960108dd72bb350dc0f0f41500df561d7a7de169e6713d4b7",
+    "capture": "a53baacb94616fec28c28cda5542ecf4ac17f79bf61847c6d9ea3c9150cd3ed9",
+    "fit_sha256": "72baeb4249e7df55d75b34ff83b7a588194a5cecc0431ae67e2e2217a621f90b",
+    "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+    "steps": [
+      4160,
+      3286,
+      1665
+    ],
+    "counts": [
+      23,
+      514,
+      143,
+      456,
+      702,
+      331,
+      12,
+      181,
+      3,
+      4,
+      371,
+      170,
+      139,
+      151,
+      184,
+      688,
+      280,
+      877,
+      804,
+      329,
+      0,
+      194,
+      315,
+      1870,
+      194,
+      159,
+      77,
+      363,
+      3,
+      537,
+      1144,
+      4,
+      247,
+      16,
+      279,
+      376,
+      144,
+      235,
+      86,
+      165,
+      126,
+      108,
+      261,
+      822,
+      146,
+      1112,
+      12,
+      23,
+      156,
+      291,
+      662,
+      361,
+      710,
+      322,
+      2,
+      439,
+      248,
+      0,
+      364,
+      32,
+      372,
+      627,
+      22,
+      271,
+      216,
+      0,
+      7,
+      233,
+      553,
+      208,
+      538,
+      32,
+      322,
+      373,
+      150,
+      304,
+      334,
+      203,
+      219,
+      674,
+      761,
+      814,
+      189,
+      249,
+      343,
+      642,
+      375,
+      418,
+      120,
+      276,
+      26,
+      402,
+      577,
+      124,
+      637,
+      319,
+      172,
+      76,
+      0,
+      187,
+      342,
+      331,
+      90,
+      134,
+      307,
+      181,
+      251,
+      432,
+      177,
+      206,
+      302,
+      233,
+      67,
+      5,
+      136,
+      700,
+      0,
+      25,
+      424,
+      419,
+      200,
+      299,
+      282,
+      5,
+      331,
+      277,
+      60,
+      332,
+      395,
+      331,
+      525,
+      704,
+      305,
+      742,
+      222,
+      18,
+      114,
+      112,
+      1179,
+      58,
+      9,
+      479,
+      1486,
+      77,
+      99,
+      671,
+      283,
+      323,
+      3,
+      22,
+      290,
+      100,
+      2114,
+      1,
+      202,
+      1,
+      251,
+      575,
+      301,
+      111,
+      416,
+      155,
+      187,
+      523,
+      315,
+      101,
+      275,
+      121,
+      241,
+      108,
+      127,
+      37,
+      300,
+      286,
+      33,
+      348,
+      443,
+      590,
+      217,
+      7,
+      189,
+      440,
+      348,
+      30,
+      302,
+      82,
+      626,
+      205,
+      146,
+      414,
+      417,
+      172,
+      190,
+      14,
+      105,
+      483,
+      213,
+      8,
+      117,
+      545,
+      1,
+      582,
+      103,
+      4,
+      46,
+      404,
+      250,
+      20,
+      124,
+      401,
+      376,
+      65,
+      158,
+      629,
+      4,
+      119,
+      127,
+      170,
+      0,
+      541,
+      49,
+      587,
+      95,
+      132,
+      19,
+      15,
+      82,
+      484,
+      555,
+      0,
+      342,
+      686,
+      49,
+      185,
+      462,
+      1267,
+      305,
+      361,
+      535,
+      45,
+      7,
+      205,
+      158,
+      201,
+      333,
+      5,
+      221,
+      2,
+      299,
+      9,
+      212,
+      89,
+      107,
+      269,
+      18,
+      515
+    ],
+    "changed": 249,
+    "router_top8_overlap": 1.0,
+    "times": {
+      "seconds_with_moments_and_first_batch_repeat": 38.76446400000714,
+      "prepare_seconds": 2.189083300647326,
+      "encode_seconds": 25.670636200113222
+    }
+  },
+  "experiment": {
+    "engine_sha256": "8a4fd084d7578b8c34e05141d65e771a181469ba3bfb32d8e7a38829c2df5a04",
+    "runs": [
+      {
+        "tag": "live-d275-0-q2",
+        "panel": "live",
+        "model": "2.75",
+        "arm": "q2",
+        "hits": 409,
+        "offered": 510,
+        "rate": 80.19607843137256,
+        "pos": [
+          [
+            155,
+            176,
+            176
+          ],
+          [
+            139,
+            154,
+            174
+          ],
+          [
+            115,
+            135,
+            160
+          ]
+        ],
+        "windows": 182,
+        "tokens_window": 3.197802197802198,
+        "tps": 203.83317353950866,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            11,
+            15
+          ],
+          [
+            55,
+            65
+          ],
+          [
+            172,
+            237
+          ],
+          [
+            29,
+            35
+          ],
+          [
+            142,
+            158
+          ]
+        ]
+      },
+      {
+        "tag": "live-d275-1-h64",
+        "panel": "live",
+        "model": "2.75",
+        "arm": "h64",
+        "hits": 410,
+        "offered": 493,
+        "rate": 83.16430020283975,
+        "pos": [
+          [
+            156,
+            174,
+            174
+          ],
+          [
+            140,
+            156,
+            171
+          ],
+          [
+            114,
+            129,
+            148
+          ]
+        ],
+        "windows": 179,
+        "tokens_window": 3.2513966480446927,
+        "tps": 206.26612736533792,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            12,
+            12
+          ],
+          [
+            54,
+            64
+          ],
+          [
+            172,
+            226
+          ],
+          [
+            29,
+            37
+          ],
+          [
+            143,
+            154
+          ]
+        ]
+      },
+      {
+        "tag": "live-d275-2-cal",
+        "panel": "live",
+        "model": "2.75",
+        "arm": "cal",
+        "hits": 414,
+        "offered": 493,
+        "rate": 83.97565922920893,
+        "pos": [
+          [
+            153,
+            172,
+            172
+          ],
+          [
+            139,
+            153,
+            168
+          ],
+          [
+            122,
+            134,
+            153
+          ]
+        ],
+        "windows": 177,
+        "tokens_window": 3.288135593220339,
+        "tps": 208.88263755851267,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            12,
+            12
+          ],
+          [
+            56,
+            65
+          ],
+          [
+            173,
+            228
+          ],
+          [
+            29,
+            36
+          ],
+          [
+            144,
+            152
+          ]
+        ]
+      },
+      {
+        "tag": "live-d275-3-q4",
+        "panel": "live",
+        "model": "2.75",
+        "arm": "q4",
+        "hits": 414,
+        "offered": 491,
+        "rate": 84.31771894093686,
+        "pos": [
+          [
+            156,
+            172,
+            172
+          ],
+          [
+            137,
+            152,
+            165
+          ],
+          [
+            121,
+            133,
+            154
+          ]
+        ],
+        "windows": 177,
+        "tokens_window": 3.288135593220339,
+        "tps": 202.362456304454,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            11,
+            15
+          ],
+          [
+            55,
+            67
+          ],
+          [
+            174,
+            224
+          ],
+          [
+            30,
+            33
+          ],
+          [
+            144,
+            152
+          ]
+        ]
+      },
+      {
+        "tag": "live-d275-4-q4",
+        "panel": "live",
+        "model": "2.75",
+        "arm": "q4",
+        "hits": 414,
+        "offered": 491,
+        "rate": 84.31771894093686,
+        "pos": [
+          [
+            156,
+            172,
+            172
+          ],
+          [
+            137,
+            152,
+            165
+          ],
+          [
+            121,
+            133,
+            154
+          ]
+        ],
+        "windows": 177,
+        "tokens_window": 3.288135593220339,
+        "tps": 203.36082691267956,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            11,
+            15
+          ],
+          [
+            55,
+            67
+          ],
+          [
+            174,
+            224
+          ],
+          [
+            30,
+            33
+          ],
+          [
+            144,
+            152
+          ]
+        ]
+      },
+      {
+        "tag": "live-d275-5-cal",
+        "panel": "live",
+        "model": "2.75",
+        "arm": "cal",
+        "hits": 414,
+        "offered": 493,
+        "rate": 83.97565922920893,
+        "pos": [
+          [
+            153,
+            172,
+            172
+          ],
+          [
+            139,
+            153,
+            168
+          ],
+          [
+            122,
+            134,
+            153
+          ]
+        ],
+        "windows": 177,
+        "tokens_window": 3.288135593220339,
+        "tps": 208.62264706968193,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            12,
+            12
+          ],
+          [
+            56,
+            65
+          ],
+          [
+            173,
+            228
+          ],
+          [
+            29,
+            36
+          ],
+          [
+            144,
+            152
+          ]
+        ]
+      },
+      {
+        "tag": "live-d275-6-h64",
+        "panel": "live",
+        "model": "2.75",
+        "arm": "h64",
+        "hits": 410,
+        "offered": 493,
+        "rate": 83.16430020283975,
+        "pos": [
+          [
+            156,
+            174,
+            174
+          ],
+          [
+            140,
+            156,
+            171
+          ],
+          [
+            114,
+            129,
+            148
+          ]
+        ],
+        "windows": 179,
+        "tokens_window": 3.2513966480446927,
+        "tps": 207.23474955680516,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            12,
+            12
+          ],
+          [
+            54,
+            64
+          ],
+          [
+            172,
+            226
+          ],
+          [
+            29,
+            37
+          ],
+          [
+            143,
+            154
+          ]
+        ]
+      },
+      {
+        "tag": "live-d275-7-q2",
+        "panel": "live",
+        "model": "2.75",
+        "arm": "q2",
+        "hits": 409,
+        "offered": 510,
+        "rate": 80.19607843137256,
+        "pos": [
+          [
+            155,
+            176,
+            176
+          ],
+          [
+            139,
+            154,
+            174
+          ],
+          [
+            115,
+            135,
+            160
+          ]
+        ],
+        "windows": 182,
+        "tokens_window": 3.197802197802198,
+        "tps": 204.35166332089855,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            11,
+            15
+          ],
+          [
+            55,
+            65
+          ],
+          [
+            172,
+            237
+          ],
+          [
+            29,
+            35
+          ],
+          [
+            142,
+            158
+          ]
+        ]
+      },
+      {
+        "tag": "live-uniform-0-q2",
+        "panel": "live",
+        "model": "2.25",
+        "arm": "q2",
+        "hits": 414,
+        "offered": 524,
+        "rate": 79.00763358778626,
+        "pos": [
+          [
+            157,
+            187,
+            187
+          ],
+          [
+            136,
+            154,
+            179
+          ],
+          [
+            121,
+            130,
+            158
+          ]
+        ],
+        "windows": 192,
+        "tokens_window": 3.1145833333333335,
+        "tps": 192.12983984526272,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            12,
+            12
+          ],
+          [
+            65,
+            82
+          ],
+          [
+            165,
+            242
+          ],
+          [
+            29,
+            37
+          ],
+          [
+            143,
+            151
+          ]
+        ]
+      },
+      {
+        "tag": "live-uniform-1-h64",
+        "panel": "live",
+        "model": "2.25",
+        "arm": "h64",
+        "hits": 420,
+        "offered": 516,
+        "rate": 81.3953488372093,
+        "pos": [
+          [
+            157,
+            180,
+            180
+          ],
+          [
+            140,
+            156,
+            175
+          ],
+          [
+            123,
+            135,
+            161
+          ]
+        ],
+        "windows": 185,
+        "tokens_window": 3.2324324324324323,
+        "tps": 197.36939767048486,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            12,
+            12
+          ],
+          [
+            67,
+            75
+          ],
+          [
+            167,
+            246
+          ],
+          [
+            31,
+            31
+          ],
+          [
+            143,
+            152
+          ]
+        ]
+      },
+      {
+        "tag": "live-uniform-2-cal",
+        "panel": "live",
+        "model": "2.25",
+        "arm": "cal",
+        "hits": 419,
+        "offered": 508,
+        "rate": 82.48031496062993,
+        "pos": [
+          [
+            159,
+            184,
+            184
+          ],
+          [
+            138,
+            155,
+            169
+          ],
+          [
+            122,
+            132,
+            155
+          ]
+        ],
+        "windows": 189,
+        "tokens_window": 3.164021164021164,
+        "tps": 196.01426784194913,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            12,
+            12
+          ],
+          [
+            68,
+            79
+          ],
+          [
+            166,
+            232
+          ],
+          [
+            30,
+            32
+          ],
+          [
+            143,
+            153
+          ]
+        ]
+      },
+      {
+        "tag": "live-uniform-3-q4",
+        "panel": "live",
+        "model": "2.25",
+        "arm": "q4",
+        "hits": 418,
+        "offered": 515,
+        "rate": 81.16504854368932,
+        "pos": [
+          [
+            158,
+            181,
+            181
+          ],
+          [
+            140,
+            157,
+            174
+          ],
+          [
+            120,
+            135,
+            160
+          ]
+        ],
+        "windows": 186,
+        "tokens_window": 3.21505376344086,
+        "tps": 197.18470458668025,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            12,
+            12
+          ],
+          [
+            67,
+            77
+          ],
+          [
+            167,
+            242
+          ],
+          [
+            30,
+            34
+          ],
+          [
+            142,
+            150
+          ]
+        ]
+      },
+      {
+        "tag": "live-uniform-4-q4",
+        "panel": "live",
+        "model": "2.25",
+        "arm": "q4",
+        "hits": 418,
+        "offered": 515,
+        "rate": 81.16504854368932,
+        "pos": [
+          [
+            158,
+            181,
+            181
+          ],
+          [
+            140,
+            157,
+            174
+          ],
+          [
+            120,
+            135,
+            160
+          ]
+        ],
+        "windows": 186,
+        "tokens_window": 3.21505376344086,
+        "tps": 198.25393818489331,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            12,
+            12
+          ],
+          [
+            67,
+            77
+          ],
+          [
+            167,
+            242
+          ],
+          [
+            30,
+            34
+          ],
+          [
+            142,
+            150
+          ]
+        ]
+      },
+      {
+        "tag": "live-uniform-5-cal",
+        "panel": "live",
+        "model": "2.25",
+        "arm": "cal",
+        "hits": 419,
+        "offered": 508,
+        "rate": 82.48031496062993,
+        "pos": [
+          [
+            159,
+            184,
+            184
+          ],
+          [
+            138,
+            155,
+            169
+          ],
+          [
+            122,
+            132,
+            155
+          ]
+        ],
+        "windows": 189,
+        "tokens_window": 3.164021164021164,
+        "tps": 195.97522127898287,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            12,
+            12
+          ],
+          [
+            68,
+            79
+          ],
+          [
+            166,
+            232
+          ],
+          [
+            30,
+            32
+          ],
+          [
+            143,
+            153
+          ]
+        ]
+      },
+      {
+        "tag": "live-uniform-6-h64",
+        "panel": "live",
+        "model": "2.25",
+        "arm": "h64",
+        "hits": 420,
+        "offered": 516,
+        "rate": 81.3953488372093,
+        "pos": [
+          [
+            157,
+            180,
+            180
+          ],
+          [
+            140,
+            156,
+            175
+          ],
+          [
+            123,
+            135,
+            161
+          ]
+        ],
+        "windows": 185,
+        "tokens_window": 3.2324324324324323,
+        "tps": 197.72722458485924,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            12,
+            12
+          ],
+          [
+            67,
+            75
+          ],
+          [
+            167,
+            246
+          ],
+          [
+            31,
+            31
+          ],
+          [
+            143,
+            152
+          ]
+        ]
+      },
+      {
+        "tag": "live-uniform-7-q2",
+        "panel": "live",
+        "model": "2.25",
+        "arm": "q2",
+        "hits": 414,
+        "offered": 524,
+        "rate": 79.00763358778626,
+        "pos": [
+          [
+            157,
+            187,
+            187
+          ],
+          [
+            136,
+            154,
+            179
+          ],
+          [
+            121,
+            130,
+            158
+          ]
+        ],
+        "windows": 192,
+        "tokens_window": 3.1145833333333335,
+        "tps": 194.11013815830276,
+        "busy": false,
+        "matches": 5,
+        "per_prompt": [
+          [
+            12,
+            12
+          ],
+          [
+            65,
+            82
+          ],
+          [
+            165,
+            242
+          ],
+          [
+            29,
+            37
+          ],
+          [
+            143,
+            151
+          ]
+        ]
+      },
+      {
+        "tag": "hold-d275-0-q4",
+        "panel": "hold",
+        "model": "2.75",
+        "arm": "q4",
+        "hits": 416,
+        "offered": 664,
+        "rate": 62.65060240963855,
+        "pos": [
+          [
+            225,
+            335,
+            335
+          ],
+          [
+            129,
+            179,
+            225
+          ],
+          [
+            62,
+            81,
+            104
+          ]
+        ],
+        "windows": 363,
+        "tokens_window": 2.115702479338843,
+        "tps": 155.8228902267514,
+        "busy": false,
+        "matches": 8,
+        "per_prompt": [
+          [
+            62,
+            82
+          ],
+          [
+            31,
+            81
+          ],
+          [
+            51,
+            72
+          ],
+          [
+            63,
+            82
+          ],
+          [
+            51,
+            82
+          ],
+          [
+            48,
+            92
+          ],
+          [
+            52,
+            85
+          ],
+          [
+            58,
+            88
+          ]
+        ]
+      },
+      {
+        "tag": "hold-d275-1-cal",
+        "panel": "hold",
+        "model": "2.75",
+        "arm": "cal",
+        "hits": 409,
+        "offered": 658,
+        "rate": 62.1580547112462,
+        "pos": [
+          [
+            227,
+            334,
+            334
+          ],
+          [
+            126,
+            177,
+            226
+          ],
+          [
+            56,
+            79,
+            98
+          ]
+        ],
+        "windows": 370,
+        "tokens_window": 2.075675675675676,
+        "tps": 159.91837766004232,
+        "busy": false,
+        "matches": 8,
+        "per_prompt": [
+          [
+            63,
+            82
+          ],
+          [
+            33,
+            88
+          ],
+          [
+            52,
+            78
+          ],
+          [
+            61,
+            82
+          ],
+          [
+            50,
+            81
+          ],
+          [
+            44,
+            85
+          ],
+          [
+            49,
+            77
+          ],
+          [
+            57,
+            85
+          ]
+        ]
+      },
+      {
+        "tag": "hold-d275-2-h64",
+        "panel": "hold",
+        "model": "2.75",
+        "arm": "h64",
+        "hits": 417,
+        "offered": 667,
+        "rate": 62.518740629685155,
+        "pos": [
+          [
+            229,
+            338,
+            338
+          ],
+          [
+            126,
+            176,
+            224
+          ],
+          [
+            62,
+            84,
+            105
+          ]
+        ],
+        "windows": 364,
+        "tokens_window": 2.10989010989011,
+        "tps": 161.37675092713067,
+        "busy": false,
+        "matches": 8,
+        "per_prompt": [
+          [
+            61,
+            88
+          ],
+          [
+            31,
+            82
+          ],
+          [
+            51,
+            78
+          ],
+          [
+            62,
+            78
+          ],
+          [
+            53,
+            83
+          ],
+          [
+            47,
+            94
+          ],
+          [
+            54,
+            77
+          ],
+          [
+            58,
+            87
+          ]
+        ]
+      },
+      {
+        "tag": "hold-d275-3-q2",
+        "panel": "hold",
+        "model": "2.75",
+        "arm": "q2",
+        "hits": 410,
+        "offered": 676,
+        "rate": 60.650887573964496,
+        "pos": [
+          [
+            227,
+            353,
+            353
+          ],
+          [
+            126,
+            181,
+            226
+          ],
+          [
+            57,
+            76,
+            97
+          ]
+        ],
+        "windows": 370,
+        "tokens_window": 2.075675675675676,
+        "tps": 159.40566520602835,
+        "busy": false,
+        "matches": 8,
+        "per_prompt": [
+          [
+            64,
+            89
+          ],
+          [
+            30,
+            91
+          ],
+          [
+            51,
+            81
+          ],
+          [
+            63,
+            79
+          ],
+          [
+            51,
+            90
+          ],
+          [
+            45,
+            80
+          ],
+          [
+            48,
+            86
+          ],
+          [
+            58,
+            80
+          ]
+        ]
+      },
+      {
+        "tag": "hold-uniform-0-q2",
+        "panel": "hold",
+        "model": "2.25",
+        "arm": "q2",
+        "hits": 396,
+        "offered": 678,
+        "rate": 58.4070796460177,
+        "pos": [
+          [
+            234,
+            365,
+            365
+          ],
+          [
+            117,
+            178,
+            232
+          ],
+          [
+            45,
+            64,
+            81
+          ]
+        ],
+        "windows": 380,
+        "tokens_window": 2.0210526315789474,
+        "tps": 148.76495141591153,
+        "busy": false,
+        "matches": 8,
+        "per_prompt": [
+          [
+            56,
+            96
+          ],
+          [
+            36,
+            95
+          ],
+          [
+            51,
+            83
+          ],
+          [
+            63,
+            75
+          ],
+          [
+            51,
+            82
+          ],
+          [
+            36,
+            88
+          ],
+          [
+            46,
+            79
+          ],
+          [
+            57,
+            80
+          ]
+        ]
+      },
+      {
+        "tag": "hold-uniform-1-h64",
+        "panel": "hold",
+        "model": "2.25",
+        "arm": "h64",
+        "hits": 396,
+        "offered": 644,
+        "rate": 61.49068322981366,
+        "pos": [
+          [
+            228,
+            339,
+            339
+          ],
+          [
+            113,
+            164,
+            209
+          ],
+          [
+            55,
+            72,
+            96
+          ]
+        ],
+        "windows": 380,
+        "tokens_window": 2.0210526315789474,
+        "tps": 149.95105972288295,
+        "busy": false,
+        "matches": 8,
+        "per_prompt": [
+          [
+            58,
+            94
+          ],
+          [
+            37,
+            84
+          ],
+          [
+            51,
+            82
+          ],
+          [
+            61,
+            73
+          ],
+          [
+            49,
+            78
+          ],
+          [
+            39,
+            83
+          ],
+          [
+            44,
+            74
+          ],
+          [
+            57,
+            76
+          ]
+        ]
+      },
+      {
+        "tag": "hold-uniform-2-cal",
+        "panel": "hold",
+        "model": "2.25",
+        "arm": "cal",
+        "hits": 410,
+        "offered": 692,
+        "rate": 59.2485549132948,
+        "pos": [
+          [
+            236,
+            361,
+            361
+          ],
+          [
+            121,
+            183,
+            230
+          ],
+          [
+            53,
+            71,
+            101
+          ]
+        ],
+        "windows": 369,
+        "tokens_window": 2.0813008130081303,
+        "tps": 150.4987240579557,
+        "busy": false,
+        "matches": 8,
+        "per_prompt": [
+          [
+            59,
+            94
+          ],
+          [
+            38,
+            91
+          ],
+          [
+            51,
+            88
+          ],
+          [
+            63,
+            79
+          ],
+          [
+            53,
+            86
+          ],
+          [
+            39,
+            93
+          ],
+          [
+            48,
+            80
+          ],
+          [
+            59,
+            81
+          ]
+        ]
+      },
+      {
+        "tag": "hold-uniform-3-q4",
+        "panel": "hold",
+        "model": "2.25",
+        "arm": "q4",
+        "hits": 415,
+        "offered": 697,
+        "rate": 59.54088952654232,
+        "pos": [
+          [
+            236,
+            352,
+            352
+          ],
+          [
+            122,
+            189,
+            241
+          ],
+          [
+            57,
+            76,
+            104
+          ]
+        ],
+        "windows": 362,
+        "tokens_window": 2.1215469613259668,
+        "tps": 151.746425652877,
+        "busy": false,
+        "matches": 8,
+        "per_prompt": [
+          [
+            59,
+            95
+          ],
+          [
+            39,
+            94
+          ],
+          [
+            52,
+            86
+          ],
+          [
+            63,
+            78
+          ],
+          [
+            52,
+            84
+          ],
+          [
+            41,
+            97
+          ],
+          [
+            50,
+            81
+          ],
+          [
+            59,
+            82
+          ]
+        ]
+      }
+    ]
+  }
+}

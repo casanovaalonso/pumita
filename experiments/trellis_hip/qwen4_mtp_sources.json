@@ -1,0 +1,29 @@
+{
+  "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+  "sources": {
+    "model-00031-of-00033.safetensors": {
+      "etag": "666d902ca53b8fe0be9053cb79a30337ded64a500432c16094e75c77c9e0f0b3",
+      "interval": [
+        2358048512,
+        3990681344
+      ],
+      "compact": "d0debc4bb96b255a73cbc38832e703c3a793abedb0ca40096c60260107fc67c4"
+    },
+    "model-00032-of-00033.safetensors": {
+      "etag": "38bdaf8a27f15e6d82ae29932db913535edf8cff958e08f18d55a12726930a24",
+      "interval": [
+        3926289080,
+        3983571640
+      ],
+      "compact": "59a9e5c19ca675105d2ae07814c032fed1a9812fe30bd472125875d68763f84d"
+    },
+    "model-00033-of-00033.safetensors": {
+      "etag": "2d1211f241b8887c6b9cd19a67b52e0ddb8d5d23dc33d9fbb9e6dd9e09c1de6e",
+      "interval": [
+        1748477912,
+        1775812056
+      ],
+      "compact": "12a628a0bc2f2b1006bda2b02d7968c2f7df83354a5489b538d73cb75336365f"
+    }
+  }
+}

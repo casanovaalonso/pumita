@@ -46,7 +46,7 @@ def parse(name, limit, prompt, ids, done, spec, elapsed):
                 accepted=accepted, offered=offered, windows=windows, sha256=ids_sha256(ids))
 
 
-def panel(proc, raw, quant, spec):
+def panel(proc, raw, quant, spec, *, lookup=None, prompts=None):
     def read():
         line = proc.stdout.readline()
         raw.write(line)
@@ -70,12 +70,13 @@ def panel(proc, raw, quant, spec):
                 if sep:
                     info.setdefault(key, set()).add(value)
     expected = dict(quant=quant, spec=str(spec or 1), kv="fp16", eos_ids=EOS,
-                    expert_slots="10240", spill_experts="0", lookup="3" if spec else "0")
+                    expert_slots="10240", spill_experts="0",
+                    lookup=str(lookup) if lookup is not None else ("3" if spec else "0"))
     if fields != ["READY", "1024", "stop"] or any(info.get(k) != {v} for k, v in expected.items()):
         raise ValueError(f"Unexpected startup: {fields} {info}")
     status = {k: int(next(iter(info[k]))) for k in ("expert_slots", "spill_experts", "vram_free_mib")}
     rows = []
-    for name, limit, prompt in cases():
+    for name, limit, prompt in (cases() if prompts is None else prompts):
         send(f"GEN {limit} temperature=0 " + ",".join(map(str, prompt)))
         ids = []
         first = None
