@@ -17,7 +17,8 @@ class ServeTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        root = Path(tmp.name)
+        # Match the canonical paths used by the launcher even with an 8.3 TEMP.
+        root = Path(tmp.name).resolve(strict=True)
         self.engine = root / "Caldera local.exe"
         self.model = root / "pack.basalt"
         self.profile = root / "frequency.prof"

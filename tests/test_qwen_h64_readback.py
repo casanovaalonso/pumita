@@ -26,6 +26,8 @@ def sha(data):
 
 class ReadbackTests(unittest.TestCase):
     def fixture(self, root, *, text=GOOD, fail=None):
+        # Windows runners may give tempfile an 8.3 alias for the user profile.
+        root = root.resolve(strict=True)
         caldera, build, banks, out = (root/name for name in ("caldera", "build", "banks", "out"))
         convert = caldera/"tools/convert"
         for folder in (convert, build, banks):
