@@ -1,5 +1,10 @@
 # Qwen4-35B-A3B speculative decoding on RX 9070 XT
 
+For natural stopping, see the [five-task Qwen4-HIP replay](QWEN_LIVE.md).
+The fixed-length panel below includes long repetitions. For example, the
+first measured 2.75 answer repeats a 21-token sequence 16 times. This makes
+the fixed-length results sensitive to draft predictability.
+
 29 December 2026 · Local measurements on Windows 11 x64 (build 26300),
 RX 9070 XT (gfx1201, 16 GiB), driver 32.0.32031.5009, 32 GiB host RAM
 and HIP 7.2.1. The GPU power limit was not recorded. The [Caldera fork](https://github.com/casanovaalonso/caldera/tree/bcdb7e5738b0299bc16c24559c1f6b7faef3b4db)

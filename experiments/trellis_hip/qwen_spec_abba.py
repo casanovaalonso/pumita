@@ -86,7 +86,7 @@ def panel(proc, raw, quant, spec):
     return dict(spec=spec, **status, warmup=rows[0], measured=rows[1:], **rates(rows[1:]))
 
 
-def run(folder, command, env, quant, spec):
+def run(folder, command, env, quant, spec, *, evaluate=panel):
     folder.mkdir()
     err = folder / "server.err"
     with err.open("xb") as log, (folder / "server.out").open("xb") as raw, subprocess.Popen(
@@ -95,7 +95,7 @@ def run(folder, command, env, quant, spec):
         timer = Timer(600, proc.kill)
         timer.start()
         try:
-            result = panel(proc, raw, quant, spec)
+            result = evaluate(proc, raw, quant, spec)
         finally:
             timer.cancel()
             if proc.poll() is None:

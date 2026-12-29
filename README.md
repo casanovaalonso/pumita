@@ -49,7 +49,22 @@ open these H64 packs.
 
 ## What we measured
 
-### Decode speed on RX 9070 XT
+### Five greedy tasks with natural stopping
+
+| Pack | Plain tok/s | MTP tok/s | Gain in tok/s | Change |
+| --- | ---: | ---: | ---: | ---: |
+| Pumita 2.25 | 106.39 | **124.07** | +17.68 | +16.6% |
+| Pumita 2.75 | 107.71 | **136.28** | +28.57 | +26.5% |
+
+The [Qwen4-HIP prompt replay](experiments/trellis_hip/QWEN_LIVE.md)
+uses three fresh processes per mode on the RX 9070 XT. Median stream
+rates exclude prefill, the first token and stop IDs. MTP preserved
+all output IDs within each pack. Including prefill, MTP delivered
+**86.18** visible tok/s for 2.25 and **75.57** for 2.75.
+The fixed-length test below contains repeated output and overstates
+the MTP gain for this workload.
+
+### Fixed-length regression on RX 9070 XT
 
 Qwen4-35B-A3B on Windows 11, RX 9070 XT (gfx1201, 16 GiB), 32 GiB RAM,
 HIP 7.2.1 and the same Caldera build. Rates are output tokens/s during
