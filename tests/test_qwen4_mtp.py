@@ -14,6 +14,55 @@ from serve_qwen_h64 import launch_environment
 
 
 class MtpTests(unittest.TestCase):
+    def test_draft_flags(self):
+        for mode, width in (("plain", 0), ("dflash2", 8), ("cal", 4), ("q2", 4)):
+            spec, args = replay.draft_flags(mode, ROOT)
+            self.assertEqual(spec, width)
+            flags = dict(zip(args[::2], args[1::2], strict=True))
+            self.assertEqual(flags["--spec"], str(width))
+            self.assertEqual(flags["--suffix-draft"], "0")
+            self.assertEqual("--draft-log" in flags, bool(width))
+            self.assertEqual(flags.get("--drafter"), {0: None, 4: "mtp", 8: "dflash2"}[width])
+            self.assertEqual(flags.get("--mtp-max-t"), "4" if width == 4 else None)
+
+    def test_shared_verifier_results(self):
+        results = ROOT / "results/qwen4-caldera"
+        data = json.loads((results / "shared-verify.json").read_text())
+        self.assertEqual(len(set(data["engine_sha256"].values())), 2)
+        self.assertEqual(data["profile_sha256"], replay.DIGESTS[replay.CONTROL])
+        seen = set()
+        for entry in data["panels"]:
+            mode, pack = entry["mode"], entry["pack"]
+            fixed = entry["panel"] == "fixed"
+            seen.add((pack, mode, entry["panel"], entry["order"]))
+            fixture = "spec" if fixed else "live"
+            ref = json.loads((results / f"{fixture}-{pack}.json").read_text())["runs"][0]
+            self.assertEqual(entry["model_sha256"], replay.REBUILT[pack])
+            self.assertEqual(entry["bank_sha256"], replay.BANKS.get(mode))
+            self.assertEqual(entry["spec"], replay.draft_flags(mode, ROOT)[0])
+            metric = "decode_tps" if fixed else "stream_tps"
+            self.assertEqual(entry["metric"], metric)
+            for arm, run in zip(entry["order"], entry["runs"], strict=True):
+                self.assertEqual(run["arm"], arm)
+                self.assertEqual((run["expert_slots"], run["spill_experts"]), (10240, 0))
+                rows = run["measured"]
+                self.assertEqual([x["sha256"] for x in rows], [x["sha256"] for x in ref["measured"]])
+                self.assertEqual(sum(r["offered"] for r in rows) > 0, mode != "plain")
+                if fixed:
+                    self.assertEqual([r["tokens"] for r in rows], [512] * 4)
+                    rate = 2048000 / sum(r["decode_ms"] for r in rows)
+                else:
+                    rate = 1000 * sum(r["visible"] - 1 for r in rows) / sum(r["stream_ms"] for r in rows)
+                self.assertAlmostEqual(run[metric], rate)
+            for arm in "AB":
+                rates = [r[metric] for r in entry["runs"] if r["arm"] == arm]
+                self.assertEqual(len(rates), 2)
+                self.assertAlmostEqual(entry["means"][arm], sum(rates) / 2)
+        expected = {(pack, mode, "five", "ABBA") for pack in replay.REBUILT
+                    for mode in ("plain", "cal", "dflash2")}
+        expected.update((pack, "dflash2", "fixed", "ABBA") for pack in replay.REBUILT)
+        self.assertEqual(seen, expected | {("d275", "dflash2", "five", "BAAB")})
+
     def test_release(self):
         results = ROOT / "results/qwen4-caldera"
         data = json.loads((results / "mtp.json").read_text())

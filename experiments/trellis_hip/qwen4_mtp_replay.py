@@ -1,4 +1,4 @@
-"""Check one Qwen4 MTP configuration against the five plain greedy references."""
+"""Check Qwen4 plain, MTP or DFlash2 against the five plain greedy references."""
 import argparse
 from functools import partial
 import hashlib
@@ -35,11 +35,21 @@ def fit_prompts(path):
         yield f"fit{i}", 192, tokens
 
 
+def draft_flags(mode, out):
+    spec = {"plain": 0, "dflash2": 8}.get(mode, 4)
+    flags = ["--spec", str(spec), "--suffix-draft", "0"]
+    if spec:
+        flags.extend(["--drafter", "dflash2"] if mode == "dflash2"
+                     else ["--drafter", "mtp", "--mtp-max-t", "4"])
+        flags.extend(["--draft-log", str(out.resolve() / "windows.log")])
+    return spec, flags
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack", choices=REBUILT, required=True)
     parser.add_argument("--rebuilt", action="store_true", help="Use the official MTP rebuild")
-    parser.add_argument("--mode", choices=["plain", "q2", *BANKS], default="q2")
+    parser.add_argument("--mode", choices=["plain", "dflash2", "q2", *BANKS], default="q2")
     parser.add_argument("--bank", type=Path)
     parser.add_argument("--bank-sha256", help="Explicit hash for an independently encoded bank")
     for key in ("engine", "model", "out"):
@@ -51,7 +61,7 @@ def main():
         if not args.rebuilt or not args.bank:
             parser.error("External banks need --rebuilt and --bank")
     elif args.bank or args.bank_sha256:
-        parser.error("Plain and Q2 runs take no external bank")
+        parser.error("Plain, DFlash2 and Q2 runs take no external bank")
     if args.fit and (args.pack != "uniform" or args.mode != "h64" or args.bank_sha256):
         parser.error("Fit requires the rebuilt uniform pack and the original H64 bank")
     engine = args.engine.resolve(strict=True)
@@ -66,6 +76,7 @@ def main():
     verify_digest(profile, DIGESTS[CONTROL])
     verify_digest(model, expected)
     env = evaluation_environment(engine)
+    env.pop(BANK_ENV, None)
     env.pop("BASALT_QWEN4_MTP_TRACE", None)
     if args.fit:
         env["BASALT_QWEN4_MTP_TRACE"] = str(args.out.resolve() / "fit.rows")
@@ -74,12 +85,9 @@ def main():
         bank_sha = args.bank_sha256 or BANKS[args.mode]
         verify_digest(args.bank, bank_sha)
         env[BANK_ENV] = str(args.bank.resolve(strict=True))
-    spec = 0 if args.mode == "plain" else 4
+    spec, draft = draft_flags(args.mode, args.out)
     flags = ["--max-context", "1024", "--prefill", "256", "--prompt-cache", "0",
-             "--ple-io", "direct", "--eos-ids", EOS, "--spec", str(spec)]
-    if spec:
-        flags.extend(["--drafter", "mtp", "--mtp-max-t", "4", "--suffix-draft", "0",
-                      "--draft-log", str(args.out.resolve() / "windows.log")])
+             "--ple-io", "direct", "--eos-ids", EOS, *draft]
     quant = "Trellis-H64-Mixed-Down" if pack == D275 else "Trellis-H64-2.25"
     cmd = [str(engine), "--serve", "--model", str(model), "--gpu", "0",
            "--expert-profile", str(profile), *flags]

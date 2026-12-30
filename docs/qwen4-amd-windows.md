@@ -47,10 +47,9 @@ packages into a dedicated environment.
 
 Start in a short, writable folder with no spaces. Run the blocks in order
 in the same shell unless explicitly directed otherwise. The default branches contain the tested code.
-For the five-task MTP check, the code revisions were
-[Pumita c2536fc](https://github.com/casanovaalonso/pumita/tree/c2536fcb8471bb83e95d81da096c12ea64639e6d)
-and [Caldera 69506e7](https://github.com/casanovaalonso/caldera/tree/69506e79e69c520896ac351242717c1beb980337).
-The optional checkout lines reproduce those revisions.
+For [DFlash2 and calibrated MTP](qwen4-mtp.md), use the current Pumita
+replay script with the [shared Caldera verifier](https://github.com/casanovaalonso/caldera/tree/9e96993a71435873b9560f974cb3a2f945b13ca4).
+The optional checkout pins the engine source used for those timings.
 
 ```powershell
 git clone https://github.com/casanovaalonso/pumita.git
@@ -58,8 +57,7 @@ if ($LASTEXITCODE) { throw 'Pumita clone failed' }
 git clone https://github.com/casanovaalonso/caldera.git
 if ($LASTEXITCODE) { throw 'Caldera clone failed' }
 Set-Location pumita
-# git checkout --detach c2536fcb8471bb83e95d81da096c12ea64639e6d
-# git -C ../caldera checkout --detach 69506e79e69c520896ac351242717c1beb980337
+# git -C ../caldera checkout --detach 9e96993a71435873b9560f974cb3a2f945b13ca4
 py -3.12 -m venv .venv
 if ($LASTEXITCODE) { throw 'Python 3.12 environment creation failed' }
 $python = (Resolve-Path .venv/Scripts/python.exe).Path
@@ -86,7 +84,7 @@ beside the executables, checks imports, runs CPU checks and records hashes.
 Use a new build tree when changing SDK or source. It does not prove GPU
 parity. See the [detailed build guide](../experiments/trellis_hip/QWEN_H64_WINDOWS.md).
 
-**For calibrated MTP**, switch now to the [two-file download and chat instructions](qwen4-mtp.md#download-one-pair).
+**For the DFlash2 or calibrated MTP measurements**, switch now to the [download and chat instructions](qwen4-mtp.md#download-one-pair).
 The standard download, smoke and restart commands below pin the original
 model files. You only need one variant.
 
@@ -190,8 +188,9 @@ with `--spec 4 --drafter mtp --mtp-max-t 4 --suffix-draft 0`.
 Both packs include the draft weights. For the exact token inputs, timings
 and optional BF16 rebuild, see the [five-task replay](../experiments/trellis_hip/QWEN_MTP.md).
 Leave `BASALT_QWEN4_MTP_BANK` unset for the original downloads.
-Specify the drafter explicitly. Using `--spec 8` alone selects DFlash 2
-on this setup, which changed greedy output in the [paired benchmark](../experiments/trellis_hip/QWEN_SPEC.md).
+Specify the drafter explicitly. The [older DFlash2 test](../experiments/trellis_hip/QWEN_SPEC.md)
+predates the prompt handling fix. See [current results](qwen4-mtp.md#choose-a-decoder)
+for the rebuilt models.
 Keep the regression command unchanged.
 
 Wait for `weights  loaded`. Open [the local interface](http://127.0.0.1:8080/)

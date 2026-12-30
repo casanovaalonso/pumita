@@ -7,11 +7,11 @@ formats with the same HIP build and serves a local chat API.
 
 **[Install and chat on Windows](docs/qwen4-amd-windows.md)** ·
 [Pumita 2.25 files](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw) · [Pumita 2.75 files](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw) ·
-[Decode benchmarks](experiments/trellis_hip/QWEN_SPEC.md) · [Quality measurements](experiments/trellis_hip/QWEN_D275.md#development-measurements)
+[Decode benchmarks](#shared-verifier-on-radeon) · [Quality measurements](experiments/trellis_hip/QWEN_D275.md#development-measurements)
 
-**[Download and run calibrated MTP](docs/qwen4-mtp.md)** · Choose this
-instead of the standard pack below for the 195.23 / 208.51 tok/s setup.
-The model and draft experts are prebuilt for both versions.
+**[Run DFlash2 or calibrated MTP](docs/qwen4-mtp.md)** · Choose this
+download for the shared verifier measurements below. Both versions
+are prebuilt. There is no need to download the original pack as well.
 
 ## Choose one model
 
@@ -53,7 +53,35 @@ open these H64 packs.
 
 ## What we measured
 
-### Current reader and published packs
+### Shared verifier on Radeon
+
+| Pumita | Plain | Calibrated MTP | DFlash2 | DFlash2, 512 new tokens |
+| --- | ---: | ---: | ---: | ---: |
+| 2.25 | 121.03 | 243.28 | **292.11** | 235.50 |
+| 2.75 | 116.16 | **241.31** | 227.55 | 206.99 |
+
+Tokens/s on one RX 9070 XT, Windows, HIP 7.2.1, FP16 KV, context 1,024
+and all 10,240 expert slots populated. Each rate averages two fresh
+processes. The first three columns measure streaming after the first
+token on the five Qwen4-HIP tasks. The last measures engine decode on
+four fixed 128-token inputs. Both tests exclude prefill.
+
+We used the complete `mtp/Pumita-*-official-MTP.basalt` file in all modes.
+Only calibrated MTP needs `cal.bin`. For DFlash2 select
+`--spec 8 --drafter dflash2 --suffix-draft 0` with the bank unset.
+All 120 short responses matched the reference token IDs for their pack.
+
+Compared with the [resident reader](https://github.com/casanovaalonso/caldera/tree/44eaaf034919fb7fe592de62afea86c969d4f1e2),
+DFlash2 gained 10.53 tok/s on 2.25 in the short test. On 2.75 it lost
+13.53 tok/s, with wide variation between controls. A second test in
+reverse order was nearly flat (+0.22%). Start with DFlash2 for 2.25
+and calibrated MTP for 2.75 on this setup.
+
+[Launch and replay](docs/qwen4-mtp.md#choose-a-decoder) ·
+[Timings and token hashes](results/qwen4-caldera/shared-verify.json) ·
+[Caldera implementation and native benchmarks](https://github.com/casanovaalonso/caldera/blob/dadebf8f428ba0d88175a63fa46690981017ae3a/docs/model-file/trellis-h64-verify.md)
+
+### Earlier reader with the serial MTP fix
 
 | Pack | Plain tok/s | Built-in MTP tok/s | Gain in tok/s | Drafts accepted |
 | --- | ---: | ---: | ---: | ---: |
@@ -113,8 +141,8 @@ replace `--spec 0` with `--spec 8 --drafter mtp` in the
 include the drafter. Including prefill, output rates went from 95.27 to
 125.49 tok/s for 2.25 and from 85.28 to 125.12 tok/s for 2.75.
 
-Specifying only `--spec 8` selects DFlash 2 on this setup. It changed
-seven of eight greedy continuations in a separate test. See the
+The earlier reader selected DFlash2 with `--spec 8` alone. It changed
+seven of eight greedy continuations before the prompt handling fix. See the
 [per-run rates, token checks and replay commands](experiments/trellis_hip/QWEN_SPEC.md).
 
 The [earlier D275 result](experiments/trellis_hip/QWEN_D275.md#development-measurements)
