@@ -1,6 +1,10 @@
 # Run Pumita with DFlash2 or calibrated MTP on Windows
 
-Choose one row. Download **both files** to compare all three modes. The first is a complete
+Choose one row. **2.25 with DFlash2** needs only the complete model.
+**2.75 with calibrated MTP** needs both files. Download both to compare
+all three modes. [Compare quality, first-token latency and decoding](qwen4-results.md).
+
+The first is a complete
 model with the draft layer rebuilt from the official Qwen checkpoint.
 The second supplies its calibrated H64 draft experts. You can skip the
 original model download, BF16 shards, conversion and calibration.
@@ -20,18 +24,20 @@ remain available for the standard regression and CLI.
 
 Use the [Windows prerequisites and build](qwen4-amd-windows.md#prepare-the-build)
 through the end of **Prepare the build**, then return here before “Download one pack”.
-Use the fork's [shared verifier](https://github.com/casanovaalonso/caldera/tree/9e96993a71435873b9560f974cb3a2f945b13ca4) or a compatible later build. Keep the same PowerShell open at the Pumita
+For the 2.25 prefill optimization, set `$exactPrefill = $true` there.
+Keep the same PowerShell open at the Pumita
 root. The commands below use the build's `$python`, `$engine`, `$engineHash`,
 `$c` and `$env:HIP_PATH`. Close other model servers first.
 
 ## Download one pair
 
-Choose `2.25` or `2.75`. The two explicit filenames keep the standard
-pack out of this download. If you used the links instead, place both
+Choose `2.25` or `2.75`. Set `$includeBank = $true` to download the
+bank for 2.25 as well. If you used the links instead, place the selected
 files under `weights/mtp/`, set `$version` and skip the download commands.
 
 ```powershell
 $version = '2.25'
+$includeBank = $version -eq '2.75'  # Set to $true to use cal on 2.25
 $revisions = @{
     '2.25' = '5e4038829f3f8d83bb398ef0e1d9bfaf59db66f0'
     '2.75' = '09ecdc699bf9fc3da37c81871ecc34e1f95c0733'
@@ -40,7 +46,9 @@ if (!$revisions.ContainsKey($version)) { throw 'Choose 2.25 or 2.75' }
 & $python -m pip install huggingface_hub
 if ($LASTEXITCODE) { throw 'Hugging Face CLI installation failed' }
 $hf = (Resolve-Path .venv/Scripts/hf.exe -ErrorAction Stop).Path
-& $hf download "casanovalonso/Qwen4-35B-A3B-Pumita-${version}bpw" "mtp/Pumita-$version-official-MTP.basalt" mtp/cal.bin --revision $revisions[$version] --local-dir ./weights
+$files = @("mtp/Pumita-$version-official-MTP.basalt")
+if ($includeBank) { $files += 'mtp/cal.bin' }
+& $hf download "casanovalonso/Qwen4-35B-A3B-Pumita-${version}bpw" @files --revision $revisions[$version] --local-dir ./weights
 if ($LASTEXITCODE) { throw 'Download failed' }
 ```
 
@@ -56,7 +64,7 @@ engine decode tokens/s on four separate 128-token inputs. The short
 test used the same rebuilt file in every mode. Start with `dflash2` for
 2.25 or `cal` for 2.75. Set `$mode` in the launch block to `plain` to
 turn off speculation. Only `cal` reads the bank. For the other modes,
-you can omit `mtp/cal.bin` from the download command.
+the model alone is sufficient.
 
 ## Verify and start chat
 
@@ -76,7 +84,7 @@ Stop the server with Ctrl+C before changing models.
 
 ```powershell
 $physical = '0'
-$mode = 'cal' # cal, dflash2 or plain
+$mode = if ($version -eq '2.25') { 'dflash2' } else { 'cal' }  # Or set to 'plain'
 $hashes = @{
     '2.25' = '496135d9dde2ac065ca28f6be433a767fc6721ef8f6fde02d54b2e993a9e7bbf'
     '2.75' = '824b1df765aba14693e58b6e9163131bf7d93abdc9f2751703ec167aa69b18db'
@@ -140,12 +148,14 @@ $engineHash = (Get-Content build/caldera-h64-hip721/h64-build.json -Raw | Conver
 
 Stop chat first. Run this in the build shell after the verification
 block. The loop checks each file and compares the five responses to
-the saved plain greedy IDs. Omit `'cal'` if you skipped the bank.
+the saved plain greedy IDs. The loop includes calibrated MTP when the bank is present.
 Choose a fresh output directory for each replay.
 
 ```powershell
 $pack = if ($version -eq '2.25') { 'uniform' } else { 'd275' }
-foreach ($test in 'plain','dflash2','cal') {
+$modes = @('plain','dflash2')
+if (Test-Path -LiteralPath 'weights/mtp/cal.bin') { $modes += 'cal' }
+foreach ($test in $modes) {
     $extra = @()
     if ($test -eq 'cal') {
         $extra = @('--bank', (Resolve-Path 'weights/mtp/cal.bin' -ErrorAction Stop).Path)

@@ -47,9 +47,13 @@ packages into a dedicated environment.
 
 Start in a short, writable folder with no spaces. Run the blocks in order
 in the same shell unless explicitly directed otherwise. The default branches contain the tested code.
-For [DFlash2 and calibrated MTP](qwen4-mtp.md), use the current Pumita
-replay script with the [shared Caldera verifier](https://github.com/casanovaalonso/caldera/tree/9e96993a71435873b9560f974cb3a2f945b13ca4).
-The optional checkout pins the engine source used for those timings.
+Use one build tree per Caldera checkout. The executable lives in the checkout's
+`bin` folder even if you change the build directory.
+
+**Optional for Pumita 2.25 on gfx1201** — set `$exactPrefill = $true` below
+to enable the [faster prefill](qwen4-results.md#prefill). Use current sources
+for both repositories. The original 2.75 expansion stays in use for mixed packs.
+Keep `--prefill 256` on the server. That setting controls the block size.
 
 ```powershell
 git clone https://github.com/casanovaalonso/pumita.git
@@ -57,7 +61,7 @@ if ($LASTEXITCODE) { throw 'Pumita clone failed' }
 git clone https://github.com/casanovaalonso/caldera.git
 if ($LASTEXITCODE) { throw 'Caldera clone failed' }
 Set-Location pumita
-# git -C ../caldera checkout --detach 9e96993a71435873b9560f974cb3a2f945b13ca4
+$exactPrefill = $false  # Set to $true for the optional 2.25 optimization
 py -3.12 -m venv .venv
 if ($LASTEXITCODE) { throw 'Python 3.12 environment creation failed' }
 $python = (Resolve-Path .venv/Scripts/python.exe).Path
@@ -72,12 +76,20 @@ if ($LASTEXITCODE -or !$env:HIP_PATH) { throw 'SDK path query failed' }
 $env:PATH = "$env:HIP_PATH/bin;$env:HIP_PATH/lib/llvm/bin;$env:PATH"
 $c = (Resolve-Path ../caldera).Path
 $b = Join-Path $PWD 'build/caldera-h64-hip721'
-& $python -EBs experiments/trellis_hip/build_qwen_caldera.py --caldera $c --sdk $env:HIP_PATH --out $b
+$options = @()
+if ($exactPrefill) { $options += '--exact-prefill' }
+& $python -EBs experiments/trellis_hip/build_qwen_caldera.py --caldera $c --sdk $env:HIP_PATH --out $b @options
 if ($LASTEXITCODE) { throw 'Caldera build or CPU checks failed' }
 $engine = Join-Path $c 'bin/basalt.exe'
 $engineHash = (Get-Content "$b/h64-build.json" -Raw | ConvertFrom-Json).$engine
 if (!$engineHash) { throw 'Missing built engine hash' }
 ```
+
+To switch modes later, stop the server, set `$exactPrefill` to `$true` or
+`$false` in this shell and rerun the lines from `$options = @()` through
+the hash check. The script resets the CMake option on each run. Check
+`exact_prefill` in `$b/h64-config.json`. The [HIP parity checks](https://github.com/casanovaalonso/caldera/blob/main/docs/model-file/trellis-h64-prefill.md#verify-on-the-gpu)
+are available once you have a verified model path.
 
 Confirm `AUTO -> 4 for gfx1201` in the configure log. The script selects HIP, gfx1201 and Qwen4, stages the matching HIP runtime
 beside the executables, checks imports, runs CPU checks and records hashes.
