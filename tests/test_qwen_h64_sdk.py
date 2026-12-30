@@ -49,7 +49,12 @@ class ToolchainTests(unittest.TestCase):
         build.mkdir()
         argv = ["build", "--sdk", str(self.sdk), "--caldera", str(source),
                 "--out", str(build), "--configure-only"]
-        with patch.object(sys, "argv", argv), patch.object(builder.subprocess, "run") as invoke:
+        def configure(command, **kwargs):
+            reset = command.index("-UBASALT_H64_PREFILL_EXACT")
+            self.assertEqual(command[reset+1], "-DBASALT_H64_PREFILL_EXACT=OFF")
+            (build/"CMakeCache.txt").write_text("BASALT_H64_PREFILL_EXACT:BOOL=OFF\n")
+
+        with patch.object(sys, "argv", argv), patch.object(builder.subprocess, "run", side_effect=configure) as invoke:
             builder.main()
             invoke.assert_called_once()
         self.assertEqual((build/self.runtime.name).read_bytes(), self.runtime.read_bytes())

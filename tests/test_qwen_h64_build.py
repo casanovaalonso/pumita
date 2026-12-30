@@ -1,5 +1,6 @@
 """CPU checks for reproducible Caldera build environment."""
 import os
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -11,6 +12,37 @@ import build_qwen_caldera as builder
 
 
 class CleanBuildEnvironment(unittest.TestCase):
+    def test_used_tree_must_own_shared_binary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp)
+            engine = tree/"basalt.exe"
+            engine.write_bytes(b"standard")
+            builder.check_engine_owner(tree, engine)
+            (tree/".ninja_log").touch()
+            with self.assertRaisesRegex(ValueError, "fresh --out"):
+                builder.check_engine_owner(tree, engine)
+            (tree/"h64-config.json").write_text(json.dumps({"engine_sha256": builder.digest(engine)}))
+            builder.check_engine_owner(tree, engine)
+            engine.write_bytes(b"optimized")
+            with self.assertRaisesRegex(ValueError, "fresh --out"):
+                builder.check_engine_owner(tree, engine)
+
+    def test_prefill_option_is_explicit_and_checked_on_every_configure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)/"CMakeCache.txt"
+            for exact in (True, False):
+                value = "ON" if exact else "OFF"
+                cache.write_text(f"BASALT_H64_PREFILL_EXACT:BOOL={value}\n")
+                builder.check_prefill(cache, exact)
+                with self.assertRaisesRegex(ValueError, "BASALT_H64_PREFILL_EXACT"):
+                    builder.check_prefill(cache, not exact)
+            for missing in ("", "BASALT_H64_PREFILL_EXACT:UNINITIALIZED=ON"):
+                cache.write_text(missing)
+                with self.assertRaisesRegex(ValueError, "Caldera revision"):
+                    builder.check_prefill(cache, True)
+            cache.write_text("BASALT_H64_PREFILL_EXACT:UNINITIALIZED=OFF")
+            builder.check_prefill(cache, False)
+
     def test_inherited_build_flags_do_not_change_child_toolchain(self):
         injected = {key: 'contaminating-option' for key in (
             'CFLAGS', 'CXXFLAGS', 'CPPFLAGS', 'LDFLAGS', 'CL', '_CL_', 'LINK', '_LINK_',
