@@ -52,7 +52,9 @@ class ToolchainTests(unittest.TestCase):
         def configure(command, **kwargs):
             reset = command.index("-UBASALT_H64_PREFILL_EXACT")
             self.assertEqual(command[reset+1], "-DBASALT_H64_PREFILL_EXACT=OFF")
-            (build/"CMakeCache.txt").write_text("BASALT_H64_PREFILL_EXACT:BOOL=OFF\n")
+            reset = command.index("-UBASALT_H64_PREFILL_D275")
+            self.assertEqual(command[reset+1], "-DBASALT_H64_PREFILL_D275=OFF")
+            (build/"CMakeCache.txt").write_text("BASALT_H64_PREFILL_EXACT:BOOL=OFF\nBASALT_H64_PREFILL_D275:BOOL=OFF\n")
 
         with patch.object(sys, "argv", argv), patch.object(builder.subprocess, "run", side_effect=configure) as invoke:
             builder.main()

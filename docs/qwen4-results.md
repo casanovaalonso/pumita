@@ -15,6 +15,7 @@ Windows 11 x64, HIP 7.2.1, gfx1201 with 16 GiB VRAM and 32 GiB host RAM.
 | --- | --- | --- |
 | H64 or D275 | Changes expert precision and file size. D275 spends extra bits on frequent experts. | [Encoding](../experiments/trellis_hip/QWEN_H64_MIXED.md) · [File layout](https://github.com/casanovaalonso/caldera/blob/main/docs/trellis-h64-mixed.md) |
 | `--exact-prefill` | Build switch for prompt processing. Uses two temporary slots and an exact split FP32 transform on uniform H64. Saves 180 MiB here. Default off. | [Builder](../experiments/trellis_hip/build_qwen_caldera.py) · [Proof and HIP checks](https://github.com/casanovaalonso/caldera/blob/cba7971822997ee262d44324063d8b1828bb8ac1/docs/model-file/trellis-h64-prefill.md) |
+| `--d275-prefill` | Independent build switch for the 2.75 pack. Applies the same transform to H64 matrices only, with two slots and the existing Q4 expansion. Default off. | [Build instructions](qwen4-amd-windows.md#prepare-the-build) |
 | Plain, DFlash2 or MTP | Changes how the engine generates and verifies the next tokens. Only calibrated MTP uses `cal.bin`. | [Launch flags](qwen4-mtp.md#verify-and-start-chat) · [Verifier](https://github.com/casanovaalonso/caldera/blob/main/docs/model-file/trellis-h64-verify.md) |
 | `--ple-io direct` | Keeps the 10.73 GiB per-layer embedding table on SSD. Expert storage alone understates total VRAM needs. | [Memory checks](https://github.com/casanovaalonso/caldera#what-to-check-on-a-16-gib-gpu) |
 

@@ -54,15 +54,15 @@ def toolchain(sdk):
     return env, runtime
 
 
-def check_prefill(cache, exact):
+def check_prefill(cache, exact, option="BASALT_H64_PREFILL_EXACT"):
     expected = "ON" if exact else "OFF"
     entries = [v for v in cache.read_text(encoding="utf-8").splitlines()
-               if v.startswith("BASALT_H64_PREFILL_EXACT:")]
+               if v.startswith(option + ":")]
     # Earlier readers do not declare the option and leave it UNINITIALIZED.
-    if not exact and entries in ([], ["BASALT_H64_PREFILL_EXACT:UNINITIALIZED=OFF"]):
+    if not exact and entries in ([], [f"{option}:UNINITIALIZED=OFF"]):
         return
-    if entries != [f"BASALT_H64_PREFILL_EXACT:BOOL={expected}"]:
-        raise ValueError(f"Expected BASALT_H64_PREFILL_EXACT={expected}. Check the Caldera revision and build tree.")
+    if entries != [f"{option}:BOOL={expected}"]:
+        raise ValueError(f"Expected {option}={expected}. Check the Caldera revision and build tree.")
 
 
 def check_engine_owner(build, engine):
@@ -85,6 +85,8 @@ def main():
                         help="Build the experimental H64 CPU decoder for partial residency")
     parser.add_argument("--exact-prefill", action="store_true",
                         help="Enable compact, bit-preserving prefill for uniform Qwen4 H64 on gfx1201")
+    parser.add_argument("--d275-prefill", action="store_true",
+                        help="Enable compact, bit-preserving prefill for mixed Qwen4 D275 on gfx1201")
     args = parser.parse_args()
     sdk, source, build = (path.resolve() for path in (args.sdk, args.caldera, args.out))
     if args.jobs < 1 or not (source/"cmake/trellis_h64_mode.cmake").is_file() or source == build:
@@ -110,6 +112,7 @@ def main():
 
     cpu_mode = "ON" if args.cpu_avx2 else "OFF"
     prefill_mode = "ON" if args.exact_prefill else "OFF"
+    d275_mode = "ON" if args.d275_prefill else "OFF"
     run("cmake", "-G", "Ninja", "-S", source, "-B", build,
         "-DCMAKE_BUILD_TYPE=Release", f"-DCMAKE_C_COMPILER={compiler.with_name('clang.exe')}",
         f"-DCMAKE_CXX_COMPILER={compiler}", f"-DCMAKE_HIP_COMPILER={compiler}",
@@ -118,8 +121,10 @@ def main():
         "-DBASALT_BACKEND=HIP", "-DBASALT_MODELS=qwen4exp", f"-DBASALT_H64_TABLE={TABLE}",
         f"-DBASALT_H64_CPU_AVX2={cpu_mode}",
         "-UBASALT_H64_PREFILL_EXACT", f"-DBASALT_H64_PREFILL_EXACT={prefill_mode}",
+        "-UBASALT_H64_PREFILL_D275", f"-DBASALT_H64_PREFILL_D275={d275_mode}",
         "-DBASALT_H64_DECODE=AUTO", "-DBUILD_TESTING=ON", "-DBASALT_BUILD_BENCH=OFF")
     check_prefill(cache, args.exact_prefill)
+    check_prefill(cache, args.d275_prefill, "BASALT_H64_PREFILL_D275")
     if args.cpu_avx2 and "BASALT_H64_CPU_AVX2:BOOL=ON" not in cache.read_text(encoding="utf-8").splitlines():
         raise ValueError("This Caldera checkout does not support the AVX2 experiment")
     if args.configure_only:
@@ -141,7 +146,7 @@ def main():
     report = {str(path): digest(path) for path in files}
     (build/"h64-build.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     sidecar = dict(cpu_avx2=args.cpu_avx2, exact_prefill=args.exact_prefill,
-                   engine_sha256=report[str(engine)],
+                   d275_prefill=args.d275_prefill, engine_sha256=report[str(engine)],
                    cmake_sha256=digest(source/"CMakeLists.txt"), cache_sha256=digest(cache),
                    recipe_sha256=digest(Path(__file__)))
     (build/"h64-config.json").write_text(json.dumps(sidecar, indent=2), encoding="utf-8")

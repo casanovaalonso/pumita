@@ -50,9 +50,10 @@ in the same shell unless explicitly directed otherwise. The default branches con
 Use one build tree per Caldera checkout. The executable lives in the checkout's
 `bin` folder even if you change the build directory.
 
-**Optional for Pumita 2.25 on gfx1201** — set `$exactPrefill = $true` below
-to enable the [faster prefill](qwen4-results.md#prefill). Use current sources
-for both repositories. The original 2.75 expansion stays in use for mixed packs.
+**Optional on gfx1201** — set `$exactPrefill = $true` for uniform 2.25
+or `$d275Prefill = $true` for mixed 2.75. Both can be enabled in one build.
+Use matching sources in both repositories and review the
+[measurements and limitations](qwen4-results.md#prefill) for your mode.
 Keep `--prefill 256` on the server. That setting controls the block size.
 
 ```powershell
@@ -62,6 +63,7 @@ git clone https://github.com/casanovaalonso/caldera.git
 if ($LASTEXITCODE) { throw 'Caldera clone failed' }
 Set-Location pumita
 $exactPrefill = $false  # Set to $true for the optional 2.25 optimization
+$d275Prefill = $false   # Set to $true to try compact expansion in 2.75
 py -3.12 -m venv .venv
 if ($LASTEXITCODE) { throw 'Python 3.12 environment creation failed' }
 $python = (Resolve-Path .venv/Scripts/python.exe).Path
@@ -78,6 +80,7 @@ $c = (Resolve-Path ../caldera).Path
 $b = Join-Path $PWD 'build/caldera-h64-hip721'
 $options = @()
 if ($exactPrefill) { $options += '--exact-prefill' }
+if ($d275Prefill) { $options += '--d275-prefill' }
 & $python -EBs experiments/trellis_hip/build_qwen_caldera.py --caldera $c --sdk $env:HIP_PATH --out $b @options
 if ($LASTEXITCODE) { throw 'Caldera build or CPU checks failed' }
 $engine = Join-Path $c 'bin/basalt.exe'
@@ -85,10 +88,10 @@ $engineHash = (Get-Content "$b/h64-build.json" -Raw | ConvertFrom-Json).$engine
 if (!$engineHash) { throw 'Missing built engine hash' }
 ```
 
-To switch modes later, stop the server, set `$exactPrefill` to `$true` or
+To switch modes later, stop the server, set either variable to `$true` or
 `$false` in this shell and rerun the lines from `$options = @()` through
-the hash check. The script resets the CMake option on each run. Check
-`exact_prefill` in `$b/h64-config.json`. The [HIP parity checks](https://github.com/casanovaalonso/caldera/blob/main/docs/model-file/trellis-h64-prefill.md#verify-on-the-gpu)
+the hash check. The script resets both CMake options on each run. Check
+`exact_prefill` and `d275_prefill` in `$b/h64-config.json`. The [HIP parity checks](https://github.com/casanovaalonso/caldera/blob/main/docs/model-file/trellis-h64-prefill.md#verify-on-the-gpu)
 are available once you have a verified model path.
 
 Confirm `AUTO -> 4 for gfx1201` in the configure log. The script selects HIP, gfx1201 and Qwen4, stages the matching HIP runtime

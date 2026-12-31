@@ -12,6 +12,21 @@ import build_qwen_caldera as builder
 
 
 class CleanBuildEnvironment(unittest.TestCase):
+    def test_d275_prefill_is_independent_and_requires_support(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)/"CMakeCache.txt"
+            option = "BASALT_H64_PREFILL_D275"
+            for uniform, mixed in (("OFF", "ON"), ("ON", "OFF"), ("ON", "ON"), ("OFF", "OFF")):
+                cache.write_text(f"BASALT_H64_PREFILL_EXACT:BOOL={uniform}\n{option}:BOOL={mixed}\n")
+                builder.check_prefill(cache, uniform == "ON")
+                builder.check_prefill(cache, mixed == "ON", option)
+                with self.assertRaisesRegex(ValueError, option):
+                    builder.check_prefill(cache, mixed == "OFF", option)
+            for entry in ("", f"{option}:UNINITIALIZED=ON"):
+                cache.write_text(entry)
+                with self.assertRaisesRegex(ValueError, option):
+                    builder.check_prefill(cache, True, option)
+
     def test_used_tree_must_own_shared_binary(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree = Path(tmp)
