@@ -16,7 +16,8 @@ formats with the same HIP build and serves a local chat API.
 | Closer match to BF16 | [2.75 · D275](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw/tree/main/mtp) · 27.34 GB | 10.31 GiB | Calibrated MTP and `cal.bin` |
 
 1. [Build the reader](docs/qwen4-amd-windows.md#prepare-the-build) for Windows and HIP 7.2.1.
-   The faster 2.25 prefill is a build option, off by default. It leaves 2.75 unchanged.
+   The [prefill build options](docs/qwen4-results.md#prefill) are independent and off by default.
+   Use `--exact-prefill` for 2.25 and `--d275-prefill` for 2.75. Both can be enabled in one build.
 2. [Download one model](docs/qwen4-mtp.md#download-one-pair) from `mtp/`. Each includes
    the tokenizer. Only calibrated MTP needs the extra 216 MiB bank.
 3. [Verify and start chat](docs/qwen4-mtp.md#verify-and-start-chat) with one user,

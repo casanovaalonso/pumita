@@ -1,4 +1,4 @@
-"""Run python replay_report.py with Python 3.11+ to check the historical experiment.
+"""Run python replay_report.py with Python 3.11+ to check both prefill experiments.
 
 Checks the recorded output digests and timings, without regenerating or grading
 answers. The release checks and bootstrap intervals are separate from this CSV.
@@ -57,14 +57,15 @@ def check(actual, recorded, label):
                 f"{label} {key}: {value} vs {expected}")
 
 
-def main():
-    experiment = json.loads((HERE / "prefill.json").read_bytes())["experiment"]
-    raw = (HERE / "prefill.csv").read_bytes()
+def replay(name, panels):
+    print(name)
+    experiment = json.loads((HERE / (name + ".json")).read_bytes())["experiment"]
+    raw = (HERE / (name + ".csv")).read_bytes()
     require(hashlib.sha256(raw).hexdigest() == experiment["csv_sha256"], "CSV SHA-256")
-    require(experiment["modes"].keys() == PANELS.keys(), "modes")
+    require(experiment["modes"].keys() == panels.keys(), "modes")
     reader = csv.DictReader(io.StringIO(raw.decode("utf-8")))
     outputs, engines = {}, {}
-    for mode, ids in PANELS.items():
+    for mode, ids in panels.items():
         report = experiment["modes"][mode]
         require(report["panel"] == ("full" if ids == FULL else "small"), mode)
         require(report["mismatches"] == 0, mode)
@@ -102,6 +103,11 @@ def main():
                 print(f"  {key:7} {x:10.2f} -> {y:10.2f}  {pct:+.2f}%")
     require(next(reader, None) is None and engines["A"] != engines["B"], "ABBA coverage")
     print("OK: matching output hashes, stop reasons and timing summaries.")
+
+
+def main():
+    replay("prefill", PANELS)
+    replay("prefill-d275", {mode: FULL for mode in PANELS})
 
 
 if __name__ == "__main__":

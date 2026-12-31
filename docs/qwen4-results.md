@@ -76,6 +76,47 @@ no matched Radiance or llama.cpp run for all four columns.
 
 ## Prefill
 
+### Mixed 2.75
+
+Use the [Windows build guide](qwen4-amd-windows.md#prepare-the-build) to
+enable `--d275-prefill`. The table compares the original mixed reader with
+the compact reader on the same rebuilt 2.75 file. Each row covers all 164
+HumanEval prompts with greedy decoding on one RX 9070 XT, one user, context
+1,024, block 256, FP16 KV and direct PLE. Each fresh process performed a
+177-token warm-up. Prompt caching and suffix drafting were disabled.
+
+| Decoder | Prefill, total s | First token, median ms | First token, p95 ms | Requests, total s | Stream, tok/s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DFlash2, width 8 | 336.18 → 49.07 | 1,903 → 286 | 3,185 → 484 | 399.31 → 111.22 | 209.54 → 210.18 |
+| Calibrated MTP, width 4 | 336.75 → 70.28 | 1,904 → 402 | 3,186 → 701 | 404.27 → 136.97 | 194.95 → 194.88 |
+| Plain | 325.24 → 48.08 | 1,840 → 279 | 3,104 → 475 | 453.58 → 177.20 | 100.42 → 99.21 |
+
+Each entry averages two process statistics per arm in A-B-B-A order.
+The client clock runs from GEN to the first visible token or to DONE,
+excluding server startup. Streaming excludes the first visible token and
+counts the remaining visible tokens until DONE. Plain streaming slowed
+by 1.21%. These paired comparisons ran in separate time blocks per decoder.
+
+The [implementation](https://github.com/casanovaalonso/caldera/blob/5c1477063d34a49e3d91cc9bc6f58cea74a57f60/docs/model-file/trellis-h64-prefill.md)
+reduces the prompt buffer by 180 MiB. A separate 12 MiB ring keeps
+frequent expansion writes away from a slow allocation observed with MTP.
+If memory is tight, the reader can reuse the prompt buffer. Performance
+depends on placement. Both paths use the same FP16 weights and Q4 math.
+
+**Quality checks.** All 12 processes generated the same 12,936 IDs and
+stop reasons. The isolated grader gave the same 141/164 passes. In separate
+plain scoring runs both builds reached 372/456 on the MMLU subset and
+perplexity 4.975407446 on 8,128 predictions. Full-vocabulary FP32
+log-probability rows matched byte for byte within each comparison.
+The BF16 KL value above comes from the earlier development evaluation.
+
+Inspect the [build and scoring record](../results/qwen4-caldera/prefill-d275.json)
+and [per-task measurements](../results/qwen4-caldera/prefill-d275.csv).
+Run `python results/qwen4-caldera/replay_report.py` to verify the output
+digests across processes and recompute the latency and throughput tables.
+
+### Uniform 2.25
+
 In the original paired experiment, **2.25 with DFlash2** cut the median
 wait for the first visible token by **85.04%**. The prefill step expands
 compressed expert weights for batched matrix products. The new transform
@@ -119,7 +160,7 @@ keeps the original experiment and `release_check` separate.
   matched the archived reference and the isolated grader confirmed **139/164**.
 * The 2.75 mixed pack kept the original path and the same 0.42 GiB buffer
   requirement. Five DFlash2 regression outputs matched between builds.
-  This check establishes no speed gain for 2.75.
+  That earlier build enabled only the uniform switch.
 
 ## Decoding
 
