@@ -1,0 +1,25 @@
+{
+  "sources": {
+    "encode.py": "75a5afc52270ee0ea29046bc44520c050878b9c6eef4dafddb0a60377403544b",
+    "blocks.py": "7c40f8208420a70bd6af2f2532e5535d486148cb181b987c77becd518e660c07",
+    "blocks.cpp": "0e38dc99598a9396cbbd4f866b896d4b95107465d99eb5bdfe1ed8225487ec54",
+    "blocks.dll": "8631dfc6b467a2fe127ceb87919ef4b680eb886d1199f1a5944054b8e52a4fc7",
+    "codec.py": "75b3ccd7a6201265bf0df69956bfb94e1fc885ae546bebcae34df5bb1ed5c144"
+  },
+  "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+  "fit": "a53baacb94616fec28c28cda5542ecf4ac17f79bf61847c6d9ea3c9150cd3ed9",
+  "cal": "e856dc9859e2451f9de97774ed0f602357e7feac27e2094c5094b992d2345e7e",
+  "workers": 8,
+  "empty": [
+    20,
+    57,
+    65,
+    98,
+    116,
+    218,
+    229
+  ],
+  "sha256": "ae42f60ba9d7f7a0e1d8b0bdedc23214a43291deaf0548176e222e150aecfe5e",
+  "bytes": 226492416,
+  "seconds": 1434.140000000014
+}

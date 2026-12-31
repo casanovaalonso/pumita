@@ -1,5 +1,9 @@
 # Pumita · Qwen4 on AMD Radeon
 
+> **Experimental branch.** See [Trellis U2](experiments/trellis_u2/README.md) for the
+> encoder, numerical checks and paired results. The [published H64 models](https://github.com/casanovaalonso/pumita/tree/main)
+> remain the recommended downloads.
+
 Run **Qwen4-35B-A3B** locally on a 16 GiB Radeon. This project quantizes
 the routed experts from BF16 and publishes two ready-to-use model files.
 Our [Caldera fork](https://github.com/casanovaalonso/caldera) reads both

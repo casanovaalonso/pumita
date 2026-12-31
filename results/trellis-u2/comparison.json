@@ -1,0 +1,698 @@
+{
+  "human": {
+    "common": 32,
+    "rates": {
+      "plain-A": {
+        "tokens": 10966,
+        "accepted": 0,
+        "offered": 0,
+        "windows": 10966,
+        "runs": [
+          119.6501193010648
+        ],
+        "mean": 119.6501193010648,
+        "common_mean": 119.33662015632949,
+        "acceptance": null,
+        "passed": 139,
+        "by_concept": {
+          "arithmetic_geometry": [
+            24,
+            28
+          ],
+          "collections": [
+            21,
+            25
+          ],
+          "number_theory": [
+            23,
+            30
+          ],
+          "parsing_validation": [
+            9,
+            10
+          ],
+          "search_counting": [
+            5,
+            6
+          ],
+          "sequences_sorting": [
+            19,
+            23
+          ],
+          "text": [
+            38,
+            42
+          ]
+        }
+      },
+      "mtp-A": {
+        "tokens": 10966,
+        "accepted": 7731,
+        "offered": 9222,
+        "windows": 3437,
+        "runs": [
+          249.35675565712438
+        ],
+        "mean": 249.35675565712438,
+        "common_mean": 257.8916503339333,
+        "acceptance": 0.8383214053350683,
+        "passed": 139,
+        "by_concept": {
+          "arithmetic_geometry": [
+            24,
+            28
+          ],
+          "collections": [
+            21,
+            25
+          ],
+          "number_theory": [
+            23,
+            30
+          ],
+          "parsing_validation": [
+            9,
+            10
+          ],
+          "search_counting": [
+            5,
+            6
+          ],
+          "sequences_sorting": [
+            19,
+            23
+          ],
+          "text": [
+            38,
+            42
+          ]
+        }
+      },
+      "dflash2-A": {
+        "tokens": 10966,
+        "accepted": 9119,
+        "offered": 11285,
+        "windows": 2128,
+        "runs": [
+          326.4382878633331
+        ],
+        "mean": 326.4382878633331,
+        "common_mean": 357.0156155360205,
+        "acceptance": 0.8080638015064244,
+        "passed": 139,
+        "by_concept": {
+          "arithmetic_geometry": [
+            24,
+            28
+          ],
+          "collections": [
+            21,
+            25
+          ],
+          "number_theory": [
+            23,
+            30
+          ],
+          "parsing_validation": [
+            9,
+            10
+          ],
+          "search_counting": [
+            5,
+            6
+          ],
+          "sequences_sorting": [
+            19,
+            23
+          ],
+          "text": [
+            38,
+            42
+          ]
+        }
+      },
+      "plain-B": {
+        "tokens": 13217,
+        "accepted": 0,
+        "offered": 0,
+        "windows": 13217,
+        "runs": [
+          117.0199479469019
+        ],
+        "mean": 117.0199479469019,
+        "common_mean": 120.41053162481012,
+        "acceptance": null,
+        "passed": 144,
+        "by_concept": {
+          "arithmetic_geometry": [
+            22,
+            28
+          ],
+          "collections": [
+            22,
+            25
+          ],
+          "number_theory": [
+            28,
+            30
+          ],
+          "parsing_validation": [
+            9,
+            10
+          ],
+          "search_counting": [
+            5,
+            6
+          ],
+          "sequences_sorting": [
+            20,
+            23
+          ],
+          "text": [
+            38,
+            42
+          ]
+        }
+      },
+      "mtp-B": {
+        "tokens": 13217,
+        "accepted": 9080,
+        "offered": 11176,
+        "windows": 4189,
+        "runs": [
+          234.84380119958308
+        ],
+        "mean": 234.84380119958308,
+        "common_mean": 248.2577840301499,
+        "acceptance": 0.8124552612741589,
+        "passed": 144,
+        "by_concept": {
+          "arithmetic_geometry": [
+            22,
+            28
+          ],
+          "collections": [
+            22,
+            25
+          ],
+          "number_theory": [
+            28,
+            30
+          ],
+          "parsing_validation": [
+            9,
+            10
+          ],
+          "search_counting": [
+            5,
+            6
+          ],
+          "sequences_sorting": [
+            20,
+            23
+          ],
+          "text": [
+            38,
+            42
+          ]
+        }
+      },
+      "dflash2-B": {
+        "tokens": 13217,
+        "accepted": 10891,
+        "offered": 13446,
+        "windows": 2598,
+        "runs": [
+          289.6913250951781
+        ],
+        "mean": 289.6913250951781,
+        "common_mean": 320.7874450314412,
+        "acceptance": 0.8099806633943181,
+        "passed": 144,
+        "by_concept": {
+          "arithmetic_geometry": [
+            22,
+            28
+          ],
+          "collections": [
+            22,
+            25
+          ],
+          "number_theory": [
+            28,
+            30
+          ],
+          "parsing_validation": [
+            9,
+            10
+          ],
+          "search_counting": [
+            5,
+            6
+          ],
+          "sequences_sorting": [
+            20,
+            23
+          ],
+          "text": [
+            38,
+            42
+          ]
+        }
+      }
+    },
+    "mismatches": {
+      "plain-A": [],
+      "mtp-A": [],
+      "dflash2-A": [],
+      "plain-B": [],
+      "mtp-B": [],
+      "dflash2-B": []
+    },
+    "pairs": {
+      "plain": {
+        "count": 164,
+        "win": [
+          "HumanEval/32",
+          "HumanEval/35",
+          "HumanEval/68",
+          "HumanEval/75",
+          "HumanEval/103",
+          "HumanEval/104",
+          "HumanEval/123",
+          "HumanEval/125",
+          "HumanEval/126",
+          "HumanEval/135",
+          "HumanEval/146",
+          "HumanEval/155"
+        ],
+        "loss": [
+          "HumanEval/95",
+          "HumanEval/108",
+          "HumanEval/116",
+          "HumanEval/118",
+          "HumanEval/137",
+          "HumanEval/142",
+          "HumanEval/157"
+        ],
+        "delta_pp": 3.048780487804878,
+        "ci95": [
+          -1.8292682926829267,
+          8.536585365853659
+        ]
+      },
+      "mtp": {
+        "count": 164,
+        "win": [
+          "HumanEval/32",
+          "HumanEval/35",
+          "HumanEval/68",
+          "HumanEval/75",
+          "HumanEval/103",
+          "HumanEval/104",
+          "HumanEval/123",
+          "HumanEval/125",
+          "HumanEval/126",
+          "HumanEval/135",
+          "HumanEval/146",
+          "HumanEval/155"
+        ],
+        "loss": [
+          "HumanEval/95",
+          "HumanEval/108",
+          "HumanEval/116",
+          "HumanEval/118",
+          "HumanEval/137",
+          "HumanEval/142",
+          "HumanEval/157"
+        ],
+        "delta_pp": 3.048780487804878,
+        "ci95": [
+          -1.8292682926829267,
+          8.536585365853659
+        ]
+      },
+      "dflash2": {
+        "count": 164,
+        "win": [
+          "HumanEval/32",
+          "HumanEval/35",
+          "HumanEval/68",
+          "HumanEval/75",
+          "HumanEval/103",
+          "HumanEval/104",
+          "HumanEval/123",
+          "HumanEval/125",
+          "HumanEval/126",
+          "HumanEval/135",
+          "HumanEval/146",
+          "HumanEval/155"
+        ],
+        "loss": [
+          "HumanEval/95",
+          "HumanEval/108",
+          "HumanEval/116",
+          "HumanEval/118",
+          "HumanEval/137",
+          "HumanEval/142",
+          "HumanEval/157"
+        ],
+        "delta_pp": 3.048780487804878,
+        "ci95": [
+          -1.8292682926829267,
+          8.536585365853659
+        ]
+      }
+    },
+    "prior_differences": []
+  },
+  "stream": {
+    "common": 2,
+    "rates": {
+      "plain-A": {
+        "tokens": 1196,
+        "accepted": 0,
+        "offered": 0,
+        "windows": 1196,
+        "runs": [
+          119.79665808815477,
+          113.73970631519539
+        ],
+        "mean": 116.76818220167507,
+        "common_mean": 116.27017382542175,
+        "acceptance": null
+      },
+      "mtp-A": {
+        "tokens": 1196,
+        "accepted": 838,
+        "offered": 1016,
+        "windows": 378,
+        "runs": [
+          242.109381894748,
+          238.39752824261925
+        ],
+        "mean": 240.25345506868362,
+        "common_mean": 266.6349219700009,
+        "acceptance": 0.8248031496062992
+      },
+      "dflash2-A": {
+        "tokens": 1196,
+        "accepted": 956,
+        "offered": 1296,
+        "windows": 256,
+        "runs": [
+          279.52309658059255,
+          281.63560378967725
+        ],
+        "mean": 280.5793501851349,
+        "common_mean": 369.2561307702166,
+        "acceptance": 0.7376543209876543
+      },
+      "plain-B": {
+        "tokens": 1278,
+        "accepted": 0,
+        "offered": 0,
+        "windows": 1278,
+        "runs": [
+          122.55736603910877,
+          121.86278760778472
+        ],
+        "mean": 122.21007682344674,
+        "common_mean": 122.47833556422164,
+        "acceptance": null
+      },
+      "mtp-B": {
+        "tokens": 1278,
+        "accepted": 894,
+        "offered": 1120,
+        "windows": 400,
+        "runs": [
+          225.25249195401676,
+          221.7368960797656
+        ],
+        "mean": 223.49469401689117,
+        "common_mean": 254.9927294763114,
+        "acceptance": 0.7982142857142858
+      },
+      "dflash2-B": {
+        "tokens": 1278,
+        "accepted": 1018,
+        "offered": 1364,
+        "windows": 278,
+        "runs": [
+          246.1278810147501,
+          252.79658225441023
+        ],
+        "mean": 249.46223163458018,
+        "common_mean": 320.2473211303104,
+        "acceptance": 0.7463343108504399
+      }
+    },
+    "mismatches": {
+      "plain-A1": [],
+      "plain-A2": [],
+      "mtp-A1": [],
+      "mtp-A2": [],
+      "dflash2-A1": [],
+      "dflash2-A2": [],
+      "plain-B1": [],
+      "plain-B2": [],
+      "mtp-B1": [],
+      "mtp-B2": [],
+      "dflash2-B1": [],
+      "dflash2-B2": []
+    },
+    "pairs": {
+      "plain": [
+        "math",
+        "python",
+        "tool"
+      ],
+      "mtp": [
+        "math",
+        "python",
+        "tool"
+      ],
+      "dflash2": [
+        "math",
+        "python",
+        "tool"
+      ]
+    },
+    "prior_differences": []
+  },
+  "quality": {
+    "positions": 4064,
+    "first": 128,
+    "vocab": 248320,
+    "window_size": 256,
+    "tokens_sha256": "84259362b6d3fa63e38d2895b4052852f44420b627806915c8a5360d911307ee",
+    "ppl_reference": 4.637439731804418,
+    "ppl_candidate": 4.644522705988666,
+    "windows": [
+      {
+        "nll_reference": 1.9092894992391496,
+        "nll_candidate": 1.9722202568161997,
+        "kl_reference_to_candidate": 0.24319733151588524,
+        "top1_agreement": 0.8267716535433071
+      },
+      {
+        "nll_reference": 1.232453101693385,
+        "nll_candidate": 1.1740438796158046,
+        "kl_reference_to_candidate": 0.12392072492731772,
+        "top1_agreement": 0.905511811023622
+      },
+      {
+        "nll_reference": 0.8265906365740839,
+        "nll_candidate": 0.8143140714948363,
+        "kl_reference_to_candidate": 0.04978242626706961,
+        "top1_agreement": 0.937007874015748
+      },
+      {
+        "nll_reference": 1.6323755194567222,
+        "nll_candidate": 1.5893416707247259,
+        "kl_reference_to_candidate": 0.15940668670849906,
+        "top1_agreement": 0.8346456692913385
+      },
+      {
+        "nll_reference": 2.276456304422491,
+        "nll_candidate": 2.16934477581712,
+        "kl_reference_to_candidate": 0.32484942307350434,
+        "top1_agreement": 0.7637795275590551
+      },
+      {
+        "nll_reference": 0.5223407358309585,
+        "nll_candidate": 0.5603389701961246,
+        "kl_reference_to_candidate": 0.02524832457759312,
+        "top1_agreement": 0.952755905511811
+      },
+      {
+        "nll_reference": 1.2082315730025606,
+        "nll_candidate": 1.2420745441846086,
+        "kl_reference_to_candidate": 0.07927735561200365,
+        "top1_agreement": 0.9291338582677166
+      },
+      {
+        "nll_reference": 1.7858383963962736,
+        "nll_candidate": 1.8558438353237288,
+        "kl_reference_to_candidate": 0.3342378516275641,
+        "top1_agreement": 0.8031496062992126
+      },
+      {
+        "nll_reference": 1.9446890890025308,
+        "nll_candidate": 2.0846397852781564,
+        "kl_reference_to_candidate": 0.2994219894290329,
+        "top1_agreement": 0.8110236220472441
+      },
+      {
+        "nll_reference": 1.5392929307895407,
+        "nll_candidate": 1.6054015286054724,
+        "kl_reference_to_candidate": 0.04826011986414095,
+        "top1_agreement": 0.952755905511811
+      },
+      {
+        "nll_reference": 0.061136277349533294,
+        "nll_candidate": 0.057464063196357384,
+        "kl_reference_to_candidate": 0.019437528267527534,
+        "top1_agreement": 0.984251968503937
+      },
+      {
+        "nll_reference": 1.884581535825592,
+        "nll_candidate": 1.848020558568069,
+        "kl_reference_to_candidate": 0.32840942225170716,
+        "top1_agreement": 0.7716535433070866
+      },
+      {
+        "nll_reference": 1.59981360423023,
+        "nll_candidate": 1.5689560443245887,
+        "kl_reference_to_candidate": 0.1187227610192147,
+        "top1_agreement": 0.9133858267716536
+      },
+      {
+        "nll_reference": 1.4812483912159269,
+        "nll_candidate": 1.4656723235917677,
+        "kl_reference_to_candidate": 0.11806609075886447,
+        "top1_agreement": 0.8976377952755905
+      },
+      {
+        "nll_reference": 0.5212372043281398,
+        "nll_candidate": 0.4975935928602865,
+        "kl_reference_to_candidate": 0.05502997783693261,
+        "top1_agreement": 0.952755905511811
+      },
+      {
+        "nll_reference": 2.5852930730877555,
+        "nll_candidate": 2.4832130478952434,
+        "kl_reference_to_candidate": 0.4887162998774557,
+        "top1_agreement": 0.7244094488188977
+      },
+      {
+        "nll_reference": 1.797862741340451,
+        "nll_candidate": 1.8157766201117809,
+        "kl_reference_to_candidate": 0.2310736041591851,
+        "top1_agreement": 0.84251968503937
+      },
+      {
+        "nll_reference": 2.065283982486941,
+        "nll_candidate": 2.0908733985921226,
+        "kl_reference_to_candidate": 0.07252061826244786,
+        "top1_agreement": 0.9133858267716536
+      },
+      {
+        "nll_reference": 0.2022602927089392,
+        "nll_candidate": 0.20605797298356274,
+        "kl_reference_to_candidate": 0.013774067258031125,
+        "top1_agreement": 0.9921259842519685
+      },
+      {
+        "nll_reference": 2.287891328169841,
+        "nll_candidate": 2.2548741944789388,
+        "kl_reference_to_candidate": 0.1414808022500797,
+        "top1_agreement": 0.8110236220472441
+      },
+      {
+        "nll_reference": 2.403924044814984,
+        "nll_candidate": 2.4497251296046616,
+        "kl_reference_to_candidate": 0.3251462374652153,
+        "top1_agreement": 0.7559055118110236
+      },
+      {
+        "nll_reference": 1.259895994663638,
+        "nll_candidate": 1.3496411480703157,
+        "kl_reference_to_candidate": 0.09233650228971958,
+        "top1_agreement": 0.8661417322834646
+      },
+      {
+        "nll_reference": 1.004909540152988,
+        "nll_candidate": 0.9813325084021772,
+        "kl_reference_to_candidate": 0.05013404244786063,
+        "top1_agreement": 0.952755905511811
+      },
+      {
+        "nll_reference": 1.172926844863246,
+        "nll_candidate": 1.2121636393093316,
+        "kl_reference_to_candidate": 0.42813312176158136,
+        "top1_agreement": 0.8976377952755905
+      },
+      {
+        "nll_reference": 2.8005856473929795,
+        "nll_candidate": 2.8000885152217965,
+        "kl_reference_to_candidate": 0.2414721434188458,
+        "top1_agreement": 0.7401574803149606
+      },
+      {
+        "nll_reference": 1.6914437790644037,
+        "nll_candidate": 1.7038599687504594,
+        "kl_reference_to_candidate": 0.061921823603509334,
+        "top1_agreement": 0.8661417322834646
+      },
+      {
+        "nll_reference": 0.5895389320688338,
+        "nll_candidate": 0.6192547566771658,
+        "kl_reference_to_candidate": 0.11261245214853872,
+        "top1_agreement": 0.937007874015748
+      },
+      {
+        "nll_reference": 2.4405697979206167,
+        "nll_candidate": 2.413840556775425,
+        "kl_reference_to_candidate": 0.27272974759937807,
+        "top1_agreement": 0.7637795275590551
+      },
+      {
+        "nll_reference": 1.2754188155312085,
+        "nll_candidate": 1.235008350117495,
+        "kl_reference_to_candidate": 0.35121636239468845,
+        "top1_agreement": 0.8188976377952756
+      },
+      {
+        "nll_reference": 2.247929923364192,
+        "nll_candidate": 2.21685403789118,
+        "kl_reference_to_candidate": 0.06947883144452444,
+        "top1_agreement": 0.8740157480314961
+      },
+      {
+        "nll_reference": 0.2750194636404942,
+        "nll_candidate": 0.2503436389333861,
+        "kl_reference_to_candidate": 0.013343986349080843,
+        "top1_agreement": 0.984251968503937
+      },
+      {
+        "nll_reference": 2.566868823748473,
+        "nll_candidate": 2.553858219562929,
+        "kl_reference_to_candidate": 0.15663159592791787,
+        "top1_agreement": 0.7952755905511811
+      }
+    ],
+    "nll_reference": 1.5341624320117846,
+    "nll_candidate": 1.5356886126242444,
+    "kl_reference_to_candidate": 0.1703121953873412,
+    "top1_agreement": 0.8678641732283464,
+    "relative_ci_percent": [
+      -1.6184574368760956,
+      2.003992212747887
+    ],
+    "relative_percent": 0.15273458187871322,
+    "wins": 18
+  },
+  "csv": "4c386d4b2c04399f97410502c7c4fe4d6dabe3975dc1843675d45217d47216ac"
+}

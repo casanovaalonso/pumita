@@ -1,0 +1,6 @@
+*.lib
+*.obj
+*.dll
+*.exp
+*.bin
+*.partial

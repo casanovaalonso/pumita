@@ -1,0 +1,1905 @@
+{
+  "sha_source": "496135d9dde2ac065ca28f6be433a767fc6721ef8f6fde02d54b2e993a9e7bbf",
+  "sha_candidate": "5139ee40395a4f0866ffbd4a8364e0ad82abaabdfeff70c0b7bffb8564c941f2",
+  "bytes": 25322475969,
+  "format": "trellis-u2-mad15-vertical8-fwht128-f32-v1",
+  "layers": {
+    "0": "671f3e3487d026a59763c9b9dcd6e1018d1d5162ffe792c038bd7fe642fe305c",
+    "1": "aefc9d973dccf1efd892cdcc74d43614110a7cad51ed6ce88c7d0eee4d43ff0c",
+    "2": "4048c1e498520cd43b2d0f30b1fbc3820f74473ef3e05d42b04a833c404f0436",
+    "3": "14e1e0c367054b13961f75eba75cc2867ae4bd89bd8ecf15e53698d40f02b8a9",
+    "4": "5f48a6122e827f0cf7481b0bf324ef301b53d21529cb74a3e886320ae6072e64",
+    "5": "1cee9234a05e02f11a8239cc9686f3d704108594ffff9035aadd23546bdcf7cb",
+    "6": "d9cee67abed18c4d0b3ad892c9a2633bb93f18d92f1a880919690ccb8df81889",
+    "7": "9e9f9fcc5b61eadeb878764a022e79a1a3f6ac33ba1feaab02d8f687617718f8",
+    "8": "e97f4dbd506e4ffe0e56ac55afccda5c0485cf5cc63f03bfe174c5a79fc9c2e1",
+    "9": "74a2ae1732bb0458f5d564da1c463a2e5ca8864b0c7150511fa11abe5d31e03f",
+    "10": "67bc345004341146b8136f71d9cf3b35eb6f878d6f8a2b8864f53150aa04148f",
+    "11": "341ca7fb414d432b266608200e3d03092da1043662ae3f2af30f8b0c2b316db3",
+    "12": "9c60a7f81eda088e79569e723cb3643f86d4f495d3b3252f19e6cf1996dc0586",
+    "13": "f7c4af9602d62eba320292da77fd9b97e78f1a84ebedd29fd42d4e0a87ea20ad",
+    "14": "94594be752dcf14886a131d12754c6d6da35e1762f05861a9e4107f1f72c1c07",
+    "15": "9d963e66b2570f450fd0d5e159e6940abe1bb9e1cfcde88fdfaa845a96b7ef7b",
+    "16": "9b7aa595c38a37035a444df039124b817a117bb64c215417f58ee009a857c544",
+    "17": "433a5616a4036d2a5d2e0bc9a7fa6337387a91fc95831f5b338694233f20b351",
+    "18": "56656412eb40402b89c3ed600dfbce6adf9c17b4f61e4b3259593d79159a5037",
+    "19": "dddb1625adcd651dd560f216db8f79401ec6d280c211f9e9453c009f8523f79e",
+    "20": "1e07562b85d9078cb72bd21f0dbe4ffee692a4eb20d5be5b3b1b6c30074aba12",
+    "21": "16a841b8606f34f9fc6d26270b2bc5a973dc1190e5dfbe4c4013edd69d7c91d8",
+    "22": "76023845e3ec95ce78476842b18b5b80444cbb9934686502585111760b23eeb0",
+    "23": "d6d185de2e261a4ad070366fe8b4ff3e6cbee7911e271db532a2307bcb2aab26",
+    "24": "4a4a5add9fffcaad8d4238d9cacc44ba6f6bffa7319a1bb5222c7d18562415d9",
+    "25": "1812d92b2a1deb0f09134262a9b42a4eceebf6b4066cb8d25bc8836756fe7fbc",
+    "26": "2f0090c4dac42b654f5e4a886b4317eb7b97a31252c7999c6391677af57bc364",
+    "27": "d664d30f53e54cecc9362ba619fdd3c53f1d9b1a27487a2cbcaff87a915938b1",
+    "28": "4a56f4866e0f170e9ecf6aef820242cd0aff3d7aeeac64b235f8b26d83919fc1",
+    "29": "6357f5db8b7fb47af654b714e4535b4f159eb192024717ee3d879bc49c75708c",
+    "30": "912d9660ea7ee77bc0aa14acbebdcbff2ec40996cf7e0ed4be466a6ffe08193d",
+    "31": "1517206ad700e9d5abf51acda02fe48c45987b312ce013ef043ec7fc8eb0b060",
+    "32": "2e642b5d336e001816601fc08e1d7921c8ce8d8b8483e16f1522d3013d30ddf6",
+    "33": "f900b7837600b0844a1c05771c91c6613707d5fa6c7166ef9134a1d44091e826",
+    "34": "4cf1972900b91c6d15e1a9d8610531c31ad0d060b6517cb81812d65c4d68a9c6",
+    "35": "b62be55d238540b66d7cd76b37e08a886174519059aa6f13e8594c648c9de1b4",
+    "36": "d27308a14b68eb498190a36dc108b8963fedf23cb00f4c1b664e6fe5f2bb14ea",
+    "37": "d2b66151fbcf33acfc4fbd8471c0b28738b3a646dbc5a7d47921b16446a09d61",
+    "38": "3b6f3f4800b28b03f65ed116a40aea5240419c98736b2d347cc560bddf386a0c",
+    "39": "2834f8f270896b8aa001e2769f39f3b810911fb9a0b25fd3d5d51353ff5625b3"
+  },
+  "methods": {
+    "vertical.dll": "36b8b78285ed7ec2e721bbd7669a1c8d9eb369abbbb241a4a6fb4725f1facbe7",
+    "vertical.py": "806283cfe3dc35d0b9c60c56f096494b2b347d108721865af92fa96fb660fb47",
+    "solver_gpu.py": "a65ce67456bed18b71a5441eabe5659c379f3fa609482e1a880a3644c86dfd07",
+    "encode_all.py": "913e10e93b647b9fd1ed9d96e141413b2945a52d6453b5110b0d872771c942a0",
+    "vertical.hip": "fded1bfcb3dc4c596249c9af41e9e82e9558db6268f7b9574c627f776dac20e5",
+    "protocol.md": "8899c848d171668888955184c85d6e50404eb2fde0b5aa77ad7e979116f77ba1"
+  },
+  "engine_sha256": "bb3606cd2bec8cdc708c6870173708b5c467d955c26b09e3798171feade2842a",
+  "batches": {
+    "00-000": {
+      "sha256": "771d2b32d68454f8f03674d343efa1d270eb3dbe5f69f1a897ca0c8bf9fa7d14",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 6.787698657717556e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 4.1094524931395426e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 0
+    },
+    "00-128": {
+      "sha256": "758e0f33ba594db62236e3b50d423f914bb1c4af9c0a3b7ea10aafc8aac92edd",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 7.006785745033994e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.9128736059647053e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 0
+    },
+    "01-000": {
+      "sha256": "fc49877a2fca037d99314a701da71f7d8178b693f55f2c3ca10a898ee425e779",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 4.055691897519864e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.3925442292238586e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 1
+    },
+    "01-128": {
+      "sha256": "e5d96e4a25567c7a69ade7f8e3a6307525bdfb896e39a87e107c34e1dbd00415",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 5.271721602184698e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.5076416679657996e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 1
+    },
+    "02-000": {
+      "sha256": "0178b0a621a14664eeb02fadbfdd0774b840f3d65f480bcc9628fa288b975345",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.439188003540039e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 6.87876672600396e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 2
+    },
+    "02-128": {
+      "sha256": "577d0a725b568bbbf601a46ed9faa184cc1c498ce29b5c6272bf4da0197c3f01",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.707361454667989e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.872421125881374e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 2
+    },
+    "03-000": {
+      "sha256": "84eabaabc0b4c4d97a9ede3687218513dc790d633beeefbdaae9dbeeedb786b2",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 4.118673314223997e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 7.006468877079897e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 3
+    },
+    "03-128": {
+      "sha256": "288d2273d2e59f3b957212c90d89863b06b39ee43ad813ac3793b217f0d1253d",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.8659253075602464e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 5.841255187988281e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 3
+    },
+    "04-000": {
+      "sha256": "d6da38615018df9121fe3dfc400a202df9b18342bb5f9559a44aff70efee9a13",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.86039703496499e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.6179496014956385e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 4
+    },
+    "04-128": {
+      "sha256": "6a12eaf578ea95a3cde7bca4ebb22888f70df2e0496908b5781122aa86825609",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.087137883994728e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 7.005850420682691e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 4
+    },
+    "05-000": {
+      "sha256": "520a2a8687905ff6a09b1bea78a439df78bd0d36a9cf6e97ba010bead873ee90",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.129262065864168e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 4.0531158447265625e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 5
+    },
+    "05-128": {
+      "sha256": "5ed15a40f9d6a4abbf71b80d454cc7592ea82dae2ccc9ebd8250baef1f124690",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.987976015196182e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.1275575161562301e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 5
+    },
+    "06-000": {
+      "sha256": "46f6f251574d09f13caaaed1bdcc1ceb8ddf9d7703e32320e48dcbdfd367e82a",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.453829802107066e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.0994415283203125e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 6
+    },
+    "06-128": {
+      "sha256": "72574f7c0f3af1656cf26a9571f72ef5d95b0744aaa483a17f3a1dbb9b7aad27",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.752294130914379e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.933906555175781e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 6
+    },
+    "07-000": {
+      "sha256": "98350e15cd6923409448f5cbdb73afa9cfd79fb7a4ae053be555050f8f22de7c",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.1917725462117232e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 7.705713869654574e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 7
+    },
+    "07-128": {
+      "sha256": "2880ce4876235a651dbcaca3ec2c92b06320547334adfde46990afde81c52518",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.6013669412350282e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 4.171387627138756e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 7
+    },
+    "08-000": {
+      "sha256": "636977863f9692ab31e57eb8bf64057fcd9b8f260702e0221f420b50a9946872",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.6205151041503996e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 4.624936082109343e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 8
+    },
+    "08-128": {
+      "sha256": "284f12e7f19b7ce4a2ab1bb31680c3474be6921fcc8b2b3752027f70151f83e5",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.5580581020913087e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {
+            "65": 2.4424906541753444e-15,
+            "70": 3.885780586188048e-15,
+            "116": 2.9976021664879227e-15,
+            "122": 5.551115123125783e-15
+          },
+          "max_residual": 0.0003871808003168553,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 8
+    },
+    "09-000": {
+      "sha256": "f35b047e61f7b879408d84a2c70176d165be50aaa3d76c87dd0feec7326e2aa4",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {
+            "6": 8.91290865399489e-15,
+            "7": 1.5557296384888422e-14,
+            "9": 1.1761095589532425e-14,
+            "14": 1.6056115589731516e-14,
+            "85": 1.0328780790234417e-14,
+            "88": 1.2836519442775131e-14,
+            "90": 1.6209256159527285e-14
+          },
+          "max_residual": 1.905023236759007e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 9.009756468003616e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 9
+    },
+    "09-128": {
+      "sha256": "785d0e099d29767a3f0d4689b02de5a2afbe564ca83f4ee31c32fdee0d198a0e",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.0913230400765315e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.874301910400391e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 9
+    },
+    "10-000": {
+      "sha256": "93c655e7a618bd21d9199f3050bbbfe6cb9afd900002fcc9401b4ecd9405f511",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.154017965949606e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.9802322387695312e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 10
+    },
+    "10-128": {
+      "sha256": "0c943122b854c72e025766cc3deecd2911434bcb49a70f6aefcc22c3e7fe460d",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.5886631445027888e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 5.587972282228293e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 10
+    },
+    "11-000": {
+      "sha256": "ef6298ae50795cfd492af86776c77605ec2f4cf1ff7ab4d982f53b07b5e136c0",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.7260357708437368e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.0262489013257436e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 11
+    },
+    "11-128": {
+      "sha256": "410e46960c6d04432415e255bec75e84d4a6ddc2d9a07d7bfef591ca809b932b",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.538683682156261e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 0.00013008971291128546,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 11
+    },
+    "12-000": {
+      "sha256": "18b3b4fb298c46540fe40cd6a9cb8c18229692347d723b18615748d31f6d2e48",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.7356522221234627e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 5.0067901611328125e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 12
+    },
+    "12-128": {
+      "sha256": "bf89a9f007d4b3f59fa5c1513a24c04f188890faba0f07a84a74f6583bce34f3",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.8217093384009786e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 5.240457539912313e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 12
+    },
+    "13-000": {
+      "sha256": "8261343931ee0e2f90099927d0ff4c05ef3c289ba9ba6fb45fbed009063accfa",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.6521711586392485e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 6.216013844095869e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 13
+    },
+    "13-128": {
+      "sha256": "d2136605c818db0b94591a5ed6cd5678cbd2122a7df38af2092214e035a0fdde",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.956420783244539e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.971248588641174e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 13
+    },
+    "14-000": {
+      "sha256": "726f1b8eaedb4893eb29c0c976048d47a34b7eaab4fe3d5414a801068bd9dc34",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.921066879935097e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.2016363800503314e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 14
+    },
+    "14-128": {
+      "sha256": "fa2313b408033d4e6409723b3589625f9e9995d00564a4abf06a308900b31dc2",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {
+            "66": 1.7763568394002505e-14
+          },
+          "max_residual": 2.311609932803549e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.3009783287998289e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 14
+    },
+    "15-000": {
+      "sha256": "c134f937bb190dc1d7a246234864e28b456cac2d72c478015b78248218bd821c",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {
+            "49": 8.744178488933748e-15,
+            "85": 8.43769498715119e-15
+          },
+          "max_residual": 1.2289619007788133e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.070005550398491e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 15
+    },
+    "15-128": {
+      "sha256": "131df79c887488f5da0a9bde915fced053bf9a833dd7b386647a09a0eec4ebd4",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.4424324035644531e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.7437470635049976e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 15
+    },
+    "16-000": {
+      "sha256": "8d12e73013dfe45a8951e445e1eafd35045869b991bfb83921e2577be6b0168c",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.51462900248589e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 5.603427780442871e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 16
+    },
+    "16-128": {
+      "sha256": "33db3b5bf91025da4726c70c5a160f3d22a760dc503a7ec8e6f6c7893248b5bc",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.1990495295322035e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.635883331298828e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 16
+    },
+    "17-000": {
+      "sha256": "176bb614867bdd088a94201db26a22b62c014ffd54ca216b2b5e03df0f253982",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.2578453606693074e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 5.245208740234375e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 17
+    },
+    "17-128": {
+      "sha256": "2c438f35a3c7650991482b68a9e9c02d16705e4cd29f29f793595d8c4e4856bf",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.2103804692742415e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.874301910400391e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 17
+    },
+    "18-000": {
+      "sha256": "ff939a2da3438fe623e449c18645d63c9bb86d5b182a68f7e287cfcad64645d2",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.4079214199446142e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 4.291534423828125e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 18
+    },
+    "18-128": {
+      "sha256": "3ceab28e5e96f90cf94811f28ca5478ad2a92f06b186d4fe4bea10f219b676f3",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.9529654057114385e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 4.402771082823165e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 18
+    },
+    "19-000": {
+      "sha256": "b6618f5edefab612cde61883f68217035edd61f351983fafca3feafca9350c74",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.524938579677837e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.2703435459116008e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 19
+    },
+    "19-128": {
+      "sha256": "848f1802abf978df37ec76eb9f2f96f8581331a7e453626d34cf8be6c0ad9417",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {
+            "47": 5.773159728050814e-15
+          },
+          "max_residual": 1.3212298654252663e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 5.354525001166621e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 19
+    },
+    "20-000": {
+      "sha256": "090fb8aafc1d7c7118aaec999d36aa9ce7f841bd6809ced4bfc495ff4ab71c87",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.096848336601397e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 5.741865606978536e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 20
+    },
+    "20-128": {
+      "sha256": "62d0c45f16cddc00f98b5c73ce11aae0de7aef3520886722e7c5bc7f3a948063",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.1136101420561317e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.039836883544922e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 20
+    },
+    "21-000": {
+      "sha256": "a6ebd1fedacbea76fbd0d5cb0e5ebea95e375d283b4105a1d386f6c03c018295",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 9.141382179223001e-06,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 6.593186844838783e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 21
+    },
+    "21-128": {
+      "sha256": "5f139cddb742396ef888d08b2a6dea4b6e9a97cfdf23eff119ec578f3a012f08",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.0101077350554988e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 5.4097054089652374e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 21
+    },
+    "22-000": {
+      "sha256": "44c9e897ade8f73504e240176f4e054fd8c2e09ddc5e37be5e5978e2b5319fc6",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.7606860637897626e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 6.807310910517117e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 22
+    },
+    "22-128": {
+      "sha256": "d423cbda78aa927e39a7249ad4c46765e646014b99d50cf53449b58bbf334623",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.2678634448093362e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.2849762242694851e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 22
+    },
+    "23-000": {
+      "sha256": "b6d67856e41cca1be1a1b0bf27e8f7f065ca4846d525ccd03928b2d9ffc6a14e",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 9.613367183192167e-06,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.2139568752900232e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 23
+    },
+    "23-128": {
+      "sha256": "d1cc7455297e53c1ee15fa60f4e965a6689c25d06decc8eadb4c5bee375d7080",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.0848045349121094e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 5.781650543212891e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 23
+    },
+    "24-000": {
+      "sha256": "9ee614f68346102373ec2b4dffa2efa0fa5de0f68de5b47e550403582d253992",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.221228922076989e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.1805002688779496e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 24
+    },
+    "24-128": {
+      "sha256": "a94ae25aee43a25c3d121eee0717f8a2ef3392251695eddb36fbcbbce86353ee",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {
+            "11": 7.978495290472771e-15,
+            "107": 6.217248937900877e-15
+          },
+          "max_residual": 1.3482593203661963e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 6.287208088906482e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 24
+    },
+    "25-000": {
+      "sha256": "798306e21aab95f0151ff52db8d605a0eb5d1d2129ce75282d5934854dc8a5ec",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.1231557436985895e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.4540914889948908e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 25
+    },
+    "25-128": {
+      "sha256": "0efd504421e50b02dbde117516e8a69e645a5c519fb77c6cf5e2bb9c75a1473e",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {
+            "18": 8.215650382226158e-15,
+            "19": 5.551115123125783e-15,
+            "21": 8.345565279732201e-15,
+            "23": 8.751136375173867e-15
+          },
+          "max_residual": 1.697454172244761e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.816263415501453e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 25
+    },
+    "26-000": {
+      "sha256": "0eca64c9498bc8d26c222c5f12c845f87008b27bb9f7c6cc194b343416c2dd3b",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.7029162336257286e-05,
+          "cpu": {
+            "75": {
+              "fp64": 1.0436096431476471e-14,
+              "fp32": 7.867813110351562e-06,
+              "relative": 2.4973688952153204e-06
+            },
+            "78": {
+              "fp64": 8.43769498715119e-15,
+              "fp32": 6.284841219894588e-06,
+              "relative": 1.7060419207501236e-06
+            },
+            "90": {
+              "fp64": 8.808084507487734e-15,
+              "fp32": 5.662441253662109e-06,
+              "relative": 1.5317536000255136e-06
+            }
+          }
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 4.0138438635040075e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 26
+    },
+    "26-128": {
+      "sha256": "71099b3a24722859e5ccd777d462d9b6f5cbf8625ee6ce87091e63dc859ea60b",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.5691590306232683e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 6.973743438720703e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 26
+    },
+    "27-000": {
+      "sha256": "d6f89da400234ae78fd3786b954824397871ef16d8fc1506f854a936049eb759",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {
+            "0": 4.440892098500626e-15,
+            "14": 9.325873406851315e-15,
+            "16": 5.551115123125783e-15,
+            "22": 3.9968028886505635e-15,
+            "31": 7.771561172376096e-15,
+            "42": 8.747946854117834e-15,
+            "51": 5.551115123125783e-15,
+            "65": 7.771561172376096e-15,
+            "80": 4.913390474207838e-15,
+            "91": 4.6629367034256575e-15,
+            "98": 8.659739592076221e-15,
+            "110": 8.61517144409738e-15
+          },
+          "max_residual": 9.298324584960938e-06,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.66551967090345e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 27
+    },
+    "27-128": {
+      "sha256": "9d898ee8c37c5422753046db12761319e3343275ea42b4337c74c06e0d05c45b",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.1025083040294703e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 5.027697989135049e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 27
+    },
+    "28-000": {
+      "sha256": "e9564102587d72f2c864ab52101fb50925f6c57748b890b7c4d9a01a730f77ed",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {
+            "19": 5.184898441131896e-15
+          },
+          "max_residual": 1.3807331015414093e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.8029895677027525e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 28
+    },
+    "28-128": {
+      "sha256": "45a93b1bcab164b2c036a33eff19d3aa614d24a169c08f6aea67423dee0848d4",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.1682510375976562e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 4.172325134277344e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 28
+    },
+    "29-000": {
+      "sha256": "047257c35475473d0169b567127528aae33cf3f189b718c91f1e6c0fb4edbc85",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.3554662473325152e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 0.00016341764421667904,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 29
+    },
+    "29-128": {
+      "sha256": "641c62292598bc900e12f0e9fc41e57f3ab6d3e2946caeeaec39d07d53ed1010",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.3401398973655887e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 4.296846964280121e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 29
+    },
+    "30-000": {
+      "sha256": "1471ba272dc6ea661797cba9f1d414823e1d9b8cf5a2d71c30f1a6997521be8b",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.2636184692382812e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.0211405424342956e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 30
+    },
+    "30-128": {
+      "sha256": "c6be4b02591fdbb2e0b74f2d77f3c2c7b27ce7dda33fddac05a92b8fe96deab6",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.6367219359381124e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.3054595001449343e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 30
+    },
+    "31-000": {
+      "sha256": "fafbffb7707276d3bafcf30f70080fe9e95da0d5c754532d8f5f4081335f95f2",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.1116094356111716e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.701263267430477e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 31
+    },
+    "31-128": {
+      "sha256": "2604a7c5751c962160c60c74d943529a8a315cee97da90c7c71648e73e516249",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.2040138244628906e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.6954879760742188e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 31
+    },
+    "32-000": {
+      "sha256": "5a2abdb355f72f1e851f2e0dfb47ac0cb8bc12b5db0c89e93d6efbc7ca29285b",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.3754773135588039e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 4.4594085920834914e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 32
+    },
+    "32-128": {
+      "sha256": "0f57ff89903f38e04986f92bb82f79adf7ced914f6ab3013c811026ac7782e0b",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.0638402272888925e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 5.4507137974724174e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 32
+    },
+    "33-000": {
+      "sha256": "50ed5bf3b9512aa243330d80a60a91b9b4e85fbff87f04da20df494bdef6c22a",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.3713515727431513e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.0995815905043855e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 33
+    },
+    "33-128": {
+      "sha256": "c152c9e3f2087184affa8e554c37b12e9fd219a58553a26a70676c54eb26f600",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.2014068488497287e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 0.00014688895316794515,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 33
+    },
+    "34-000": {
+      "sha256": "d1988604feb1b3843cb025d2702fc09efc51adebc34a93b8caf5f2deceb30f5b",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {
+            "28": 7.549516567451064e-15,
+            "125": 9.879687889957806e-15
+          },
+          "max_residual": 1.2399501429172233e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {
+            "0": 3.6637359812630166e-15,
+            "4": 3.1086244689504383e-15,
+            "25": 3.1086244689504383e-15
+          },
+          "max_residual": 6.485379708465189e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 34
+    },
+    "34-128": {
+      "sha256": "f60b2097047ae07bb7259cc9017f004e160ee9fe3e6aadb7f141bc1d2e96539f",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {
+            "45": 1.6431300764452317e-14
+          },
+          "max_residual": 1.2571996194310486e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.3774724720860831e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 34
+    },
+    "35-000": {
+      "sha256": "43eaea19a48a66dcb2b9c9a394ab3c3812677701000cefd8c96a3a3aec70dfa6",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.308009788976051e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 9.093541848415043e-06,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 35
+    },
+    "35-128": {
+      "sha256": "bf28dabe2aefd2a85825f57db404d1f719611a30b9303f953d73bc2c0b793a71",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {
+            "7": 5.329070518200751e-15,
+            "11": 1.2875583654148695e-14,
+            "16": 1.3060677535332347e-14,
+            "20": 7.105427357601002e-15
+          },
+          "max_residual": 2.2570387955056503e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 0.00010337839194107801,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 35
+    },
+    "36-000": {
+      "sha256": "d3acaf1e14ddb9f6ee2fd06fbe8e807f7d79a7f1af215225f08927691bf7bf3f",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.336837860639207e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.680085733823944e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 36
+    },
+    "36-128": {
+      "sha256": "58949d0568653d9f886a410f5c17acb2ec246b14ec5582328d4f5aef3cca1b09",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {
+            "5": 6.439293542825908e-15,
+            "33": 6.661338147750939e-15,
+            "111": 1.9729818569417705e-14
+          },
+          "max_residual": 2.6607205654727295e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {
+            "6": 7.312744624590401e-15,
+            "7": 1.230293546263327e-14,
+            "61": 3.1086244689504383e-15,
+            "72": 3.6637359812630166e-15
+          },
+          "max_residual": 6.564546492882073e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 36
+    },
+    "37-000": {
+      "sha256": "f480fc934cf88ff9390e8311d490a42b16539bf7ebcb37b61acd5a492152fdcc",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {
+            "17": 8.659739592076221e-15,
+            "99": 9.122540278867876e-15,
+            "123": 7.528876663483997e-15
+          },
+          "max_residual": 3.512219336698763e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 0.0001398511667503044,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 37
+    },
+    "37-128": {
+      "sha256": "2d05f7f703751d87f9bb8a664d41e9803492d3868867838e2422a5652c3dcd28",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.849144195555709e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.9649787645903416e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 37
+    },
+    "38-000": {
+      "sha256": "31ec422709a370183af449a99293937d41612f7ebc88f1ba48f6e0464ce61bb6",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.236499469494447e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 1.8652579456102103e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 38
+    },
+    "38-128": {
+      "sha256": "a5b245ca0fbaa832b65cb375c36a1afcae6a9b269a59eeb54ed01e8ac2fea992",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.7145593776367605e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.1949523215880617e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 38
+    },
+    "39-000": {
+      "sha256": "159e6854d737018ab01b1ceeddfc254f2146ad2d757063b7747f235c6fce1963",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 3.301246033515781e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.468734783178661e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 0,
+      "layer": 39
+    },
+    "39-128": {
+      "sha256": "1ea27966b8a125ee6851d0713029bcfd32f9edec4c295f43ce885e97921e96c1",
+      "results": [
+        {
+          "width": 2048,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.654353011166677e-05,
+          "cpu": {}
+        },
+        {
+          "width": 512,
+          "failure": {},
+          "fp64": {},
+          "max_residual": 2.8509321055025794e-05,
+          "cpu": {}
+        }
+      ],
+      "count": 128,
+      "first": 128,
+      "layer": 39
+    }
+  }
+}

@@ -2,6 +2,7 @@
 refs/** -text
 results/** -text
 results/qwen4-caldera/h64-fused-pilot.json whitespace=cr-at-eol
+results/trellis-u2/*.csv whitespace=cr-at-eol
 tools/vendor/** -text
 deps/sources.lock.json text eol=lf
 deps/*.patch text eol=lf whitespace=-blank-at-eol
