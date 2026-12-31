@@ -60,9 +60,10 @@ Use matching sources in both repositories and review the
 Keep `--prefill 256` on the server. That setting controls the block size.
 
 ```powershell
-git clone https://github.com/casanovaalonso/pumita.git
+$release = 'pumita-2026.12-rc1' # Paired reader and launcher
+git clone --branch $release https://github.com/casanovaalonso/pumita.git
 if ($LASTEXITCODE) { throw 'Pumita clone failed' }
-git clone https://github.com/casanovaalonso/caldera.git
+git clone --branch $release https://github.com/casanovaalonso/caldera.git
 if ($LASTEXITCODE) { throw 'Caldera clone failed' }
 Set-Location pumita
 $exactPrefill = $false  # Set to $true for the optional 2.25 optimization

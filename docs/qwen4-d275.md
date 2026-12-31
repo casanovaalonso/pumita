@@ -16,8 +16,9 @@ prefix makes a much bigger difference than changing the decoder.
 
 All use the rebuilt **2.75** pack from `mtp/`, mapped host experts, FP16
 KV, direct PLE reads and prefill blocks of 256. Mapping avoids an additional
-resident copy of the experts in host RAM. The GPU still has 10,240 expert
-slots. Mapping alone cannot guarantee physical residency under Windows.
+resident copy of the experts in host RAM. The [paired reader](qwen4-release.md)
+requires all 10,240 logical expert slots on a single GPU. Windows can still
+page allocations. The engine verifies the slot map after loading.
 
 ## Launch
 
@@ -52,25 +53,30 @@ $profile = 'dflash2'  # plain, mtp or 64k
 
 Open [local chat](http://127.0.0.1:8080/) when ready. The API listens
 on `127.0.0.1:8080/v1` with model ID `qwen4`. Use `--port` to change
-ports. Stop with Ctrl+C. Append `--check-only` to check files, port,
-telemetry and available memory without launching the server. It cannot
-establish that a future allocation will fit. Use the
+ports. Stop with Ctrl+C. Append `--check-files` for offline checks of the
+files and reader flag. Append `--check-only` instead for the full startup
+checks including the port, adapter identity and memory. Neither loads
+the model. Check the engine log after the first request for
+`10240/10240 unique expert slots populated on GPU 0`. If this fails,
+free resources or use a shorter profile and retry the checks. Use the
 [manual short launch](qwen4-mtp.md#verify-and-start-chat) for the
 original short workflow.
 
 **Validation boundary.** The measurements below used the native engine
 and the earlier local server setup. The portable [launcher](../experiments/trellis_hip/serve_d275.py)
 and [Windows supervisor](../experiments/trellis_hip/qwen_radeon_guard.py)
-are an opt-in preview. A fresh installation and an end-to-end run of this
-packaging are still pending. The launcher checks the engine and HIP libraries
+are an opt-in preview. See the [release checks](qwen4-release.md) before
+deploying. The launcher checks the engine and HIP libraries
 against the local build records, plus pinned hashes for the model, profile
 and optional bank. Use a trusted build and its matching checkout.
 
 ### Memory checks
 
-The supervisor needs one adapter with complete AMD ADL telemetry. Use only
-a single discrete GPU. HIP ordinals and ADL indices can differ. The launcher
-relies on your choice of physical HIP device. It checks four snapshots
+Use one discrete RX 9070 XT with complete AMD ADL telemetry. HIP ordinals
+and ADL indices can differ. The launcher compares the PCI address of the
+selected physical GPU, GPU 0 in the server and engine environments, and
+the ADL sensor. An ambiguous selection or mismatch stops startup.
+The supervisor checks four snapshots
 one second apart before and after file verification. All numbers below
 are MiB. Windows commit headroom is the system commit limit minus current
 commit. Free physical RAM is a separate constraint.
@@ -163,7 +169,9 @@ retrieval and reuse. It did not exercise a 4,096-token answer or general
 repository editing. Use greedy Chat Completions with `temperature=0` and
 `reasoning_effort="none"` to match the request settings.
 
-The long profile uses direct generation, `--prompt-cache 1`,
+The recorded session requested 10,240 slots explicitly. The paired
+launcher instead asks the reader to check the budget and enforce the
+full count at load time. The long profile uses direct generation, `--prompt-cache 1`,
 `--turn-token -1` and `--prompt-cache-root 0`. The usual cache cuts changed
 4 of 12 pilot answers. Keeping these settings together preserved the
 measured greedy outputs. The checkpoint pool is 200 MiB. Inactive conversation

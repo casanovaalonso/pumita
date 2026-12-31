@@ -1,5 +1,8 @@
 # Pumita · Qwen4 on AMD Radeon
 
+[Paired release candidate for Windows](docs/qwen4-release.md) ·
+Versioned sources, strict expert placement, hardware checks and rollback.
+
 Run **Qwen4-35B-A3B** locally on a 16 GiB Radeon. This project quantizes
 the routed experts from BF16 and publishes two ready-to-use model files.
 Our [Caldera fork](https://github.com/casanovaalonso/caldera) reads both

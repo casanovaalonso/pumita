@@ -44,4 +44,6 @@ jobs:
             tests.test_qwen_moment_parity tests.test_qwen_rocblas
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $py -EBs -m unittest discover -s tests -p 'test_qwen_h64*.py'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -EBs results/qwen4-caldera/replay_report.py
           exit $LASTEXITCODE

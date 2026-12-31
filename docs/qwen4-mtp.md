@@ -75,13 +75,16 @@ the output of `hipInfo.exe`, especially on PCs with an integrated GPU.
 ```powershell
 & $python -m pip install -r "$c/requirements.txt"
 if ($LASTEXITCODE) { throw 'Server dependency installation failed' }
-Remove-Item Env:HIP_VISIBLE_DEVICES -ErrorAction SilentlyContinue
+Remove-Item Env:HIP_VISIBLE_DEVICES,Env:ROCR_VISIBLE_DEVICES,Env:CUDA_VISIBLE_DEVICES,Env:GPU_DEVICE_ORDINAL -ErrorAction SilentlyContinue
 & "$env:HIP_PATH/bin/hipInfo.exe"
 ```
 
 For 2.75 on a single RX 9070 XT, the [supervised launcher](qwen4-d275.md#launch)
 adds memory checks and an optional 64K profile. The manual short launch
-below runs without the supervisor. Choose one launch method.
+below runs without the supervisor. Use the [paired reader](qwen4-release.md)
+for strict placement on either pack. On a load failure check free memory
+and the engine log. Removing `@strict` restores automatic cache sizing
+and allows CPU fallback, which changed some answers in testing.
 
 Set `$physical` below to that device number. Checking the model hash
 reads the entire file. The bank override applies only to this launch.
@@ -91,6 +94,7 @@ Stop the server with Ctrl+C before changing models.
 $physical = '0'
 $mode = 'dflash2'  # Or 'plain' or 'cal'
 $mapping = @()
+$strict = @('--require-full-experts','--expert-cache','auto','--adapt-every','0','--adapt-swaps','0')
 if ($version -eq '2.75') { $mapping += '--mmap-experts' }
 $hashes = @{
     '2.25' = '496135d9dde2ac065ca28f6be433a767fc6721ef8f6fde02d54b2e993a9e7bbf'
@@ -114,7 +118,7 @@ $env:HIP_VISIBLE_DEVICES = $physical
 $previousBank = $env:BASALT_QWEN4_MTP_BANK
 try {
     $env:BASALT_QWEN4_MTP_BANK = $bank
-    & $engine serve $model --python $python --host 127.0.0.1 --port 8080 --gpu 0 --expert-profile $experts --max-context 1024 --prefill 256 --prompt-cache 0 @draft @mapping --suffix-draft 0 --ple-io direct --alias qwen4
+    & $engine serve $model --python $python --host 127.0.0.1 --port 8080 --gpu 0 --expert-profile $experts --max-context 1024 --prefill 256 --prompt-cache 0 @draft @mapping @strict --suffix-draft 0 --ple-io direct --alias qwen4
     if ($LASTEXITCODE) { throw 'Server stopped with an error' }
 } finally {
     $env:BASALT_QWEN4_MTP_BANK = $previousBank
@@ -122,7 +126,8 @@ try {
 ```
 
 Wait for `weights  loaded` and open [local chat](http://127.0.0.1:8080/).
-The server prints an **engine log** path. For `cal`, look inside that file for
+The server prints an **engine log** path. After loading, verify that it says
+`10240/10240 unique expert slots populated on GPU 0`. For `cal`, also look for
 `external H64 expert bank, 884736 bytes per expert`. The rebuilt model
 uses embedded Q2_0 draft experts if MTP is selected without a bank. A successful response by itself
 does not confirm that the calibrated bank loaded.

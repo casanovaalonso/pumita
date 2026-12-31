@@ -12,12 +12,16 @@ import subprocess
 import sys
 import time
 
+from qwen_hip_identity import MODEL, selected_pci
+
 SYSTEM = Path(os.environ["SystemRoot"]) / "System32"
+JOB_NAME = r"Local\Pumita-Qwen4-Radeon"
 KERNEL = c.WinDLL("kernel32", use_last_error=True)
 KERNEL.CreateJobObjectW.argtypes = (w.LPVOID, w.LPCWSTR)
 KERNEL.CreateJobObjectW.restype = w.HANDLE
 KERNEL.SetInformationJobObject.argtypes = (w.HANDLE, c.c_int, w.LPVOID, w.DWORD)
 KERNEL.AssignProcessToJobObject.argtypes = (w.HANDLE, w.HANDLE)
+KERNEL.TerminateJobObject.argtypes = (w.HANDLE, w.UINT)
 KERNEL.ResumeThread.argtypes = (w.HANDLE,)
 KERNEL.ResumeThread.restype = w.DWORD
 KERNEL.CloseHandle.argtypes = (w.HANDLE,)
@@ -38,6 +42,50 @@ class PMLog(c.Structure):
     _fields_ = [("size", c.c_int), ("sensors", Sensor * 256)]
 
 
+class AdapterInfo(c.Structure):
+    """Windows ADL AdapterInfo. The adapter index need not equal its array position."""
+    _fields_ = [
+        ("size", c.c_int), ("index", c.c_int), ("udid", c.c_char * 256),
+        ("bus", c.c_int), ("device", c.c_int), ("function", c.c_int), ("vendor", c.c_int),
+        ("name", c.c_char * 256), ("display", c.c_char * 256),
+        ("present", c.c_int), ("exist", c.c_int),
+        ("driver", c.c_char * 256), ("driver_ext", c.c_char * 256),
+        ("pnp", c.c_char * 256), ("os_display", c.c_int),
+    ]
+
+    @property
+    def pci(self):
+        return f"0000:{self.bus:02x}:{self.device:02x}.{self.function:x}"
+
+
+def _adapter(adl, ctx, pci, read_gpu):
+    count = c.c_int()
+    if adl.ADL2_Adapter_NumberOfAdapters_Get(ctx, c.byref(count)) or not 1 <= count.value <= 4096:
+        raise RuntimeError("Cannot enumerate AMD adapters")
+    adapters = (AdapterInfo * count.value)()
+    for row in adapters:
+        row.size = c.sizeof(AdapterInfo)
+    if adl.ADL2_Adapter_AdapterInfo_Get(ctx, adapters, c.sizeof(adapters)):
+        raise RuntimeError("Cannot read AMD adapter identities")
+    # Multiple DISPLAY outputs can share one physical card. HIP has already
+    # established a unique BDF. Only accept matching AMD identities at that BDF.
+    matches = set()
+    for row in adapters:
+        if row.pci != pci:
+            continue
+        if (row.index < 0 or row.vendor not in (1002, 0x1002)
+                or row.name.strip() != MODEL.encode("ascii")):
+            raise RuntimeError(f"Conflicting AMD adapter identity at {pci}: {row.name!r}")
+        if row.present == 1 and row.exist == 1:
+            matches.add(row.index)
+    if any(row.index in matches and row.pci != pci for row in adapters):
+        raise RuntimeError(f"Ambiguous ADL adapter index at {pci}")
+    for index in sorted(matches):
+        if read_gpu(index) is not None:
+            return index
+    raise RuntimeError(f"No {MODEL} with complete ADL telemetry at {pci}")
+
+
 @dataclass(frozen=True)
 class Sample:
     commit_free: int
@@ -49,7 +97,8 @@ class Sample:
 
 
 @contextmanager
-def telemetry(volumes):
+def telemetry(volumes, ordinal, env):
+    pci = selected_pci(ordinal, env)
     adl = c.WinDLL(str(SYSTEM / "atiadlxx.dll"))
     buffers = []
 
@@ -62,10 +111,6 @@ def telemetry(volumes):
     if adl.ADL2_Main_Control_Create(allocate, 1, c.byref(ctx)):
         raise RuntimeError("Cannot initialize AMD ADL")
     try:
-        count = c.c_int()
-        if adl.ADL2_Adapter_NumberOfAdapters_Get(ctx, c.byref(count)):
-            raise RuntimeError("Cannot enumerate AMD adapters")
-
         def read_gpu(index):
             data = PMLog(size=c.sizeof(PMLog))
             if adl.ADL2_New_QueryPMLogData_Get(ctx, index, c.byref(data)):
@@ -73,27 +118,30 @@ def telemetry(volumes):
             # Require edge, board power, activity and hot spot on a single adapter.
             if any(data.sensors[key].supported != 1 for key in (8, 73, 19, 27)):
                 return None
-            return data.sensors[19].value, data.sensors[27].value
+            vram = c.c_int64(0xFFFFFFFF)
+            if adl.ADL2_Adapter_DedicatedVRAMUsage_Get(ctx, index, c.byref(vram)):
+                return None
+            load, hotspot = data.sensors[19].value, data.sensors[27].value
+            if not 0 <= vram.value < 0xFFFFFFFF or not 0 <= load <= 100 or not 0 < hotspot <= 150:
+                raise RuntimeError("Invalid AMD telemetry")
+            return vram.value, load, hotspot
 
-        candidates = [i for i in range(count.value) if read_gpu(i) is not None]
-        if len(candidates) != 1:
-            raise RuntimeError("Expected one Radeon with complete ADL telemetry")
-        gpu = candidates[0]
+        gpu = _adapter(adl, ctx, pci, read_gpu)
+        print(f"Verified {MODEL} at PCI {pci} (physical HIP {ordinal}, server HIP 0, ADL {gpu})",
+              flush=True)
 
         def sample():
             p = Performance(size=c.sizeof(Performance))
             if not PERF.GetPerformanceInfo(c.byref(p), c.sizeof(p)):
                 raise c.WinError(c.get_last_error())
-            vram = c.c_int64()
+            if not p.page or not p.total or p.avail > p.total or not 0 < p.commit <= p.limit:
+                raise RuntimeError("Invalid system memory counters")
             stats = read_gpu(gpu)
-            if stats is None or adl.ADL2_Adapter_DedicatedVRAMUsage_Get(ctx, gpu, c.byref(vram)):
+            if stats is None:
                 raise RuntimeError("Lost AMD telemetry")
-            load, hotspot = stats
-            if vram.value < 0 or not 0 <= load <= 100 or not 0 < hotspot <= 150:
-                raise RuntimeError("Invalid AMD telemetry")
             free = min(shutil.disk_usage(path).free for path in volumes)
             return Sample((p.limit - p.commit) * p.page >> 20, p.avail * p.page >> 20,
-                          free >> 20, vram.value, load, hotspot)
+                          free >> 20, *stats)
 
         yield sample
     finally:
@@ -113,8 +161,16 @@ def admit(sample, commit, ram, vram):
                                           timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
     except subprocess.SubprocessError as exc:
         raise RuntimeError("Cannot check for other model servers") from exc
-    names = {row[0].lower() for row in csv.reader(listing.decode("mbcs", "replace").splitlines())
-             if len(row) >= 2 and row[1].isdigit()}
+    names = set()
+    try:
+        for row in csv.reader(listing.decode("mbcs", "replace").splitlines(), strict=True):
+            if not row:
+                continue
+            if len(row) < 2 or not row[0] or not row[1].isdigit():
+                raise RuntimeError("Incomplete process list")
+            names.add(row[0].lower())
+    except csv.Error as exc:
+        raise RuntimeError("Cannot parse process list") from exc
     if not names:
         raise RuntimeError("No readable process list")
     busy = names & {"basalt.exe", "compact.exe", "control.exe", "ed.exe", "llama-server.exe"}
@@ -126,7 +182,7 @@ def admit(sample, commit, ram, vram):
 def exclusive_job():
     """Only this launcher owns the job handle. Closing it ends the whole server tree."""
     c.set_last_error(0)
-    job = KERNEL.CreateJobObjectW(None, r"Local\Pumita-Qwen4-Radeon")
+    job = KERNEL.CreateJobObjectW(None, JOB_NAME)
     if not job:
         raise c.WinError(c.get_last_error())
     try:
@@ -152,18 +208,30 @@ def supervise(job, sample, args, cwd, env):
         if not KERNEL.AssignProcessToJobObject(job, process):
             raise c.WinError(c.get_last_error())
         assigned = True
-        if KERNEL.ResumeThread(thread) == 0xFFFFFFFF:
+        suspended = KERNEL.ResumeThread(thread)
+        if suspended == 0xFFFFFFFF:
             raise c.WinError(c.get_last_error())
+        if suspended != 1:
+            raise RuntimeError("Unexpected server suspension count")
         low = 0
-        while _winapi.WaitForSingleObject(process, 500) == _winapi.WAIT_TIMEOUT:
+        while True:
+            status = _winapi.WaitForSingleObject(process, 500)
+            if status == _winapi.WAIT_OBJECT_0:
+                return _winapi.GetExitCodeProcess(process)
+            if status != _winapi.WAIT_TIMEOUT:
+                raise RuntimeError(f"Unexpected server wait status {status}")
             s = sample()
             low = low + 1 if s.ram_free < 512 else 0
             if s.commit_free < 3584 or s.disk_free < 8192 or low >= 4 or s.hotspot_c >= 106:
                 raise RuntimeError(f"Stopping this server to protect system resources (MiB): {s}")
-        return _winapi.GetExitCodeProcess(process)
     finally:
         try:
-            if not assigned:
+            # Stop descendants before ADL teardown, even on Ctrl+C, counter
+            # failure or early exit of the Python server. Job close is a backup.
+            if assigned:
+                if not KERNEL.TerminateJobObject(job, 1):
+                    raise c.WinError(c.get_last_error())
+            else:
                 _winapi.TerminateProcess(process, 1)
         finally:
             _winapi.CloseHandle(thread)
