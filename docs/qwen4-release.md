@@ -9,7 +9,7 @@ come from earlier builds.
 | Component | Pinned source or file | Purpose |
 | --- | --- | --- |
 | [Pumita](https://github.com/casanovaalonso/pumita/tree/pumita-2026.12-rc1) | `pumita-2026.12-rc1` | Build recipe, H64 table, launcher |
-| [Caldera](https://github.com/casanovaalonso/caldera/tree/f203f33090ea0073f5efa864abf92fcc623bd7fd) | `f203f33090ea0073f5efa864abf92fcc623bd7fd` | Reader, server and CPU checks |
+| [Caldera](https://github.com/casanovaalonso/caldera/tree/8bfb544a6e839de7e000ea7e7fa8b2d4e48ed3a9) | `8bfb544a6e839de7e000ea7e7fa8b2d4e48ed3a9` | Reader, server and CPU checks |
 | [Rebuilt models](qwen4-mtp.md#download-one-pair) | `mtp/Pumita-<version>-official-MTP.basalt` | Choose 2.25 or 2.75, verify SHA-256 |
 | [Optional bank](qwen4-mtp.md#verify-and-start-chat) | `mtp/cal.bin` | Calibrated MTP only |
 
@@ -34,6 +34,23 @@ come from earlier builds.
    This checks logical placement. Physical paging and output quality
    need independent checks.
 
+## Evidence for this candidate
+
+| Check | Result | Scope |
+| --- | --- | --- |
+| Pumita CPU | 233 passed, 2 skipped locally | Private traces absent and Windows symlink creation unavailable |
+| Reader builds | All four combinations passed six CPU tests each | Local Windows x64, gfx1201, HIP 7.2.1, incremental reconfiguration after a clean build |
+| Reader startup | Five GPU plans accepted, three incompatible combinations rejected | Four existing 2.75 profiles and the manual 2.25 DFlash2 configuration, without loading model weights |
+| File checks | Verified both rebuilt model hashes, the profile and calibrated bank | The 2.75 launcher also checked the binary and HIP libraries |
+| HIP kernels | H64 table and grouped tests passed on RX 9070 XT | Both prefill paths enabled |
+| Real expert expansion | 24 uniform and 240 mixed-pack experts matched bit for bit | 75,497,472 and 754,974,720 FP16 values respectively, including 80 experts from each mixed-pack tier |
+| Server lifecycle | 720 replies over three processes, plus a separate 192 replies and 18 recovered disconnects | Loopback HTTP with simulated generation |
+
+The supervised 2.75 plain profile correctly refused a start with
+18,981 MiB of commit headroom. It requires 21,760 MiB. This leaves real
+model loading, expert-slot readback, sustained inference and recovery
+after a reboot open. A passing CPU suite or a GPU plan cannot close them.
+
 ## Acceptance checks
 
 - Run [Pumita's CPU suites](../.github/workflows/h64-cpu.yml) and
@@ -42,7 +59,7 @@ come from earlier builds.
 - Build the reader with neither prefill switch, each alone, then both.
   Check the two recorded booleans, the output of `basalt.exe --list-flags`
   and all six CTest entries in `Testing/Temporary/LastTest.log` for
-  each build. The Windows [workflow](https://github.com/casanovaalonso/caldera/blob/f203f33090ea0073f5efa864abf92fcc623bd7fd/.github/workflows/ci.yml)
+  each build. The Windows [workflow](https://github.com/casanovaalonso/caldera/blob/8bfb544a6e839de7e000ea7e7fa8b2d4e48ed3a9/.github/workflows/ci.yml)
   builds GPU parity targets. Execute them separately on a Radeon.
 - Test on the target GPU before promotion. Capture driver, free RAM,
   commit headroom, dedicated VRAM, first-token latency and the load log.
