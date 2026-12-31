@@ -1,0 +1,105 @@
+{
+  "platform": "Windows 11 x64, RX 9070 XT 16 GiB, gfx1201, HIP SDK 7.2.1, 32 GiB host RAM",
+  "engine_sha256": "444492cada4e93c7dbdec52667397d4d34745d6b26dfe54e862226c808253037",
+  "fixture_sha256": "12f6171573d135e5b99ff4bb372e4a9f2e148aa4c627eaf5856c49a7cd653bab",
+  "model_sha256": "824b1df765aba14693e58b6e9163131bf7d93abdc9f2751703ec167aa69b18db",
+  "workload": "One HTTP session, two retrieval turns and a fresh conversation. The private fixture and HTTP payloads are omitted.",
+  "timing": "Seconds on the HTTP client clock. Service startup is separate. The first request includes deferred engine startup.",
+  "models_ready_s": 20.64361549995374,
+  "engine_flags": [
+    "--max-context",
+    "70144",
+    "--prefill",
+    "256",
+    "--prompt-cache",
+    "1",
+    "--suffix-draft",
+    "0",
+    "--ple-io",
+    "direct",
+    "--mmap-experts",
+    "--spec",
+    "0",
+    "--kv",
+    "fp16",
+    "--expert-cache",
+    "10240",
+    "--adapt-every",
+    "0",
+    "--ple-row-cache",
+    "131072",
+    "--checkpoint-pool-mib",
+    "200",
+    "--conversation-cache-mib",
+    "0",
+    "--conversation-cache-disk-mib",
+    "0",
+    "--conversation-cache-min-tokens",
+    "1048576",
+    "--turn-token",
+    "-1",
+    "--prompt-cache-root",
+    "0"
+  ],
+  "device_peak_vram_mib": 15368,
+  "minimum_free_ram_mib": 7676,
+  "minimum_commit_headroom_mib": 3841,
+  "rows": [
+    {
+      "i": 0,
+      "ttft": 146.146211400046,
+      "total": 146.3614153000526,
+      "prompt": 65547,
+      "cached": 0,
+      "tokens": 23,
+      "stop": "stop",
+      "expected": [
+        90618,
+        76003,
+        28678
+      ],
+      "numbers": [
+        90618,
+        76003,
+        28678
+      ],
+      "correct": true
+    },
+    {
+      "i": 1,
+      "ttft": 0.18889089999720454,
+      "total": 0.36416670004837215,
+      "prompt": 65620,
+      "cached": 65569,
+      "tokens": 20,
+      "stop": "stop",
+      "expected": [
+        99970,
+        63503,
+        94041
+      ],
+      "numbers": [
+        99970,
+        63503,
+        94041
+      ],
+      "correct": true
+    },
+    {
+      "i": 2,
+      "ttft": 0.11680640000849962,
+      "total": 0.13442530005704612,
+      "prompt": 37,
+      "cached": 0,
+      "tokens": 3,
+      "stop": "stop",
+      "expected": [
+        12
+      ],
+      "numbers": [
+        12
+      ],
+      "correct": true
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Run python replay_report.py with Python 3.11+ to check both prefill experiments.
+"""Run python replay_report.py with Python 3.11+ to check the prefill experiments.
 
 Checks the recorded output digests and timings, without regenerating or grading
 answers. The release checks and bootstrap intervals are separate from this CSV.
@@ -108,6 +108,7 @@ def replay(name, panels):
 def main():
     replay("prefill", PANELS)
     replay("prefill-d275", {mode: FULL for mode in PANELS})
+    replay("prefill-d275-mapped", {mode: FULL for mode in PANELS})
 
 
 if __name__ == "__main__":
