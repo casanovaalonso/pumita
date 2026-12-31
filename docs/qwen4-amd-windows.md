@@ -2,6 +2,9 @@
 
 [Calibrated MTP is available prebuilt for both packs](qwen4-mtp.md).
 Use the same reader build for either variant.
+For [2.75 with mapped experts and the optional 64K profile](qwen4-d275.md),
+complete **Prepare the build** with `$d275Prefill = $true`, then follow
+the linked profile guide for the rebuilt model and supervised launch.
 
 [Choose a pack](../README.md#choose-one-model) · [Build once](#prepare-the-build) · [Download or reuse](#download-one-pack) · [Verify](#select-the-physical-gpu-and-verify) · [Chat](#chat-over-http) · [Restart](#restart-in-a-new-terminal)
 
@@ -63,7 +66,7 @@ git clone https://github.com/casanovaalonso/caldera.git
 if ($LASTEXITCODE) { throw 'Caldera clone failed' }
 Set-Location pumita
 $exactPrefill = $false  # Set to $true for the optional 2.25 optimization
-$d275Prefill = $false   # Set to $true to try compact expansion in 2.75
+$d275Prefill = $false   # Set to $true for the optional 2.75 optimization
 py -3.12 -m venv .venv
 if ($LASTEXITCODE) { throw 'Python 3.12 environment creation failed' }
 $python = (Resolve-Path .venv/Scripts/python.exe).Path

@@ -13,7 +13,7 @@ formats with the same HIP build and serves a local chat API.
 | Goal | Complete download | Expert storage | Starting configuration on RX 9070 XT |
 | --- | --- | ---: | --- |
 | Lower first-token latency | [2.25 · H64](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw/tree/main/mtp) · 25.32 GB | 8.44 GiB | DFlash2 and optional `--exact-prefill` |
-| Closer match to BF16 | [2.75 · D275](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw/tree/main/mtp) · 27.34 GB | 10.31 GiB | Calibrated MTP and `cal.bin` |
+| Closer match to BF16 | [2.75 · D275](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw/tree/main/mtp) · 27.34 GB | 10.31 GiB | DFlash2 and optional `--d275-prefill` |
 
 1. [Build the reader](docs/qwen4-amd-windows.md#prepare-the-build) for Windows and HIP 7.2.1.
    The [prefill build options](docs/qwen4-results.md#prefill) are independent and off by default.
@@ -22,6 +22,14 @@ formats with the same HIP build and serves a local chat API.
    the tokenizer. Only calibrated MTP needs the extra 216 MiB bank.
 3. [Verify and start chat](docs/qwen4-mtp.md#verify-and-start-chat) with one user,
    1,024 tokens of context and prefill blocks of 256. Open [localhost](http://127.0.0.1:8080/).
+
+**Writing code with 2.75?** With mapped experts and DFlash2, the new reader
+cut the median wait for the first token from **1,985.8 to 283.5 ms** across
+164 HumanEval prompts on one RX 9070 XT. All generated IDs matched.
+[Compare decoders and memory use](docs/qwen4-d275.md) or try the
+[optional 64K profile](docs/qwen4-d275.md#long-prompts) for a single
+conversation. The long profile uses direct generation and has little
+memory headroom on a 32 GiB PC.
 
 Already have a file from the root of either model repository?
 [Keep using it](docs/qwen4-amd-windows.md#existing-installations).

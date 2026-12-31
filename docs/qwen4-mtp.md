@@ -1,8 +1,8 @@
 # Run Pumita with DFlash2 or calibrated MTP on Windows
 
-Choose one row. **2.25 with DFlash2** needs only the complete model.
-**2.75 with calibrated MTP** needs both files. Download both to compare
-all three modes. [Compare quality, first-token latency and decoding](qwen4-results.md).
+Choose one row. **DFlash2 and plain generation** need only the complete
+model. **Calibrated MTP** needs both files in the chosen row.
+[Compare quality, first-token latency and decoding](qwen4-results.md).
 
 The first is a complete
 model with the draft layer rebuilt from the official Qwen checkpoint.
@@ -25,6 +25,7 @@ remain available for the standard regression and CLI.
 Use the [Windows prerequisites and build](qwen4-amd-windows.md#prepare-the-build)
 through the end of **Prepare the build**, then return here before “Download one pack”.
 For the 2.25 prefill optimization, set `$exactPrefill = $true` there.
+For 2.75, set `$d275Prefill = $true`. You can enable both in one build.
 Keep the same PowerShell open at the Pumita
 root. The commands below use the build's `$python`, `$engine`, `$engineHash`,
 `$c` and `$env:HIP_PATH`. Close other model servers first.
@@ -32,12 +33,12 @@ root. The commands below use the build's `$python`, `$engine`, `$engineHash`,
 ## Download one pair
 
 Choose `2.25` or `2.75`. Set `$includeBank = $true` to download the
-bank for 2.25 as well. If you used the links instead, place the selected
+bank for calibrated MTP. If you used the links instead, place the selected
 files under `weights/mtp/`, set `$version` and skip the download commands.
 
 ```powershell
 $version = '2.25'
-$includeBank = $version -eq '2.75'  # Set to $true to use cal on 2.25
+$includeBank = $false  # Set to $true to use cal on either pack
 $revisions = @{
     '2.25' = '5e4038829f3f8d83bb398ef0e1d9bfaf59db66f0'
     '2.75' = '09ecdc699bf9fc3da37c81871ecc34e1f95c0733'
@@ -61,10 +62,10 @@ if ($LASTEXITCODE) { throw 'Download failed' }
 
 The first three columns are five-task streaming tokens/s. The last is
 engine decode tokens/s on four separate 128-token inputs. The short
-test used the same rebuilt file in every mode. Start with `dflash2` for
-2.25 or `cal` for 2.75. Set `$mode` in the launch block to `plain` to
-turn off speculation. Only `cal` reads the bank. For the other modes,
-the model alone is sufficient.
+test used the same rebuilt file in every mode. Start with `dflash2`
+for code. On 2.75 it had the [lowest total time on 164 tasks](qwen4-d275.md#short-prompts)
+including prefill. Try `plain` for brief replies or `cal` to reproduce
+the five-task MTP configuration. Only `cal` reads the bank.
 
 ## Verify and start chat
 
@@ -78,13 +79,19 @@ Remove-Item Env:HIP_VISIBLE_DEVICES -ErrorAction SilentlyContinue
 & "$env:HIP_PATH/bin/hipInfo.exe"
 ```
 
+For 2.75 on a single RX 9070 XT, the [supervised launcher](qwen4-d275.md#launch)
+adds memory checks and an optional 64K profile. The manual short launch
+below runs without the supervisor. Choose one launch method.
+
 Set `$physical` below to that device number. Checking the model hash
 reads the entire file. The bank override applies only to this launch.
 Stop the server with Ctrl+C before changing models.
 
 ```powershell
 $physical = '0'
-$mode = if ($version -eq '2.25') { 'dflash2' } else { 'cal' }  # Or set to 'plain'
+$mode = 'dflash2'  # Or 'plain' or 'cal'
+$mapping = @()
+if ($version -eq '2.75') { $mapping += '--mmap-experts' }
 $hashes = @{
     '2.25' = '496135d9dde2ac065ca28f6be433a767fc6721ef8f6fde02d54b2e993a9e7bbf'
     '2.75' = '824b1df765aba14693e58b6e9163131bf7d93abdc9f2751703ec167aa69b18db'
@@ -107,7 +114,7 @@ $env:HIP_VISIBLE_DEVICES = $physical
 $previousBank = $env:BASALT_QWEN4_MTP_BANK
 try {
     $env:BASALT_QWEN4_MTP_BANK = $bank
-    & $engine serve $model --python $python --host 127.0.0.1 --port 8080 --gpu 0 --expert-profile $experts --max-context 1024 --prefill 256 --prompt-cache 0 @draft --suffix-draft 0 --ple-io direct --alias qwen4
+    & $engine serve $model --python $python --host 127.0.0.1 --port 8080 --gpu 0 --expert-profile $experts --max-context 1024 --prefill 256 --prompt-cache 0 @draft @mapping --suffix-draft 0 --ple-io direct --alias qwen4
     if ($LASTEXITCODE) { throw 'Server stopped with an error' }
 } finally {
     $env:BASALT_QWEN4_MTP_BANK = $previousBank

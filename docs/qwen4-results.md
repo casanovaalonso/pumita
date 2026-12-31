@@ -5,7 +5,8 @@
 
 **For low latency on the RX 9070 XT**, start with **Pumita 2.25**, the
 `--exact-prefill` build option and DFlash2. **For a closer match to BF16**,
-try **Pumita 2.75** with calibrated MTP. It needs about 2 GB more storage.
+try **Pumita 2.75**. It needs about 2 GB more storage. For code, start with
+[DFlash2, mapped experts and `--d275-prefill`](qwen4-d275.md).
 Start with one user and 1,024 tokens of context. We measured both on
 Windows 11 x64, HIP 7.2.1, gfx1201 with 16 GiB VRAM and 32 GiB host RAM.
 
@@ -77,6 +78,10 @@ no matched Radiance or llama.cpp run for all four columns.
 ## Prefill
 
 ### Mixed 2.75
+
+For the current reader with the cancellation fix and `--mmap-experts`,
+see the [separate mapped comparison](qwen4-d275.md#short-prompts).
+The following experiment used the earlier reader with resident host experts.
 
 Use the [Windows build guide](qwen4-amd-windows.md#prepare-the-build) to
 enable `--d275-prefill`. The table compares the original mixed reader with
@@ -187,13 +192,16 @@ It uses only the standard library.
 python results/qwen4-caldera/replay_report.py
 ```
 
-The script checks the [1,360 timing rows](../results/qwen4-caldera/prefill.csv),
-their file digest, recorded token hashes, stop reasons and A-B-B-A
+The script checks [1,360 uniform rows](../results/qwen4-caldera/prefill.csv),
+[1,968 mixed rows](../results/qwen4-caldera/prefill-d275.csv) and
+[1,968 mixed rows with mapping](../results/qwen4-caldera/prefill-d275-mapped.csv).
+It checks file digests, recorded token hashes, stop reasons and A-B-B-A
 summaries. It cannot regenerate tokens or execute HumanEval tests from hashes.
 
 For a hardware comparison, use [two dedicated checkouts](qwen4-amd-windows.md#prepare-the-build),
-one build directory each. Keep the 2.25 rebuilt file, profile and driver
-fixed. Set FP16 KV, direct PLE, context 1,024, block 256, one slot,
+one build directory each. Keep the rebuilt file for the chosen pack,
+profile and driver fixed. Add `--mmap-experts` to both arms for the
+mapped panel only. Set FP16 KV, direct PLE, context 1,024, block 256, one slot,
 `--prompt-cache 0`, `--suffix-draft 0` and greedy sampling. Use the
 [decoder settings](qwen4-mtp.md#verify-and-start-chat) in each process.
 The benchmark used the engine's `--serve` pipe with tokenized inputs.
@@ -205,7 +213,7 @@ HTTP, tokenization, model loading and warmup are excluded.
   uses the engine's own counter. Count visible tokens after the first for
   each request and divide their sum by total time from first token to `DONE`.
 * Calculate each statistic within a process, then average the two values
-  per arm. The bootstrap in the manifest resamples prompts within the
+  per arm. Where included, the bootstrap resamples prompts within the
   observed runs. It cannot measure variation across different GPUs.
 
 [Earlier timing series](https://github.com/casanovaalonso/pumita/blob/887c4640609a8672e1e6ba4ad071ae53c5e071ff/README.md#earlier-reader-with-the-serial-mtp-fix)
