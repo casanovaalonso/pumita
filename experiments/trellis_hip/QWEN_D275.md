@@ -1,6 +1,6 @@
 # Pumita 2.75 bpw (D275) for Qwen4-35B-A3B on AMD
 
-[Download the mixed pack](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw/blob/main/Qwen4-35B-A3B-Pumita-2.75bpw.basalt)
+[Download the original mixed pack](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw/blob/main/Qwen4-35B-A3B-Pumita-2.75bpw.basalt)
 for the [mixed Caldera reader](https://github.com/casanovaalonso/caldera/blob/main/docs/trellis-h64-mixed.md).
 The pack is 27,337,869,216 bytes. Its SHA-256 is
 `e1eed0da8419714b5cfad3271d80eaf62e1b830138e1f6350db9f32d417bce23`.
@@ -16,6 +16,8 @@ profile have different roles and are independent of these quotas.
 
 ## Download and serve
 
+For the rebuilt 2.75 model, use the [download and launch guide](../../docs/qwen4-mtp.md).
+The file size, digest and regression on this page apply to the original D275 pack.
 Follow the [shared Windows guide](../../docs/qwen4-amd-windows.md) with
 `$pack = 'd275'`. It installs the HIP 7.2.1 development SDK, builds
 the mixed reader, checks the file and starts the local chat API.
@@ -44,9 +46,10 @@ On a mismatch it can report the first differing token. A different
 build or runtime may fail this exact historical regression; a CPU test does
 not establish GPU parity.
 
-The low-level launcher uses context 1024, prefill chunks of 256,
-direct PLE, no speculation and no prompt reuse. For natural-language input
-use [HTTP chat](../../docs/qwen4-amd-windows.md#chat-over-http).
+The D275 regression launcher fixes the context at 1024 and prefill at
+256, with direct PLE, no speculation and no prompt reuse. For HTTP chat
+with the packed reader, leave `--prefill` unset so Caldera can size the
+workspace for the active drafter. See the [Radeon measurements](../../docs/qwen4-radeon.md).
 
 ## Development measurements
 
@@ -86,4 +89,5 @@ D275 with direct reads of the per-layer embedding table (PLE) produced
 All four D275 launches matched token for token on the fixed inputs.
 Locking the 10.73 GiB table in RAM gave no clear speed advantage. An
 initial automatic-prefill run and a separate RAM chat test were cancelled
-under memory pressure. Use direct reads on similar shared systems.
+under memory pressure. Both used a reader that predates packed prefill.
+Use direct reads on similar shared systems.

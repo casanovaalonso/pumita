@@ -2,7 +2,8 @@
 
 **Resultado histórico.** La primera ejecución falló en paridad y su intervalo
 incluyó cero. Se conservó intacta. La [repetición con el motor corregido](QWEN_H64_REPLAY.md)
-superó ambos criterios. El lanzador local de H64 ya usa B por defecto.
+superó ambos criterios. El lanzador de aquel ensayo adoptó B. Para los
+modelos publicados, sigue la [guía actual](../../docs/qwen4-mtp.md).
 
 **Corrección sobre el entorno.** Los ejecutables de diagnóstico aislados
 de esta primera investigación informaron de HIP 60551.38. El motor del

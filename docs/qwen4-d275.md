@@ -1,11 +1,15 @@
 # Pumita 2.75 on one RX 9070 XT
 
-[Build](qwen4-amd-windows.md#prepare-the-build) · [Launch](#launch) · [Short prompts](#short-prompts) · [Long prompts](#long-prompts) · [Quality across formats](qwen4-results.md#quality)
+[Build](qwen4-amd-windows.md#prepare-the-build) · [Launch](#launch) · [Short prompts](#short-prompts) · [Long prompts](#long-prompts) · [Current Radeon measurements](qwen4-radeon.md) · [Historical quality results](qwen4-results.md#quality)
 
-Use **DFlash2 for code** on short inputs. Use **plain generation** for
-brief replies. For a long project, choose **64k** explicitly and keep
-one conversation open. The first read is expensive. Reusing the same
-prefix makes a much bigger difference than changing the decoder.
+For routine chat, start with the [manual server](qwen4-mtp.md#verify-and-start-chat),
+set `$version = '2.75'` during download and use `--prefill auto`. Try
+**DFlash2 for code** and **plain generation** for brief replies. To
+use a calibrated MTP bank, select `$mode = 'cal'` in that guide.
+
+For optional memory supervision or the **64k** conversation profile, use
+the [launcher below](#launch). These four profiles belong to
+[`serve_d275.py`](../experiments/trellis_hip/serve_d275.py).
 
 | Profile | Window | Generation | Additional file |
 | --- | ---: | --- | --- |
@@ -14,16 +18,41 @@ prefix makes a much bigger difference than changing the decoder.
 | `mtp` | 1,024 | Calibrated MTP, width 4 | `cal.bin` beside the model |
 | `64k` (preview) | 70,144 | Direct, one live prefix | None |
 
-All use the rebuilt **2.75** pack from `mtp/`, mapped host experts, FP16
-KV, direct PLE reads and prefill blocks of 256. Mapping avoids an additional
-resident copy of the experts in host RAM. The GPU still has 10,240 expert
-slots. Mapping alone cannot guarantee physical residency under Windows.
+All four use the rebuilt **2.75** pack from `mtp/`, mapped host experts,
+FP16 KV and direct PLE reads. The supervisor passes `--prefill 256` for
+all four profiles and has no block-size option. Mapping avoids an
+additional resident copy of the experts in host RAM. Only `64k` explicitly
+requests all 10,240 expert slots. Check the actual count in the engine
+log. Even a full cache cannot guarantee physical residency under Windows.
+
+## Automatic prefill on 2.75
+
+With the [packed reader in Caldera 34b974a](https://github.com/casanovaalonso/caldera/blob/34b974aca9b96f469eff3a380ab0b5b67aff9e55/docs/model-file/trellis-h64-prefill.md#automatic-block-size),
+the manual server can choose a block up to 4,096 tokens for a single
+user on one GPU. It accounts for free VRAM, context, the expert cache and
+the active decoder at startup. Look for `H64 prefill auto` and
+`prompt chunk auto` in the engine log.
+
+In a native `basalt-bench` check with automatic expert caching, one run
+per mode at context 17,408 on a 16 GiB RX 9070 XT selected these blocks.
+The [Radeon comparison](qwen4-radeon.md) also covers longer contexts.
+
+| Decoder | Block in tokens | Reserved workspace in MiB |
+| --- | ---: | ---: |
+| Plain | 4,096 | 1,356 |
+| DFlash2, width 8 | 1,792 | 703 |
+| Embedded MTP, width 4 | 2,560 | 1,040 |
+
+These are observed choices. A different context or another GPU workload
+can change them. A manual `--prefill 4096` can leave too little room for
+the dedicated workspace with DFlash2.
 
 ## Launch
 
 1. Use the [Windows build](qwen4-amd-windows.md#prepare-the-build) with
-   `$d275Prefill = $true`. The measured build also had `$exactPrefill = $true`.
-   That switch covers uniform 2.25 independently. Both default to off.
+   `$d275Prefill = $true` and the standard CPU path. The recipe also
+   enables `$exactPrefill` for uniform 2.25. The supervisor checks the
+   build records and rejects the experimental `--cpu-avx2` build.
 2. [Download the rebuilt model](qwen4-mtp.md#download-one-pair) with
    `$version = '2.75'`. Only `mtp` needs `$includeBank = $true`.
    Keep the same PowerShell open at the Pumita root. For a restart use
@@ -37,6 +66,7 @@ slots. Mapping alone cannot guarantee physical residency under Windows.
 if ($LASTEXITCODE) { throw 'Server dependency installation failed' }
 Remove-Item Env:HIP_VISIBLE_DEVICES,Env:ROCR_VISIBLE_DEVICES,Env:CUDA_VISIBLE_DEVICES,Env:GPU_DEVICE_ORDINAL -ErrorAction SilentlyContinue
 & "$env:HIP_PATH/bin/hipInfo.exe"
+if ($LASTEXITCODE) { throw 'HIP device query failed' }
 ```
 
 Set the physical device number and choose one profile. The defaults for
@@ -46,20 +76,19 @@ point to the same bytes. Each launch reads the full file to verify it.
 
 ```powershell
 $physical = 0  # Replace with the RX 9070 XT ordinal
-$profile = 'dflash2'  # plain, mtp or 64k
-& $python -EBs experiments/trellis_hip/serve_d275.py --gpu $physical --profile $profile
+$preset = 'dflash2'  # Or 'plain', 'mtp' or '64k'
+& $python -EBs experiments/trellis_hip/serve_d275.py --gpu $physical --profile $preset
 ```
 
 Open [local chat](http://127.0.0.1:8080/) when ready. The API listens
 on `127.0.0.1:8080/v1` with model ID `qwen4`. Use `--port` to change
 ports. Stop with Ctrl+C. Append `--check-only` to check files, port,
 telemetry and available memory without launching the server. It cannot
-establish that a future allocation will fit. Use the
-[manual short launch](qwen4-mtp.md#verify-and-start-chat) for the
-original short workflow.
+establish that a future allocation will fit. For the `mtp` profile, place
+the verified `cal.bin` beside the model, including when using `--model`.
 
-**Validation boundary.** The measurements below used the native engine
-and the earlier local server setup. The portable [launcher](../experiments/trellis_hip/serve_d275.py)
+**Validation boundary.** The historical measurements below used the
+native engine and an earlier local server setup. The portable [launcher](../experiments/trellis_hip/serve_d275.py)
 and [Windows supervisor](../experiments/trellis_hip/qwen_radeon_guard.py)
 are an opt-in preview. A fresh installation and an end-to-end run of this
 packaging are still pending. The launcher checks the engine and HIP libraries
@@ -82,7 +111,8 @@ commit. Free physical RAM is a separate constraint.
 | MTP | 23,040 | 8,192 | < 3,500 |
 | 64K | 21,680 | 8,800 | < 2,700 |
 
-GPU activity must stay below 25% at startup. Allow at least 20,480 MiB
+GPU activity must stay below 25% and the hot spot below 106 °C at startup.
+Allow at least 20,480 MiB
 free on the system, temporary, Caldera and model volumes. A Windows job
 contains the server and its descendants. During serving, the supervisor
 samples roughly twice per second. It ends this server tree on lost
@@ -94,7 +124,8 @@ page file, power settings and other running applications alone.
 
 ## Short prompts
 
-One RX 9070 XT (16 GiB), Windows 11, 32 GiB RAM, HIP 7.2.1, one user.
+**Historical comparison with fixed 256-token blocks.** One RX 9070 XT
+(16 GiB), Windows 11, 32 GiB RAM, HIP 7.2.1, one user, context 1,024.
 Each row covers 164 HumanEval tasks in each of four fresh processes.
 Both [A](https://github.com/casanovaalonso/caldera/commit/cba7971822997ee262d44324063d8b1828bb8ac1)
 and [B](https://github.com/casanovaalonso/caldera/commit/ba09594d9f6429f7a03a2ebd72b09a8028b13801)
@@ -139,6 +170,19 @@ disconnects across the three modes with prompt caching disabled.
 [Replay instructions](qwen4-results.md#reproduction)
 
 ## Long prompts
+
+**Current native retrieval test.** On [Caldera 34b974a](https://github.com/casanovaalonso/caldera/commit/34b974aca9b96f469eff3a380ab0b5b67aff9e55),
+the rebuilt 2.75 model selected a 1,024-token block at context 66,560
+with plain decoding, automatic expert caching and prompt caching off.
+For three 65,536-token prompts the median time to first token was
+**18.47 seconds**. All three retrieval checks passed. This [Radeon
+test](qwen4-radeon.md) used the native protocol with no prefix reuse.
+
+**Historical HTTP session.** The following measurements used
+[Caldera ba09594](https://github.com/casanovaalonso/caldera/commit/ba09594d9f6429f7a03a2ebd72b09a8028b13801)
+with fixed 256-token blocks and prefix caching. The first request
+included deferred loading. The timing and workload differ from the
+native retrieval test above.
 
 The `64k` profile allows **65,536 formatted input tokens** plus a budget of
 4,096 output tokens. Include the system message, template, tool definitions

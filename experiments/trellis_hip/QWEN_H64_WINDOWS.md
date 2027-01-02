@@ -23,10 +23,10 @@ python -EBs -m unittest discover -s tests -p 'test_qwen_h64*.py'
 ## Build Caldera
 
 For a first installation, follow [the Windows walkthrough](../../docs/qwen4-amd-windows.md).
-One dedicated [Caldera checkout](https://github.com/casanovaalonso/caldera/tree/22db2815c8ce6fe5fae3a5c533d522aee2075ec2)
-builds both uniform H64 and [D275](QWEN_D275.md). The reader includes
-the HIP GDN rounding fix, the mixed v8 loader, post-graph error handling
-and host memory checks. Use HIP 7.2.1 for both packs.
+One dedicated [Caldera checkout](https://github.com/casanovaalonso/caldera/tree/34b974aca9b96f469eff3a380ab0b5b67aff9e55)
+builds both uniform H64 and [D275](QWEN_D275.md). This revision includes
+the HIP GDN rounding fix, the mixed v8 loader and automatic sizing for
+packed prefill. Use HIP 7.2.1 for both packs.
 A PyTorch installation alone is insufficient. Use the [AMD Windows 7.2.1 packages](https://rocm.docs.amd.com/projects/radeon-ryzen/en/docs-7.2.1/docs/install/installrad/windows/install-pytorch.html)
 for the reference development environment. The SDK lock covers the four AMD
 packages only. It does not install PyTorch, a driver or a system-wide SDK.
@@ -54,7 +54,7 @@ $env:PATH = "$env:HIP_PATH\bin;$env:HIP_PATH\lib\llvm\bin;$env:PATH"
 $table = (Resolve-Path formats/trellis-h64-v1/levels.f32le).Path
 $c = (Resolve-Path ../caldera).Path
 $b = Join-Path $PWD build/caldera-h64-hip721
-python -EBs experiments/trellis_hip/build_qwen_caldera.py --caldera $c --sdk $env:HIP_PATH --out $b
+python -EBs experiments/trellis_hip/build_qwen_caldera.py --caldera $c --sdk $env:HIP_PATH --out $b --exact-prefill --d275-prefill
 python -IB "$c/tools/convert/test_trellis_h64.py"
 python -IB "$c/tests/kernels/test_h64_windows.py"
 python -IB "$c/tests/kernels/test_h64_wmma.py" $table
@@ -73,9 +73,18 @@ System32 ahead of PATH. Use a fresh checkout and output tree when changing
 SDKs. Keep the SDK installed for hipBLASLt and its device libraries.
 Confirm `AUTO -> 4 for gfx1201` in the configure log.
 
+The two prefill switches enable packed expert projections for 2.25 and
+2.75 respectively. Pass both on every scripted rebuild. For a single
+user on one card, omit `--prefill` or pass `--prefill auto` when serving.
+The engine considers the context, free VRAM, expert cache and active
+drafter at startup. Check `H64 prefill auto` for the chosen cap and
+workspace reservation. See [Caldera's memory policy and parity checks](https://github.com/casanovaalonso/caldera/blob/34b974aca9b96f469eff3a380ab0b5b67aff9e55/docs/model-file/trellis-h64-prefill.md#automatic-block-size)
+and [Radeon results](../../docs/qwen4-radeon.md).
+
 The default Basalt executable is `bin/basalt.exe` under the Caldera source tree.
-Use [the HTTP server](../../docs/qwen4-amd-windows.md#chat-over-http) for text and
-[the protocol launcher](QWEN_H64_SERVE.md) for regression checks.
+Use [the server guide](../../docs/qwen4-mtp.md) for DFlash2, MTP or
+plain text generation. The [protocol launcher](QWEN_H64_SERVE.md)
+checks the original packs against their frozen fixtures.
 Record the executable and loaded runtime hashes for each build. For uniform H64 use
 `--smoke` on both profiles before comparing performance. D275 uses the control profile.
 

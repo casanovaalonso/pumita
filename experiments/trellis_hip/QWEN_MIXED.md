@@ -1,5 +1,9 @@
 # Qwen4 importance allocation and paired task pilot
 
+This early pilot used a layer-wise H64 and Q4_K variant. The released
+[D275 pack](QWEN_D275.md) selects scalar Q4 per expert and projection.
+See [Radeon benchmarks](../../docs/qwen4-radeon.md) for the released packs.
+
 ## Qwen4 development results on RX 9070 XT
 
 ### Controlled generation speed

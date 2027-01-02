@@ -5,31 +5,39 @@ the routed experts from BF16 and publishes two ready-to-use model files.
 Our [Caldera fork](https://github.com/casanovaalonso/caldera) reads both
 formats with the same HIP build and serves a local chat API.
 
-**[Build and start chat](docs/qwen4-mtp.md)** · [Quality and speed](docs/qwen4-results.md) ·
-[Use an original file](docs/qwen4-amd-windows.md) · [Code and formats](#for-developers)
+**[Build and start chat](docs/qwen4-mtp.md)** · [Radeon results and other engines](docs/qwen4-radeon.md) ·
+[Quality and methods](docs/qwen4-results.md#quality) · [Code and formats](#for-developers)
 
 ## Choose one model
 
-| Goal | Complete download | Expert storage | Starting configuration on RX 9070 XT |
-| --- | --- | ---: | --- |
-| Lower first-token latency | [2.25 · H64](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw/tree/main/mtp) · 25.32 GB | 8.44 GiB | DFlash2 and optional `--exact-prefill` |
-| Closer match to BF16 | [2.75 · D275](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw/tree/main/mtp) · 27.34 GB | 10.31 GiB | DFlash2 and optional `--d275-prefill` |
+**2.25 gives you more room for long prompts.** It also delivered the
+fastest replies of the two packs in our short coding test. **2.75 tracks
+BF16 more closely.** It reduced mean KL divergence by 35.25% and used
+1.87 GiB more expert memory. The small gap on coding tasks is inconclusive.
+
+| Complete download | Expert weights | Short code, end to end | First token at 65,536 input | HumanEval pass@1 |
+| --- | ---: | ---: | ---: | ---: |
+| [2.25 · H64](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.25bpw/tree/main/mtp) · 25.32 GB | 8.44 GiB | **185.20 tok/s** | **11.10 s** | 139/164 |
+| [2.75 · D275](https://huggingface.co/casanovalonso/Qwen4-35B-A3B-Pumita-2.75bpw/tree/main/mtp) · 27.34 GB | 10.31 GiB | 128.94 tok/s | 18.47 s | 141/164 |
+
+We ran three separate tests on one RX 9070 XT (16 GiB), Windows 11,
+32 GiB of RAM and an SSD. The short code test used a development build
+with DFlash2 and includes prompt processing plus 112 output tokens per
+request after warmup. Long prompts use
+direct generation and report the median of three lookups without prefix
+reuse. HumanEval grades complete Python answers with calibrated MTP.
+[See how we measured each column](docs/qwen4-radeon.md).
 
 1. [Build the reader](docs/qwen4-amd-windows.md#prepare-the-build) for Windows and HIP 7.2.1.
-   The [prefill build options](docs/qwen4-results.md#prefill) are independent and off by default.
-   Use `--exact-prefill` for 2.25 and `--d275-prefill` for 2.75. Both can be enabled in one build.
-2. [Download one model](docs/qwen4-mtp.md#download-one-pair) from `mtp/`. Each includes
-   the tokenizer. Only calibrated MTP needs the extra 216 MiB bank.
-3. [Verify and start chat](docs/qwen4-mtp.md#verify-and-start-chat) with one user,
-   1,024 tokens of context and prefill blocks of 256. Open [localhost](http://127.0.0.1:8080/).
-
-**Writing code with 2.75?** With mapped experts and DFlash2, the new reader
-cut the median wait for the first token from **1,985.8 to 283.5 ms** across
-164 HumanEval prompts on one RX 9070 XT. All generated IDs matched.
-[Compare decoders and memory use](docs/qwen4-d275.md) or try the
-[optional 64K profile](docs/qwen4-d275.md#long-prompts) for a single
-conversation. The long profile uses direct generation and has little
-memory headroom on a 32 GiB PC.
+   The recipe enables both `--exact-prefill` and `--d275-prefill` in one build.
+2. [Download one model](docs/qwen4-mtp.md#download-one-pair) from `mtp/`.
+   The tokenizer and draft layer are included. Only calibrated MTP needs
+   the extra 216 MiB `cal.bin` file.
+3. [Verify and start chat](docs/qwen4-mtp.md#verify-and-start-chat) with
+   DFlash2 and `--prefill auto`. Open [localhost](http://127.0.0.1:8080/).
+   The example starts with 1,024 context positions. Raise `$context` for
+   longer conversations. The [automatic selector](docs/qwen4-amd-windows.md#automatic-prefill)
+   adjusts the block size to the pack, decoder and available VRAM.
 
 Already have a file from the root of either model repository?
 [Keep using it](docs/qwen4-amd-windows.md#existing-installations).
@@ -60,16 +68,34 @@ open these H64 packs.
 
 ## What we measured
 
-On the RX 9070 XT, the new 2.25 prefill reduced the median wait for the
-first token by **85%** with DFlash2. Across 164 HumanEval tasks, total
-request time fell from 368.47 to 83.05 seconds. All output tokens matched.
-Very short prompts benefit much less. See [measurements and build checks](docs/qwen4-results.md#prefill).
+At 16K input, median prefill rose from 947 to **6,046 input tok/s** on
+2.25 and from 935 to **5,903** on 2.75 when we switched from the earlier
+256-token path to packed 4,096-token blocks. The reader preserves the
+reduction order of 256-token windows. With less free VRAM, automatic
+selection can choose a smaller block. [Block sizes and parity](docs/qwen4-radeon.md#choosing-a-prefill-block).
 
 ### Shared verifier on Radeon
 
-For the separate five-task streaming test, DFlash2 led on 2.25 at
-**292.11 tok/s** and calibrated MTP led on 2.75 at **241.31 tok/s**.
-These rates exclude prefill. [Compare all three decoders](docs/qwen4-results.md#decoding).
+| Pack | Direct | Embedded MTP | DFlash2 | DFlash2 decode only | DFlash2 board energy |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2.25 | 98.01 | 159.66 | **185.20** | 261.15 | 1.47 J/token |
+| 2.75 | 72.26 | 117.07 | **128.94** | 171.48 | 1.76 J/token |
+
+The first three rates include prompt processing in the short coding test.
+All speeds are output tokens/s. We ran six prompts three times per mode
+on the local AU2 build with GPU board power monitoring.
+Each pack produced the same token IDs across its three decoders. Board
+energy excludes the rest of the PC. [Acceptance and verification cost](docs/qwen4-radeon.md#how-fast-will-a-reply-feel).
+
+**Serving several users?** With speculation disabled, Tintero IQ3 led
+the single-client comparison at 110.28 tok/s. Pumita 2.25 led at two
+and four clients with 144.26 and 194.88 tok/s **in total**. A long prompt
+could still delay a short reply by several seconds. The configurations
+use different weight formats. With identical STQ3 weights, the fork
+trailed upstream by 3.3–7.5% in this test.
+[Caldera, Tintero, llama.cpp and Radiance on Windows](docs/qwen4-radeon.md#serving-one-or-more-users)
+· [Measurement tables](results/qwen4-caldera/radeon/)
+· [GPU profiling and limits](docs/qwen4-radeon-hardware.md).
 
 ### Quality
 
@@ -84,6 +110,12 @@ KL is in nats. Perplexity and KL share 8,128 scored positions. MMLU covers
 eight questions per subject. HumanEval uses a separate greedy run on the
 rebuilt packs. A dash marks an unavailable result. The small differences in
 task counts are inconclusive. [Methods, external comparisons and evidence](docs/qwen4-results.md#quality).
+
+On a separate, deduplicated set of 1,424 MMLU and ARC-Challenge questions,
+2.25 scored **85.39%** and 2.75 **85.60%**. The same single-letter test
+gave Tintero IQ3 85.96% and llama.cpp IQ3 86.38%. All six paired intervals
+fell inside an exploratory ±3 percentage point margin. This comparison
+covers one-token answers. [Question selection and uncertainty](docs/qwen4-radeon.md#how-close-was-answer-quality).
 
 ## For developers
 

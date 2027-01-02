@@ -1,11 +1,13 @@
 # Pumita and Trellis on AMD HIP
 
-**[Run H64 or D275 on Windows](../../docs/qwen4-amd-windows.md)** ·
-[Build and validate](QWEN_H64_WINDOWS.md) · [Quantize a mixed pack](QWEN_H64_MIXED.md) ·
-[Compare with STQ](QWEN_D275.md#development-measurements)
+**[Run Pumita on Windows](../../docs/qwen4-mtp.md)** ·
+[Radeon benchmarks](../../docs/qwen4-radeon.md) ·
+[Build and validate](QWEN_H64_WINDOWS.md) · [Quantize a mixed pack](QWEN_H64_MIXED.md)
 
-The current Qwen4 release uses ROCm/HIP 7.2.1 and Caldera.
-The HIP 6.4 setup further down reproduces earlier matrix experiments.
+The Qwen4 reader uses ROCm/HIP 7.2.1 and Caldera. The
+[engineering guide](QWEN_H64_WINDOWS.md#build-caldera) enables packed
+prefill for both layouts. The HIP 6.4 setup further down reproduces
+earlier matrix experiments.
 
 ## Resident Trellis LDLQ research
 
@@ -14,13 +16,14 @@ For the full Qwen4 model, see the [BF16 encoder](QWEN_BF16.md),
 and [rocBLAS parity results](QWEN_ROCBLAS.md). These experiments use
 the Caldera fork and a separate model format.
 
-The [512-token benchmark](QWEN_DECODE_512.md) compares uniform H64 and
+The [historical 512-token benchmark](QWEN_DECODE_512.md) compares uniform H64 and
 Caldera STQ, including prefill, decode and the effect of expert placement.
 The [H64 placement study](QWEN_PLACEMENT.md) tests whether calibration
 frequency or grouping frequently coactivated experts improves generation.
 After a [silent failure](QWEN_H64_INCIDENT.md), the [corrected HIP replay](QWEN_H64_REPLAY.md)
 passed parity and improved pooled decode by 3.43%. The local
-[RX 9070 XT launcher](serve_qwen_h64.py) uses frequency by default.
+[regression launcher](QWEN_H64_SERVE.md) uses frequency for the
+original uniform pack and the control profile for D275.
 The [mixed precision experiment](QWEN_MIXED.md) compares three packs
 on paired MMLU and ARC-Challenge development subsets.
 

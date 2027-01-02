@@ -1,20 +1,21 @@
 # Qwen4 MTP on Pumita 2.25 and 2.75
 
-The [Caldera reader](https://github.com/casanovaalonso/caldera/tree/69506e79e69c520896ac351242717c1beb980337)
-shares H64 weights across pairs of rows and uses the preceding draft's
-residual for subsequent serial proposals on HIP. The two Hugging Face
-downloads work with this reader as they are.
+This study used [Caldera 69506e7](https://github.com/casanovaalonso/caldera/tree/69506e79e69c520896ac351242717c1beb980337).
+That reader shared H64 weights across pairs of rows and used the preceding
+draft's residual for subsequent serial proposals on HIP. The replay fixes
+`--prefill 256`. For automatic prefill and current performance, see the
+[Radeon benchmarks](../../docs/qwen4-radeon.md).
 
 ## Download the calibrated weights
 
 [Choose the 2.25 or 2.75 pair and run it directly](../../docs/qwen4-mtp.md).
-Each Hugging Face repository now has an `mtp/` directory with a complete
+Each Hugging Face repository has an `mtp/` directory with a complete
 rebuilt model and the same calibrated bank. For the embedded Q2_0 row,
 use the rebuilt model alone with `--rebuilt --mode q2`. For calibrated
 H64 use `--rebuilt --mode cal --bank ./weights/mtp/cal.bin`. The conversion
 and calibration instructions below are for reproducing the weights.
 
-## Results with the release reader
+## Results with the 69506e7 reader
 
 Windows 11, RX 9070 XT 16 GiB, HIP 7.2.1, FP16 KV, context 1,024,
 direct PLE, 10,240 expert slots, no spill or prompt cache. One new
@@ -22,6 +23,8 @@ process per cell, five [Qwen4-HIP tasks](QWEN_LIVE.md) in order,
 temperature zero, natural stop or task cap. MTP uses a four-token
 window, up to three proposals, with suffix drafting disabled.
 The cells show **stream tok/s** and accepted/offered draft tokens.
+The rows labelled "Published" use the original packs at the model
+repository roots. "Rebuilt" refers to the models under `mtp/`.
 
 | Weights and mode | Pumita 2.25 | Pumita 2.75 |
 | --- | ---: | ---: |
@@ -45,9 +48,12 @@ and [fixed-length regression prompts](QWEN_SPEC.md).
 
 ## Replay the downloads
 
-Follow the [Windows build and pack selection](../../docs/qwen4-amd-windows.md)
-through the model hash check. Stay in the Pumita root, close other GPU
-workloads and choose a fresh output directory for each run.
+The two commands below replay the **original pack** from the repository
+root. Follow the [Windows build and pack selection](../../docs/qwen4-amd-windows.md)
+through the model hash check. For a rebuilt model from `mtp/`, set
+`$model` to that file and add `--rebuilt` to both commands. Stay in the
+Pumita root, close other GPU workloads and choose a fresh output
+directory for each run.
 
 ```powershell
 $env:HIP_VISIBLE_DEVICES = '0'

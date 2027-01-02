@@ -1,12 +1,14 @@
 # Run Qwen4 with Pumita on Windows
 
-[Calibrated MTP is available prebuilt for both packs](qwen4-mtp.md).
-Use the same reader build for either variant.
-For [2.75 with mapped experts and the optional 64K profile](qwen4-d275.md),
-complete **Prepare the build** with `$d275Prefill = $true`, then follow
-the linked profile guide for the rebuilt model and supervised launch.
+[Current Radeon measurements](qwen4-radeon.md) · [Historical quality and timing results](qwen4-results.md)
 
-[Choose a pack](../README.md#choose-one-model) · [Build once](#prepare-the-build) · [Download or reuse](#download-one-pack) · [Verify](#select-the-physical-gpu-and-verify) · [Chat](#chat-over-http) · [Restart](#restart-in-a-new-terminal)
+Build the reader once for both packs. For a new installation, follow
+[Prepare the build](#prepare-the-build), then [choose a rebuilt model and
+decoder](qwen4-mtp.md#download-one-pair). The remaining steps on this page
+cover the original files and their fixed regression prompts. For optional
+Windows memory supervision on 2.75, see the [profile guide](qwen4-d275.md).
+
+[Build once](#prepare-the-build) · [Download or reuse](#download-one-pack) · [Verify](#select-the-physical-gpu-and-verify) · [Chat](#chat-over-http) · [Restart](#restart-in-a-new-terminal)
 
 One Caldera build serves either **Pumita 2.25 (uniform H64)** (25.32 GB) or **Pumita 2.75 (mixed D275)**
 (27.34 GB). Both are self-contained `.basalt` model files. Running one
@@ -15,8 +17,8 @@ data, PyTorch, Vulkan SDK or llama.cpp installation.
 
 Tested on native Windows 11 x64, one RX 9070 XT (gfx1201, 16 GiB),
 32 GiB system RAM and AMD display driver **32.0.32031.5009**.
-This is the tested driver version, not a minimum requirement. **7.2.1**
-refers to the ROCm/HIP development SDK. The build targets gfx1201 only.
+The driver version identifies the test system. **7.2.1** refers to the
+ROCm/HIP development SDK. The build targets gfx1201 only.
 Allow space for the SDK, build tree, one pack and download cache on an SSD.
 
 ## Existing installations
@@ -42,31 +44,33 @@ paths in examples if needed.
 Use an AMD driver compatible with your card and SDK. Install Git, CPython 3.12 x64 with the Python launcher, Visual Studio
 C++ Build Tools with the Windows SDK, CMake 3.24+ and Ninja. Use **x64
 Developer PowerShell** with MSVC (`cl`), CMake and Ninja on PATH.
-Run `Get-Command cl, cmake, ctest, ninja, git, py` to check the shell.
+Run `Get-Command cl, dumpbin, cmake, ctest, ninja, git, py` to check the shell.
 The reference build used MSVC 14.50 and AMD Clang 22. Check
 [AMD's Windows setup](https://rocm.docs.amd.com/projects/radeon-ryzen/en/docs-7.2.1/docs/install/installrad/windows/install-pytorch.html)
 for driver compatibility. The commands below install the pinned AMD SDK
 packages into a dedicated environment.
 
 Start in a short, writable folder with no spaces. Run the blocks in order
-in the same shell unless explicitly directed otherwise. The default branches contain the tested code.
+in the same shell unless explicitly directed otherwise. The commands
+clone the default branches. The automatic prefill examples use the
+[Caldera fork at 34b974a](https://github.com/casanovaalonso/caldera/tree/34b974aca9b96f469eff3a380ab0b5b67aff9e55).
+Uncomment the `git -C caldera` line to pin that revision in a fresh clone.
 Use one build tree per Caldera checkout. The executable lives in the checkout's
 `bin` folder even if you change the build directory.
 
-**Optional on gfx1201** — set `$exactPrefill = $true` for uniform 2.25
-or `$d275Prefill = $true` for mixed 2.75. Both can be enabled in one build.
-Use matching sources in both repositories and review the
-[measurements and limitations](qwen4-results.md#prefill) for your mode.
-Keep `--prefill 256` on the server. That setting controls the block size.
+The recipe enables both packed readers. The build script itself defaults
+both switches to off. Keep the corresponding switch enabled for automatic
+H64 prefill on your pack.
 
 ```powershell
 git clone https://github.com/casanovaalonso/pumita.git
 if ($LASTEXITCODE) { throw 'Pumita clone failed' }
 git clone https://github.com/casanovaalonso/caldera.git
 if ($LASTEXITCODE) { throw 'Caldera clone failed' }
+# git -C caldera switch --detach 34b974aca9b96f469eff3a380ab0b5b67aff9e55
 Set-Location pumita
-$exactPrefill = $false  # Set to $true for the optional 2.25 optimization
-$d275Prefill = $false   # Set to $true for the optional 2.75 optimization
+$exactPrefill = $true  # Uniform 2.25
+$d275Prefill = $true   # Mixed 2.75
 py -3.12 -m venv .venv
 if ($LASTEXITCODE) { throw 'Python 3.12 environment creation failed' }
 $python = (Resolve-Path .venv/Scripts/python.exe).Path
@@ -94,7 +98,7 @@ if (!$engineHash) { throw 'Missing built engine hash' }
 To switch modes later, stop the server, set either variable to `$true` or
 `$false` in this shell and rerun the lines from `$options = @()` through
 the hash check. The script resets both CMake options on each run. Check
-`exact_prefill` and `d275_prefill` in `$b/h64-config.json`. The [HIP parity checks](https://github.com/casanovaalonso/caldera/blob/main/docs/model-file/trellis-h64-prefill.md#verify-on-the-gpu)
+`exact_prefill` and `d275_prefill` in `$b/h64-config.json`. The [HIP parity checks](https://github.com/casanovaalonso/caldera/blob/34b974aca9b96f469eff3a380ab0b5b67aff9e55/docs/model-file/trellis-h64-prefill.md#verify-on-the-gpu)
 are available once you have a verified model path.
 
 Confirm `AUTO -> 4 for gfx1201` in the configure log. The script selects HIP, gfx1201 and Qwen4, stages the matching HIP runtime
@@ -102,7 +106,28 @@ beside the executables, checks imports, runs CPU checks and records hashes.
 Use a new build tree when changing SDK or source. It does not prove GPU
 parity. See the [detailed build guide](../experiments/trellis_hip/QWEN_H64_WINDOWS.md).
 
-**For the DFlash2 or calibrated MTP measurements**, switch now to the [download and chat instructions](qwen4-mtp.md#download-one-pair).
+### Automatic prefill
+
+For one active request on one gfx1201 GPU, omit `--prefill` or pass
+`--prefill auto`. With the matching reader enabled, the server limits the
+block to 4,096 tokens and the configured context. At startup it accounts
+for the pack, expert cache, active drafter, verifier and available VRAM.
+It can reserve a smaller workspace or borrow expert slots. Short prompts
+can use smaller blocks. The context limit still applies to the whole request.
+
+Check the engine log after the first request. `H64 prefill auto` reports
+the cap, drafter and allocation mode. `prompt chunk auto` reports the
+selected block. A 1,024-token context limits the block to 1,024. To try
+longer prompts, raise `--max-context` in the chat command and check both
+the selected block and the number of expert slots again.
+
+A numeric argument such as `--prefill 256` keeps the manual setting used
+in [earlier measurements](qwen4-results.md#prefill). Remove it from old
+chat commands to enable automatic selection. `auto:N` uses Caldera's
+generic policy, which can exceed the packed reader's 4,096-token limit.
+See [Caldera's selection rules](https://github.com/casanovaalonso/caldera/blob/34b974aca9b96f469eff3a380ab0b5b67aff9e55/docs/model-file/trellis-h64-prefill.md#automatic-block-size).
+
+**For DFlash2 or calibrated MTP**, switch now to the [download and chat instructions](qwen4-mtp.md#download-one-pair).
 The standard download, smoke and restart commands below pin the original
 model files. You only need one variant.
 
@@ -156,7 +181,7 @@ logical index after exposing exactly that one physical device. Check the
 name and PCI identity in the engine logs as well.
 
 ```powershell
-Remove-Item Env:HIP_VISIBLE_DEVICES -ErrorAction SilentlyContinue
+Remove-Item Env:HIP_VISIBLE_DEVICES,Env:ROCR_VISIBLE_DEVICES,Env:CUDA_VISIBLE_DEVICES,Env:GPU_DEVICE_ORDINAL -ErrorAction SilentlyContinue
 & "$env:HIP_PATH/bin/hipInfo.exe"
 if ($LASTEXITCODE) { throw 'HIP device query failed' }
 ```
@@ -180,9 +205,10 @@ if ($LASTEXITCODE) { throw 'Smoke failed; inspect result.json and server logs' }
 `--check-only` checks pinned pack, profile, SDK DLLs and the recorded engine
 hash without starting the GPU. The smoke runs five fixed requests and checks
 2,112 output IDs against the fixture for the chosen pack, the device/runtime,
-protocol and full residency. An exact historical mismatch is a failed smoke,
-not proof of a particular cause. D275 smoke uses stop ID 248319 for that
-fixture; ordinary D275 serving uses 248046. The optional
+protocol and expert slot count. A mismatch fails the smoke. Check the
+logs for the cause. The launcher passes `--prefill 256` for D275 and
+leaves the block automatic for uniform H64. D275 smoke uses stop ID 248319
+for that fixture. Ordinary D275 serving uses 248046. The optional
 `--historical-stdout PATH` authenticates a matching archived output before
 reporting the first differing ID. See [uniform regression](../experiments/trellis_hip/QWEN_H64_SERVE.md#five-request-regression)
 and [D275 details](../experiments/trellis_hip/QWEN_D275.md).
@@ -190,15 +216,15 @@ and [D275 details](../experiments/trellis_hip/QWEN_D275.md).
 ## Chat over HTTP
 
 Once the smoke passes, start the local HTTP server. The server reads
-the tokenizer from the pack. Both models answered the example request
-below on the reference machine. That checks the text path separately from
-the fixed-token regression.
+the tokenizer from the pack. The example request below checks the text
+path separately from the fixed-token regression.
 
 ```powershell
 & $python -m pip install -r "$c/requirements.txt"
 if ($LASTEXITCODE) { throw 'Server dependency installation failed' }
 $env:HIP_VISIBLE_DEVICES = $physical
-& $engine serve $model --python $python --host 127.0.0.1 --port 8080 --gpu 0 --expert-profile $experts --max-context 1024 --prefill 256 --prompt-cache 0 --spec 0 --ple-io direct --alias qwen4
+Remove-Item Env:BASALT_QWEN4_MTP_BANK -ErrorAction SilentlyContinue
+& $engine serve $model --python $python --host 127.0.0.1 --port 8080 --gpu 0 --expert-profile $experts --max-context 1024 --prefill auto --prompt-cache 0 --spec 0 --kv fp16 --ple-io direct --alias qwen4
 ```
 
 To try speculative decoding, replace `--spec 0` in the server command
@@ -207,12 +233,12 @@ Both packs include the draft weights. For the exact token inputs, timings
 and optional BF16 rebuild, see the [five-task replay](../experiments/trellis_hip/QWEN_MTP.md).
 Leave `BASALT_QWEN4_MTP_BANK` unset for the original downloads.
 Specify the drafter explicitly. The [older DFlash2 test](../experiments/trellis_hip/QWEN_SPEC.md)
-predates the prompt handling fix. See [current results](qwen4-mtp.md#choose-a-decoder)
+predates the prompt handling fix. See [decoder options](qwen4-mtp.md#choose-a-decoder)
 for the rebuilt models.
 Keep the regression command unchanged.
 
-Wait for `weights  loaded`. Open [the local interface](http://127.0.0.1:8080/)
-or send a request from a **second PowerShell** on this PC:
+When the server is ready, open [the local interface](http://127.0.0.1:8080/)
+or send a request from a **second PowerShell** on this PC.
 
 ```powershell
 $body = @{ model = 'qwen4'; messages = @(@{role='user'; content='Say hello in one short sentence.'}); max_tokens = 64; temperature = 0 } | ConvertTo-Json -Depth 6
@@ -220,9 +246,9 @@ $response = Invoke-RestMethod -Uri http://127.0.0.1:8080/v1/chat/completions -Me
 $response.choices[0].message.content
 ```
 
-The example returned `Hello!` on both packs. A chat answer can vary. The server
+An earlier check returned `Hello!` on both packs. A chat answer can vary. The server
 listens only on this computer. Use Ctrl+C in the first shell to stop it.
-See [Caldera's server guide](https://github.com/casanovaalonso/caldera/blob/main/docs/running.md)
+See [Caldera's server guide](https://github.com/casanovaalonso/caldera/blob/34b974aca9b96f469eff3a380ab0b5b67aff9e55/docs/running.md)
 for additional options.
 
 ## Restart in a new terminal
@@ -234,14 +260,16 @@ The SDK and dependencies are already installed.
 
 ```powershell
 $path = 'weights/Qwen4-35B-A3B-Pumita-2.75bpw.basalt' # Replace with your verified path
+Remove-Item Env:ROCR_VISIBLE_DEVICES,Env:CUDA_VISIBLE_DEVICES,Env:GPU_DEVICE_ORDINAL,Env:BASALT_QWEN4_MTP_BANK -ErrorAction SilentlyContinue
 $env:HIP_VISIBLE_DEVICES = '0' # Your physical HIP ordinal
 $model = (Resolve-Path -LiteralPath $path -ErrorAction Stop).Path
 $python = (Resolve-Path .venv/Scripts/python.exe).Path
 $env:HIP_PATH = (& $python -B -m rocm_sdk path --root).Trim()
+if ($LASTEXITCODE -or !$env:HIP_PATH) { throw 'SDK path query failed' }
 $env:PATH = "$env:HIP_PATH/bin;$env:HIP_PATH/lib/llvm/bin;$env:PATH"
 $c = (Resolve-Path ../caldera).Path
 $experts = (Resolve-Path "$c/data/profiles/qwen4exp-40x256.prof").Path
-& "$c/bin/basalt.exe" serve $model --python $python --host 127.0.0.1 --port 8080 --gpu 0 --expert-profile $experts --max-context 1024 --prefill 256 --prompt-cache 0 --spec 0 --ple-io direct --alias qwen4
+& "$c/bin/basalt.exe" serve $model --python $python --host 127.0.0.1 --port 8080 --gpu 0 --expert-profile $experts --max-context 1024 --prefill auto --prompt-cache 0 --spec 0 --kv fp16 --ple-io direct --alias qwen4
 ```
 
 ## Troubleshooting

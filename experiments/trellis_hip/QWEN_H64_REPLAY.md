@@ -1,6 +1,8 @@
 # Qwen4 H64 en RX 9070 XT · Repetición del 24 de diciembre de 2026
 
-**Frecuencia B pasa a ser el perfil predeterminado del lanzador local.**
+**Resultado histórico.** El lanzador local de aquel ensayo adoptó el
+perfil de frecuencia B. La [guía de uso actual](../../docs/qwen4-mtp.md)
+emplea el perfil de control para ambos modelos.
 Con el mismo ejecutable corregido en los dos brazos, B ahorró 22,4422 s
 de decodificación para 65.536 tokens. El rendimiento subió un 3,43 %.
 El intervalo emparejado del 95 % fue de +1,99 % a +4,77 %.

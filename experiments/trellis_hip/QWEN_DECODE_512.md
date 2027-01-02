@@ -1,5 +1,9 @@
 # Qwen4-35B-A3B decode on RX 9070 XT, 24 December 2026
 
+These HIP 6.4 runs use four fixed prefixes and a 512-token generation
+limit. For prompt processing and generation on the newer Caldera reader,
+see the [Radeon benchmarks](../../docs/qwen4-radeon.md).
+
 **Uniform H64 generated 92.58 tokens/s versus 75.27 for STQ (+23.0%).**
 STQ processed the input faster at 109.56 versus 101.41 tokens/s.
 The routed expert stage explains most of the variation across prompts. A layout

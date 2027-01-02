@@ -1,7 +1,10 @@
 # Uniform H64 regression and token protocol
 
-For **chat with text**, follow the [Windows walkthrough](../../docs/qwen4-amd-windows.md#chat-over-http).
-This page describes the low-level `--serve` token protocol for uniform H64.
+For **chat with text**, follow the [server guide](../../docs/qwen4-mtp.md).
+This page describes the low-level `--serve` token protocol for the original
+uniform H64 pack. The launcher's size and digest checks require the
+original files at the model repository roots. The rebuilt files under
+`mtp/` have different digests.
 For [D275](QWEN_D275.md) use `--pack d275 --control` with its own fixture
 and the shipped control profile. The same HIP 7.2.1 executable reads both packs.
 

@@ -1,9 +1,8 @@
-# Qwen4-35B-A3B full-model benchmarks
+# Qwen4-35B-A3B full-model benchmarks for the GGUF converter
 
-For HIP inference with the Caldera fork, see the
-[512-token H64 and STQ comparison](../experiments/trellis_hip/QWEN_DECODE_512.md)
-and [MMLU and ARC-Challenge development subsets](../experiments/trellis_hip/QWEN_MIXED.md).
-The measurements below cover the separate GGUF workflow.
+This archive measures requantization from Q4_K_M and inference with
+patched llama.cpp. For the Pumita H64 and D275 packs on Caldera, see
+[Radeon benchmarks](qwen4-radeon.md) and [model quality](qwen4-results.md).
 
 The public weight-only command reduced a 36.08 GB Q4_K_M text model to 25.30 GB on a Radeon RX 9070 XT. That saves **29.88%** of the file. The reference was already quantized. These measurements describe the extra loss from requantization. The first table covers the default conversion only.
 
@@ -40,7 +39,8 @@ Both models started each document with an empty cache. Each received the first 2
 This experiment uses the first 512 of the 2,048 development documents above,
 128 per domain. The [four full-model runs](../results/trellis-amd/qwen4-35b-ldlq-shared.json)
 share the same 65,024 prediction targets and identical Q4_K_M reference logits.
-The default row in the README is recomputed on this subset. The
+The [default GGUF row](legacy-experiments.md#qwen4-35b-a3b-results-moe)
+is recomputed on this subset. The
 [original 220-document pilot](../results/trellis-amd/qwen4-35b-a3b-q4km-trellis2.json)
 used a separate sample.
 

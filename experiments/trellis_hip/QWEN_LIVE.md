@@ -1,7 +1,8 @@
 # Qwen4-HIP five-task greedy evaluation on Caldera
 
-This page records the earlier spec 8 comparison. See the [current spec 4
-replay](QWEN_MTP.md) for the serial state fix and optional MTP rebuild.
+This page records the earlier spec 8 comparison. See the [later spec 4
+replay](QWEN_MTP.md) for the serial state fix and optional MTP rebuild,
+or the [server guide](../../docs/qwen4-mtp.md) to choose a drafter.
 
 29 December 2026 · RX 9070 XT, 16 GiB · Windows 11 · HIP 7.2.1 · Qwen4-35B-A3B
 

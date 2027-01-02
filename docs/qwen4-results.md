@@ -1,22 +1,27 @@
-# Qwen4 on Radeon · choosing a pack and checking results
+# Qwen4 on Radeon · quality and earlier performance studies
 
 [Setup](qwen4-mtp.md) · [Quality](#quality) · [Prefill](#prefill) ·
 [Decoding](#decoding) · [Reproduction](#reproduction)
 
-**For low latency on the RX 9070 XT**, start with **Pumita 2.25**, the
-`--exact-prefill` build option and DFlash2. **For a closer match to BF16**,
-try **Pumita 2.75**. It needs about 2 GB more storage. For code, start with
-[DFlash2, mapped experts and `--d275-prefill`](qwen4-d275.md).
-Start with one user and 1,024 tokens of context. We measured both on
-Windows 11 x64, HIP 7.2.1, gfx1201 with 16 GiB VRAM and 32 GiB host RAM.
+For the current reader, see **[Radeon performance and quality](qwen4-radeon.md)**.
+That report covers automatic prefill, latency through 131,072 tokens,
+concurrency, board energy and common tests across engines. Start with
+[2.25 for speed or 2.75 for lower divergence from BF16](qwen4-mtp.md).
+Use `--prefill auto` for one client on a supported build.
+
+This page preserves the original quality protocol, paired prefill experiments
+and decoder measurements. Each table describes its own reader and workload.
+We used Windows 11 x64, HIP 7.2.1, an RX 9070 XT (gfx1201) with 16 GiB VRAM
+and 32 GiB host RAM.
 
 ## Which option changes what?
 
 | Decision | Effect | Code or instructions |
 | --- | --- | --- |
 | H64 or D275 | Changes expert precision and file size. D275 spends extra bits on frequent experts. | [Encoding](../experiments/trellis_hip/QWEN_H64_MIXED.md) · [File layout](https://github.com/casanovaalonso/caldera/blob/main/docs/trellis-h64-mixed.md) |
-| `--exact-prefill` | Build switch for prompt processing. Uses two temporary slots and an exact split FP32 transform on uniform H64. Saves 180 MiB here. Default off. | [Builder](../experiments/trellis_hip/build_qwen_caldera.py) · [Proof and HIP checks](https://github.com/casanovaalonso/caldera/blob/cba7971822997ee262d44324063d8b1828bb8ac1/docs/model-file/trellis-h64-prefill.md) |
-| `--d275-prefill` | Independent build switch for the 2.75 pack. Applies the same transform to H64 matrices only, with two slots and the existing Q4 expansion. Default off. | [Build instructions](qwen4-amd-windows.md#prepare-the-build) |
+| `--exact-prefill` | Build switch for prompt processing. Enables packed uniform H64 prefill. The earlier two-slot implementation below saved 180 MiB. Default off in the builder. | [Builder](../experiments/trellis_hip/build_qwen_caldera.py) · [Proof and HIP checks](https://github.com/casanovaalonso/caldera/blob/cba7971822997ee262d44324063d8b1828bb8ac1/docs/model-file/trellis-h64-prefill.md) |
+| `--d275-prefill` | Independent build switch for the 2.75 pack. Enables the mixed H64 and Q4 prefill path. Default off in the builder. | [Build instructions](qwen4-amd-windows.md#prepare-the-build) |
+| `--prefill auto` | Runtime choice of prompt block size based on available VRAM, pack and decoder. | [Build and launch settings](qwen4-amd-windows.md#automatic-prefill) |
 | Plain, DFlash2 or MTP | Changes how the engine generates and verifies the next tokens. Only calibrated MTP uses `cal.bin`. | [Launch flags](qwen4-mtp.md#verify-and-start-chat) · [Verifier](https://github.com/casanovaalonso/caldera/blob/main/docs/model-file/trellis-h64-verify.md) |
 | `--ple-io direct` | Keeps the 10.73 GiB per-layer embedding table on SSD. Expert storage alone understates total VRAM needs. | [Memory checks](https://github.com/casanovaalonso/caldera#what-to-check-on-a-16-gib-gpu) |
 
@@ -71,15 +76,21 @@ on 651,762 positions across 223 documents. Its own BF16-weight control with
 INT8 KV reaches 0.1366. The corpus, sequence lengths and KV settings differ
 from our test. These KL values cannot establish a ranking across engines.
 
-For a direct comparison, replay the same token IDs, BF16
-reference, KV precision, answer extraction and grading protocol. We have
-no matched Radiance or llama.cpp run for all four columns.
+We subsequently compared [the same service prompts](qwen4-radeon.md#serving-one-or-more-users)
+and [single-letter questions](qwen4-radeon.md#how-close-was-answer-quality)
+across engines, including llama.cpp and Radiance via Brilliance on Windows.
+A full comparison of all four quality columns above would require the same
+BF16 reference, token IDs, KV precision, extraction and grading rules. That
+comparison is still unavailable.
 
 ## Prefill
 
+The original controls below used fixed blocks of 256. For results from
+the later reader see [packed prefill and parity](qwen4-radeon.md#choosing-a-prefill-block).
+
 ### Mixed 2.75
 
-For the current reader with the cancellation fix and `--mmap-experts`,
+For the later comparison with the cancellation fix and `--mmap-experts`,
 see the [separate mapped comparison](qwen4-d275.md#short-prompts).
 The following experiment used the earlier reader with resident host experts.
 
@@ -142,8 +153,8 @@ experiments ran in separate time blocks with some background CPU work.
 
 **Limits.** Prompts of at most 65 tokens showed little benefit in a
 separate boundary check. Changing the prefill block to 128, 512 or 1,024
-changed some greedy outputs even on the control. Keep 256 for comparison.
-Longer contexts, other hardware and concurrent users need fresh testing.
+changed some greedy outputs even on that control. Use 256 to replay this
+experiment. The newer packed path retains the 256-token reduction order.
 In the DFlash2 panel, average board power rose from about 191 to 314 W.
 The shorter run reduced estimated board energy from 19.52 to 7.26 Wh.
 One-second samples exclude startup and the rest of the PC.

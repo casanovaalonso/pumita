@@ -1,6 +1,6 @@
 # Earlier quantization experiments
 
-[Current Qwen4 models and AMD setup](../README.md) · [Install H64 or D275](qwen4-amd-windows.md)
+[Current Radeon benchmarks](qwen4-radeon.md) · [Download and run Pumita on Caldera](qwen4-mtp.md)
 
 This archive preserves the GGUF converter, research results and their original commands.
 Run commands from the repository root. The Vulkan and llama.cpp setup below applies only to GGUF.
@@ -9,7 +9,7 @@ Run commands from the repository root. The Vulkan and llama.cpp setup below appl
 
 The [four-prompt comparison with STQ](../experiments/trellis_hip/QWEN_DECODE_512.md)
 and [frequency profile replay](../experiments/trellis_hip/QWEN_PLACEMENT.md) used a
-different runtime from the [current HIP 7.2.1 results](../experiments/trellis_hip/QWEN_D275.md#development-measurements).
+different runtime from the [HIP 7.2.1 D275 development runs](../experiments/trellis_hip/QWEN_D275.md#development-measurements).
 Keep their rates and software versions together. The placement study includes
 the earlier all-zero failure and the independent replay after the reader fix.
 
@@ -179,11 +179,11 @@ and ARC-Challenge scores here.
 
 ### How this differs from LookAtMyQuant
 
-Both projects use 4,096-state trellises. Our focus is Windows, AMD Vulkan
-and GGUF inference through a patched llama.cpp. The comparison below uses
-our combined variant and LookAtMyQuant's Qwen4 v4 14.0 GB release.
+Both projects use 4,096-state trellises. This comparison covers the
+experimental LDLQ and shared-expert GGUF variant for Windows, AMD Vulkan
+and patched llama.cpp, alongside LookAtMyQuant's Qwen4 v4 14.0 GB release.
 
-| Feature | Pumita | LookAtMyQuant |
+| Feature | Pumita GGUF experiment | LookAtMyQuant |
 |---|---|---|
 | Starting weights | Already quantized Q4_K_M GGUF | Original BF16 weights |
 | Routed experts | Fixed 2.25 bits per weight | Average 2.97 for gate/up and 3.08 for down |

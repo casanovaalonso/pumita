@@ -1,6 +1,9 @@
 # Qwen4-35B-A3B speculative decoding on RX 9070 XT
 
-For natural stopping, see the [five-task Qwen4-HIP replay](QWEN_LIVE.md).
+This historical regression uses an earlier Caldera verifier. For the
+released models and draft settings see the [server guide](../../docs/qwen4-mtp.md)
+and [Radeon benchmarks](../../docs/qwen4-radeon.md). For natural stopping,
+see the [five-task Qwen4-HIP replay](QWEN_LIVE.md).
 The fixed-length panel below includes long repetitions. For example, the
 first measured 2.75 answer repeats a 21-token sequence 16 times. This makes
 the fixed-length results sensitive to draft predictability.

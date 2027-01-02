@@ -1,5 +1,8 @@
 # Qwen4-35B-A3B local Caldera run, 2026-12-24
 
+This is the original reader pilot. For the released packs see the
+[Windows setup](../../docs/qwen4-mtp.md) and [Radeon benchmarks](../../docs/qwen4-radeon.md).
+
 Windows x64, Radeon RX 9070 XT. The [Caldera reader and tests](https://github.com/casanovaalonso/caldera/tree/0cf1ed5c6dc32b26a4bd5c6f4c1df82ef63cbbc7)
 build on [the original control](https://github.com/casanovaalonso/caldera/tree/d9e719f20cf306e1bc75af2136ab91058a334b02).
 Original control SHA-256 `d406f98829c7b789e085616952255533165079907a940e7674cf4c109b949630`.
@@ -33,19 +36,18 @@ original boundary. For local scoring, add the repository's `tools`
 directory to `PYTHONPATH` for the Windows memory counters in
 `bench_package.py`. See [reader build options](https://github.com/casanovaalonso/caldera/blob/0cf1ed5c6dc32b26a4bd5c6f4c1df82ef63cbbc7/docs/model-file/trellis-h64-decode.md).
 
-## Current reader for new H64 runs
+## Local build after the pilot
 
-Use `build/caldera-fast/bin/basalt.exe` from the local Caldera branch
-`codex/qwen4-h64-decode` with the existing H64 pack. No repacking is needed.
-The CMake default `BASALT_H64_DECODE=AUTO` selects fused FP32 (4) for a
-single gfx1201 HIP target with the pinned table. Reconfigure older build
-directories with `-DBASALT_H64_DECODE=AUTO` to clear their numeric choice.
-The exact reader (1) remains available for reproducing prior results.
+The local Caldera branch `codex/qwen4-h64-decode` produced
+`build/caldera-fast/bin/basalt.exe` for the existing H64 pack.
+The CMake default `BASALT_H64_DECODE=AUTO` selected fused FP32 (4) for a
+single gfx1201 HIP target with the pinned table. The exact reader (1)
+remained available for reproducing prior results.
 
 The local build selected 4 with diagnostics and routing capture disabled.
 Both CPU tests passed. The 79,804-byte H64 GPU code section and its
-read-only data matched the timed fused executable byte for byte. The new
-executable has not yet been rerun on the GPU. The reported throughput
+read-only data matched the timed fused executable byte for byte. At the
+time of the report the new executable had no GPU rerun. The reported throughput
 belongs to the pilot. The SHA-256 digests are
 `a4d9c91090e6acfed1c61fd2927beb86bd53a5f2ad37abe934fbb28f800023d6`
 for the executable and
@@ -295,7 +297,7 @@ rose from 3.18% in layers 0–9 to 25.65% in layers 30–39. These data
 show that small local arithmetic differences can coexist with different
 routing. They do not isolate a single cause of the output changes.
 
-The fused reader is now the default for new gfx1201 H64 runs. The original
+The fused reader became the default for gfx1201 H64 runs. The original
 three-way experiment resumed with the exact direct reader and all 23
 previous chunk hashes verified. The run logged in
 `pairs-resume-1472-direct.log` stopped at the RAM guard after 29 H64

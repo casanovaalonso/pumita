@@ -2,16 +2,18 @@
 
 This experiment changes the order of the 10,240 routed experts in Caldera's
 device cache. It leaves the model file, router, quantization and HIP kernels
-unchanged. The [local H64 launcher](serve_qwen_h64.py) now uses frequency
-on the tested RX 9070 XT. Pass `--control` for the shipped order.
+unchanged. The [local regression launcher](QWEN_H64_SERVE.md) uses frequency
+for the original uniform H64 pack. Pass `--control` for the shipped order.
+The [server guide](../../docs/qwen4-mtp.md) uses the shared control profile
+for the rebuilt models.
 
 ## Try the frequency profile
 
-The [Caldera checkout](https://github.com/casanovaalonso/caldera/tree/89631f5c44d253d16bfc7ec3ed37cac9829b7625)
+The [Caldera revision used for this HIP 6.4 experiment](https://github.com/casanovaalonso/caldera/tree/89631f5c44d253d16bfc7ec3ed37cac9829b7625)
 includes the [same file](../../results/qwen4-caldera/h64-frequency.prof).
-Follow the model card's build steps with that checkout. If you already
-use the previous H64 reader, pass an absolute path to the downloaded
-profile. You do not need to recalibrate or quantize the model.
+To try the profile with a newer reader, use the [Windows build guide](QWEN_H64_WINDOWS.md)
+and pass the absolute path to the profile. You do not need to recalibrate
+or quantize the model.
 
 | Working directory | Argument to append to the uniform H64 command |
 |---|---|
